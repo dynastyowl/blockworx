@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blockworx | Bitcoin only. Nothing else.</title>
+<meta name="description" content="Bitcoin-only tools and history: a live price and block feed, everyday prices measured in sats, a HODL simulator, a graded prediction scorecard, block archaeology and a Bitcoin guide for service members.">
+<meta name="claude:search" content="Blockworx, a Bitcoin-only website with a live price ticker and five tools: a section for service members with pay priced in sats and a deployment custody checklist, a sats price index of everyday goods, a blind HODL simulator game, a pundit prediction scorecard, and block archaeology. Dark charcoal and Bitcoin orange, with a 3D orange block logo.">
+<link rel="canonical" href="https://blockworx.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blockworx">
+<meta property="og:title" content="Blockworx | Bitcoin only. Nothing else.">
+<meta property="og:description" content="Bitcoin-only tools, history and accountability.">
+<meta property="og:url" content="https://blockworx.org/">
+<meta property="og:image" content="https://blockworx.org/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e10">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header><div class="wrap">
+<a class="logo" href="#top" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
+<nav aria-label="Sections"><a href="#military">Service members</a><a href="#index">Sats index</a><a href="#hodl">HODL simulator</a><a href="#calls">Prediction scorecard</a><a href="#blocks">Block archaeology</a></nav>
+</div></header>
+
+<div class="ticker" aria-live="off"><div class="wrap">
+<span><span class="dot" id="tDot"></span><span id="tState">Connecting</span></span>
+<span>BTC <b id="tPrice">—</b></span>
+<span>Sats per $1 <b id="tSats">—</b></span>
+<span>Block <b id="tHeight">—</b></span>
+<span>Fast fee <b id="tFee">—</b></span>
+<span>Next halving <b id="tHalving">—</b></span>
+</div></div>
+
+<section class="hero" id="top"><div class="wrap">
+<div>
+<img class="mark" src="assets/mark.png" alt="" width="84" height="87">
+<h1>Bitcoin only. Nothing else.</h1>
+<p>Tools, history and accountability for people who already know which coin matters. No altcoins, no tokens, no casino.</p>
+<div class="stats">
+<div><b id="sPrice">—</b><span id="sPriceLbl">BTC price</span></div>
+<div><b id="sSats">—</b><span>Sats per $1</span></div>
+<div><b id="sHeight">840,000</b><span id="sHeightLbl">Last halving block</span></div>
+</div>
+</div>
+<svg id="heroChart" role="img" aria-label="Bitcoin price 2013 to 2025 on a log scale"></svg>
+</div>
+<div class="wrap note">Chart: approximate quarterly closes, 2013 to 2025, log scale.</div>
+</section>
+
+<section id="military"><div class="wrap">
+<h2>Bitcoin for service members</h2>
+<p class="lede">Built for people in uniform: your pay priced in sats, what to settle before you deploy, and the questions your clearance paperwork raises.</p>
+<div class="grid">
+<div class="card">
+<h3>Your monthly pay in sats</h3>
+<label class="note" for="pay">Monthly base pay (USD)</label>
+<input id="pay" type="number" inputmode="decimal" value="4500" min="0">
+<p class="note">Example figure. Enter your own from the pay tables.</p>
+<div id="payBars"></div>
+</div>
+<div class="card">
+<h3>Pre-deployment custody checklist</h3>
+<p class="note">Tick as you go. Saved in this browser only.</p>
+<style>.ck{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.ck input{width:22px;min-height:22px;flex:none;accent-color:#f7931a}</style>
+<div id="check"></div>
+<p class="note" id="checkCount"></p>
+</div>
+<div class="card">
+<h3>Clearance and money questions</h3>
+<p>Clearance forms and periodic reinvestigations ask about your finances. Bitcoin holdings, exchange accounts and big swings in net worth can come up.</p>
+<p>The rule of thumb: be honest, keep records of buys and sells, and ask your security manager how your situation should be reported before the form is due.</p>
+<p class="note">General information, not legal or security guidance.</p>
+</div>
+</div>
+</div></section>
+
+<section id="index"><div class="wrap">
+<h2>Everything gets cheaper in sats</h2>
+<p class="lede">The price of everyday things measured in satoshis (100,000,000 sats = 1 BTC), using each year's average BTC price and today's live price.</p>
+<div id="items" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px"></div>
+<div class="grid">
+<div class="card"><div id="idxBars"></div></div>
+<div class="card"><p class="note">Change in sats, 2015 to today</p><div class="big or" id="idxDrop">—</div><p id="idxText"></p><p class="note">Item prices are approximate US national averages.</p></div>
+</div>
+</div></section>
+
+<section id="hodl"><div class="wrap">
+<h2>Can you beat just holding?</h2>
+<p class="lede">You start with $10,000 and walk through real Bitcoin history one quarter at a time, with the dates hidden. Buy, sell or hold. At the end you're compared against someone who bought on day one and never touched it.</p>
+<div class="sim">
+<svg id="simChart" role="img" aria-label="Price revealed so far"></svg>
+<div class="card">
+<div class="kv"><span>Quarter</span><b id="q">1</b><span>Cash</span><b id="cash"></b><span>Bitcoin</span><b id="btc"></b><span>Portfolio value</span><b id="val" class="or"></b></div>
+<div class="btns"><button class="pri" id="bBuy">Buy all</button><button id="bSell">Sell all</button><button id="bHold">Hold</button><button id="bReset">Restart</button></div>
+<p id="simMsg" class="note"></p>
+</div>
+</div>
+</div></section>
+
+<section id="calls"><div class="wrap">
+<h2>Every price call, graded</h2>
+<p class="lede">An archive of public Bitcoin predictions, bulls and bears alike. Each call is graded when its deadline passes, and every caller builds a track record.</p>
+<p class="note">Sample entries with placeholder names. Real, sourced calls are coming.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+<div class="card scroll"><table class="stack"><thead><tr><th>Caller</th><th>Prediction</th><th>Deadline</th><th>Result</th></tr></thead><tbody id="callRows"></tbody></table></div>
+<div class="card"><h3>Leaderboard</h3><div id="board"></div></div>
+</div>
+</div></section>
+
+<section id="blocks"><div class="wrap">
+<h2>Block archaeology</h2>
+<p class="lede">Every block is a page of history. Here's the newest block on the chain, today's featured block, and the timeline of blocks that changed Bitcoin.</p>
+<div class="card latest" id="latest" hidden style="margin-bottom:18px"></div>
+<div class="grid">
+<div class="feat" id="feat"></div>
+<div class="tl" id="tl"></div>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<img src="assets/wordmark.png" alt="Blockworx" width="110" height="30">
+<p style="margin:0">Educational information only. Nothing on this site is financial, legal or tax advice.</p>
+<p style="margin:0">Live price: <a href="https://www.coinbase.com" rel="noopener">Coinbase</a>. Blocks and fees: <a href="https://mempool.space" rel="noopener">mempool.space</a>. Historical figures are approximate.</p>
+<p style="margin:0">© <span id="year">2026</span> Blockworx</p>
+</div></footer>
+
+<script src="js/data.js"></script>
+<script src="js/live.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
