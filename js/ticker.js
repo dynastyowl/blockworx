@@ -3,10 +3,10 @@
   const D = window.BW, L = window.BWLive || {};
   const $ = id => document.getElementById(id);
   const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 0});
-  const FALLBACK = D.quarters[D.quarters.length - 1];
+  const FALLBACK = () => D.lastClose || D.quarters[D.quarters.length - 1];
   function setText(id, t){ const el = $(id); if (el && el.textContent !== t){ el.textContent = t; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
   function price(){
-    const live = !!L.price, p = L.price || FALLBACK;
+    const live = !!L.price, p = L.price || FALLBACK();
     setText('tPrice', '$' + fmt(p));
     setText('tSats', fmt(1e8 / p));
     $('tDot').className = 'dot' + (live ? ' live' : '');
@@ -26,6 +26,8 @@
     if (L.block) block(L.block);
     if (L.fees) fees(L.fees);
     window.addEventListener('bw:price', price);
+    // latest daily close, used whenever the live feed can't be reached (written by the daily data job)
+    fetch('/data/last.json?d=' + new Date().toISOString().slice(0, 13)).then(r => r.ok ? r.json() : null).then(j => { if (j && j.c){ D.lastClose = j.c; if (!(window.BWLive && window.BWLive.price)) window.dispatchEvent(new Event('bw:price')); } }).catch(() => {});
     window.addEventListener('bw:block', e => block(e.detail));
     window.addEventListener('bw:fees', e => fees(e.detail));
   }

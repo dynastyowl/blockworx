@@ -8,7 +8,7 @@ const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 0});
 const usd = n => '$' + fmt(n);
 const sats = (u, p) => u / p * 1e8;
 const qLabel = i => `Q${i % 4 + 1} ${D.firstQuarterYear + Math.floor(i / 4)}`;
-const price = () => (window.BWLive && window.BWLive.price) || FALLBACK;
+const price = () => (window.BWLive && window.BWLive.price) || window.BW.lastClose || FALLBACK;
 // log-scale bar width so a 100x drop still leaves every bar readable
 const logW = (v, all) => { const lo = Math.log10(Math.min(...all)), hi = Math.log10(Math.max(...all)), span = Math.max(hi - lo, 0.001); return 8 + 92 * (Math.log10(v) - lo) / span; };
 const isLive = () => !!(window.BWLive && window.BWLive.price);

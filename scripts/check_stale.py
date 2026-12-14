@@ -28,6 +28,7 @@ t = load('tsp.json')
 checks.append(('TSP share prices', D(max(t['m'])) if t else None, 45))
 for n in ('macro.json', 'prices.json', 'everyday.json', 'tsp.json', 'btc-daily.json'):
     if load(n) is None: checks.append((f'File {n}', None, 0))
+if b: json.dump({'c': b['c'][-1], 'date': b['end']}, open(os.path.join(ROOT, 'data', 'last.json'), 'w'))
 rows, stale = [], []
 for name, newest, allowed in checks:
     age = (today - newest).days if newest else None

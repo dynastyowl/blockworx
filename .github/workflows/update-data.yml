@@ -37,6 +37,8 @@ jobs:
           pip install --quiet pillow
           node scripts/grade_indicators.js
           node scripts/grade_calls.js
+          node scripts/weekly_facts.js
+          python scripts/build_weekly.py
           python scripts/build_pundits.py
           python scripts/build_pages.py
           node scripts/build_chart_pages.js
@@ -52,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ assets/ charts/ calls/ badges/ *.html sitemap.xml
+          git add data/ assets/ charts/ calls/ badges/ weekly/ *.html sitemap.xml
           git diff --cached --quiet || (git commit -m "Update daily price data" && git push)
       - name: Open or close the stale-data issue
         if: always()

@@ -2,9 +2,21 @@
 
 Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub Pages: no server, no tracking cookies, no API keys in the browser. A daily GitHub Actions job refreshes the data files.
 
+## Generated pages (rebuilt by the daily job)
+- `charts/<id>/`: a static page per chart with today's values, a year-end table and its own preview image (`scripts/build_chart_pages.js`, images by `scripts/make_chart_og.py`). Old `charts.html?c=<id>` links redirect here.
+- `indicators.html`: indicator report cards from `scripts/grade_indicators.js` → `data/indicator-grades.json`
+- `calls/` and `calls/<caller>/`: prediction track records from `scripts/grade_calls.js` → `scripts/build_pundits.py`; badges in `badges/`
+- `weekly/`, `weekly/<sunday>/`, `weekly/feed.xml`: "This week in bitcoin" from `scripts/weekly_facts.js` → `scripts/build_weekly.py`. One issue per week, written the first run after each Sunday close.
+- `data/search.json`: the site search index (`scripts/build_search.py`)
+- `status.html` reads `data/health.json`; the footer shows the same freshness line on every page.
+
+Build order (what the workflow runs): `grade_indicators.js`, `grade_calls.js`, `weekly_facts.js`, `build_weekly.py`, `build_pundits.py`, `build_pages.py`, `build_chart_pages.js`, `make_chart_og.py`, `build_chart_pages.js`, `build_search.py`.
+
+New calls submitted through the "Submit a call" form arrive as GitHub issues labeled **new call**. Add the good ones to `js/calls-data.js`.
+
 ## Pages
 - Hand-written: `index.html` (home), `charts.html`, `service-members.html`
-- Built from `pages/*.html` fragments by `python scripts/build_pages.py`: about, legal (disclaimer and privacy), sources, learn (Bitcoin 101), glossary, custody, scams, fees, sdp, tsp-vs-bitcoin
+- Built from `pages/*.html` fragments by `python scripts/build_pages.py`: about, legal, sources, status, learn, glossary, custody, scams, fees, sdp, tsp-vs-bitcoin, indicators, career, family-kit, pcs
 
 `build_pages.py` also re-syncs the shared nav and footer into the three hand-written pages and regenerates `sitemap.xml`. To add a page: write `pages/<name>.html` (a `key: value` header, `---`, then the body) and run the script.
 
@@ -31,7 +43,7 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p3`; `V` in `build_pages.py`). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p8`; `V` in `build_pages.py`). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).

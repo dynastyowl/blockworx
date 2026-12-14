@@ -154,3 +154,9 @@ html.srch-open{overflow:hidden}
 .ft-fresh a.good i{background:#1f9d55;box-shadow:0 0 0 3px rgba(31,157,85,.2)}
 .ft-fresh a.warn i{background:#d64545;box-shadow:0 0 0 3px rgba(214,69,69,.2)}
 @media(max-width:900px){.srch-btn{position:sticky;right:0;margin-left:auto;background:#1b1b20;border-color:rgba(255,255,255,.22);box-shadow:-14px 0 14px 4px #0e0e10;z-index:1}}
+
+.wk-strip-sec{padding:18px 0 0!important;border:0!important}
+.wk-strip{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.wk-strip em{flex:none;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#111;background:var(--or);border-radius:999px;padding:4px 10px}
+.wk-strip b{flex:1;font-size:16px}.wk-strip span{color:var(--orD);font-weight:800}.wk-strip:hover{border-color:var(--or)}
+@media(max-width:640px){.wk-strip{flex-wrap:wrap;gap:8px}.wk-strip b{flex-basis:100%;order:3}}

@@ -41,6 +41,7 @@ jobs:
             cat > body.md <<EOT
           Time to refresh the prediction scorecard with calls made in the last two months:
 
+          - [ ] Review calls visitors submitted: open issues labeled **new call**
           - [ ] Search for new public bitcoin price targets (banks, funds, executives, media, strategists)
           - [ ] Add each with a source link, the date it was made, the target, and a deadline → \`js/calls-data.js\`
           - [ ] Only add calls with a specific price and date. Grading stays automatic.

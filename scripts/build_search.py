@@ -5,7 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 strip = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 TOOLS = {'tsp-vs-bitcoin.html', 'sdp.html', 'fees.html', 'indicators.html'}
-FEAT = {'indicators.html', '/calls/', 'charts.html', 'service-members.html#pay', 'tsp-vs-bitcoin.html', 'fees.html', 'learn.html', '/#hodl', '/charts/mayer-multiple/', '/charts/power-law-rainbow/', 'custody.html', 'scams.html'}
+FEAT = {'/weekly/', 'indicators.html', '/calls/', 'charts.html', 'service-members.html#pay', 'tsp-vs-bitcoin.html', 'fees.html', 'learn.html', '/#hodl', '/charts/mayer-multiple/', '/charts/power-law-rainbow/', 'custody.html', 'scams.html'}
 items, seen = [], set()
 def add(t, u, k, d='', s=''):
     if not t or u in seen: return
@@ -30,7 +30,7 @@ for f in sorted(glob.glob('*.html')):
             add(strip(m.group(2)), '/glossary.html#' + m.group(1), 'Glossary', strip(m.group(3)))
 add('Pre-deployment custody plan', '/service-members.html#plan', 'Tool', 'A 28-step checklist for self-custody and custodial holdings before you deploy.', 'Bitcoin for Service Members')
 add('Clearance money questions', '/service-members.html#clearance-money', 'Guide', 'What adjudicators look at, foreign-hosted crypto reporting, good habits and what to avoid.', 'Bitcoin for Service Members')
-for f in sorted(glob.glob('calls/*/index.html')) + ['calls/index.html']:
+for f in ['weekly/index.html'] + sorted(glob.glob('calls/*/index.html')) + ['calls/index.html']:
     s = open(f, encoding='utf-8').read(); t = strip(re.search(r'<title>(.*?)</title>', s, re.S).group(1)).split(' | ')[0]
     d = (re.search(r'<meta name="description" content="([^"]*)"', s) or [None, ''])[1]
     add(t, '/' + f.replace('index.html', ''), 'Page', html.unescape(d), 'Prediction track records')
