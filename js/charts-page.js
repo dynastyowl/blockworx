@@ -13,7 +13,7 @@ $('pick').addEventListener('change', e => { location.href = e.target.value ? 'ch
 
 if (!cur){
   document.title = 'Bitcoin Charts | Blockworx';
-  $('main').innerHTML = `<h1>Bitcoin charts</h1><p class="lede">${CH.length} charts built from Bitcoin’s full daily price history since 2011, updated every day and topped up with the live price. Pick one to open it.</p>` +
+  $('main').innerHTML = `<h1>Bitcoin charts</h1><p class="lede">${CH.length} charts built from Bitcoin’s full daily price history since July 2010, updated every day and topped up with the live price. Pick one to open it.</p>` +
     SECS.map(s => `<div class="grp" id="${slug(s)}"><h2>${esc(s)}</h2><div class="cards">${CH.filter(c => c.section === s).map(c => `<a class="ccard" href="charts.html?c=${c.id}"><b>${esc(c.title)}</b><span>${esc(c.desc)}</span></a>`).join('')}</div></div>`).join('');
 } else {
   document.title = cur.title + ' | Blockworx Charts';

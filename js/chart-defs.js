@@ -40,7 +40,7 @@ const add = (section, id, title, desc, about, build, opts = {}) => C.push({secti
 // ===== Moving Averages =====
 add('Moving Averages', 'mayer-multiple', 'Mayer Multiple', 'Price divided by its 200-day moving average.',
   'The Mayer Multiple shows how stretched price is from its 200-day average. Readings below 1 mean price is under the average; historically, readings above 2.4 have marked overheated markets. Price dots on the right axis are colored by where that day’s multiple ranks against all of history.',
-  D => { const m = map2(D.c, sma(D.c, 200), (p, s) => p / s); return {left: {label: 'Mayer Multiple', fmt: {dec: 2}}, right: PRICE_AX, colorbar: true,
+  D => { const m = map2(D.c, sma(D.c, 200), (p, s) => p / s); return {left: {label: 'Mayer Multiple', log: true, fmt: {dec: 1}}, right: PRICE_AX, colorbar: true,
     series: [{type: 'line', name: 'Mayer Multiple', y: m, color: ORANGE, width: 1.3, fmt: {dec: 2}}, priceRight(D, m)],
     refs: [{v: 2.4, label: '2.4 overheated', color: RED}, {v: 1, label: '1.0', color: WHITE}, {v: 0.8, label: '0.8', color: GREEN}]}; });
 add('Moving Averages', 'mayer-bands', 'Mayer Bands', 'Price with bands at multiples of the 200-day average.',
@@ -78,7 +78,7 @@ add('Moving Averages', 'sma-1458-multiple', '1458 Day MA Multiple', 'Price divid
     series: [{type: 'line', name: '1458D multiple', y: m, color: ORANGE, fmt: {dec: 2}}, priceRight(D, m)], refs: [{v: 1, label: '1.0', color: WHITE}]}; });
 add('Moving Averages', 'ninety-day-multiple', '90-Day Multiple', 'Price divided by its 90-day moving average.',
   'A faster version of the Mayer Multiple that reacts to short-term overextension. Spikes above about 1.5 have marked blow-off rallies.',
-  D => { const m = map2(D.c, sma(D.c, 90), (p, s) => p / s); return {left: {label: '90D multiple', fmt: {dec: 2}}, right: PRICE_AX, colorbar: true,
+  D => { const m = map2(D.c, sma(D.c, 90), (p, s) => p / s); return {left: {label: '90D multiple', log: true, fmt: {dec: 1}}, right: PRICE_AX, colorbar: true,
     series: [{type: 'line', name: '90D multiple', y: m, color: ORANGE, width: 1.2, fmt: {dec: 2}}, priceRight(D, m)], refs: [{v: 1, label: '1.0', color: WHITE}]}; });
 add('Moving Averages', 'bollinger-bands', 'Bollinger Bands', '20-day average with bands two standard deviations away.',
   'The bands widen when volatility rises and squeeze when it falls. Long squeezes have often come before big moves in either direction.',
@@ -91,7 +91,7 @@ add('Moving Averages', 'ichimoku', 'Ichimoku Cloud', 'Conversion and base lines 
     return {left: PRICE_AX, defaultRange: '1y', series: [{type: 'band', y0: A, y1: B, fill: 'rgba(61,220,132,.18)', neg: 'rgba(255,92,92,.18)'}, {type: 'line', name: 'Span A', y: A, color: GREEN, width: 1, fmt: MONEY}, {type: 'line', name: 'Span B', y: B, color: RED, width: 1, fmt: MONEY}, {type: 'line', name: 'Conversion (9)', y: ten, color: BLUE, width: 1, fmt: MONEY}, {type: 'line', name: 'Base (26)', y: kij, color: PURPLE, width: 1, fmt: MONEY}, priceLine(D, {color: ORANGE, width: 1.6})]}; });
 
 // ===== Price =====
-add('Price', 'btc-price', 'Bitcoin Price', 'Daily closing price since 2011 on a log scale.',
+add('Price', 'btc-price', 'Bitcoin Price', 'Daily closing price since July 2010 on a log scale.',
   'The full daily price history. A log scale shows equal percentage moves as equal heights, which is the only fair way to view an asset that has risen this much. Dashed lines mark halvings.',
   D => ({left: PRICE_AX, vmarks: HALVINGS, series: [{type: 'line', name: 'BTC price', y: D.c, color: ORANGE, width: 1.6, fmt: MONEY}]}));
 add('Price', 'sats-per-dollar', 'Satoshis per Dollar', 'How many sats one US dollar buys.',
@@ -139,10 +139,10 @@ add('Price', 'yearly-candles', 'Yearly Candles', 'One candle per calendar year.'
     const keys = Object.keys(ys).map(Number); const X = keys.map(y => Date.UTC(y, 6, 1));
     return {X, xFmt: d => String(d.getUTCFullYear()), left: PRICE_AX, series: [{type: 'candles', name: 'Close', x: X, o: keys.map(k => ys[k].o), h: keys.map(k => ys[k].h), l: keys.map(k => ys[k].l), c: keys.map(k => ys[k].c), fmt: MONEY}],
       tipExtra: i => `<div>Year change<b>${((ys[keys[i]].c / ys[keys[i]].o - 1) * 100).toFixed(1)}%</b></div>`, noRange: true}; });
-add('Price', 'monthly-returns', 'Monthly Returns', 'Return for every month since 2011.',
+add('Price', 'monthly-returns', 'Monthly Returns', 'Return for every month since 2010.',
   'Each cell is that month’s percentage change from the previous month’s close. Green is up, red is down; the bottom rows show the average and median for each calendar month.',
   D => ({table: periodTable(D, 'm')}));
-add('Price', 'quarterly-returns', 'Quarterly Returns', 'Return for every quarter since 2011.',
+add('Price', 'quarterly-returns', 'Quarterly Returns', 'Return for every quarter since 2010.',
   'Each cell is the quarter’s percentage change. Q4 has historically been the strongest quarter, but with wide variation.',
   D => ({table: periodTable(D, 'q')}));
 add('Price', 'yearly-roi', 'Yearly Returns', 'Percentage change for each calendar year.',
@@ -151,12 +151,12 @@ add('Price', 'yearly-roi', 'Yearly Returns', 'Percentage change for each calenda
     const rows = []; for (let k = 1; k < out.length; k++) rows.push([String(out[k][0]) + (k === out.length - 1 ? ' (YTD)' : ''), (out[k][1] / out[k - 1][1] - 1) * 100]);
     return {catbars: rows.reverse(), unit: '%'}; });
 add('Price', 'price-on-this-date', 'Price On This Date', 'Bitcoin’s price on today’s date in every year.',
-  'A simple way to see the long-term trend: the closing price on this calendar day in each year since 2011.',
+  'A simple way to see the long-term trend: the closing price on this calendar day in each year since 2010.',
   D => { const now = new Date(D.T[D.n - 1]), m = now.getUTCMonth(), d = now.getUTCDate(), rows = [];
     D.T.forEach((t, i) => { const x = new Date(t); if (x.getUTCMonth() === m && x.getUTCDate() === d) rows.push([String(x.getUTCFullYear()), D.c[i]]); });
     return {catbars: rows.reverse(), unit: '$', log: true}; });
 add('Price', 'weekday-returns', 'Average Return by Weekday', 'Average daily move on each day of the week.',
-  'The average and median percentage change for each weekday since 2011 (UTC days). Differences are small, which is itself the finding: there is no reliable "best day".',
+  'The average and median percentage change for each weekday since 2010 (UTC days). Differences are small, which is itself the finding: there is no reliable "best day".',
   D => { const nm = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], b = nm.map(() => []);
     D.c.forEach((p, i) => { if (i) b[new Date(D.T[i]).getUTCDay()].push((p / D.c[i - 1] - 1) * 100); });
     return {catbars: [1, 2, 3, 4, 5, 6, 0].map(k => [nm[k], b[k].reduce((a, v) => a + v, 0) / b[k].length]), unit: '%', dec: 2}; });
@@ -195,29 +195,30 @@ add('Price Models', 'power-law-4y-ma', 'Power Law & 4 Year MA', 'The power-law f
 
 // ===== Cycles & Halvings =====
 const cycleChart = (D, anchors, mode) => {
-  const cols = [BLUE, GREEN, PURPLE, ORANGE], series = [], maxD = 1500;
+  const cols = [BLUE, GREEN, PURPLE, YELLOW, '#ff7ab6'], series = [], maxD = 1500;
   anchors.forEach(([label, from, to], k) => {
     let a = D.T.findIndex(t => t >= Date.parse(from)), b = D.T.findIndex(t => t >= Date.parse(to)); if (a < 0) return; if (b < 0) b = D.n - 1;
     let i0 = a; if (mode !== 'halving'){ for (let i = a; i <= b; i++) if (mode === 'peak' ? D.c[i] > D.c[i0] : D.c[i] < D.c[i0]) i0 = i; }
     const xs = [], ys = []; for (let i = i0; i < D.n && i - i0 <= maxD; i++){ const v = mode === 'peak' ? (D.c[i] / D.c[i0] - 1) * 100 : D.c[i] / D.c[i0]; xs.push(i - i0); ys.push(v); if (mode === 'peak' && i - i0 > 30 && v >= 0) break; }
     const last = k === anchors.length - 1;
-    series.push({type: 'line', name: `${label} (${new Date(D.T[i0]).toISOString().slice(0, 10)})`, x: xs, y: ys, color: last ? ORANGE : cols[k % 3], width: last ? 2.4 : 1.4, fmt: mode === 'peak' ? PCT : {dec: 2, suffix: '×'}});
+    series.push({type: 'line', name: `${label} (${new Date(D.T[i0]).toISOString().slice(0, 10)})`, x: xs, y: ys, color: last ? ORANGE : cols[k % 5], width: last ? 2.4 : 1.4, fmt: mode === 'peak' ? PCT : {dec: 2, suffix: '×'}});
   });
   return series;
 };
 add('Cycles & Halvings', 'price-after-halving', 'Price After Halving', 'Each cycle’s price multiple, starting from its halving day.',
   'Every line starts at 1× on a halving day and tracks the price multiple in the days that followed. The current cycle is orange.',
-  D => { const s = cycleChart(D, [['2012 halving', '2012-11-28'], ['2016 halving', '2016-07-09'], ['2020 halving', '2020-05-11'], ['2024 halving', '2024-04-20']], 'halving'); return {xType: 'num', xName: 'Day', xLabel: 'Days since halving', X: s[0].x, left: {log: true, label: 'Multiple of halving-day price', fmt: {suffix: '×'}}, series: s, refs: [{v: 1, color: WHITE}], noRange: true}; });
+  D => { const s = cycleChart(D, [['2012 halving', '2012-11-28'], ['2016 halving', '2016-07-09'], ['2020 halving', '2020-05-11'], ['2024 halving', '2024-04-20']], 'halving'); return {xType: 'num', xName: 'Day', xLabel: 'Days since halving', X: longest(s), left: {log: true, label: 'Multiple of halving-day price', fmt: {suffix: '×'}}, series: s, refs: [{v: 1, color: WHITE}], noRange: true}; });
 add('Cycles & Halvings', 'compare-bull-markets', 'Compare Bull Markets', 'Each cycle measured from its bear-market low.',
   'Lines start at each cycle’s lowest close (1×) and track the multiple from there. Each bull market has been smaller in multiple terms than the last.',
-  D => { const s = cycleChart(D, [['2011 cycle', '2011-08-01', '2012-06-01'], ['2015 cycle', '2014-10-01', '2015-12-31'], ['2018 cycle', '2018-09-01', '2019-03-01'], ['2022 cycle', '2022-09-01', '2023-03-01']], 'low'); return {xType: 'num', xName: 'Day', xLabel: 'Days since cycle low', X: s[0].x, left: {log: true, label: 'Multiple of cycle low', fmt: {suffix: '×'}}, series: s, refs: [{v: 1, color: WHITE}], noRange: true}; });
+  D => { const s = cycleChart(D, [['2011 cycle', '2011-08-01', '2012-06-01'], ['2015 cycle', '2014-10-01', '2015-12-31'], ['2018 cycle', '2018-09-01', '2019-03-01'], ['2022 cycle', '2022-09-01', '2023-03-01']], 'low'); return {xType: 'num', xName: 'Day', xLabel: 'Days since cycle low', X: longest(s), left: {log: true, label: 'Multiple of cycle low', fmt: {suffix: '×'}}, series: s, refs: [{v: 1, color: WHITE}], noRange: true}; });
 add('Cycles & Halvings', 'bear-markets', 'Bear Markets', 'Each cycle’s drawdown from its peak, lined up.',
   'Lines start at each cycle’s all-time-high close and show the percentage drop that followed. The current cycle is orange, so you can compare where it is against past bear markets.',
-  D => { const s = cycleChart(D, [['2013 peak', '2013-10-01', '2014-03-01'], ['2017 peak', '2017-10-01', '2018-03-01'], ['2021 peak', '2021-03-01', '2022-01-01'], ['2025 peak', '2025-01-01', '2026-01-01']], 'peak'); return {xType: 'num', xName: 'Day', xLabel: 'Days since cycle peak', X: s[0].x, left: {label: 'Change from peak', fmt: PCT, max: 5}, series: s, refs: [{v: 0, color: WHITE}], noRange: true}; });
+  D => { const s = cycleChart(D, [['2011 peak', '2011-05-01', '2011-08-01'], ['2013 peak', '2013-10-01', '2014-03-01'], ['2017 peak', '2017-10-01', '2018-03-01'], ['2021 peak', '2021-03-01', '2022-01-01'], ['2025 peak', '2025-01-01', '2026-01-01']], 'peak'); return {xType: 'num', xName: 'Day', xLabel: 'Days since cycle peak', X: longest(s), left: {label: 'Change from peak', fmt: PCT, max: 5}, series: s, refs: [{v: 0, color: WHITE}], noRange: true}; });
 add('Cycles & Halvings', 'halving-cycles', 'Halving Cycles', 'Price with halving dates and the 500 days around them.',
   'Shaded areas cover the 500 days before and after each halving, the stretch that has contained most of each cycle’s rally. Dashed lines mark the halvings.',
   D => ({left: PRICE_AX, vmarks: HALVINGS, series: [{type: 'line', name: 'BTC price', y: D.c, color: ORANGE, width: 1.6, fmt: MONEY}], shadeX: HALVINGS.map(h => [h.x - 500 * DAY, h.x + 500 * DAY])}));
 
+const longest = s => s.reduce((a, b) => b.x.length > a.length ? b.x : a, []);
 // shared expensive calc: days higher / profitable share
 function ranks(D){ return once('ranks', () => {
   const higher = new Array(D.n), prof = new Array(D.n);

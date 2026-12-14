@@ -20,7 +20,7 @@ window.BWData = (() => {
       const j = await getJSON('data/btc-daily.json?d=' + iso(today));
       const t0 = Date.parse(j.start + 'T00:00:00Z');
       T = j.c.map((_, i) => t0 + i * DAY); c = j.c.slice(); h = j.h.slice(); l = j.l.slice();
-      source.push('Bitstamp daily history');
+      source.push(j.source.replace(/ daily BTC\/USD \(UTC\)/, '') + ' daily history');
     } catch(e){ console.warn('history file missing, using Coinbase only', e); }
     const from = T.length ? T[T.length - 1] + DAY : Date.UTC(2015, 6, 20);
     if (from < today){

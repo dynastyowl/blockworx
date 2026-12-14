@@ -51,8 +51,8 @@ let CANDLES = null; // [[isoDay, low, high, close], ...]
 /* ---------- hero price chart ---------- */
 const hero = $('heroChart'), tip = $('hcTip');
 const QEND = ['03-31', '06-30', '09-30', '12-31'];
-const HIST = D.early.concat(Q.map((p, i) => [`${D.firstQuarterYear + Math.floor(i / 4)}-${QEND[i % 4]}`, p])).concat(D.turns).map(([d, p]) => [Date.parse(d + 'T00:00:00Z'), p]).sort((a, b) => a[0] - b[0]);
-let hRange = 'all', hPts = [], hGeom = null;
+let HIST = D.early.concat(Q.map((p, i) => [`${D.firstQuarterYear + Math.floor(i / 4)}-${QEND[i % 4]}`, p])).concat(D.turns).map(([d, p]) => [Date.parse(d + 'T00:00:00Z'), p]).sort((a, b) => a[0] - b[0]);
+let hRange = 'all', hPts = [], hGeom = null, HDAILY = false;
 const short = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : n >= 1 ? '$' + n.toFixed(n < 10 ? 2 : 0) : '$' + n.toFixed(2);
 const hDate = t => { const d = new Date(t); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
 function hSeries(){
@@ -112,7 +112,7 @@ function drawHero(){
   const ch = (now / first - 1) * 100;
   $('hcMult').className = 'hc-mult' + (now < first ? ' dn' : '');
   $('hcMult').textContent = hRange === 'all' ? `Up ${fmt(now / first)}× ${lbl}` : `${ch >= 0 ? 'Up' : 'Down'} ${Math.abs(ch).toFixed(0)}% ${lbl}`;
-  $('hcNote').textContent = 'Press and drag across the chart to measure the change between any two dates. ' + (hRange === '1y' ? 'Daily closes, regular scale.' : 'Log scale, so equal percentage moves look the same size. Dashed lines mark halvings.') + ' Through 2025: approximate quarter-end prices plus each cycle\'s peak and low. Recent prices: Coinbase daily closes and the live price.';
+  $('hcNote').textContent = 'Press and drag across the chart to measure the change between any two dates. ' + (hRange === '1y' ? 'Daily closes, regular scale.' : 'Log scale, so equal percentage moves look the same size. Dashed lines mark halvings.') + ' ' + (HDAILY ? 'Daily closing prices since July 2010 (Bitstamp, Coin Metrics), plus Coinbase and the live price.' : 'Through 2025: approximate quarter-end prices plus each cycle\'s peak and low. Recent prices: Coinbase daily closes and the live price.') + '';
 }
 let hDrag = null, hSel = null;
 function hNear(e){
@@ -164,6 +164,12 @@ hero.addEventListener('pointerleave', hLeave);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hSel){ clearSel(); hLeave(); } });
 $('hcRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hRange = b.dataset.r; [...$('hcRange').children].forEach(x => x.classList.toggle('on', x === b)); hSel = null; hDrag = null; tip.hidden = true; drawHero(); });
 const heroRO = new ResizeObserver(drawHero); heroRO.observe(hero);
+fetch('data/btc-daily.json?d=' + isoDay(new Date())).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j || !j.c || !j.c.length) return;
+  const t0 = Date.parse(j.start + 'T00:00:00Z'), pts = [];
+  j.c.forEach((p, i) => { if (i % 3 === 0 || i === j.c.length - 1) pts.push([t0 + i * 864e5, p]); });
+  HIST = pts; HDAILY = true; drawHero();
+}).catch(() => {});
 
 /* ---------- service members ---------- */
 const PAYY = [2015, 2017, 2019, 2021, 2023, 2025];
