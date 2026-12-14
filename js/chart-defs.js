@@ -1,6 +1,6 @@
 // Batch 1 chart definitions. Each build(D) returns a spec for BWChart, or {table}/{catbars} for non-time charts.
 // D: {T: ms per day, c: close, h: high, l: low, n}
-window.BW_SECTIONS = ['Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Cycles & Halvings', 'Calculators'];
+window.BW_SECTIONS = ['Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Cycles & Halvings', 'Calculators'];
 (() => {
 const DAY = 864e5, GENESIS = Date.UTC(2009, 0, 3);
 const ORANGE = '#f7931a', WHITE = '#e9e9ee', BLUE = '#4da3ff', GREEN = '#3ddc84', RED = '#ff5c5c', PURPLE = '#b18cff', YELLOW = '#ffd23f', GREY = '#8a8a94';
@@ -317,6 +317,154 @@ add('Calculators', 'loan-calculator', 'BTC-Backed Loan Calculator', 'Liquidation
       out.innerHTML = stats([['Current LTV', ltv.toFixed(1) + '%', ltv >= v.mc ? 'neg' : ''], ['Margin call if BTC falls to', `${fmtUSD(mcP)} (${dropMc > 0 ? '−' + (dropMc * 100).toFixed(0) + '%' : 'already'})`], ['Liquidation if BTC falls to', `${fmtUSD(liqP)} (${dropLiq > 0 ? '−' + (dropLiq * 100).toFixed(0) + '%' : 'already'})`, 'neg'], ['Interest over the term', fmtUSD(interest)], ['Since 2015, share of start days that hit margin call within the term', (hitMc / tot * 100).toFixed(0) + '%'], ['…and liquidation', (hitLiq / tot * 100).toFixed(0) + '%', hitLiq / tot > 0.1 ? 'neg' : '']]);
       const a = idxOf(D, isoD(D.T[D.n - 1] - 2 * 365 * DAY)); BWChart.create(ch, {X: D.T.slice(a), left: PRICE_AX, series: [{type: 'line', name: 'BTC price', y: D.c.slice(a), color: ORANGE, width: 1.6, fmt: MONEY}], refs: [{v: mcP, label: 'Margin call ' + fmtUSD(mcP), color: YELLOW}, {v: liqP, label: 'Liquidation ' + fmtUSD(liqP), color: RED}]}).draw();
     }); }}));
+
+
+// ===== Batch 2 helpers (on-chain data via D.m(name, forwardFill)) =====
+const ON = {needs: ['onchain']};
+const val2 = D => once('val', () => {
+  const sup = D.m('SplyCur', true), mc = D.m('CapMrktCurUSD'), mv = D.m('CapMVRVCur');
+  let rc = map2(mc, mv, (a, b) => b ? a / b : null), last = null; rc = rc.map(v => v == null ? last : (last = v));   // realized cap, carried forward
+  const mcap = map2(D.c, sup, (p, q) => p * q), mvrv = map2(mcap, rc, (a, b) => a / b), rp = map2(rc, sup, (a, b) => a / b);
+  let n = 0, s1 = 0, s2 = 0; const z = mcap.map((m, i) => { if (m == null || rc[i] == null) return null; n++; s1 += m; s2 += m * m; const sd = Math.sqrt(Math.max(0, s2 / n - (s1 / n) ** 2)); return sd ? (m - rc[i]) / sd : null; });
+  const iss = D.m('IssTotNtv', true), fee = D.m('FeeTotNtv', true);
+  const revBTC = map2(iss, fee, (a, b) => a + b), revUSD = map2(revBTC, D.c, (a, p) => a * p), issUSD = map2(iss, D.c, (a, p) => a * p), feeUSD = map2(fee, D.c, (a, p) => a * p);
+  let cum = 0; const thermo = revUSD.map(v => (cum += v || 0) || null);
+  return {sup, mcap, rc, mvrv, rp, z, nupl: mvrv.map(v => v == null ? null : 1 - 1 / v), iss, fee, revBTC, revUSD, issUSD, feeUSD, thermo};
+});
+const avgN = (a, n) => { const o = new Array(a.length).fill(null); let s = 0, c = 0; const q = []; for (let i = 0; i < a.length; i++){ const v = a[i]; q.push(v); if (v != null){ s += v; c++; } if (q.length > n){ const x = q.shift(); if (x != null){ s -= x; c--; } } o[i] = c >= Math.min(n, 3) ? s / c : null; } return o; };
+const COUNT = {}, EH = {suffix: ' EH/s'};
+// Hash Ribbons buy: after a capitulation (30D < 60D) of at least 14 days, the 30D crosses back above the 60D,
+// then the first day price momentum is positive (10D SMA above 20D SMA).
+function ribbonBuys(D, a, b){ const s10 = sma(D.c, 10), s20 = sma(D.c, 20), ev = []; let cap = 0, armed = false;
+  for (let i = 1; i < D.n; i++){ if (a[i] == null || b[i] == null) continue; if (a[i] < b[i]){ cap++; armed = false; continue; }
+    if (cap >= 14){ armed = true; } cap = 0;
+    if (armed && s10[i] != null && s10[i] > s20[i]){ ev.push({x: D.T[i], y: D.c[i], up: true, color: GREEN}); armed = false; } }
+  return ev; }
+const NUPL_ZONES = [{from: 0.75, to: 2, color: 'rgba(77,163,255,.10)'}, {from: 0.5, to: 0.75, color: 'rgba(61,220,132,.08)'}, {from: 0.25, to: 0.5, color: 'rgba(255,210,63,.08)'}, {from: 0, to: 0.25, color: 'rgba(255,159,28,.08)'}, {from: -2, to: 0, color: 'rgba(255,92,92,.10)'}];
+const SRC_ON = ' Data: Coin Metrics community data and Blockchain.com, refreshed daily; values that depend on price use the live price for today.';
+
+// ===== Valuation =====
+add('Valuation', 'mvrv', 'MVRV Ratio', 'Market value divided by realized value.',
+  'Realized value prices every coin at the price it last moved on-chain, a rough measure of what holders paid in total. MVRV above 3.7 has marked cycle tops; below 1 means the average coin is held at a loss, which has marked cycle bottoms. Today’s value uses the live price.' + SRC_ON,
+  D => { const v = val2(D); return {left: {label: 'MVRV', fmt: {dec: 1}}, right: PRICE_AX, colorbar: true, zones: [{from: 3.7, to: 10, color: 'rgba(255,92,92,.08)'}, {from: 0, to: 1, color: 'rgba(61,220,132,.08)'}],
+    series: [{type: 'line', name: 'MVRV', y: v.mvrv, color: ORANGE, width: 1.3, fmt: {dec: 2}}, priceRight(D, v.mvrv)], refs: [{v: 3.7, label: '3.7', color: RED}, {v: 1, label: '1.0', color: GREEN}]}; }, ON);
+add('Valuation', 'mvrv-z-score', 'MVRV Z-Score', 'How unusual the gap between market and realized value is.',
+  'The difference between market cap and realized cap, divided by the standard deviation of market cap up to that day. Readings above 7 have lined up with cycle tops; below 0, with the best buying zones.' + SRC_ON,
+  D => { const v = val2(D); return {left: {label: 'Z-score', fmt: {dec: 0}}, right: PRICE_AX, colorbar: true, zones: [{from: 7, to: 30, color: 'rgba(255,92,92,.08)'}, {from: -5, to: 0, color: 'rgba(61,220,132,.08)'}],
+    series: [{type: 'line', name: 'MVRV Z-score', y: v.z, color: ORANGE, width: 1.3, fmt: {dec: 2}}, priceRight(D, v.z)], refs: [{v: 7, label: '7', color: RED}, {v: 0, label: '0', color: GREEN}]}; }, ON);
+add('Valuation', 'nupl', 'Net Unrealized Profit/Loss (NUPL)', 'The share of market value that is unrealized profit.',
+  'NUPL is 1 − 1/MVRV: the fraction of Bitcoin’s market value that holders would realize as profit if everyone sold today. Bands: capitulation (below 0), hope/fear (0–0.25), optimism (0.25–0.5), belief (0.5–0.75) and euphoria (above 0.75).' + SRC_ON,
+  D => { const v = val2(D); return {left: {label: 'NUPL', fmt: {dec: 2}, min: -0.6, max: 1}, right: PRICE_AX, colorbar: true, zones: NUPL_ZONES,
+    series: [{type: 'line', name: 'NUPL', y: v.nupl, color: WHITE, width: 1.2, fmt: {dec: 3}}, priceRight(D, v.nupl)], refs: [{v: 0.75, label: 'Euphoria', color: BLUE}, {v: 0.5, label: 'Belief', color: GREEN}, {v: 0.25, label: 'Optimism', color: YELLOW}, {v: 0, label: 'Hope / fear', color: ORANGE}]}; }, ON);
+add('Valuation', 'realized-price', 'Realized Price', 'The average price at which every coin last moved.',
+  'Realized price is realized cap divided by supply: roughly the average cost basis of all coins. Price falling below it has only happened in deep bear markets. Price dots are colored by MVRV.' + SRC_ON,
+  D => { const v = val2(D); return {left: PRICE_AX, colorbar: true, series: [{type: 'dots', name: 'BTC price', y: D.c, colorBy: v.mvrv, fmt: MONEY}, {type: 'line', name: 'Realized price', y: v.rp, color: WHITE, width: 2, fmt: MONEY}]}; }, ON);
+add('Valuation', 'mvrv-bands', 'MVRV Bands', 'Price with realized price times fixed MVRV levels.',
+  'Each band is realized price times an MVRV level: 0.8× (deep value), 1× (realized price), 2×, 3× and 3.7× (historically overheated). It turns the MVRV ratio into price levels you can watch.' + SRC_ON,
+  D => { const v = val2(D), ks = [[3.7, RED], [3, ORANGE], [2, YELLOW], [1, WHITE], [0.8, GREEN]]; return {left: PRICE_AX, series: [priceLine(D, {color: '#ff9f1c', width: 1.6}), ...ks.map(([k, c]) => ({type: 'line', name: `${k}× realized`, y: mul(v.rp, k), color: c, width: 1.1, dash: k !== 1, fmt: MONEY}))]}; }, ON);
+add('Valuation', 'market-vs-realized-cap', 'Market Cap vs Realized Cap', 'Bitcoin’s market value against its realized value.',
+  'The orange line is price × supply. The white line is realized cap, which moves slowly because it only changes when coins move. The gap between them is unrealized profit or loss.' + SRC_ON,
+  D => { const v = val2(D); return {left: {log: true, label: 'USD', fmt: MONEY}, series: [{type: 'line', name: 'Market cap', y: v.mcap, color: ORANGE, width: 1.5, fmt: MONEY}, {type: 'line', name: 'Realized cap', y: v.rc, color: WHITE, width: 1.6, fmt: MONEY}]}; }, ON);
+add('Valuation', 'thermocap-multiple', 'Thermocap Multiple', 'Market cap divided by everything ever paid to miners.',
+  'Thermocap is the cumulative dollar value of all block rewards and fees paid to miners, a measure of what has been spent securing the network. Market cap at a high multiple of it has marked overheated markets.' + SRC_ON,
+  D => { const v = val2(D), m = map2(v.mcap, v.thermo, (a, b) => b > 1e6 ? a / b : null); return {left: {log: true, label: 'Market cap ÷ thermocap', fmt: {}}, right: PRICE_AX, colorbar: true,
+    series: [{type: 'line', name: 'Thermocap multiple', y: m, color: ORANGE, width: 1.3, fmt: {dec: 1, suffix: '×'}}, priceRight(D, m)]}; }, ON);
+add('Valuation', 'price-models-combo', 'S2F, Realized Price & 200 Week MA', 'Three long-term models on one chart, with price colored by RSI.',
+  'Stock-to-flow (an optimistic ceiling in recent years), the 200-week moving average (a long-term floor) and realized price (average cost basis) together. Price dots are colored by the 14-day RSI.' + SRC_ON,
+  D => { const v = val2(D), f = s2f(D), r = rsi(D.c, 14); return {left: PRICE_AX, colorbar: true, series: [{type: 'dots', name: 'BTC price', y: D.c, colorBy: r, fmt: MONEY}, {type: 'line', name: 'S2F model', y: f.m463, color: BLUE, width: 1.2, dash: true, fmt: MONEY}, {type: 'line', name: 'Realized price', y: v.rp, color: WHITE, width: 1.6, fmt: MONEY}, {type: 'line', name: '200W MA', y: sma(D.c, 1400), color: GREEN, width: 1.6, fmt: MONEY}]}; }, ON);
+
+// ===== Mining =====
+add('Mining', 'hashrate', 'Hashrate', 'Total computing power securing Bitcoin.',
+  'Estimated network hashrate in exahashes per second, with its 30-day average. Hashrate tends to follow price with a lag as miners add or switch off machines.' + SRC_ON,
+  D => { const h = D.m('HashRate').map(v => v == null ? null : v / 1e6); return {left: {log: true, label: 'Hashrate (EH/s)', fmt: {}}, right: PRICE_AX,
+    series: [{type: 'line', name: 'Hashrate', y: h, color: '#ffffff55', width: 1, fmt: EH}, {type: 'line', name: '30D average', y: avgN(h, 30), color: ORANGE, width: 1.8, fmt: EH}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1.1, fmt: MONEY}]}; }, ON);
+add('Mining', 'difficulty', 'Mining Difficulty', 'How hard it is to find a block.',
+  'Difficulty adjusts every 2,016 blocks (about two weeks) so that blocks keep arriving about every 10 minutes no matter how much hashrate joins or leaves.' + SRC_ON,
+  D => ({left: {log: true, label: 'Difficulty', fmt: {}}, right: PRICE_AX, series: [{type: 'line', name: 'Difficulty', y: D.m('DiffMean', true), color: ORANGE, width: 1.6, fmt: {}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1.1, fmt: MONEY}]}), ON);
+add('Mining', 'difficulty-adjustments', 'Difficulty Adjustments', 'Every difficulty change, plus a live estimate of the next one.',
+  'Each bar is one difficulty adjustment and its percentage change. The cards above show the current epoch’s progress and mempool.space’s live estimate for the next adjustment.' + SRC_ON,
+  D => { const d = D.m('DiffMean'), X = [], Y = []; let base = null, bi = -9; for (let i = 1; i < D.n; i++){ if (d[i] == null || d[i - 1] == null || !d[i - 1]) continue; const c = d[i] / d[i - 1] - 1; if (Math.abs(c) > 0.0005){ if (i - bi <= 3 && Y.length){ Y[Y.length - 1] = (d[i] / base - 1) * 100; X[X.length - 1] = D.T[i]; } else { base = d[i - 1]; X.push(D.T[i]); Y.push(c * 100); } bi = i; } }
+    return {X, left: {label: 'Change per adjustment', fmt: PCT}, defaultRange: '4y', series: [{type: 'bars', name: 'Adjustment', x: X, y: Y, base: 0, up: GREEN, down: RED, widthK: 0.7, fmt: PCT}], refs: [{v: 0, color: GREY}],
+      kpis: async () => { const r = await fetch('https://mempool.space/api/v1/difficulty-adjustment'); const j = await r.json(); return [['Epoch progress', j.progressPercent.toFixed(1) + '%'], ['Estimated next change', (j.difficultyChange >= 0 ? '+' : '−') + Math.abs(j.difficultyChange).toFixed(2) + '%', j.difficultyChange >= 0 ? 'pos' : 'neg'], ['Blocks remaining', j.remainingBlocks.toLocaleString('en-US')], ['Estimated date', new Date(j.estimatedRetargetDate).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})]]; }}; }, ON);
+add('Mining', 'hash-ribbons', 'Hash Ribbons', 'Miner capitulation and recovery signals from hashrate.',
+  'When the 30-day average hashrate falls below the 60-day average, miners are switching off (capitulation, shaded red). A green marker is the classic buy signal: after at least 14 days of capitulation, the 30-day crosses back above the 60-day and price momentum turns up (10-day average above 20-day). It has often come near the end of bear markets.' + SRC_ON,
+  D => { const h = D.m('HashRate').map(v => v == null ? null : v / 1e6), a = avgN(h, 30), b = avgN(h, 60);
+    return {left: {log: true, label: 'Hashrate (EH/s)', fmt: {}}, right: PRICE_AX, series: [{type: 'band', y0: a, y1: b, fill: 'rgba(61,220,132,.0)', neg: 'rgba(255,92,92,.35)'}, {type: 'line', name: '30D hashrate', y: a, color: ORANGE, width: 1.4, fmt: EH}, {type: 'line', name: '60D hashrate', y: b, color: BLUE, width: 1.4, fmt: EH}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: WHITE, width: 1, fmt: MONEY}, {type: 'events', axis: 'right', events: ribbonBuys(D, a, b)}]}; }, ON);
+add('Mining', 'puell-multiple', 'Puell Multiple', 'Daily miner issuance value versus its yearly average.',
+  'The dollar value of newly issued coins each day divided by its 365-day average. Above about 4 has marked tops, when miners earn far more than usual; below 0.5 has marked bottoms, when mining is barely profitable.' + SRC_ON,
+  D => { const v = val2(D), pm = map2(v.issUSD, avgN(v.issUSD, 365), (a, b) => b ? a / b : null); return {left: {log: true, label: 'Puell Multiple', fmt: {dec: 1}}, right: PRICE_AX, colorbar: true, zones: [{from: 4, to: 100, color: 'rgba(255,92,92,.08)'}, {from: 0.01, to: 0.5, color: 'rgba(61,220,132,.08)'}],
+    series: [{type: 'line', name: 'Puell Multiple', y: pm, color: ORANGE, width: 1.2, fmt: {dec: 2}}, priceRight(D, pm)], refs: [{v: 4, label: '4', color: RED}, {v: 0.5, label: '0.5', color: GREEN}]}; }, ON);
+add('Mining', 'miner-revenue', 'Miner Revenue', 'Daily block rewards plus fees, in US dollars.',
+  'Everything miners earn in a day: new coins plus transaction fees, valued at that day’s price, with a 30-day average.' + SRC_ON,
+  D => { const v = val2(D); return {left: {log: true, label: 'USD per day', fmt: MONEY}, series: [{type: 'line', name: 'Daily revenue', y: v.revUSD, color: '#ffffff44', width: 1, fmt: MONEY}, {type: 'line', name: '30D average', y: avgN(v.revUSD, 30), color: ORANGE, width: 1.8, fmt: MONEY}]}; }, ON);
+add('Mining', 'fee-share', 'Fees as % of Miner Revenue', 'How much of miners’ income comes from fees.',
+  'The block subsidy halves every four years, so fees will eventually need to pay for security. This shows the share of miner revenue that already comes from fees.' + SRC_ON,
+  D => { const v = val2(D), f = map2(v.fee, v.revBTC, (a, b) => b ? a / b * 100 : null); return {left: {label: 'Fee share', fmt: PCT, min: 0}, right: PRICE_AX,
+    series: [{type: 'line', name: 'Daily', y: f, color: '#ffffff44', width: 1, fmt: PCT}, {type: 'line', name: '30D average', y: avgN(f, 30), color: ORANGE, width: 1.8, fmt: PCT}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}]}; }, ON);
+add('Mining', 'hash-price', 'Hash Price', 'What one petahash per second earns in a day.',
+  'Miner revenue in dollars per day divided by hashrate, in USD per PH/s per day. It is the best single measure of mining profitability, and it trends down as hashrate grows faster than price.' + SRC_ON,
+  D => { const v = val2(D), h = D.m('HashRate', true), hp = map2(v.revUSD, h, (a, b) => b ? a / (b / 1000) : null); return {left: {log: true, label: 'USD per PH/s per day', fmt: MONEY}, defaultRange: '4y',
+    series: [{type: 'line', name: 'Hash price', y: hp, color: '#ffffff55', width: 1, fmt: MONEY}, {type: 'line', name: '7D average', y: avgN(hp, 7), color: ORANGE, width: 1.8, fmt: MONEY}]}; }, ON);
+add('Mining', 'block-subsidy', 'Block Subsidy', 'New bitcoin per block, halving every 210,000 blocks.',
+  'The reward started at 50 BTC per block in 2009 and halves every 210,000 blocks (about four years). It is 3.125 BTC since April 2024 and drops to 1.5625 at the next halving.',
+  D => ({left: {log: true, label: 'BTC per block', fmt: {}}, right: PRICE_AX, vmarks: HALVINGS, series: [{type: 'line', name: 'Block subsidy', y: D.T.map(t => 50 / 2 ** Math.floor(heightAt(t) / 210000)), color: ORANGE, width: 2, fmt: {dec: 4, suffix: ' BTC'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: WHITE, width: 1, fmt: MONEY}]}));
+add('Mining', 'supply-schedule', 'Supply Schedule', 'Bitcoin’s fixed issuance schedule through 2140.',
+  'Total supply by year, calculated from the halving schedule. More than 95% of all bitcoin has already been mined; the last fraction trickles out until around 2140.',
+  D => { const X = [], Y = [], L = []; for (let y = 2009; y <= 2140; y++){ const s = supplyAt(Math.max(0, (y - 2009) * 52560 + 52560)); X.push(y); Y.push(Math.min(s, 21e6)); L.push(21e6 - Math.min(s, 21e6)); }
+    const now = supplyAt(heightAt(Date.now()));
+    return {X, xType: 'num', xInt: true, xName: 'Year', xLabel: 'Year (end of)', left: {label: 'BTC', fmt: {}, min: 0, max: 21.5e6}, series: [{type: 'line', name: 'Total supply', y: Y, color: ORANGE, width: 2.2, fmt: {dec: 0, suffix: ' BTC'}}, {type: 'line', name: 'Left to mine', y: L, color: BLUE, width: 1.4, fmt: {dec: 0, suffix: ' BTC'}}], refs: [{v: 21e6, label: '21 million cap', color: WHITE}, {v: now, label: `Today ≈ ${(now / 1e6).toFixed(2)}M (${(now / 21e6 * 100).toFixed(1)}%)`, color: GREEN}], noRange: true}; });
+
+// ===== On-chain =====
+add('On-chain', 'blocks-per-day', 'Blocks per Day', 'How many blocks were mined each day.',
+  'The target is 144 blocks a day (one every 10 minutes). More blocks mean hashrate grew faster than the last difficulty adjustment expected; fewer mean it shrank.' + SRC_ON,
+  D => { const b = D.m('BlkCnt'); return {left: {label: 'Blocks', fmt: {}}, defaultRange: '1y', series: [{type: 'bars', name: 'Blocks', y: b, base: 144, up: 'rgba(61,220,132,.7)', down: 'rgba(255,92,92,.7)', fmt: {dec: 0}}, {type: 'line', name: '14D average', y: avgN(b, 14), color: ORANGE, width: 1.8, fmt: {dec: 1}}], refs: [{v: 144, label: '144 target', color: WHITE}]}; }, ON);
+add('On-chain', 'block-time', 'Average Block Time', 'Minutes between blocks, 7-day average.',
+  'Calculated from the number of blocks each day. Difficulty adjustments pull it back toward the 10-minute target.' + SRC_ON,
+  D => { const b = avgN(D.m('BlkCnt'), 7), t = b.map(v => v ? 1440 / v : null); return {left: {label: 'Minutes', fmt: {dec: 1}}, defaultRange: '4y', series: [{type: 'line', name: 'Block time (7D)', y: t, color: ORANGE, width: 1.5, fmt: {dec: 2, suffix: ' min'}}], refs: [{v: 10, label: '10 minutes', color: WHITE}]}; }, ON);
+add('On-chain', 'transactions', 'Daily Transactions', 'Confirmed transactions per day.',
+  'The number of on-chain transactions each day with a 30-day average.' + SRC_ON,
+  D => { const t = D.m('TxCnt'); return {left: {log: true, label: 'Transactions', fmt: COUNT}, series: [{type: 'line', name: 'Daily', y: t, color: '#ffffff44', width: 1, fmt: {dec: 0}}, {type: 'line', name: '30D average', y: avgN(t, 30), color: ORANGE, width: 1.8, fmt: {dec: 0}}]}; }, ON);
+add('On-chain', 'active-addresses', 'Active Addresses', 'Unique addresses sending or receiving each day.',
+  'A rough measure of on-chain activity. One person can use many addresses and exchanges batch many users, so treat it as a trend, not a user count.' + SRC_ON,
+  D => { const a = D.m('AdrActCnt'); return {left: {log: true, label: 'Addresses', fmt: COUNT}, right: PRICE_AX, series: [{type: 'line', name: 'Active addresses (30D avg)', y: avgN(a, 30), color: ORANGE, width: 1.8, fmt: {dec: 0}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}]}; }, ON);
+add('On-chain', 'fees-per-day', 'Fees per Day', 'Total transaction fees paid each day.',
+  'Shown in US dollars, with the BTC amount in the readout. Fee spikes line up with periods of heavy demand for block space.' + SRC_ON,
+  D => { const v = val2(D); return {left: {log: true, label: 'USD per day', fmt: MONEY}, series: [{type: 'line', name: 'Fees (USD)', y: v.feeUSD, color: '#ffffff44', width: 1, fmt: MONEY}, {type: 'line', name: '30D average', y: avgN(v.feeUSD, 30), color: ORANGE, width: 1.8, fmt: MONEY}, {type: 'line', axis: 'none', name: 'Fees (BTC)', y: v.fee, color: GREY, noLegend: true, fmt: {dec: 2, suffix: ' BTC'}}]}; }, ON);
+add('On-chain', 'fees-per-block', 'Fees per Block', 'Average fees in each block, in BTC.',
+  'Daily fees divided by blocks mined. Compare it with the 3.125 BTC block subsidy to see how much fees add to each block’s reward.' + SRC_ON,
+  D => { const f = map2(D.m('FeeTotNtv'), D.m('BlkCnt'), (a, b) => b ? a / b : null); return {left: {log: true, label: 'BTC per block', fmt: {}}, defaultRange: '4y', series: [{type: 'line', name: 'Fees per block', y: f, color: '#ffffff55', width: 1, fmt: {dec: 4, suffix: ' BTC'}}, {type: 'line', name: '14D average', y: avgN(f, 14), color: ORANGE, width: 1.8, fmt: {dec: 4, suffix: ' BTC'}}]}; }, ON);
+add('On-chain', 'transaction-volume', 'Transaction Volume', 'Estimated dollar value moved on-chain each day.',
+  'Blockchain.com’s estimate of the value of transactions each day, excluding change outputs, with a 30-day average.' + SRC_ON,
+  D => { const t = D.m('bc_txvolusd'); return {left: {log: true, label: 'USD per day', fmt: MONEY}, series: [{type: 'line', name: 'Daily', y: t, color: '#ffffff44', width: 1, fmt: MONEY}, {type: 'line', name: '30D average', y: avgN(t, 30), color: ORANGE, width: 1.8, fmt: MONEY}]}; }, ON);
+add('On-chain', 'nvt', 'NVT Ratio', 'Market cap divided by on-chain transaction volume.',
+  'Network Value to Transactions works like a price-to-earnings ratio for the network: market cap divided by the 90-day average daily transaction volume. High values mean the price is running ahead of on-chain use.' + SRC_ON,
+  D => { const v = val2(D), n = map2(v.mcap, avgN(D.m('bc_txvolusd'), 90), (a, b) => b ? a / b : null); return {left: {log: true, label: 'NVT (90D)', fmt: {}}, right: PRICE_AX, colorbar: true,
+    series: [{type: 'line', name: 'NVT', y: n, color: ORANGE, width: 1.3, fmt: {dec: 1}}, priceRight(D, n)]}; }, ON);
+add('On-chain', 'utxo-count', 'Unspent Outputs (UTXOs)', 'Number of unspent transaction outputs.',
+  'Every bitcoin sits in an unspent output. Their count grows with usage, and jumped in 2023–2024 with inscription activity.' + SRC_ON,
+  D => ({left: {label: 'UTXOs', fmt: COUNT}, series: [{type: 'line', name: 'UTXO count', y: D.m('UTXOCnt'), color: ORANGE, width: 1.6, fmt: {dec: 0}}]}), ON);
+add('On-chain', 'circulating-supply', 'Circulating Supply', 'Bitcoin mined so far, against the 21 million cap.',
+  'Total coins issued to date. The curve flattens at each halving as issuance slows.' + SRC_ON,
+  D => ({left: {label: 'BTC', fmt: {}, min: 0, max: 21.5e6}, vmarks: HALVINGS, series: [{type: 'line', name: 'Supply', y: D.m('SplyCur', true), color: ORANGE, width: 2, fmt: {dec: 0, suffix: ' BTC'}}], refs: [{v: 21e6, label: '21 million cap', color: WHITE}]}), ON);
+
+// ===== Sentiment =====
+const FNG = {needs: ['fng']};
+const FNG_NOTE = ' Data: Crypto Fear & Greed Index by alternative.me (https://alternative.me/crypto/fear-and-greed-index/), daily since February 2018.';
+const FNG_ZONES = [{from: 75, to: 100, color: 'rgba(61,220,132,.10)'}, {from: 55, to: 75, color: 'rgba(61,220,132,.04)'}, {from: 25, to: 45, color: 'rgba(255,92,92,.04)'}, {from: 0, to: 25, color: 'rgba(255,92,92,.10)'}];
+add('Sentiment', 'fear-greed', 'Fear & Greed Index', 'Daily market sentiment from 0 (extreme fear) to 100 (extreme greed).',
+  'The index blends volatility, momentum, social media, Bitcoin dominance and search trends. Extreme fear has often been a better time to buy than extreme greed.' + FNG_NOTE,
+  D => { const f = D.fg(); return {left: {label: 'Fear & Greed', fmt: {dec: 0}, min: 0, max: 100}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2018, 1, 1), zones: FNG_ZONES,
+    series: [{type: 'line', name: 'Fear & Greed', y: f, color: '#ffffff88', width: 1, fmt: {dec: 0}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => f[i] == null ? null : p), colorBy: f, fmt: MONEY}],
+    refs: [{v: 75, label: 'Extreme greed', color: GREEN}, {v: 25, label: 'Extreme fear', color: RED}]}; }, FNG);
+add('Sentiment', 'fear-greed-100d', 'Fear & Greed 100-Day Average', 'The sentiment trend with daily noise removed.',
+  'A 100-day average of the Fear & Greed Index. Long stretches below 30 have lined up with bear-market bottoms.' + FNG_NOTE,
+  D => { const f = D.fg(), a = avgN(f, 100); return {left: {label: 'Index', fmt: {dec: 0}, min: 0, max: 100}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2018, 1, 1), zones: FNG_ZONES,
+    series: [{type: 'line', name: '100D average', y: a, color: ORANGE, width: 2, fmt: {dec: 1}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => a[i] == null ? null : p), colorBy: a, fmt: MONEY}], refs: [{v: 50, color: GREY}]}; }, FNG);
+add('Sentiment', 'fear-greed-returns', 'Returns After Fear & Greed Readings', 'Average 90-day return after each sentiment level.',
+  'For every day since 2018, the price change over the following 90 days, grouped by that day’s Fear & Greed reading. It tests the old advice to be greedy when others are fearful.' + FNG_NOTE,
+  D => { const f = D.fg(), B = [['Extreme fear (0–24)', 0, 24], ['Fear (25–44)', 25, 44], ['Neutral (45–55)', 45, 55], ['Greed (56–75)', 56, 75], ['Extreme greed (76–100)', 76, 100]], out = B.map(() => []);
+    f.forEach((v, i) => { if (v == null || i + 90 >= D.n) return; const k = B.findIndex(b => v >= b[1] && v <= b[2]); if (k >= 0) out[k].push((D.c[i + 90] / D.c[i] - 1) * 100); });
+    return {catbars: B.map((b, k) => [`${b[0]} · ${out[k].length} days`, out[k].reduce((a, x) => a + x, 0) / (out[k].length || 1)]), unit: '%'}; }, FNG);
 
 const longest = s => s.reduce((a, b) => b.x.length > a.length ? b.x : a, []);
 // shared expensive calc: days higher / profitable share

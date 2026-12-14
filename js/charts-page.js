@@ -22,8 +22,13 @@ if (!cur){
     <div class="ctools"><div class="seg" id="rng" role="group" aria-label="Time range"></div><button class="tbtn" id="csv">Download CSV</button></div></div>
     <div class="cbox" id="cbox"><p class="loading">Loading price history…</p></div>
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>`;
-  BWData.load().then(D => {
+  Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json()))]).then(([D, ...extra]) => {
+    const align = (start, v, ff) => { const off = Math.round((Date.parse(start + 'T00:00:00Z') - D.T[0]) / 864e5), o = new Array(D.n).fill(null); let last = null; for (let i = 0; i < D.n; i++){ const j = i - off, x = j >= 0 && j < v.length ? v[j] : null; if (x != null) last = x; o[i] = x != null ? x : (ff && j >= 0 && last != null ? last : null); } return o; };
+    (cur.needs || []).forEach((k, n) => { const j = extra[n]; if (k === 'onchain') D.m = (name, ff) => { const s = j.m[name]; return s ? align(s.start, s.v, ff) : new Array(D.n).fill(null); }; if (k === 'fng') D.fg = () => align(j.start, j.v, false); });
     const built = cur.build(D);
+    if ((cur.needs || []).includes('onchain') && built.xType !== 'num' && built.xMin == null && !built.X) built.xMin = Date.UTC(2011, 0, 1);
+    if ((cur.needs || []).includes('fng')){ const at = document.createElement('p'); at.className = 'note attrib'; at.innerHTML = 'Fear &amp; Greed data: <a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me Crypto Fear &amp; Greed Index</a>'; $('cbox').after(at); }
+    if (built.kpis){ const kp = document.createElement('div'); kp.className = 'kpis live-kpis'; kp.innerHTML = '<div><span>Live estimate</span><b>Loading…</b></div>'; $('cbox').before(kp); built.kpis().then(rows => { kp.innerHTML = rows.map(([l, v, c]) => `<div><span>${esc(l)}</span><b class="${c || ''}">${esc(v)}</b></div>`).join(''); }).catch(() => kp.remove()); }
     $('src').textContent = `Data: ${D.source}. Daily closes in UTC, last point is today’s live price. Educational only, not financial advice.`;
     if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; return; }
     if (built.table) return drawTable(built.table);

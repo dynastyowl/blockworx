@@ -78,7 +78,7 @@ window.BWChart = (() => {
       for (const s of spec.series){
         if ((s.axis || 'left') !== axis || s.noScale || s.type === 'events') continue;
         const ys = s.type === 'band' ? [s.y0, s.y1] : s.type === 'candles' ? [s.h, s.l] : [s.y];
-        const i0 = lb(s.x, S.from), i1 = Math.min(s.x.length - 1, lb(s.x, S.to + 1) );
+        const i0 = lb(s.x, Math.max(S.from, spec.xMin != null ? spec.xMin : -Infinity)), i1 = Math.min(s.x.length - 1, lb(s.x, S.to + 1) );
         for (const y of ys) for (let i = i0; i <= i1; i++){ const v = y[i]; if (v == null || !isFinite(v) || (sp.log && v <= 0)) continue; if (v < lo) lo = v; if (v > hi) hi = v; }
         if (s.type === 'bars' && s.base != null){ lo = Math.min(lo, s.base); hi = Math.max(hi, s.base); }
       }
