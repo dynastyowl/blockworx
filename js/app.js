@@ -200,13 +200,7 @@ function payDraw(){
 }
 window.addEventListener('bw:pay', payDraw);
 
-let saved = {};
-try { saved = JSON.parse(localStorage.getItem('bw-ck') || '{}'); } catch(e){}
-function ckDraw(){
-  $('check').innerHTML = D.checklist.map((t, i) => `<label class="ck"><input type="checkbox" data-i="${i}" ${saved[i] ? 'checked' : ''}>${esc(t)}</label>`).join('');
-  $('checkCount').textContent = `${Object.values(saved).filter(Boolean).length} of ${D.checklist.length} done`;
-}
-$('check').addEventListener('change', e => { saved[e.target.dataset.i] = e.target.checked; try { localStorage.setItem('bw-ck', JSON.stringify(saved)); } catch(x){} ckDraw(); });
+
 
 /* ---------- sats index ---------- */
 let cur = Object.keys(D.items)[0];
@@ -326,7 +320,7 @@ $('tl').addEventListener('click', e => { const t = e.target.closest('button'); i
 
 /* ---------- boot ---------- */
 $('year').textContent = new Date().getFullYear();
-renderPrice(); payDraw(); ckDraw(); idxDraw(); reset(); callsDraw(); feat(doy % B.length);
+renderPrice(); payDraw(); idxDraw(); reset(); callsDraw(); feat(doy % B.length);
 let hLiveAt = 0;
 window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); callsDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden && !hSel && !hDrag) drawHero(); } });
 refreshCalls();
