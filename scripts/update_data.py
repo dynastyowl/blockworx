@@ -1,61 +1,83 @@
-"""Build data/btc-daily.json: full daily BTC/USD history (UTC) from Bitstamp, Coinbase as fallback for recent days.
-Runs in GitHub Actions once a day. Standard library only."""
-import json, time, datetime as dt, urllib.request
+"""Build data/btc-daily.json: full daily BTC/USD history (UTC).
+Sources, merged by day: Bitstamp daily candles (2011+, primary), Coin Metrics community PriceUSD
+(2010+, fills early history and gaps), Coinbase daily candles (recent gaps).
+Runs in GitHub Actions once a day. Standard library only. Never crashes: writes data/update-log.txt."""
+import json, time, traceback, datetime as dt, urllib.request
 
 UTC = dt.timezone.utc
 TODAY = dt.datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
-UA = {'User-Agent': 'blockworx-data/1.0 (+https://blockworx.org)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; blockworx-data/1.1; +https://blockworx.org)', 'Accept': 'application/json'}
+LOG = []
+def log(*a):
+    s = ' '.join(str(x) for x in a); print(s); LOG.append(s)
 
 def get(url):
-    for attempt in range(4):
+    last = None
+    for attempt in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
                 return json.load(r)
         except Exception as e:
-            print('retry', attempt, url, e); time.sleep(3 * (attempt + 1))
-    raise RuntimeError('failed: ' + url)
+            last = e; log('  retry', attempt + 1, url[:110], repr(e)[:200]); time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f'failed {url[:110]}: {last!r}')
 
-rows = {}  # day (date) -> (high, low, close)
-start = int(dt.datetime(2011, 8, 1, tzinfo=UTC).timestamp())
-while True:
-    d = get(f'https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1000&start={start}')['data']['ohlc']
-    if not d: break
-    for c in d:
-        day = dt.datetime.fromtimestamp(int(c['timestamp']), UTC).date()
-        if dt.datetime.combine(day, dt.time(), UTC) >= TODAY: continue  # skip today's unfinished candle
-        h, l, cl = float(c['high']), float(c['low']), float(c['close'])
-        if cl > 0: rows[day] = (h, l, cl)
-    last = max(int(c['timestamp']) for c in d)
-    if len(d) < 1000 or last >= TODAY.timestamp() - 86400: break
-    start = last + 86400
-    time.sleep(0.4)
-print('bitstamp days', len(rows))
+def day_of(ts): return dt.datetime.fromtimestamp(ts, UTC).date()
+done = lambda d: dt.datetime.combine(d, dt.time(), UTC) < TODAY   # only finished days
 
-# Fill any recent gap from Coinbase
+bitstamp, cm, cb = {}, {}, {}
 try:
-    s = TODAY - dt.timedelta(days=120)
-    cb = get(f'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start={s.isoformat()}&end={TODAY.isoformat()}')
-    for t, lo, hi, op, cl, v in cb:
-        day = dt.datetime.fromtimestamp(t, UTC).date()
-        if dt.datetime.combine(day, dt.time(), UTC) < TODAY and day not in rows:
-            rows[day] = (hi, lo, cl)
-except Exception as e:
-    print('coinbase fill skipped', e)
+    start = int(dt.datetime(2011, 8, 1, tzinfo=UTC).timestamp())
+    while True:
+        j = get(f'https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1000&start={start}')
+        d = (j.get('data') or {}).get('ohlc') or []
+        if not d: log('bitstamp: empty page', str(j)[:200]); break
+        for c in d:
+            day = day_of(int(c['timestamp']))
+            if done(day) and float(c['close']) > 0: bitstamp[day] = (float(c['high']), float(c['low']), float(c['close']))
+        last = max(int(c['timestamp']) for c in d)
+        if len(d) < 1000 or last >= TODAY.timestamp() - 86400: break
+        start = last + 86400; time.sleep(0.5)
+    log('bitstamp days:', len(bitstamp))
+except Exception:
+    log('bitstamp FAILED:', traceback.format_exc()[-600:])
 
-days = sorted(rows)
-first, last = days[0], days[-1]
-H, L, C = [], [], []
-prev = None
-d = first
-while d <= last:
-    v = rows.get(d, prev)  # forward-fill missing days
-    H.append(round(v[0], 2)); L.append(round(v[1], 2)); C.append(round(v[2], 2))
-    prev = v; d += dt.timedelta(days=1)
+try:
+    url = 'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD&frequency=1d&start_time=2010-07-01&paging_from=start&page_size=10000'
+    while url:
+        j = get(url)
+        for r in j.get('data', []):
+            if r.get('PriceUSD'):
+                day = dt.date.fromisoformat(r['time'][:10])
+                if done(day): p = float(r['PriceUSD']); cm[day] = (p, p, p)
+        url = j.get('next_page_url')
+    log('coinmetrics days:', len(cm))
+except Exception:
+    log('coinmetrics FAILED:', traceback.format_exc()[-600:])
 
-out = {'source': 'Bitstamp BTC/USD daily candles (UTC), Coinbase for gaps',
-       'start': first.isoformat(), 'end': last.isoformat(),
-       'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'),
-       'c': C, 'h': H, 'l': L}
-with open('data/btc-daily.json', 'w') as f:
-    json.dump(out, f, separators=(',', ':'))
-print('wrote', len(C), 'days', first, '->', last)
+try:
+    for back in (600, 300):
+        s = TODAY - dt.timedelta(days=back); e = min(TODAY, s + dt.timedelta(days=299))
+        for t, lo, hi, op, cl, v in get(f'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start={s.isoformat()}&end={e.isoformat()}'):
+            day = day_of(t)
+            if done(day): cb[day] = (hi, lo, cl)
+    log('coinbase days:', len(cb))
+except Exception:
+    log('coinbase FAILED:', traceback.format_exc()[-600:])
+
+rows = {**cm, **cb, **bitstamp}   # priority: Bitstamp > Coinbase > Coin Metrics
+if len(rows) > 1000:
+    days = sorted(rows); first, last = days[0], days[-1]
+    H, L, C = [], [], []; prev = None; d = first
+    while d <= last:
+        v = rows.get(d, prev)
+        H.append(round(v[0], 4 if v[2] < 1 else 2)); L.append(round(v[1], 4 if v[2] < 1 else 2)); C.append(round(v[2], 4 if v[2] < 1 else 2))
+        prev = v; d += dt.timedelta(days=1)
+    src = [n for n, s in (('Bitstamp', bitstamp), ('Coinbase', cb), ('Coin Metrics', cm)) if s]
+    out = {'source': ' + '.join(src) + ' daily BTC/USD (UTC)', 'start': first.isoformat(), 'end': last.isoformat(),
+           'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'c': C, 'h': H, 'l': L}
+    with open('data/btc-daily.json', 'w') as f: json.dump(out, f, separators=(',', ':'))
+    log('wrote', len(C), 'days', first, '->', last)
+else:
+    log('NOT writing: only', len(rows), 'days collected')
+
+with open('data/update-log.txt', 'w') as f: f.write(dt.datetime.now(UTC).isoformat() + '\n' + '\n'.join(LOG) + '\n')
