@@ -1,0 +1,25 @@
+  fetch failed https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ -> HTTP Error 403: Forbidden
+  fetch failed https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ -> HTTP Error 403: Forbidden
+  fetch failed https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ -> HTTP Error 403: Forbidden
+zip links found: []
+try 2027 https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH_Rates_ASCII/2027-BAH-Rates-ASCII.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH_Rates_ASCII/2027-BAH-Rates-ASCII.zip -> HTTP Error 403: Forbidden
+try 2027 https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH-Rates-ASCII/2027-BAH-Rates.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH-Rates-ASCII/2027-BAH-Rates.zip -> HTTP Error 403: Forbidden
+try 2027 https://www.travel.dod.mil/Portals/119/Documents/BAH/2027-BAH-Rates.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/2027-BAH-Rates.zip -> HTTP Error 403: Forbidden
+try 2027 https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH_ASCII_2027.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH_ASCII_2027.zip -> HTTP Error 403: Forbidden
+try 2027 https://www.travel.dod.mil/Portals/119/Documents/BAH/ASCII/BAH_ASCII_2027.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/ASCII/BAH_ASCII_2027.zip -> HTTP Error 403: Forbidden
+try 2026 https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH_Rates_ASCII/2026-BAH-Rates-ASCII.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH_Rates_ASCII/2026-BAH-Rates-ASCII.zip -> HTTP Error 403: Forbidden
+try 2026 https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH-Rates-ASCII/2026-BAH-Rates.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH-Rates-ASCII/2026-BAH-Rates.zip -> HTTP Error 403: Forbidden
+try 2026 https://www.travel.dod.mil/Portals/119/Documents/BAH/2026-BAH-Rates.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/2026-BAH-Rates.zip -> HTTP Error 403: Forbidden
+try 2026 https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH_ASCII_2026.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/BAH_ASCII_2026.zip -> HTTP Error 403: Forbidden
+try 2026 https://www.travel.dod.mil/Portals/119/Documents/BAH/ASCII/BAH_ASCII_2026.zip
+  fetch failed https://www.travel.dod.mil/Portals/119/Documents/BAH/ASCII/BAH_ASCII_2026.zip -> HTTP Error 403: Forbidden
+No BAH data parsed; keeping existing file.
