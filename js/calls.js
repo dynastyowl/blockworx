@@ -8,6 +8,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const nice = iso => { const [y, m, d] = iso.split('-'); return `${MON[+m - 1]} ${+d}, ${y}`; };
 const money = n => n >= 1e6 ? '$' + (n / 1e6).toLocaleString('en-US', {maximumFractionDigits: 2}) + 'M' : '$' + Math.round(n).toLocaleString('en-US');
 const COLORS = {bank: '#8fa8ff', fund: '#3ddc84', exec: '#f7931a', media: '#ff7eb6', analyst: '#5ac8fa'};
+const pslug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const initials = s => s.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join('') || s[0];
 let P = null, T0 = 0, LAST = 0;
 let st = {status: 'all', cat: 'all', q: '', sort: 'recent', shown: 18};
@@ -60,7 +61,7 @@ function shell(){
   <div class="cl-main">
     <div><div class="cl-list" id="clList"></div><button type="button" class="cl-more" id="clMore" hidden>Show more calls</button><p class="cl-empty" id="clEmpty" hidden>No calls match. Try another filter.</p></div>
     <aside class="cl-side">
-      <div class="cl-card"><h3>Scorecards</h3><p class="cl-sub">Graded calls by caller. Hit rate, then average distance to target.</p><div id="clBoard"></div><button type="button" class="cl-link" id="clBoardMore">Show all callers</button></div>
+      <div class="cl-card"><h3>Scorecards</h3><p class="cl-sub">Graded calls by caller. Hit rate, then average distance to target.</p><div id="clBoard"></div><button type="button" class="cl-link" id="clBoardMore">Show all callers</button><p class="cl-sub" style="margin-top:10px"><a href="/calls/">Every caller’s track record →</a><br><a href="https://github.com/dynastyowl/blockworx/issues/new?template=submit-a-call.yml" rel="noopener">Submit a call we missed →</a></p></div>
       <div class="cl-card"><h3>Open calls</h3><p class="cl-sub">Sorted by how close each one is right now.</p><div id="clOpen"></div></div>
       <div class="cl-card"><h3>How grading works</h3>
         <p>A bullish call is a <b>hit</b> if bitcoin traded at or above the target on any day from the day it was made to the deadline. A bearish call needs bitcoin at or below its target. Otherwise it's a <b>miss</b> once the deadline passes.</p>
@@ -82,7 +83,7 @@ function draw(){
   root.querySelector('#clList').innerHTML = rows.slice(0, st.shown).map(({c, g}) => {
     const col = COLORS[c.cat], pct = Math.round(g.prog * 100), nowPct = g.r === 'open' ? Math.max(0, Math.min(1, (g.now - g.start) / (c.target - g.start))) : null;
     return `<article class="cl-call ${g.r}">
-      <div class="ch"><span class="av" style="--c:${col}">${esc(initials(c.by))}</span><div class="who"><b>${esc(c.who)}</b><small style="color:${col}">${esc(CATS[c.cat])}</small></div><span class="badge ${g.r}">${lbl[g.r]}</span></div>
+      <div class="ch"><span class="av" style="--c:${col}">${esc(initials(c.by))}</span><div class="who"><b><a class="cl-prof" href="/calls/${pslug(c.by)}/" title="${esc(c.by)}’s full record">${esc(c.who)}</a></b><small style="color:${col}">${esc(CATS[c.cat])}</small></div><span class="badge ${g.r}">${lbl[g.r]}</span></div>
       <p class="claim">${c.dir === 'below' ? '<em class="bear">Bearish</em>' : ''}${esc(c.claim)}</p>
       <div class="track" title="${pct}% of the way from the price at the call to the target"><i class="fill ${g.r}" style="width:${pct}%"></i>${nowPct != null ? `<i class="now" style="left:${nowPct * 100}%"></i>` : ''}</div>
       <div class="ends"><span>${money(g.start)} at the call</span><span>${pct}% of the way</span><span>Target ${money(c.target)}</span></div>

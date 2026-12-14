@@ -1,0 +1,108 @@
+// Indicator report cards: backtests popular cycle top and bottom signals against the actual cycle turns
+// in bitcoin's price history and writes data/indicator-grades.json. Uses the same series the charts draw.
+// Run: node scripts/grade_indicators.js  (the daily job runs it)
+const fs = require('fs'), path = require('path');
+const {CH, dataFor, base, ROOT} = require('./lib_charts');
+const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10);
+const RULES = {topDrop: 0.6, topBefore: 30, topAfter: 120, botBefore: 60, botAfter: 180, gap: 30};
+
+// ---- ground truth: cycle tops and bottoms from daily closes ----
+const P = base(), T = P.T, C = P.c, N = P.n, LAST = T[N - 1];
+const tops = [], bottoms = [];
+{
+  let ath = 0, athI = 0, minSince = Infinity, minI = 0, confirmed = false;
+  for (let i = 0; i < N; i++){
+    if (C[i] > ath){
+      if (confirmed){ tops.push(athI); bottoms.push({i: minI, top: athI}); }
+      ath = C[i]; athI = i; minSince = Infinity; confirmed = false;
+    } else {
+      if (C[i] < minSince){ minSince = C[i]; minI = i; }
+      if (!confirmed && C[i] <= ath * (1 - RULES.topDrop)) confirmed = true;
+    }
+  }
+  if (confirmed) tops.push(athI);            // latest top: confirmed by its drop, its bottom not yet known
+  var openTop = confirmed ? athI : null;     // cycle still unresolved after this top
+  var lowSoFar = confirmed ? minI : null;
+}
+const priceAt = (t) => { const i = Math.round((t - T[0]) / DAY); return i >= 0 && i < N ? C[i] : null; };
+
+// ---- signals ----
+const ser = (spec, name) => { const s = spec.series.find(x => x.name === name); if (!s) throw new Error('no series ' + name); return s.y; };
+const evs = (spec, up) => (spec.series.find(x => x.type === 'events') || {events: []}).events.filter(e => up == null || !!e.up === up).map(e => e.x);
+const above = (name, v) => s => ser(s, name).map(x => x != null && x >= v);
+const below = (name, v) => s => ser(s, name).map(x => x != null && x <= v);
+const SIG = [
+  // [id, kind, name, chart, rule text, function(spec, D) -> boolean[] or event times]
+  ['pi-cycle-top', 'top', 'Pi Cycle Top', 'pi-cycle-top', 'The 111-day average crosses above 2× the 350-day average', s => evs(s)],
+  ['mayer-high', 'top', 'Mayer Multiple above 2.4', 'mayer-multiple', 'Price at least 2.4× its 200-day average', above('Mayer Multiple', 2.4)],
+  ['mvrv-high', 'top', 'MVRV Z-Score above 7', 'mvrv-z-score', 'Market value far above realized value (Z-score ≥ 7)', above('MVRV Z-score', 7)],
+  ['nupl-high', 'top', 'NUPL euphoria', 'nupl', 'Unrealized profit at least 75% of market cap', above('NUPL', 0.75)],
+  ['puell-high', 'top', 'Puell Multiple above 4', 'puell-multiple', 'Miner revenue at least 4× its yearly average', above('Puell Multiple', 4)],
+  ['rsi-high', 'top', 'Weekly RSI above 90', 'rsi-weekly', 'Weekly RSI at 90 or higher', above('Weekly RSI', 90)],
+  ['fg-high', 'top', 'Extreme greed (90+)', 'fear-greed', 'Fear & Greed Index at 90 or higher', above('Fear & Greed', 90)],
+  ['pi-cycle-bottom', 'bottom', 'Pi Cycle Bottom', 'pi-cycle-bottom', 'The 150-day EMA crosses below 0.745× the 471-day average', s => evs(s)],
+  ['mayer-low', 'bottom', 'Mayer Multiple below 0.6', 'mayer-multiple', 'Price at most 0.6× its 200-day average', below('Mayer Multiple', 0.6)],
+  ['mvrv-low', 'bottom', 'MVRV Z-Score below 0', 'mvrv-z-score', 'Market value below realized value (Z-score ≤ 0)', below('MVRV Z-score', 0)],
+  ['nupl-low', 'bottom', 'NUPL capitulation', 'nupl', 'Holders in net unrealized loss (NUPL ≤ 0)', below('NUPL', 0)],
+  ['puell-low', 'bottom', 'Puell Multiple below 0.5', 'puell-multiple', 'Miner revenue at most half its yearly average', below('Puell Multiple', 0.5)],
+  ['below-200w', 'bottom', 'Price below the 200-week MA', 'ma-200w', 'Daily close below the 200-week moving average', s => { const p = ser(s, 'BTC price'), m = ser(s, '200W MA'); return p.map((x, i) => x != null && m[i] != null && x < m[i]); }],
+  ['below-realized', 'bottom', 'Price below realized price', 'realized-price', 'Daily close below the average on-chain cost basis', s => { const p = ser(s, 'BTC price'), m = ser(s, 'Realized price'); return p.map((x, i) => x != null && m[i] != null && x < m[i]); }],
+  ['hash-ribbons', 'bottom', 'Hash Ribbons buy signal', 'hash-ribbons', 'Hashrate recovers after a miner capitulation', s => evs(s, true)],
+  ['rsi-low', 'bottom', 'Weekly RSI below 30', 'rsi-weekly', 'Weekly RSI at 30 or lower', below('Weekly RSI', 30)],
+  ['fg-low', 'bottom', 'Extreme fear (10 or less)', 'fear-greed', 'Fear & Greed Index at 10 or lower', below('Fear & Greed', 10)]
+];
+
+function episodes(out, X){
+  if (out.length && typeof out[0] === 'number') return out.map(t => ({start: t, end: t}));
+  const ep = []; let cur = null, lastOn = -Infinity;
+  out.forEach((on, i) => { if (!on) return; const t = X[i];
+    if (cur && t - lastOn <= RULES.gap * DAY) cur.end = t; else { cur = {start: t, end: t}; ep.push(cur); }
+    lastOn = t; });
+  return ep;
+}
+const res = [];
+for (const [id, kind, name, chart, rule, fn] of SIG){
+  const c = CH.find(x => x.id === chart); if (!c) continue;
+  let spec, out;
+  try { const D = dataFor(c); spec = c.build(D); spec.X = spec.X || D.T; out = fn(spec, D); } catch(e){ console.warn('skip', id, e.message); continue; }
+  const X = spec.X, eps = episodes(out, X);
+  // where the indicator has data at all (for which cycle turns it can be judged on)
+  // the latest start among the indicator's own lines (moving averages need time to warm up)
+  const firstVal = (() => { const ls = spec.series.filter(x => x.type === 'line' && x.name && x.name !== 'BTC price' && Array.isArray(x.y)); if (!ls.length) return X[400] || X[0]; return Math.max(...ls.map(s => { const i = s.y.findIndex(v => v != null); return i >= 0 ? X[i] : X[0]; })); })();
+  const events = kind === 'top' ? tops.map(i => T[i]) : bottoms.map(b => T[b.i]);
+  const [bef, aft] = kind === 'top' ? [RULES.topBefore, RULES.topAfter] : [RULES.botBefore, RULES.botAfter];
+  const near = t => events.find(e => e >= t - bef * DAY && e <= t + aft * DAY);
+  const signals = eps.map(ep => {
+    const t = ep.start, hit = near(t);
+    let status = hit != null ? 'hit' : 'miss';
+    if (hit == null){
+      if (kind === 'top' && t > LAST - aft * DAY) status = 'pending';
+      if (kind === 'bottom' && openTop != null && t >= T[openTop]) status = 'pending';
+    }
+    const p0 = priceAt(t), p1 = priceAt(t + 365 * DAY), p6 = priceAt(t + 182 * DAY);
+    return {date: iso(t), end: iso(ep.end), status, lead: hit != null ? Math.round((hit - t) / DAY) : null, price: p0 && +p0.toPrecision(5),
+      r6: p0 && p6 ? +((p6 / p0 - 1) * 100).toFixed(1) : null, r12: p0 && p1 ? +((p1 / p0 - 1) * 100).toFixed(1) : null};
+  });
+  // which cycle turns this indicator could have caught (data existed a while before them)
+  const judged = events.filter(e => e - bef * DAY >= firstVal);
+  const caught = judged.filter(e => eps.some(ep => e >= ep.start - bef * DAY && e <= ep.start + aft * DAY));
+  const graded = signals.filter(s => s.status !== 'pending'), hits = graded.filter(s => s.status === 'hit');
+  const coverage = judged.length ? caught.length / judged.length : null, precision = graded.length ? hits.length / graded.length : null;
+  const score = coverage == null || precision == null ? null : 0.5 * coverage + 0.5 * precision;
+  const grade = score == null ? 'N/A' : score >= 0.85 ? 'A' : score >= 0.7 ? 'B' : score >= 0.55 ? 'C' : score >= 0.4 ? 'D' : 'F';
+  const leads = hits.map(s => s.lead).sort((a, b) => a - b), r12 = graded.map(s => s.r12).filter(v => v != null).sort((a, b) => a - b);
+  const med = a => a.length ? a[Math.floor((a.length - 1) / 2)] : null;
+  const lastEp = eps[eps.length - 1], firing = !!lastEp && LAST - lastEp.end <= 2 * DAY;
+  res.push({id, kind, name, chart, rule, grade, score: score == null ? null : +score.toFixed(3), caught: caught.length, turns: judged.length,
+    missedTurns: judged.filter(e => !caught.includes(e)).map(iso), hits: hits.length, graded: graded.length, pending: signals.length - graded.length,
+    medianLead: med(leads), median12m: med(r12), firing, since: iso(firstVal), signals});
+}
+res.sort((a, b) => (a.kind > b.kind ? -1 : a.kind < b.kind ? 1 : 0) || (b.score ?? -1) - (a.score ?? -1));
+const out = {updated: iso(LAST), rules: RULES,
+  tops: tops.map(i => ({date: iso(T[i]), price: +C[i].toPrecision(5)})),
+  bottoms: bottoms.map(b => ({date: iso(T[b.i]), price: +C[b.i].toPrecision(5)})),
+  openCycle: openTop != null ? {top: iso(T[openTop]), lowSoFar: iso(T[lowSoFar]), lowPrice: +C[lowSoFar].toPrecision(5)} : null,
+  indicators: res};
+fs.writeFileSync(path.join(ROOT, 'data/indicator-grades.json'), JSON.stringify(out));
+console.log('tops', out.tops.map(t => t.date).join(' '), '| bottoms', out.bottoms.map(t => t.date).join(' '));
+res.forEach(r => console.log(r.kind.padEnd(6), r.grade.padEnd(3), r.name.padEnd(30), `caught ${r.caught}/${r.turns}`, `signals ${r.hits}/${r.graded} (+${r.pending} pending)`, `lead ${r.medianLead}`, `12m ${r.median12m}%`, r.firing ? 'FIRING' : ''));

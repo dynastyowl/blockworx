@@ -14,6 +14,8 @@ CARDS = {
  'og-glossary.png': ('Bitcoin glossary', 'Plain-English definitions, from sats to the mempool.'),
  'og-custody.png': ('Self-custody guide', 'Hold your own keys without losing them.'),
  'og-scams.png': ('Bitcoin scam alerts', 'The scams that target service members, and how to spot them.'),
+ 'og-indicators.png': ('Indicator report cards', 'Which bitcoin cycle signals actually worked? We graded them.'),
+ 'og-calls.png': ('Who gets bitcoin right?', 'Every public price call, graded against what really happened.'),
  'og-fees.png': ('Bitcoin fee estimator', 'What it costs to send right now, and when it is cheaper.'),
 }
 W, H = 1200, 630

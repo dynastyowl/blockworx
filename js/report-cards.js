@@ -1,0 +1,68 @@
+// Indicator report cards. Mounts into #rcApp, reads data/indicator-grades.json and data/btc-daily.json.
+(function(){
+const root = document.getElementById('rcApp'); if (!root) return;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dl = s => { const [y, m, d] = s.split('-'); return `${MON[+m - 1]} ${+d}, ${y}`; };
+const usd = v => '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
+const pct = v => v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('en-US', {maximumFractionDigits: 0}) + '%';
+const GC = {A: '#1f9d55', B: '#3fa86b', C: '#d9a400', D: '#e07b24', F: '#d64545', 'N/A': '#8a8a94'};
+let G, P, sel = null, kind = 'bottom';
+Promise.all([fetch('/data/indicator-grades.json').then(r => r.json()), fetch('/data/btc-daily.json').then(r => r.json())]).then(([g, b]) => {
+  G = g; const t0 = Date.parse(b.start + 'T00:00:00Z'); P = b.c.map((v, i) => [t0 + i * 864e5, v]).filter((_, i) => i % 3 === 0 || i === b.c.length - 1);
+  const firing = g.indicators.filter(x => x.firing);
+  sel = (firing.find(x => x.kind === 'bottom') || g.indicators.find(x => x.kind === 'bottom')).id;
+  root.innerHTML = `
+  <div class="rc-now">${firing.length ? `<div><b>${firing.length} signal${firing.length === 1 ? '' : 's'} firing right now</b><span>As of ${dl(g.updated)}. ${firing.map(f => esc(f.name)).join(' · ')}</span></div><p>History below shows how often each one has been right. It's a record of the past, not a forecast.</p>` : `<div><b>No signals firing right now</b><span>As of ${dl(g.updated)}.</span></div>`}</div>
+  <div class="rc-turns"><div><span>Cycle tops found</span><b>${g.tops.map(t => t.date.slice(0, 7).replace('-', '/')).join(' · ')}</b></div><div><span>Cycle bottoms found</span><b>${g.bottoms.map(t => t.date.slice(0, 7).replace('-', '/')).join(' · ')}</b></div>${g.openCycle ? `<div><span>Current cycle</span><b>Top ${dl(g.openCycle.top)} · lowest so far ${usd(g.openCycle.lowPrice)}</b></div>` : ''}</div>
+  <figure class="chartbox rc-chart"><figcaption><span id="rcCap"></span><small>BTC price, log scale · ▼ over the line marks a cycle top, ▲ under it a cycle bottom</small></figcaption><div id="rcSvg"></div><div class="leg"><span><i style="background:#1f9d55"></i>Right (near a turn)</span><span><i style="background:#d64545"></i>Wrong (no turn followed)</span><span><i style="background:#8a8a94"></i>Too early to judge</span></div></figure>
+  <div class="rc-tabs" role="tablist"><button data-k="bottom" role="tab">Bottom signals</button><button data-k="top" role="tab">Top signals</button></div>
+  <div class="rc-grid" id="rcGrid"></div>`;
+  root.addEventListener('click', e => {
+    const t = e.target.closest('.rc-tabs button'); if (t){ kind = t.dataset.k; const f = G.indicators.find(x => x.kind === kind && x.firing) || G.indicators.find(x => x.kind === kind); sel = f.id; render(); return; }
+    const c = e.target.closest('[data-pick]'); if (c){ sel = c.dataset.pick; render(); document.querySelector('.rc-chart').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+  });
+  render();
+}).catch(e => { console.error(e); root.innerHTML = '<p>Report cards are unavailable right now.</p>'; });
+
+function render(){
+  const ind = G.indicators.find(x => x.id === sel); kind = ind.kind;
+  root.querySelectorAll('.rc-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === kind));
+  root.querySelector('#rcCap').innerHTML = `<b>${esc(ind.name)}</b>: every signal since ${ind.since.slice(0, 4)}`;
+  draw(ind);
+  root.querySelector('#rcGrid').innerHTML = G.indicators.filter(x => x.kind === kind).map(x => `
+  <article class="rc-card${x.id === sel ? ' sel' : ''}">
+    <div class="rc-head"><div class="rc-grade" style="--g:${GC[x.grade]}">${x.grade}</div><div><h3>${esc(x.name)}</h3><p>${esc(x.rule)}</p></div>${x.firing ? '<em class="rc-live">Firing now</em>' : ''}</div>
+    <div class="rc-stats">
+      <div><b>${x.caught} of ${x.turns}</b><span>cycle ${kind === 'top' ? 'tops' : 'bottoms'} caught</span></div>
+      <div><b>${x.hits} of ${x.graded}</b><span>signals were right${x.pending ? ` <i>+${x.pending} pending</i>` : ''}</span></div>
+      <div><b>${x.medianLead == null ? '—' : x.medianLead === 0 ? 'Same day' : Math.abs(x.medianLead) + (Math.abs(x.medianLead) === 1 ? ' day ' : ' days ') + (x.medianLead > 0 ? 'early' : 'late')}</b><span>typical timing</span></div>
+      <div><b class="${x.median12m == null ? '' : (kind === 'bottom' ? x.median12m >= 0 : x.median12m < 0) ? 'pos' : 'neg'}">${pct(x.median12m)}</b><span>median price change 1 year later</span></div>
+    </div>
+    ${x.missedTurns.length ? `<p class="rc-miss">Missed: ${x.missedTurns.map(d => d.slice(0, 7).replace('-', '/')).join(', ')}</p>` : ''}
+    <div class="rc-actions"><button type="button" data-pick="${x.id}">${x.id === sel ? 'Shown on chart' : 'Show on chart'}</button><a href="/charts/${x.chart}/">Open chart →</a></div>
+    <details class="rc-emb"><summary>Embed this grade</summary><img src="/badges/indicator-${x.id}.svg" alt="${esc(x.name)}: Blockworx grade ${x.grade}" height="20"><input readonly onclick="this.select()" value='&lt;a href="https://blockworx.org/indicators.html"&gt;&lt;img src="https://blockworx.org/badges/indicator-${x.id}.svg" alt="${esc(x.name)}: Blockworx grade ${x.grade}"&gt;&lt;/a&gt;'></details>
+    <details><summary>All ${x.signals.length} signals</summary><div class="tscroll2"><table class="tbl"><thead><tr><th>Signal</th><th>Price</th><th>Result</th><th>1 year later</th></tr></thead><tbody>${x.signals.slice().reverse().map(s => `<tr><td>${dl(s.date)}</td><td>${usd(s.price)}</td><td class="st-${s.status}">${s.status === 'hit' ? (s.lead === 0 ? 'Right, same day' : `Right, ${Math.abs(s.lead)}d ${s.lead > 0 ? 'early' : 'late'}`) : s.status === 'miss' ? 'Wrong' : 'Pending'}</td><td>${pct(s.r12)}</td></tr>`).join('')}</tbody></table></div></details>
+  </article>`).join('');
+}
+function draw(ind){
+  const el = root.querySelector('#rcSvg'), W = Math.max(320, el.clientWidth || 900), H = W < 600 ? 260 : 340, pl = W < 600 ? 44 : 58, pr = 10, pt = 14, pb = 24;
+  const x0 = P[0][0], x1 = P[P.length - 1][0], lo = Math.log10(Math.min(...P.map(p => p[1]))), hi = Math.log10(Math.max(...P.map(p => p[1])));
+  const X = t => pl + (t - x0) / (x1 - x0) * (W - pl - pr), Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - pt - pb);
+  const at = d => { const t = Date.parse(d + 'T00:00:00Z'); let k = Math.round((t - x0) / (3 * 864e5)); k = Math.max(0, Math.min(P.length - 1, k)); return [t, P[k][1]]; };
+  const ticks = []; for (let e = Math.ceil(lo); e <= hi; e++) ticks.push(10 ** e);
+  const yrs = []; for (let y = new Date(x0).getUTCFullYear() + 1; y <= new Date(x1).getUTCFullYear(); y += W < 600 ? 3 : 2) yrs.push(Date.UTC(y, 0, 1));
+  const fmt = v => v >= 1e3 ? '$' + (v / 1e3) + 'K' : '$' + v;
+  const col = {hit: '#1f9d55', miss: '#d64545', pending: '#8a8a94'};
+  const tri = (x, y, up, c) => up ? `<path d="M${x} ${y - 13}l-6 -10h12z" fill="${c}"/>` : `<path d="M${x} ${y + 13}l-6 10h12z" fill="${c}"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(ind.name)} signals on the bitcoin price history">
+    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${fmt(v)}</text>`).join('')}
+    ${yrs.map(t => `<text x="${X(t)}" y="${H - 6}" text-anchor="middle" class="ax">${new Date(t).getUTCFullYear()}</text>`).join('')}
+    <polyline fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.3" points="${P.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>
+    ${G.tops.map(t => { const [x, v] = at(t.date); return `<path d="M${X(x)} ${Y(v) - 4}l-5 -8h10z" fill="var(--ink)" opacity=".7"><title>Cycle top ${dl(t.date)}</title></path>`; }).join('')}
+    ${G.bottoms.map(t => { const [x, v] = at(t.date); return `<path d="M${X(x)} ${Y(v) + 4}l-5 8h10z" fill="var(--ink)" opacity=".7"><title>Cycle bottom ${dl(t.date)}</title></path>`; }).join('')}
+    ${ind.signals.map(s => { const [x, v] = at(s.date); return `<circle cx="${X(x)}" cy="${Y(v)}" r="${W < 600 ? 4.5 : 6}" fill="${col[s.status]}" stroke="var(--bg)" stroke-width="2"><title>${dl(s.date)}: ${s.status === 'hit' ? 'right' : s.status === 'miss' ? 'wrong' : 'too early to judge'}</title></circle>`; }).join('')}
+  </svg>`;
+}
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => G && draw(G.indicators.find(x => x.id === sel)), 150); });
+})();

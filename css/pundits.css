@@ -1,0 +1,21 @@
+.pd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}
+.pd-stats>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pd-stats span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.pd-stats b{display:block;font-size:24px;margin:2px 0}.pd-stats small{color:var(--mut);font-size:13px}
+.pd-chart{color:var(--ink)}.pd-svg{display:block;width:100%;height:auto}
+.pd-svg .gl{stroke:var(--line)}.pd-svg .ax{fill:var(--mut);font-size:12px}
+.pd-h{margin:26px 0 12px}
+.pd-calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pd-call{background:var(--card);border:1px solid var(--line);border-top:4px solid #8a8a94;border-radius:14px;padding:14px 16px}
+.pd-call.pd-hit{border-top-color:#1f9d55}.pd-call.pd-miss{border-top-color:#d64545}
+.pd-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+.pd-top em{font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8a8a94}
+.pd-hit .pd-top em{color:#1f9d55}.pd-miss .pd-top em{color:#d64545}
+.pd-call h3{font-size:16px;margin:8px 0 4px;line-height:1.35}.pd-meta{font-size:13px;color:var(--mut);margin:0 0 8px}
+.pd-call p{font-size:14px;margin:0 0 8px}.pd-call a{font-size:13px;font-weight:600;color:var(--orD)}
+.pd-embed{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:24px 0}
+.pd-embed h2{margin:0 0 4px;font-size:18px}.pd-embed p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.pd-embed label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mut)}
+.pd-embed input{font:12px ui-monospace,Menlo,monospace;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.pd-board td,.pd-board th{vertical-align:top}.pd-board a{color:var(--ink);text-decoration:none}.pd-board a:hover b{color:var(--orD)}
+@media(max-width:800px){.pd-embed{grid-template-columns:1fr}}

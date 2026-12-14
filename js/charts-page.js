@@ -61,7 +61,7 @@ if (!cur){
     <p class="lede">${CH.length - tools} charts and ${tools} calculators built from Bitcoin’s full price history since July 2010. Updated daily and topped up with the live price.</p>
     <div class="isearch"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search charts, like “200 week”, “MVRV” or “halving”" aria-label="Search charts" autocomplete="off"><kbd>/</kbd></div>
-    <p class="qcount" id="qcount" aria-live="polite"></p></div>
+    <p class="qcount" id="qcount" aria-live="polite"></p><a class="rc-promo" href="/indicators.html"><b>New: indicator report cards</b><span>Which of these signals actually called past tops and bottoms? We graded them.</span></a></div>
     <nav class="chips" id="chips" aria-label="Chart sections">${SECS.map(s => `<a href="#${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}">${icon(s)}${esc(s)}<em>${inSec(s).length}</em></a>`).join('')}</nav>
     <div class="grp topgrp" id="start-here"><div class="ghead"><div><h2>Start here</h2><p>The charts people check most.</p></div></div><div class="cards fcards">${FEAT.map(c => card(c, true)).join('')}</div></div>` +
     SECS.map(s => `<div class="grp" id="${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}"><div class="ghead">${icon(s)}<div><h2>${esc(s)} <em>${inSec(s).length}</em></h2><p>${esc(meta(s)[2])}</p></div></div><div class="cards">${inSec(s).map(c => card(c)).join('')}</div></div>`).join('') +

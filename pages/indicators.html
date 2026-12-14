@@ -1,0 +1,25 @@
+title: Bitcoin indicator report cards: which top and bottom signals actually worked | Blockworx
+description: We backtested popular bitcoin cycle indicators like the Pi Cycle, MVRV Z-Score, Mayer Multiple and Hash Ribbons against every real cycle top and bottom. Here are their grades.
+h1: Indicator report cards
+lede: Chart sites show cycle indicators as if they always work. We graded them. Every top and bottom signal below is checked against the actual turns in bitcoin's price history, updated daily.
+og: og-indicators.png
+crumb: <a href="charts.html">Charts</a> / Report cards
+current: charts.html
+css: report-cards.css
+js: report-cards.js
+---
+<section class="pg"><div class="wrap">
+<div id="rcApp"><p class="src">Loading report cards…</p></div>
+<div class="prose" id="method">
+<h2>How the grading works</h2>
+<ul>
+<li><b>Finding the real turns.</b> A <b>cycle top</b> is an all-time high that bitcoin later fell at least 60% from before making a new high. A <b>cycle bottom</b> is the lowest close between a cycle top and the next all-time high. Daily closes from Bitstamp, since July 2010.</li>
+<li><b>Counting signals.</b> A signal starts the first day its rule is true. It isn't counted again until the rule has been off for 30 days, so one long stretch is one signal.</li>
+<li><b>Right or wrong.</b> A top signal is right if a cycle top comes between 30 days before and 120 days after it. A bottom signal is right if a cycle bottom comes between 60 days before and 180 days after it. Anything else is wrong.</li>
+<li><b>Too early to judge.</b> Recent signals stay "pending" until enough time passes. Bottom signals during the current cycle stay pending until bitcoin makes a new all-time high and the bottom is confirmed.</li>
+<li><b>The grade</b> is half "how many cycle turns it caught" and half "how many of its signals were right": A is 85% or better, B 70%, C 55%, D 40%, below that F. Indicators are only judged on turns that happened after they had enough data to work.</li>
+</ul>
+<h2>What this can't tell you</h2>
+<p>There have only been a handful of bitcoin cycles, so every grade rests on a small sample. Some indicators were designed after the fact to fit past tops, which flatters them here. Thresholds are the commonly quoted ones; a slightly different threshold can change a grade. And a perfect record so far doesn't mean the next cycle will behave the same way. Treat these as a history lesson, not a trading system.</p>
+<p class="src">Educational information only, not financial advice. The code that does the grading is public in <a href="https://github.com/dynastyowl/blockworx/blob/main/scripts/grade_indicators.js" rel="noopener">grade_indicators.js</a>.</p>
+</div></div></section>

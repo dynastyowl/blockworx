@@ -1,0 +1,40 @@
+name: Submit a bitcoin price call
+description: Suggest a public bitcoin price prediction for the Blockworx scorecard.
+title: "Call: "
+labels: ["new call"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the scorecard complete. We add calls that are **public**, have a **specific price** and a **deadline** (or a clear time frame), and have a **source link** we can check. Calls are graded automatically once added.
+  - type: input
+    id: who
+    attributes: {label: Who made the call?, description: "Person and, if relevant, their firm. Example: Tom Lee (Fundstrat)"}
+    validations: {required: true}
+  - type: input
+    id: claim
+    attributes: {label: What did they say?, description: "Short summary in plain words. Example: $250,000 by the end of 2025"}
+    validations: {required: true}
+  - type: dropdown
+    id: dir
+    attributes: {label: Direction, options: ["Bullish (price will reach at least the target)", "Bearish (price will fall to the target or lower)"]}
+    validations: {required: true}
+  - type: input
+    id: target
+    attributes: {label: Target price (USD), placeholder: "250000"}
+    validations: {required: true}
+  - type: input
+    id: made
+    attributes: {label: Date the call was made, placeholder: "2025-01-15"}
+    validations: {required: true}
+  - type: input
+    id: deadline
+    attributes: {label: Deadline, description: "The date the target was supposed to happen by. For \"by the end of 2025\" use 2025-12-31.", placeholder: "2025-12-31"}
+    validations: {required: true}
+  - type: input
+    id: src
+    attributes: {label: Source link, description: "An article, video or post where the call was made. Video timestamps help."}
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes: {label: Anything else?, description: Optional context.}

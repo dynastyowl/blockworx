@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="20" role="img" aria-label="Blockworx record: 0/3 calls hit"><title>Blockworx record: 0/3 calls hit</title>
+<linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>
+<clipPath id="r"><rect width="224" height="20" rx="3" fill="#fff"/></clipPath>
+<g clip-path="url(#r)"><rect width="122" height="20" fill="#1b1b20"/><rect x="122" width="102" height="20" fill="#d64545"/><rect width="224" height="20" fill="url(#s)"/></g>
+<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="61.0" y="14" fill="#f7931a">Blockworx record</text><text x="173.0" y="14">0/3 calls hit</text></g></svg>

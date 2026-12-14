@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html
 
-V = 'p5'  # cache-busting version for shared assets on built pages
+V = 'p6'  # cache-busting version for shared assets on built pages
 NAV = [('/', 'Home'), ('charts.html', 'Charts'), ('service-members.html', 'Service members'), ('/#index', 'Sats index'),
        ('/#hodl', 'HODL simulator'), ('/#calls', 'Scorecard'), ('learn.html', 'Learn')]
 TICKER = '''<div class="ticker" aria-live="off"><div class="wrap">
@@ -19,7 +19,7 @@ TICKER = '''<div class="ticker" aria-live="off"><div class="wrap">
 FOOTER = '''<footer><div class="wrap">
 <div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
 <div class="ft-cols">
-<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
+<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="indicators.html">Indicator report cards</a><a href="calls/">Prediction track records</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
 <div><h4>Learn</h4><a href="learn.html">Bitcoin 101</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
 <div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
@@ -116,7 +116,8 @@ def build():
         open(f, 'w', encoding='utf-8').write(s)
     # sitemap
     charts = sorted(f'charts/{d}/' for d in os.listdir('charts') if os.path.isfile(f'charts/{d}/index.html')) if os.path.isdir('charts') else []
-    urls = ['', 'charts.html', 'service-members.html'] + built + charts
+    callers = (['calls/'] + sorted(f'calls/{d}/' for d in os.listdir('calls') if os.path.isfile(f'calls/{d}/index.html'))) if os.path.isdir('calls') else []
+    urls = ['', 'charts.html', 'service-members.html'] + built + charts + callers
     open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
         ''.join(f'<url><loc>https://blockworx.org/{u}</loc></url>' for u in urls) + '</urlset>\n')
     print('built', built)
