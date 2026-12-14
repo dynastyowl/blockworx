@@ -1,0 +1,45 @@
+/* Homepage chart showcase */
+#chartShow{margin-top:6px}
+.hc-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
+.hc-tabs::-webkit-scrollbar{display:none}
+.hc-tabs button{flex:none;font:600 14px/1 Inter,sans-serif;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.hc-tabs button:hover{border-color:var(--or)}
+.hc-tabs button[aria-selected="true"]{background:var(--or);border-color:var(--or);color:#111}
+.hc-frame{background:#121216;border:1px solid #232329;border-radius:18px;padding:16px 16px 8px;box-shadow:0 18px 50px -24px rgba(247,147,26,.35)}
+.hc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:0 4px 10px}
+.hc-top b{display:block;color:#fff;font-size:19px}
+.hc-top span{display:block;color:#a3a3ad;font-size:13px;margin-top:3px;max-width:620px;line-height:1.45}
+.hc-open{flex:none;display:inline-flex;align-items:center;gap:6px;color:#f7931a;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;padding:8px 12px;border:1px solid #3a2a14;border-radius:10px}
+.hc-open:hover{background:#f7931a;color:#111}
+.hc-box{min-height:460px}
+.hc-box .bwc-plot canvas{height:440px}
+.hc-load{color:#a3a3ad;padding:40px 8px;margin:0}.hc-load a{color:#f7931a}
+.hc-box .bwc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#b9b9c3;padding:2px 4px 10px}
+.hc-box .bwc-legend span{display:flex;align-items:center;gap:6px}
+.hc-box .bwc-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.hc-box .bwc-legend i.ln{width:16px;height:0;border-top:2px solid;border-radius:0}
+.hc-box .bwc-plot{position:relative}
+.hc-box .bwc-plot canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+.hc-box .bwc-tip{position:absolute;pointer-events:none;background:#f3f3f6;color:#141416;border-radius:10px;padding:8px 12px;font-size:12px;min-width:170px;box-shadow:0 6px 20px #0008;z-index:2}
+.hc-box .bwc-tip .h{display:block;font-weight:600;margin-bottom:4px}
+.hc-box .bwc-tip div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hc-box .bwc-tip div i{width:8px;height:8px;border-radius:50%;flex:none}
+.hc-box .bwc-tip div b{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}
+.hc-ribbon{overflow:hidden;margin:18px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.hc-track{display:flex;gap:10px;width:max-content;animation:hcScroll 160s linear infinite}
+.hc-ribbon:hover .hc-track{animation-play-state:paused}
+.hc-track a{flex:none;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;gap:7px}
+.hc-track a::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
+.hc-track a:hover{border-color:var(--c)}
+@keyframes hcScroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.hc-track{animation:none}.hc-ribbon{overflow-x:auto}}
+.hc-secs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.hc-secs a{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.hc-secs a:hover{border-color:var(--c)}
+.hc-secs i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.hc-secs em{font-style:normal;color:var(--mut);font-weight:500}
+.hc-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+.hc-btn{display:inline-flex;align-items:center;gap:8px;background:var(--or);color:#111;font-weight:800;font-size:16px;padding:14px 22px;border-radius:12px;text-decoration:none}
+.hc-btn:hover{filter:brightness(1.08)}
+.hc-cta p{margin:0;color:var(--mut);font-size:14px}
+@media(max-width:640px){.hc-frame{padding:12px 10px 6px;border-radius:14px}.hc-top{flex-direction:column;gap:10px}.hc-open{padding:6px 10px;font-size:13px}.hc-box{min-height:320px}.hc-box .bwc-plot canvas{height:300px}.hc-btn{width:100%;justify-content:center}}
