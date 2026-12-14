@@ -27,18 +27,18 @@ done = lambda d: dt.datetime.combine(d, dt.time(), UTC) < TODAY   # only finishe
 
 bitstamp, cm, cb = {}, {}, {}
 try:
-    start = int(dt.datetime(2011, 8, 1, tzinfo=UTC).timestamp())
-    while True:
-        j = get(f'https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1000&start={start}')
+    end = int(TODAY.timestamp()); floor = int(dt.datetime(2011, 8, 1, tzinfo=UTC).timestamp())
+    while end > floor:   # page backwards: Bitstamp returns the `limit` candles ending at `end`
+        j = get(f'https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1000&end={end}')
         d = (j.get('data') or {}).get('ohlc') or []
         if not d: log('bitstamp: empty page', str(j)[:200]); break
         for c in d:
             day = day_of(int(c['timestamp']))
             if done(day) and float(c['close']) > 0: bitstamp[day] = (float(c['high']), float(c['low']), float(c['close']))
-        last = max(int(c['timestamp']) for c in d)
-        if len(d) < 1000 or last >= TODAY.timestamp() - 86400: break
-        start = last + 86400; time.sleep(0.5)
-    log('bitstamp days:', len(bitstamp))
+        first = min(int(c['timestamp']) for c in d)
+        if first >= end or len(d) < 2: break
+        end = first - 86400; time.sleep(0.5)
+    log('bitstamp days:', len(bitstamp), 'from', min(bitstamp) if bitstamp else None)
 except Exception:
     log('bitstamp FAILED:', traceback.format_exc()[-600:])
 
