@@ -23,3 +23,6 @@ Every push to the main branch redeploys automatically.
 ## Updating content
 - New prediction: add a row to `calls` in `js/data.js` with a source URL.
 - New year of data: add the year to `yearAvg`, `itemYears` and each item, and add four quarter closes to `quarters`.
+
+## Cache busting
+CSS and JS links in the HTML end in `?v=<version>`. Bump that value on every change to a .css or .js file so visitors load the new file immediately instead of a cached copy.
