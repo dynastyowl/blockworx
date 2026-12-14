@@ -29,26 +29,17 @@ function line(svg, data, opt){
 }
 const XL = [[0, '2013'], [16, '2017'], [32, '2021'], [48, '2025']];
 
-/* ---------- ticker + hero stats ---------- */
+/* ---------- hero stats (ticker lives in ticker.js) ---------- */
 function setText(id, t){ const el = $(id); if (el && el.textContent !== t){ el.textContent = t; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
 function renderPrice(){
   const p = price();
-  setText('tPrice', usd(p)); setText('sPrice', usd(p));
-  setText('tSats', fmt(sats(1, p))); setText('sSats', fmt(sats(1, p)));
-  $('tDot').className = 'dot' + (isLive() ? ' live' : '');
-  $('tState').textContent = isLive() ? 'Live data' : 'Offline, last saved price';
-  const o = window.BWLive && window.BWLive.open24, ch = $('tChg');
-  if (isLive() && o){ const pc = (p / o - 1) * 100; ch.textContent = (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '% 24h'; ch.className = 'chg ' + (pc >= 0 ? 'up' : 'down'); } else ch.textContent = '';
+  setText('sPrice', usd(p)); setText('sSats', fmt(sats(1, p)));
   $('sPriceLbl').textContent = isLive() ? 'BTC price, live' : 'BTC price, last saved';
 }
 function renderBlock(b){
-  setText('tHeight', fmt(b.height));
-  const left = D.nextHalving - b.height;
-  setText('tHalving', left > 0 ? `${fmt(left)} blocks (~${Math.round(left * 10 / 1440)} days)` : 'Reached');
   setText('sHeight', fmt(b.height)); $('sHeightLbl').textContent = 'Latest block, live';
   renderLatest(b);
 }
-function renderFees(f){ setText('tFee', `${f.fastestFee} sat/vB`); }
 
 const hero = $('heroChart');
 const drawHero = () => line(hero, Q, {ticks: [100, 1000, 10000, 100000], grid: '#2a2a30', lab: '#8a8a94', xl: XL});
@@ -200,6 +191,5 @@ renderPrice(); payDraw(); ckDraw(); idxDraw(); reset(); callsDraw(); feat(doy % 
 window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); callsDraw(); });
 refreshCalls();
 window.addEventListener('bw:block', e => renderBlock(e.detail));
-window.addEventListener('bw:fees', e => renderFees(e.detail));
 if (window.BWLive && window.BWLive.block) renderBlock(window.BWLive.block);
 }
