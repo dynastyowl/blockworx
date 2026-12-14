@@ -99,36 +99,70 @@ function drawHero(){
   const ax = x(ath[0]), ay = y(ath[1]), right = ax > w - 150;
   const last = pts[pts.length - 1];
   hero.innerHTML = `<defs><linearGradient id="hcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7931a" stop-opacity=".32"/><stop offset="1" stop-color="#f7931a" stop-opacity="0"/></linearGradient></defs>${g}
+    <rect id="hcBand" y="${pt}" height="${h - pt - pb}" fill="#f7931a" fill-opacity=".14" visibility="hidden"/>
     <path d="${area}" fill="url(#hcFill)"/><path d="${line}" fill="none" stroke="#f7931a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="${ax}" cy="${ay}" r="4" fill="#0e0e10" stroke="#fff" stroke-width="2"/><text x="${right ? ax - 8 : ax + 8}" y="${ay - 8}" text-anchor="${right ? 'end' : 'start'}" font-size="12" fill="#fff">High ${short(ath[1])}</text>
     <circle cx="${x(last[0])}" cy="${y(last[1])}" r="5" fill="#f7931a" stroke="#0e0e10" stroke-width="2"/>
-    <line id="hcX" x1="0" x2="0" y1="${pt}" y2="${h - pb}" stroke="#fff" stroke-opacity=".35" visibility="hidden"/><circle id="hcDot" r="5" fill="#fff" visibility="hidden"/>`;
+    <line id="hcX" x1="0" x2="0" y1="${pt}" y2="${h - pb}" stroke="#fff" stroke-opacity=".35" visibility="hidden"/><circle id="hcDot" r="5" fill="#fff" visibility="hidden"/>
+    <line id="hcSeg" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" visibility="hidden"/><circle id="hcA" r="5" fill="#fff" stroke="#0e0e10" stroke-width="2" visibility="hidden"/><circle id="hcB" r="5" fill="#fff" stroke="#0e0e10" stroke-width="2" visibility="hidden"/>`;
+  if (hSel) clearSel();
   const now = last[1], first = pts[0][1];
   $('hcNow').textContent = usd(now);
   const lbl = {all: 'since its first trade in July 2010', '5y': 'over 5 years', '1y': 'over 1 year'}[hRange];
   const ch = (now / first - 1) * 100;
   $('hcMult').className = 'hc-mult' + (now < first ? ' dn' : '');
   $('hcMult').textContent = hRange === 'all' ? `Up ${fmt(now / first)}× ${lbl}` : `${ch >= 0 ? 'Up' : 'Down'} ${Math.abs(ch).toFixed(0)}% ${lbl}`;
-  $('hcNote').textContent = (hRange === '1y' ? 'Daily closes, regular scale.' : 'Log scale, so equal percentage moves look the same size. Dashed lines mark halvings.') + ' Through 2025: approximate quarter-end prices plus each cycle\'s peak and low. Recent prices: Coinbase daily closes and the live price.';
+  $('hcNote').textContent = 'Press and drag across the chart to measure the change between any two dates. ' + (hRange === '1y' ? 'Daily closes, regular scale.' : 'Log scale, so equal percentage moves look the same size. Dashed lines mark halvings.') + ' Through 2025: approximate quarter-end prices plus each cycle\'s peak and low. Recent prices: Coinbase daily closes and the live price.';
 }
-function hMove(e){
-  if (!hGeom) return;
+let hDrag = null, hSel = null;
+function hNear(e){
   const r = hero.getBoundingClientRect(), mx = e.clientX - r.left;
   let best = hGeom.pts[0], bd = Infinity;
   hGeom.pts.forEach(p => { const d = Math.abs(hGeom.x(p[0]) - mx); if (d < bd){ bd = d; best = p; } });
-  const X = hGeom.x(best[0]), Y = hGeom.y(best[1]);
-  const lx = $('hcX'), dt = $('hcDot');
-  lx.setAttribute('x1', X); lx.setAttribute('x2', X); lx.setAttribute('visibility', 'visible');
-  dt.setAttribute('cx', X); dt.setAttribute('cy', Y); dt.setAttribute('visibility', 'visible');
-  tip.hidden = false;
-  tip.innerHTML = `<b>${best[1] < 10 ? '$' + best[1].toFixed(2) : usd(best[1])}</b><span>${hDate(best[0])}</span>`;
-  const tw = tip.offsetWidth;
-  tip.style.left = Math.min(Math.max(X - tw / 2, 0), r.width - tw) + 'px';
-  tip.style.top = Math.max(Y - 58, 0) + 'px';
+  return best;
 }
-function hLeave(){ tip.hidden = true; const lx = $('hcX'), dt = $('hcDot'); if (lx){ lx.setAttribute('visibility', 'hidden'); dt.setAttribute('visibility', 'hidden'); } }
-hero.addEventListener('pointermove', hMove); hero.addEventListener('pointerdown', hMove); hero.addEventListener('pointerleave', hLeave);
-$('hcRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hRange = b.dataset.r; [...$('hcRange').children].forEach(x => x.classList.toggle('on', x === b)); hLeave(); drawHero(); });
+const pfmt = v => v < 10 ? '$' + v.toFixed(2) : usd(v);
+const vis = (id, on) => { const el = $(id); if (el) el.setAttribute('visibility', on ? 'visible' : 'hidden'); };
+function placeTip(cx, cy){
+  const r = hero.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.min(Math.max(cx - tw / 2, 0), r.width - tw) + 'px';
+  tip.style.top = Math.max(cy - th - 12, 0) + 'px';
+}
+function showHover(p){
+  const X = hGeom.x(p[0]), Y = hGeom.y(p[1]);
+  const lx = $('hcX'), dt = $('hcDot');
+  lx.setAttribute('x1', X); lx.setAttribute('x2', X); vis('hcX', 1);
+  dt.setAttribute('cx', X); dt.setAttribute('cy', Y); vis('hcDot', 1);
+  tip.className = 'tip'; tip.hidden = false;
+  tip.innerHTML = `<b>${pfmt(p[1])}</b><span>${hDate(p[0])}</span>`;
+  placeTip(X, Y);
+}
+function showSel(){
+  let [a, b] = [hSel.a, hSel.b]; if (b[0] < a[0]) [a, b] = [b, a];
+  const xa = hGeom.x(a[0]), xb = hGeom.x(b[0]), ya = hGeom.y(a[1]), yb = hGeom.y(b[1]);
+  const band = $('hcBand'); band.setAttribute('x', xa); band.setAttribute('width', Math.max(xb - xa, 1)); vis('hcBand', 1);
+  [['hcA', xa, ya], ['hcB', xb, yb]].forEach(([id, X, Y]) => { const c = $(id); c.setAttribute('cx', X); c.setAttribute('cy', Y); vis(id, 1); });
+  const ln = $('hcSeg'); ln.setAttribute('x1', xa); ln.setAttribute('y1', ya); ln.setAttribute('x2', xb); ln.setAttribute('y2', yb);
+  vis('hcX', 0); vis('hcDot', 0);
+  const pc = (b[1] / a[1] - 1) * 100, days = Math.round((b[0] - a[0]) / 864e5);
+  const pcTxt = Math.abs(pc) >= 10000 ? fmt(Math.abs(pc)) : Math.abs(pc).toFixed(Math.abs(pc) < 100 ? 2 : 1);
+  tip.className = 'tip sel'; tip.hidden = false;
+  tip.innerHTML = `<b class="${pc >= 0 ? 'up' : 'down'}">${pc >= 0 ? '+' : '−'}${pcTxt}%</b><span>${pfmt(a[1])} → ${pfmt(b[1])}</span><span>${hDate(a[0])} → ${hDate(b[0])}</span><span>${fmt(days)} days${pc >= 0 ? ', ' + (b[1] / a[1]).toFixed(b[1] / a[1] < 10 ? 2 : 0) + '× your money' : ''}</span>`;
+  placeTip((xa + xb) / 2, Math.min(ya, yb));
+}
+function clearSel(){ hSel = null; ['hcBand', 'hcA', 'hcB', 'hcSeg'].forEach(id => vis(id, 0)); }
+function hLeave(){ if (hSel || hDrag) return; tip.hidden = true; vis('hcX', 0); vis('hcDot', 0); }
+hero.addEventListener('pointerdown', e => { if (!hGeom) return; hero.setPointerCapture(e.pointerId); clearSel(); hDrag = {a: hNear(e), moved: false}; showHover(hDrag.a); });
+hero.addEventListener('pointermove', e => {
+  if (!hGeom) return;
+  if (hDrag){ const b = hNear(e); if (b !== hDrag.a){ hDrag.moved = true; hSel = {a: hDrag.a, b}; showSel(); } return; }
+  if (!hSel) showHover(hNear(e));
+});
+const endDrag = () => { if (!hDrag) return; const moved = hDrag.moved; hDrag = null; if (!moved){ clearSel(); } };
+hero.addEventListener('pointerup', endDrag); hero.addEventListener('pointercancel', () => { hDrag = null; });
+hero.addEventListener('pointerleave', hLeave);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && hSel){ clearSel(); hLeave(); } });
+$('hcRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hRange = b.dataset.r; [...$('hcRange').children].forEach(x => x.classList.toggle('on', x === b)); hSel = null; hDrag = null; tip.hidden = true; drawHero(); });
 const heroRO = new ResizeObserver(drawHero); heroRO.observe(hero);
 
 /* ---------- service members ---------- */
@@ -269,7 +303,7 @@ $('tl').addEventListener('click', e => { const t = e.target.closest('button'); i
 $('year').textContent = new Date().getFullYear();
 renderPrice(); payDraw(); ckDraw(); idxDraw(); reset(); callsDraw(); feat(doy % B.length);
 let hLiveAt = 0;
-window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); callsDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden) drawHero(); } });
+window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); callsDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden && !hSel && !hDrag) drawHero(); } });
 refreshCalls();
 window.addEventListener('bw:block', e => renderBlock(e.detail));
 if (window.BWLive && window.BWLive.block) renderBlock(window.BWLive.block);
