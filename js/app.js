@@ -36,7 +36,9 @@ function renderPrice(){
   setText('tPrice', usd(p)); setText('sPrice', usd(p));
   setText('tSats', fmt(sats(1, p))); setText('sSats', fmt(sats(1, p)));
   $('tDot').className = 'dot' + (isLive() ? ' live' : '');
-  $('tState').textContent = isLive() ? 'Live' : 'Offline, showing last saved price';
+  $('tState').textContent = isLive() ? 'Live data' : 'Offline, last saved price';
+  const o = window.BWLive && window.BWLive.open24, ch = $('tChg');
+  if (isLive() && o){ const pc = (p / o - 1) * 100; ch.textContent = (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '% 24h'; ch.className = 'chg ' + (pc >= 0 ? 'up' : 'down'); } else ch.textContent = '';
   $('sPriceLbl').textContent = isLive() ? 'BTC price, live' : 'BTC price, last saved';
 }
 function renderBlock(b){

@@ -16,6 +16,7 @@
       let m; try { m = JSON.parse(e.data); } catch(x){ return; }
       if (m.type !== 'ticker' || !m.price) return;
       live.price = +m.price;
+      if (m.open_24h) live.open24 = +m.open_24h;
       const now = Date.now();
       if (now - lastEmit > 1500) { lastEmit = now; emit('bw:price', live.price); }
     };
