@@ -41,9 +41,95 @@ function renderBlock(b){
   renderLatest(b);
 }
 
-const hero = $('heroChart');
-const drawHero = () => line(hero, Q, {ticks: [100, 1000, 10000, 100000], grid: '#2a2a30', lab: '#8a8a94', xl: XL});
-new ResizeObserver(drawHero).observe(hero);
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const TODAY = isoDay(new Date());
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const niceDate = iso => { const [y, m, d] = iso.split('-'); return `${MON[+m - 1]} ${+d}, ${y}`; };
+const money = n => n >= 1e6 ? '$' + (n / 1e6).toLocaleString('en-US', {maximumFractionDigits: 2}) + 'M' : usd(n);
+let CANDLES = null; // [[isoDay, low, high, close], ...]
+
+/* ---------- hero price chart ---------- */
+const hero = $('heroChart'), tip = $('hcTip');
+const QEND = ['03-31', '06-30', '09-30', '12-31'];
+const HIST = D.early.concat(Q.map((p, i) => [`${D.firstQuarterYear + Math.floor(i / 4)}-${QEND[i % 4]}`, p])).concat(D.turns).map(([d, p]) => [Date.parse(d + 'T00:00:00Z'), p]).sort((a, b) => a[0] - b[0]);
+let hRange = 'all', hPts = [], hGeom = null;
+const short = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : n >= 1 ? '$' + n.toFixed(n < 10 ? 2 : 0) : '$' + n.toFixed(2);
+const hDate = t => { const d = new Date(t); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+function hSeries(){
+  let pts = HIST.slice();
+  if (CANDLES && CANDLES.length){
+    const cStart = Date.parse(CANDLES[0][0]), step = hRange === '1y' ? 1 : 7;
+    pts = pts.filter(p => p[0] < cStart);
+    CANDLES.forEach((r, i, a) => { if (i % step === 0 || i === a.length - 1) pts.push([Date.parse(r[0]), r[3]]); });
+  }
+  if (isLive()) pts.push([Date.now(), price()]);
+  const from = {all: 0, '5y': Date.now() - 5 * 365.25 * 864e5, '1y': Date.now() - 365.25 * 864e5}[hRange];
+  const inR = pts.filter(p => p[0] >= from);
+  const prev = pts.filter(p => p[0] < from).pop();
+  return prev ? [prev, ...inR] : inR;
+}
+function niceStep(span){ const m = Math.pow(10, Math.floor(Math.log10(span / 4))); return [1, 2, 2.5, 5, 10].map(k => k * m).find(s => span / s <= 5); }
+function drawHero(){
+  const w = hero.clientWidth, h = hero.clientHeight; if (!w) return;
+  const pts = hPts = hSeries(); if (pts.length < 2) return;
+  const log = hRange !== '1y';
+  const pl = 52, pr = 16, pt = 18, pb = 30;
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  let ticks = [];
+  if (log){ lo = Math.pow(10, Math.floor(Math.log10(lo))); hi = Math.pow(10, Math.ceil(Math.log10(hi))); for (let v = lo; v <= hi * 1.001; v *= 10) ticks.push(v); if (ticks.length <= 3) ticks = ticks.flatMap(v => [v, v * 2, v * 5]).filter(v => v <= hi * 1.001); }
+  else { const st = niceStep(hi - lo); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st; for (let v = lo; v <= hi + st / 2; v += st) ticks.push(v); }
+  const fy = v => log ? Math.log10(v) : v;
+  const x = t => pl + (t - t0) / (t1 - t0 || 1) * (w - pl - pr);
+  const y = v => pt + (1 - (fy(v) - fy(lo)) / (fy(hi) - fy(lo) || 1)) * (h - pt - pb);
+  hGeom = {x, y, pts};
+  let g = '';
+  ticks.forEach(v => g += `<line x1="${pl}" x2="${w - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#26262d"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#8a8a94">${short(v)}</text>`);
+  // x ticks
+  const yrs = [], d0 = new Date(t0), d1 = new Date(t1);
+  if (hRange === '1y'){ for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d <= d1; d.setUTCMonth(d.getUTCMonth() + (w < 520 ? 3 : 2))) yrs.push([d.getTime(), MON[d.getUTCMonth()] + (d.getUTCMonth() === 0 ? ' ' + d.getUTCFullYear() : '')]); }
+  else { const every = hRange === 'all' ? (w < 520 ? 4 : 2) : 1; for (let yy = d0.getUTCFullYear() + 1; yy <= d1.getUTCFullYear(); yy++) if ((yy - 2010) % every === 0) yrs.push([Date.UTC(yy, 0, 1), String(yy)]); }
+  yrs.forEach(([t, l]) => g += `<text x="${x(t)}" y="${h - 8}" text-anchor="middle" font-size="12" fill="#8a8a94">${l}</text>`);
+  // halvings
+  if (log) D.halvings.forEach(([d, l]) => { const t = Date.parse(d); if (t < t0 || t > t1) return; const X = x(t); g += `<line x1="${X}" x2="${X}" y1="${pt}" y2="${h - pb}" stroke="#4a4a55" stroke-dasharray="3 4"/><text x="${X + 5}" y="${pt + 10}" font-size="11" fill="#8a8a94">${w < 520 ? 'H' + l[0] : l}</text>`; });
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
+  const area = line + `L${x(t1).toFixed(1)} ${h - pb}L${x(t0).toFixed(1)} ${h - pb}Z`;
+  // all-time high in view
+  let ath = pts[0]; pts.forEach(p => { if (p[1] > ath[1]) ath = p; });
+  const ax = x(ath[0]), ay = y(ath[1]), right = ax > w - 150;
+  const last = pts[pts.length - 1];
+  hero.innerHTML = `<defs><linearGradient id="hcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7931a" stop-opacity=".32"/><stop offset="1" stop-color="#f7931a" stop-opacity="0"/></linearGradient></defs>${g}
+    <path d="${area}" fill="url(#hcFill)"/><path d="${line}" fill="none" stroke="#f7931a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${ax}" cy="${ay}" r="4" fill="#0e0e10" stroke="#fff" stroke-width="2"/><text x="${right ? ax - 8 : ax + 8}" y="${ay - 8}" text-anchor="${right ? 'end' : 'start'}" font-size="12" fill="#fff">High ${short(ath[1])}</text>
+    <circle cx="${x(last[0])}" cy="${y(last[1])}" r="5" fill="#f7931a" stroke="#0e0e10" stroke-width="2"/>
+    <line id="hcX" x1="0" x2="0" y1="${pt}" y2="${h - pb}" stroke="#fff" stroke-opacity=".35" visibility="hidden"/><circle id="hcDot" r="5" fill="#fff" visibility="hidden"/>`;
+  const now = last[1], first = pts[0][1];
+  $('hcNow').textContent = usd(now);
+  const lbl = {all: 'since its first trade in July 2010', '5y': 'over 5 years', '1y': 'over 1 year'}[hRange];
+  const ch = (now / first - 1) * 100;
+  $('hcMult').className = 'hc-mult' + (now < first ? ' dn' : '');
+  $('hcMult').textContent = hRange === 'all' ? `Up ${fmt(now / first)}× ${lbl}` : `${ch >= 0 ? 'Up' : 'Down'} ${Math.abs(ch).toFixed(0)}% ${lbl}`;
+  $('hcNote').textContent = (hRange === '1y' ? 'Daily closes, regular scale.' : 'Log scale, so equal percentage moves look the same size. Dashed lines mark halvings.') + ' Through 2025: approximate quarter-end prices plus each cycle\'s peak and low. Recent prices: Coinbase daily closes and the live price.';
+}
+function hMove(e){
+  if (!hGeom) return;
+  const r = hero.getBoundingClientRect(), mx = e.clientX - r.left;
+  let best = hGeom.pts[0], bd = Infinity;
+  hGeom.pts.forEach(p => { const d = Math.abs(hGeom.x(p[0]) - mx); if (d < bd){ bd = d; best = p; } });
+  const X = hGeom.x(best[0]), Y = hGeom.y(best[1]);
+  const lx = $('hcX'), dt = $('hcDot');
+  lx.setAttribute('x1', X); lx.setAttribute('x2', X); lx.setAttribute('visibility', 'visible');
+  dt.setAttribute('cx', X); dt.setAttribute('cy', Y); dt.setAttribute('visibility', 'visible');
+  tip.hidden = false;
+  tip.innerHTML = `<b>${best[1] < 10 ? '$' + best[1].toFixed(2) : usd(best[1])}</b><span>${hDate(best[0])}</span>`;
+  const tw = tip.offsetWidth;
+  tip.style.left = Math.min(Math.max(X - tw / 2, 0), r.width - tw) + 'px';
+  tip.style.top = Math.max(Y - 58, 0) + 'px';
+}
+function hLeave(){ tip.hidden = true; const lx = $('hcX'), dt = $('hcDot'); if (lx){ lx.setAttribute('visibility', 'hidden'); dt.setAttribute('visibility', 'hidden'); } }
+hero.addEventListener('pointermove', hMove); hero.addEventListener('pointerdown', hMove); hero.addEventListener('pointerleave', hLeave);
+$('hcRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hRange = b.dataset.r; [...$('hcRange').children].forEach(x => x.classList.toggle('on', x === b)); hLeave(); drawHero(); });
+const heroRO = new ResizeObserver(drawHero); heroRO.observe(hero);
 
 /* ---------- service members ---------- */
 const PAYY = [2015, 2017, 2019, 2021, 2023, 2025];
@@ -111,15 +197,9 @@ $('bBuy').onclick = () => step('buy'); $('bSell').onclick = () => step('sell'); 
 new ResizeObserver(simDraw).observe(sim);
 
 /* ---------- predictions ---------- */
-const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const TODAY = isoDay(new Date());
-const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const niceDate = iso => { const [y, m, d] = iso.split('-'); return `${MON[+m - 1]} ${+d}, ${y}`; };
-const money = n => n >= 1e6 ? '$' + (n / 1e6).toLocaleString('en-US', {maximumFractionDigits: 2}) + 'M' : usd(n);
-let CANDLES = null; // [[isoDay, low, high], ...]
 
 async function loadCandles(startISO){
-  const KEY = 'bw-candles-v1';
+  const KEY = 'bw-candles-v2';
   try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.start <= startISO && Date.now() - c.at < 6 * 3600e3) return c.rows; } catch(e){}
   const rows = [], DAY = 864e5;
   let from = new Date(startISO + 'T00:00:00Z').getTime(); const now = Date.now();
@@ -127,7 +207,7 @@ async function loadCandles(startISO){
     const to = Math.min(from + 299 * DAY, now);
     const url = `https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=${new Date(from).toISOString()}&end=${new Date(to).toISOString()}`;
     const r = await fetch(url); if (!r.ok) throw new Error(r.status);
-    for (const k of await r.json()) rows.push([new Date(k[0] * 1000).toISOString().slice(0, 10), +k[1], +k[2]]);
+    for (const k of await r.json()) rows.push([new Date(k[0] * 1000).toISOString().slice(0, 10), +k[1], +k[2], +k[4]]);
     from = to + DAY;
   }
   try { localStorage.setItem(KEY, JSON.stringify({start: startISO, at: Date.now(), rows})); } catch(e){}
@@ -167,9 +247,9 @@ function callsDraw(){
 }
 async function refreshCalls(){
   const open = D.calls.filter(c => !c.result && c.deadline >= D.known.through);
-  if (!open.length) return;
-  const start = open.map(c => c.made > D.known.through ? c.made : D.known.through).sort()[0];
-  try { CANDLES = await loadCandles(start); callsDraw(); } catch(e){ /* keep live-price grading */ }
+  const yearAgo = isoDay(new Date(Date.now() - 366 * 864e5));
+  const start = [D.known.through, yearAgo, ...open.map(c => c.made > D.known.through ? c.made : D.known.through)].sort()[0];
+  try { CANDLES = (await loadCandles(start)).sort((a, b) => a[0].localeCompare(b[0])); callsDraw(); drawHero(); } catch(e){ /* keep static data */ }
 }
 
 /* ---------- blocks ---------- */
@@ -188,7 +268,8 @@ $('tl').addEventListener('click', e => { const t = e.target.closest('button'); i
 /* ---------- boot ---------- */
 $('year').textContent = new Date().getFullYear();
 renderPrice(); payDraw(); ckDraw(); idxDraw(); reset(); callsDraw(); feat(doy % B.length);
-window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); callsDraw(); });
+let hLiveAt = 0;
+window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); callsDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden) drawHero(); } });
 refreshCalls();
 window.addEventListener('bw:block', e => renderBlock(e.detail));
 if (window.BWLive && window.BWLive.block) renderBlock(window.BWLive.block);
