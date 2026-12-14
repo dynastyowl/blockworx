@@ -118,11 +118,65 @@ $('bBuy').onclick = () => step('buy'); $('bSell').onclick = () => step('sell'); 
 new ResizeObserver(simDraw).observe(sim);
 
 /* ---------- predictions ---------- */
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const TODAY = isoDay(new Date());
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const niceDate = iso => { const [y, m, d] = iso.split('-'); return `${MON[+m - 1]} ${+d}, ${y}`; };
+const money = n => n >= 1e6 ? '$' + (n / 1e6).toLocaleString('en-US', {maximumFractionDigits: 2}) + 'M' : usd(n);
+let CANDLES = null; // [[isoDay, low, high], ...]
+
+async function loadCandles(startISO){
+  const KEY = 'bw-candles-v1';
+  try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.start <= startISO && Date.now() - c.at < 6 * 3600e3) return c.rows; } catch(e){}
+  const rows = [], DAY = 864e5;
+  let from = new Date(startISO + 'T00:00:00Z').getTime(); const now = Date.now();
+  while (from < now){
+    const to = Math.min(from + 299 * DAY, now);
+    const url = `https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=${new Date(from).toISOString()}&end=${new Date(to).toISOString()}`;
+    const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+    for (const k of await r.json()) rows.push([new Date(k[0] * 1000).toISOString().slice(0, 10), +k[1], +k[2]]);
+    from = to + DAY;
+  }
+  try { localStorage.setItem(KEY, JSON.stringify({start: startISO, at: Date.now(), rows})); } catch(e){}
+  return rows;
+}
+function grade(c){
+  if (c.result) return {r: c.result, note: c.evidence || '', auto: false};
+  const up = c.dir !== 'below';
+  let best = null;
+  const take = v => { if (v == null) return; best = best == null ? v : (up ? Math.max(best, v) : Math.min(best, v)); };
+  if (up && c.made <= D.known.through) take(D.known.high);
+  if (CANDLES) CANDLES.forEach(([d, lo, hi]) => { if (d >= c.made && d <= c.deadline) take(up ? hi : lo); });
+  if (isLive() && TODAY <= c.deadline) take(price());
+  const hit = best != null && (up ? best >= c.target : best <= c.target);
+  if (hit) return {r: 'hit', note: `Reached ${money(best)}. Graded automatically.`, auto: true};
+  if (TODAY > c.deadline) return {r: 'miss', note: best != null ? `${up ? 'Highest' : 'Lowest'} before the deadline: ${money(best)}. Graded automatically.` : 'Deadline passed. Graded automatically.', auto: true};
+  const gap = best != null ? Math.abs(c.target / best - 1) * 100 : null;
+  return {r: 'open', note: best != null ? `${up ? 'Highest' : 'Lowest'} since the call: ${money(best)}. Needs ${up ? '+' : '−'}${gap.toFixed(gap < 10 ? 1 : 0)}% more.` : 'Waiting for price data.', auto: true};
+}
 function callsDraw(){
-  $('callRows').innerHTML = D.calls.map(c => `<tr><td>${esc(c[0])}</td><td>${c[4] ? `<a href="${esc(c[4])}" rel="noopener">${esc(c[1])}</a>` : esc(c[1])}</td><td>${esc(c[2])}</td><td><span class="tag ${esc(c[3])}">${{hit: 'Hit', miss: 'Miss', open: 'Pending'}[c[3]] || ''}</span></td></tr>`).join('');
+  const rows = D.calls.map(c => ({c, g: grade(c)}));
+  const order = {open: 0, hit: 1, miss: 2};
+  rows.sort((a, b) => order[a.g.r] - order[b.g.r] || (a.g.r === 'open' ? a.c.deadline.localeCompare(b.c.deadline) : b.c.deadline.localeCompare(a.c.deadline)));
+  const lbl = {hit: 'Hit', miss: 'Miss', open: 'Pending'};
+  $('callRows').innerHTML = rows.map(({c, g}) => `<tr>
+    <td><b>${esc(c.who)}</b></td>
+    <td>${esc(c.claim)}<div class="note">${esc(g.note)} <a href="${esc(c.src)}" rel="noopener">Source: ${esc(c.srcName)}</a></div></td>
+    <td>${esc(c.madeLabel || niceDate(c.made))}</td>
+    <td>${esc(niceDate(c.deadline))}</td>
+    <td><span class="tag ${g.r}">${lbl[g.r]}</span></td></tr>`).join('');
+  const done = rows.filter(x => x.g.r !== 'open'), hits = done.filter(x => x.g.r === 'hit').length;
+  $('callStats').innerHTML = [[D.calls.length, 'Calls tracked'], [done.length, 'Graded'], [done.length ? Math.round(hits / done.length * 100) + '%' : '0%', 'Hit rate'], [rows.length - done.length, 'Still open']]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   const sc = {};
-  D.calls.forEach(c => { if (c[3] === 'open') return; sc[c[0]] = sc[c[0]] || [0, 0]; sc[c[0]][1]++; if (c[3] === 'hit') sc[c[0]][0]++; });
-  $('board').innerHTML = Object.entries(sc).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]).map(([k, [h, t]]) => `<div class="row" style="grid-template-columns:minmax(0,1fr) 5em 4em"><span>${esc(k)}</span><div class="bar" style="width:${Math.max(h / t * 100, 4)}%"></div><span class="v">${h}/${t}</span></div>`).join('');
+  done.forEach(({c, g}) => { const k = c.who.replace(/ \(.*\)$/, ''); sc[k] = sc[k] || [0, 0]; sc[k][1]++; if (g.r === 'hit') sc[k][0]++; });
+  $('board').innerHTML = Object.entries(sc).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1] || b[1][1] - a[1][1]).map(([k, [h, t]]) => `<div class="row" style="grid-template-columns:minmax(0,1fr) 5em 3em"><span>${esc(k)}</span><div class="bar" style="width:${Math.max(h / t * 100, 3)}%"></div><span class="v">${h}/${t}</span></div>`).join('');
+}
+async function refreshCalls(){
+  const open = D.calls.filter(c => !c.result && c.deadline >= D.known.through);
+  if (!open.length) return;
+  const start = open.map(c => c.made > D.known.through ? c.made : D.known.through).sort()[0];
+  try { CANDLES = await loadCandles(start); callsDraw(); } catch(e){ /* keep live-price grading */ }
 }
 
 /* ---------- blocks ---------- */
@@ -141,7 +195,8 @@ $('tl').addEventListener('click', e => { const t = e.target.closest('button'); i
 /* ---------- boot ---------- */
 $('year').textContent = new Date().getFullYear();
 renderPrice(); payDraw(); ckDraw(); idxDraw(); reset(); callsDraw(); feat(doy % B.length);
-window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); });
+window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); callsDraw(); });
+refreshCalls();
 window.addEventListener('bw:block', e => renderBlock(e.detail));
 window.addEventListener('bw:fees', e => renderFees(e.detail));
 if (window.BWLive && window.BWLive.block) renderBlock(window.BWLive.block);

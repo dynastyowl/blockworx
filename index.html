@@ -26,16 +26,16 @@
 
 <header><div class="wrap">
 <a class="logo" href="#top" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
-<nav aria-label="Sections"><a href="#military">Service members</a><a href="#index">Sats index</a><a href="#hodl">HODL simulator</a><a href="#calls">Prediction scorecard</a><a href="#blocks">Block archaeology</a></nav>
+<nav aria-label="Sections"><a href="service-members.html">Service members</a><a href="#index">Sats index</a><a href="#hodl">HODL simulator</a><a href="#calls">Prediction scorecard</a><a href="#blocks">Block archaeology</a></nav>
 </div></header>
 
 <div class="ticker" aria-live="off"><div class="wrap">
 <span><span class="dot" id="tDot"></span><span id="tState">Connecting</span></span>
-<span>BTC <b id="tPrice">—</b></span>
-<span>Sats per $1 <b id="tSats">—</b></span>
-<span>Block <b id="tHeight">—</b></span>
-<span>Fast fee <b id="tFee">—</b></span>
-<span>Next halving <b id="tHalving">—</b></span>
+<span>BTC <b id="tPrice">…</b></span>
+<span>Sats per $1 <b id="tSats">…</b></span>
+<span>Block <b id="tHeight">…</b></span>
+<span>Fast fee <b id="tFee">…</b></span>
+<span>Next halving <b id="tHalving">…</b></span>
 </div></div>
 
 <section class="hero" id="top"><div class="wrap">
@@ -44,8 +44,8 @@
 <h1>Bitcoin only. Nothing else.</h1>
 <p>Tools, history and accountability for people who already know which coin matters. No altcoins, no tokens, no casino.</p>
 <div class="stats">
-<div><b id="sPrice">—</b><span id="sPriceLbl">BTC price</span></div>
-<div><b id="sSats">—</b><span>Sats per $1</span></div>
+<div><b id="sPrice">…</b><span id="sPriceLbl">BTC price</span></div>
+<div><b id="sSats">…</b><span>Sats per $1</span></div>
 <div><b id="sHeight">840,000</b><span id="sHeightLbl">Last halving block</span></div>
 </div>
 </div>
@@ -79,6 +79,7 @@
 <p class="note">General information, not legal or security guidance.</p>
 </div>
 </div>
+<p style="margin-top:22px"><a class="cta" href="service-members.html">Read the full service member guides: TSP, clearances, financial disclosure, taxes, deployment and estate planning</a></p>
 </div></section>
 
 <section id="index"><div class="wrap">
@@ -87,7 +88,7 @@
 <div id="items" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px"></div>
 <div class="grid">
 <div class="card"><div id="idxBars"></div></div>
-<div class="card"><p class="note">Change in sats, 2015 to today</p><div class="big or" id="idxDrop">—</div><p id="idxText"></p><p class="note">Item prices are approximate US national averages.</p></div>
+<div class="card"><p class="note">Change in sats, 2015 to today</p><div class="big or" id="idxDrop">…</div><p id="idxText"></p><p class="note">Item prices are approximate US national averages.</p></div>
 </div>
 </div></section>
 
@@ -106,11 +107,13 @@
 
 <section id="calls"><div class="wrap">
 <h2>Every price call, graded</h2>
-<p class="lede">An archive of public Bitcoin predictions, bulls and bears alike. Each call is graded when its deadline passes, and every caller builds a track record.</p>
-<p class="note">Sample entries with placeholder names. Real, sourced calls are coming.</p>
+<p class="lede">Public Bitcoin price predictions from famous bulls, banks and funds, each linked to its source. Past calls are graded against the record, and open calls grade themselves against live prices the moment they hit or their deadline passes.</p>
+<style>.cstats{display:flex;flex-wrap:wrap;gap:28px;margin:0 0 22px}.cstats b{display:block;font:800 30px Archivo,sans-serif;color:var(--orD)}.cstats span{font-size:13px;color:var(--mut)}#calls td .note{margin-top:4px}</style>
+<div class="cstats" id="callStats"></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
-<div class="card scroll"><table class="stack"><thead><tr><th>Caller</th><th>Prediction</th><th>Deadline</th><th>Result</th></tr></thead><tbody id="callRows"></tbody></table></div>
-<div class="card"><h3>Leaderboard</h3><div id="board"></div></div>
+<div class="card scroll" style="grid-column:1/-1"><table class="stack"><thead><tr><th>Caller</th><th>Prediction</th><th>Made</th><th>Deadline</th><th>Result</th></tr></thead><tbody id="callRows"></tbody></table></div>
+<div class="card"><h3>Leaderboard</h3><p class="note">Graded calls only.</p><div id="board"></div></div>
+<div class="card"><h3>How grading works</h3><p>A bullish call is a <b>hit</b> if BTC traded at or above the target at any point between the day it was made and the deadline. A bearish call needs BTC at or below its target. Miss the deadline and it's a <b>miss</b>.</p><p class="note">Open calls are checked against Coinbase daily highs and lows plus the live price. Older calls were graded by hand from the price record. Know a call we should track? Send it with a link to the source.</p></div>
 </div>
 </div></section>
 
