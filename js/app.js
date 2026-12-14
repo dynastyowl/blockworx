@@ -194,33 +194,7 @@ window.addEventListener('bw:pay', payDraw);
 
 
 
-/* ---------- HODL simulator ---------- */
-const sim = $('simChart'); let st;
-function reset(){ st = {i: 0, cash: 10000, btc: 0, trades: 0, done: false}; simDraw(); $('simMsg').textContent = 'The price history starts at an undisclosed quarter. Make your first move.'; }
-function simDraw(){
-  const p = Q[st.i];
-  $('q').textContent = `${st.i + 1} of ${Q.length}`;
-  $('cash').textContent = usd(st.cash);
-  $('btc').textContent = st.btc.toFixed(4) + ' BTC';
-  $('val').textContent = usd(st.cash + st.btc * p);
-  const dk = dark();
-  line(sim, Q.slice(0, st.i + 1), {n: Q.length, min: 60, max: 130000, grid: dk ? '#2a2a30' : '#e2e2e6', lab: dk ? '#a3a3ad' : '#5b5b63', ticks: [100, 1000, 10000, 100000], xl: st.done ? XL : []});
-  ['bBuy', 'bSell', 'bHold'].forEach(b => $(b).disabled = st.done);
-}
-function step(a){
-  if (st.done) return; const p = Q[st.i];
-  if (a === 'buy' && st.cash > 0){ st.btc += st.cash / p; st.cash = 0; st.trades++; }
-  if (a === 'sell' && st.btc > 0){ st.cash += st.btc * p; st.btc = 0; st.trades++; }
-  if (st.i < Q.length - 1){ st.i++; $('simMsg').textContent = `Price this quarter: ${usd(Q[st.i])}.`; }
-  else {
-    st.done = true;
-    const end = Q[Q.length - 1], you = st.cash + st.btc * end, hold = 10000 / Q[0] * end;
-    $('simMsg').innerHTML = `<b>Game over.</b> The data ran from ${qLabel(0)} to ${qLabel(Q.length - 1)}. You finished with <b>${usd(you)}</b> after ${st.trades} trades. Buying on day one and holding finished with <b>${usd(hold)}</b>. ${you >= hold ? 'You beat the holder. That is rare.' : 'The holder wins, as usual.'}`;
-  }
-  simDraw();
-}
-$('bBuy').onclick = () => step('buy'); $('bSell').onclick = () => step('sell'); $('bHold').onclick = () => step('hold'); $('bReset').onclick = reset;
-new ResizeObserver(simDraw).observe(sim);
+
 
 /* ---------- predictions ---------- */
 
@@ -293,7 +267,7 @@ $('tl').addEventListener('click', e => { const t = e.target.closest('button'); i
 
 /* ---------- boot ---------- */
 $('year').textContent = new Date().getFullYear();
-renderPrice(); payDraw(); reset(); callsDraw(); feat(doy % B.length);
+renderPrice(); payDraw(); callsDraw(); feat(doy % B.length);
 let hLiveAt = 0;
 window.addEventListener('bw:price', () => { renderPrice(); payDraw(); callsDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden && !hSel && !hDrag) drawHero(); } });
 refreshCalls();

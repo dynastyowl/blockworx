@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/site.css?v=nav1">
 <link rel="stylesheet" href="css/paycalc.css?v=plan1">
 <link rel="stylesheet" href="css/sats-index.css?v=si1">
+<link rel="stylesheet" href="css/hodl-sim.css?v=hs1">
 </head>
 <body>
 
@@ -135,16 +136,10 @@
 </div></section>
 
 <section id="hodl"><div class="wrap">
+<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>HODL simulator</span>
 <h2>Can you beat just holding?</h2>
-<p class="lede">You start with $10,000 and walk through real Bitcoin history one quarter at a time, with the dates hidden. Buy, sell or hold. At the end you're compared against someone who bought on day one and never touched it.</p>
-<div class="sim">
-<svg id="simChart" role="img" aria-label="Price revealed so far"></svg>
-<div class="card">
-<div class="kv"><span>Quarter</span><b id="q">1</b><span>Cash</span><b id="cash"></b><span>Bitcoin</span><b id="btc"></b><span>Portfolio value</span><b id="val" class="or"></b></div>
-<div class="btns"><button class="pri" id="bBuy">Buy all</button><button id="bSell">Sell all</button><button id="bHold">Hold</button><button id="bReset">Restart</button></div>
-<p id="simMsg" class="note"></p>
-</div>
-</div>
+<p class="lede">Trade through a real stretch of bitcoin history, one turn at a time, without knowing what comes next. At the end you’re compared against someone who bought on day one and never touched it.</p>
+<div id="hodlSim"><p class="note">Loading price history…</p></div>
 </div></section>
 
 <section id="calls"><div class="wrap">
@@ -183,7 +178,8 @@
 <script src="js/paycalc.js?v=pay1"></script>
 <script src="js/deploy-plan.js?v=plan1"></script>
 <script src="js/sats-index.js?v=si1"></script>
-<script src="js/app.js?v=si1"></script>
+<script src="js/hodl-sim.js?v=hs1"></script>
+<script src="js/app.js?v=hs1"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
