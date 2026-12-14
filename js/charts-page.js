@@ -25,6 +25,7 @@ if (!cur){
   BWData.load().then(D => {
     const built = cur.build(D);
     $('src').textContent = `Data: ${D.source}. Daily closes in UTC, last point is today’s live price. Educational only, not financial advice.`;
+    if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; return; }
     if (built.table) return drawTable(built.table);
     if (built.catbars) return drawBars(built);
     built.X = built.X || D.T;

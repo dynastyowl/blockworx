@@ -124,7 +124,7 @@ window.BWChart = (() => {
       // x labels
       ctx.fillStyle = '#8a8a94'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (spec.xType === 'num'){
-        niceTicks(x0, x1, small ? 5 : 9).forEach(v => { const x = sx(v); ctx.fillText(fmt(v), x, H - 12); ctx.strokeStyle = '#1c1c22'; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); });
+        niceTicks(x0, x1, small ? 5 : 9).filter(v => !spec.xInt || Number.isInteger(v)).forEach(v => { const x = sx(v); ctx.fillText(fmt(v), x, H - 12); ctx.strokeStyle = '#1c1c22'; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); });
         if (spec.xLabel){ ctx.fillText('', 0, 0); }
       } else {
         const d0 = new Date(x0), d1 = new Date(x1), yrs = d1.getUTCFullYear() - d0.getUTCFullYear();

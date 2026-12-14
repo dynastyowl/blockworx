@@ -53,3 +53,18 @@ body.charts{background:#0e0e10;color:#e9e9ee}
 .trk.mid i.dn{left:auto;right:50%;background:#ff5c5c}
 @media(max-width:900px){.cwrap{grid-template-columns:minmax(0,1fr)}.side{display:none}.pickwrap{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}.pickwrap select{font:16px Inter,sans-serif;min-height:44px;border-radius:10px;background:#16161a;color:#fff;border:1px solid #2a2a30;padding:0 10px}.cmain{padding:18px 14px 40px}.bwc-plot canvas{height:420px}}
 .seg:empty{display:none}
+.calcbox{padding:18px}
+.calc{display:grid;gap:12px 16px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-bottom:18px}
+.calc label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#a3a3ad}
+.calc input,.calc select{font:16px Inter,sans-serif;min-height:44px;border-radius:10px;background:#0e0e10;color:#fff;border:1px solid #2a2a30;padding:0 12px;color-scheme:dark}
+.calc input:focus,.calc select:focus{outline:2px solid var(--or);outline-offset:1px}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:14px}
+.kpis div{background:#1a1a1f;border-radius:12px;padding:12px 14px}
+.kpis span{display:block;font-size:12px;color:#8a8a94;margin-bottom:4px}
+.kpis b{font:700 19px Archivo,Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.kpis b.pos,.ctable .pos{color:#3ddc84}.kpis b.neg,.ctable .neg{color:#ff6b6b}
+.ctable{width:100%;max-width:520px;border-collapse:collapse;font-size:14px;margin:4px 0 16px;font-variant-numeric:tabular-nums}
+.ctable th,.ctable td{text-align:left;padding:8px;border-bottom:1px solid #26262d}
+.ctable th{color:#8a8a94;font-weight:600;font-size:12px}
+.calc-chart .bwc-plot canvas{height:420px}
+.calcbox .note{color:#8a8a94;font-size:13px}

@@ -1,6 +1,6 @@
 // Batch 1 chart definitions. Each build(D) returns a spec for BWChart, or {table}/{catbars} for non-time charts.
 // D: {T: ms per day, c: close, h: high, l: low, n}
-window.BW_SECTIONS = ['Moving Averages', 'Price', 'Indicators', 'Price Models', 'Cycles & Halvings'];
+window.BW_SECTIONS = ['Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Cycles & Halvings', 'Calculators'];
 (() => {
 const DAY = 864e5, GENESIS = Date.UTC(2009, 0, 3);
 const ORANGE = '#f7931a', WHITE = '#e9e9ee', BLUE = '#4da3ff', GREEN = '#3ddc84', RED = '#ff5c5c', PURPLE = '#b18cff', YELLOW = '#ffd23f', GREY = '#8a8a94';
@@ -188,7 +188,7 @@ add('Price Models', 'power-law', 'Power Law', 'Bitcoin’s long-term power-law t
 add('Price Models', 'power-law-rainbow', 'Power Law Rainbow', 'Price inside rainbow bands built from the power-law fit.',
   'Nine bands evenly spaced (in log terms) between the power-law floor and ceiling. Blue bands have been the cheapest zones historically; red the most expensive.',
   D => { const p = powerLaw(D), cols = ['#3b4cc0', '#2f7fd6', '#2bb3c0', '#3ddc84', '#b8e04a', '#ffd23f', '#ff9f1c', '#ff5c3a', '#d7263d']; const k = i => p.lo + (p.hi - p.lo) * i / 9;
-    return {left: PRICE_AX, series: [...cols.map((c, i) => ({type: 'band', y0: p.fit(k(i + 1)), y1: p.fit(k(i)), fill: c + '55'})), priceLine(D, {color: WHITE, width: 1.5}), {type: 'line', name: 'Band position', y: p.res.map(r => Math.min(9, Math.max(1, Math.ceil((r - p.lo) / (p.hi - p.lo) * 9)))), axis: 'none', color: GREY, fmt: {dec: 0, suffix: ' of 9'}}]}; });
+    return {left: PRICE_AX, series: [...cols.map((c, i) => ({type: 'band', y0: p.fit(k(i + 1)), y1: p.fit(k(i)), fill: c + '55'})), priceLine(D, {color: WHITE, width: 1.5}), {type: 'line', noLegend: true, name: 'Band position', y: p.res.map(r => Math.min(9, Math.max(1, Math.ceil((r - p.lo) / (p.hi - p.lo) * 9)))), axis: 'none', color: GREY, fmt: {dec: 0, suffix: ' of 9'}}]}; });
 add('Price Models', 'power-law-4y-ma', 'Power Law & 4 Year MA', 'The power-law fair value against the four-year moving average.',
   'Two long-term trend measures that rarely disagree by much. Price far above both has meant overheating; price near the four-year average has meant value.',
   D => { const p = powerLaw(D); return {left: PRICE_AX, series: [priceLine(D, {color: ORANGE, width: 1.5}), {type: 'line', name: 'Power-law fair value', y: p.fit(0), color: WHITE, width: 1.3, dash: true, fmt: MONEY}, {type: 'line', name: '1458D MA', y: sma(D.c, 1458), color: BLUE, width: 1.6, fmt: MONEY}]}; });
@@ -207,16 +207,116 @@ const cycleChart = (D, anchors, mode) => {
 };
 add('Cycles & Halvings', 'price-after-halving', 'Price After Halving', 'Each cycle’s price multiple, starting from its halving day.',
   'Every line starts at 1× on a halving day and tracks the price multiple in the days that followed. The current cycle is orange.',
-  D => { const s = cycleChart(D, [['2012 halving', '2012-11-28'], ['2016 halving', '2016-07-09'], ['2020 halving', '2020-05-11'], ['2024 halving', '2024-04-20']], 'halving'); return {xType: 'num', xName: 'Day', xLabel: 'Days since halving', X: longest(s), left: {log: true, label: 'Multiple of halving-day price', fmt: {suffix: '×'}}, series: s, refs: [{v: 1, color: WHITE}], noRange: true}; });
+  D => { const s = cycleChart(D, [['2012 halving', '2012-11-28'], ['2016 halving', '2016-07-09'], ['2020 halving', '2020-05-11'], ['2024 halving', '2024-04-20']], 'halving'); return {xType: 'num', xInt: true, xName: 'Day', xLabel: 'Days since halving', X: longest(s), left: {log: true, label: 'Multiple of halving-day price', fmt: {suffix: '×'}}, series: s, refs: [{v: 1, color: WHITE}], noRange: true}; });
 add('Cycles & Halvings', 'compare-bull-markets', 'Compare Bull Markets', 'Each cycle measured from its bear-market low.',
   'Lines start at each cycle’s lowest close (1×) and track the multiple from there. Each bull market has been smaller in multiple terms than the last.',
-  D => { const s = cycleChart(D, [['2011 cycle', '2011-08-01', '2012-06-01'], ['2015 cycle', '2014-10-01', '2015-12-31'], ['2018 cycle', '2018-09-01', '2019-03-01'], ['2022 cycle', '2022-09-01', '2023-03-01']], 'low'); return {xType: 'num', xName: 'Day', xLabel: 'Days since cycle low', X: longest(s), left: {log: true, label: 'Multiple of cycle low', fmt: {suffix: '×'}}, series: s, refs: [{v: 1, color: WHITE}], noRange: true}; });
+  D => { const s = cycleChart(D, [['2011 cycle', '2011-08-01', '2012-06-01'], ['2015 cycle', '2014-10-01', '2015-12-31'], ['2018 cycle', '2018-09-01', '2019-03-01'], ['2022 cycle', '2022-09-01', '2023-03-01']], 'low'); return {xType: 'num', xInt: true, xName: 'Day', xLabel: 'Days since cycle low', X: longest(s), left: {log: true, label: 'Multiple of cycle low', fmt: {suffix: '×'}}, series: s, refs: [{v: 1, color: WHITE}], noRange: true}; });
 add('Cycles & Halvings', 'bear-markets', 'Bear Markets', 'Each cycle’s drawdown from its peak, lined up.',
   'Lines start at each cycle’s all-time-high close and show the percentage drop that followed. The current cycle is orange, so you can compare where it is against past bear markets.',
-  D => { const s = cycleChart(D, [['2011 peak', '2011-05-01', '2011-08-01'], ['2013 peak', '2013-10-01', '2014-03-01'], ['2017 peak', '2017-10-01', '2018-03-01'], ['2021 peak', '2021-03-01', '2022-01-01'], ['2025 peak', '2025-01-01', '2026-01-01']], 'peak'); return {xType: 'num', xName: 'Day', xLabel: 'Days since cycle peak', X: longest(s), left: {label: 'Change from peak', fmt: PCT, max: 5}, series: s, refs: [{v: 0, color: WHITE}], noRange: true}; });
+  D => { const s = cycleChart(D, [['2011 peak', '2011-05-01', '2011-08-01'], ['2013 peak', '2013-10-01', '2014-03-01'], ['2017 peak', '2017-10-01', '2018-03-01'], ['2021 peak', '2021-03-01', '2022-01-01'], ['2025 peak', '2025-01-01', '2026-01-01']], 'peak'); return {xType: 'num', xInt: true, xName: 'Day', xLabel: 'Days since cycle peak', X: longest(s), left: {label: 'Change from peak', fmt: PCT, max: 5}, series: s, refs: [{v: 0, color: WHITE}], noRange: true}; });
 add('Cycles & Halvings', 'halving-cycles', 'Halving Cycles', 'Price with halving dates and the 500 days around them.',
   'Shaded areas cover the 500 days before and after each halving, the stretch that has contained most of each cycle’s rally. Dashed lines mark the halvings.',
   D => ({left: PRICE_AX, vmarks: HALVINGS, series: [{type: 'line', name: 'BTC price', y: D.c, color: ORANGE, width: 1.6, fmt: MONEY}], shadeX: HALVINGS.map(h => [h.x - 500 * DAY, h.x + 500 * DAY])}));
+
+
+// ===== Stock to Flow =====
+// Block height by date: interpolated between known block timestamps; after the last anchor, 144 blocks a day.
+const HEIGHTS = [['2009-01-03', 0], ['2010-12-29', 100000], ['2011-10-20', 150000], ['2012-11-28', 210000], ['2014-05-10', 300000], ['2016-07-09', 420000], ['2017-12-18', 500000], ['2020-05-11', 630000], ['2021-09-11', 700000], ['2024-04-20', 840000], ['2026-12-13', 980076]].map(([d, h]) => [Date.parse(d), h]);
+const heightAt = t => { for (let i = 1; i < HEIGHTS.length; i++) if (t <= HEIGHTS[i][0]){ const [a, ha] = HEIGHTS[i - 1], [b, hb] = HEIGHTS[i]; return ha + (hb - ha) * (t - a) / (b - a); } const [a, ha] = HEIGHTS[HEIGHTS.length - 1]; return ha + (t - a) / DAY * 144; };
+const supplyAt = h => { let s = 0, e = 0; while (h > 210000 * (e + 1) && e < 33){ s += 210000 * 50 / 2 ** e; e++; } return s + (h - 210000 * e) * 50 / 2 ** e; };
+function s2f(D){ return once('s2f', () => {
+  const H = D.T.map(heightAt), S = H.map(supplyAt);
+  const ratio = n => S.map((s, i) => { const j = i - n; if (j < 0) return null; const flow = (s - S[j]) / n * 365; return flow > 0 ? s / flow : null; });
+  const r463 = ratio(463), r10 = ratio(10);
+  // PlanB (2019): ln(market cap) = 3.3 ln(SF) + 14.6
+  const model = r => r.map((x, i) => x == null ? null : Math.exp(14.6) * Math.pow(x, 3.3) / S[i]);
+  const untilHalving = H.map(h => (Math.ceil((h + 1) / 210000) * 210000 - h) / 144);
+  return {H, S, r463, r10, m463: model(r463), m10: model(r10), untilHalving};
+}); }
+const S2F_NOTE = ' The model is PlanB’s 2019 stock-to-flow regression (market cap = e^14.6 × S2F^3.3). Supply is calculated from block height and the halving schedule. The model has drifted far above the actual price since 2021, which is part of what the chart shows.';
+add('Stock to Flow', 'stock-to-flow', 'Stock to Flow Model', 'Price against the stock-to-flow model, colored by days until the next halving.',
+  'Stock-to-flow compares the existing supply (stock) with new supply per year (flow). The white line is the model price using a 463-day average flow, which smooths each halving. Price dots are colored by how many days remained until the next halving: red right after, blue just before.' + S2F_NOTE,
+  D => { const f = s2f(D); return {left: PRICE_AX, colorbar: true, vmarks: HALVINGS,
+    series: [{type: 'line', name: 'S2F model (463D)', y: f.m463, color: WHITE, width: 1.6, fmt: MONEY}, {type: 'dots', name: 'BTC price', y: D.c, colorBy: f.untilHalving, fmt: MONEY}, {type: 'line', axis: 'none', name: 'Days to next halving', y: f.untilHalving, color: GREY, noLegend: true, fmt: {dec: 0}}]}; });
+add('Stock to Flow', 's2f-10-vs-463', 'S2F Model: 10-Day vs 463-Day', 'The model price using short and long flow windows.',
+  'The 10-day version uses only the last 10 days of new supply, so it jumps at every halving and wobbles with block timing. The 463-day version averages that out.' + S2F_NOTE,
+  D => { const f = s2f(D); return {left: PRICE_AX, vmarks: HALVINGS, series: [priceLine(D, {color: ORANGE, width: 1.5}), {type: 'line', name: 'S2F model (10D)', y: f.m10, color: BLUE, width: 1, fmt: MONEY}, {type: 'line', name: 'S2F model (463D)', y: f.m463, color: WHITE, width: 1.6, fmt: MONEY}]}; });
+add('Stock to Flow', 's2f-ratio', 'Stock to Flow Ratio', 'Years of current production needed to produce the existing supply.',
+  'The ratio doubles at every halving. Above about 60, Bitcoin is scarcer by this measure than gold. It keeps rising on a fixed schedule, block by block.',
+  D => { const f = s2f(D); return {left: {log: true, label: 'S2F ratio', fmt: {}}, right: PRICE_AX, vmarks: HALVINGS,
+    series: [{type: 'line', name: 'S2F ratio (463D)', y: f.r463, color: ORANGE, width: 1.8, fmt: {dec: 1}}, {type: 'line', name: 'S2F ratio (10D)', y: f.r10, color: BLUE, width: 1, fmt: {dec: 1}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: WHITE, width: 1, fmt: MONEY}], refs: [{v: 62, label: 'Gold ≈ 62', color: YELLOW}]}; });
+add('Stock to Flow', 's2f-multiple', 'Stock to Flow Multiple', 'Price divided by the stock-to-flow model price.',
+  'Above 1, price is above the model; below 1, under it. Every cycle peak through 2021 touched or exceeded the model; since 2022 it has stayed below 1, getting closest in early 2024.' + S2F_NOTE,
+  D => { const f = s2f(D), m = map2(D.c, f.m463, (p, q) => p / q); return {left: {log: true, label: 'Price ÷ model', fmt: {dec: 2}}, right: PRICE_AX, colorbar: true,
+    series: [{type: 'line', name: 'S2F multiple', y: m, color: ORANGE, width: 1.3, fmt: {dec: 2, suffix: '×'}}, priceRight(D, m)], refs: [{v: 1, label: '1× (on the model)', color: WHITE}]}; });
+add('Stock to Flow', 's2f-bands', 'Stock to Flow Bands', 'Price inside bands at multiples of the model price.',
+  'Bands at 0.25×, 0.5×, 1×, 2× and 4× the 463-day model. They show how far price has wandered from the model in each cycle.' + S2F_NOTE,
+  D => { const f = s2f(D), ks = [[4, RED], [2, ORANGE], [1, WHITE], [0.5, GREEN], [0.25, BLUE]]; return {left: PRICE_AX, series: [priceLine(D, {color: YELLOW, width: 1.5}), ...ks.map(([k, c]) => ({type: 'line', name: `${k}× model`, y: mul(f.m463, k), color: c, width: 1, dash: k !== 1, fmt: MONEY}))]}; });
+add('Stock to Flow', 's2f-rainbow', 'Stock to Flow Rainbow', 'Rainbow bands spread evenly (in log terms) around the model.',
+  'Nine bands from one-eighth of the model price to eight times it. Price in the blue bands has been cheap relative to the model; red has been expensive.' + S2F_NOTE,
+  D => { const f = s2f(D), cols = ['#3b4cc0', '#2f7fd6', '#2bb3c0', '#3ddc84', '#b8e04a', '#ffd23f', '#ff9f1c', '#ff5c3a', '#d7263d'], k = i => Math.pow(2, -3 + i * 6 / 9);
+    return {left: PRICE_AX, series: [...cols.map((c, i) => ({type: 'band', y0: mul(f.m463, k(i + 1)), y1: mul(f.m463, k(i)), fill: c + '55'})), priceLine(D, {color: WHITE, width: 1.5}), {type: 'line', name: 'S2F model', y: f.m463, color: '#ffffff99', width: 1, dash: true, fmt: MONEY}]}; });
+add('Stock to Flow', 's2f-power-law-average', 'S2F & Power Law Average', 'The average of the stock-to-flow and power-law model prices.',
+  'Two very different long-term models averaged together (geometric mean). Where they disagree, the average sits between them, and price has tracked it more closely than either one alone.' + S2F_NOTE,
+  D => { const f = s2f(D), p = powerLaw(D).fit(0), avg = map2(f.m463, p, (a, b) => Math.sqrt(a * b)); return {left: PRICE_AX,
+    series: [priceLine(D, {color: ORANGE, width: 1.5}), {type: 'line', name: 'S2F model', y: f.m463, color: BLUE, width: 1, dash: true, fmt: MONEY}, {type: 'line', name: 'Power law', y: p, color: GREEN, width: 1, dash: true, fmt: MONEY}, {type: 'line', name: 'Average', y: avg, color: WHITE, width: 1.8, fmt: MONEY}]}; });
+
+// ===== Calculators =====
+const fmtUSD = v => '$' + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
+const fmtBTC = v => v.toLocaleString('en-US', {maximumFractionDigits: 8}) + ' BTC';
+const idxOf = (D, iso) => { const t = Date.parse(iso + 'T00:00:00Z'); let i = D.T.findIndex(x => x >= t); return i < 0 ? D.n - 1 : i; };
+const isoD = t => new Date(t).toISOString().slice(0, 10);
+function form(fields){ return `<form class="calc" onsubmit="return false">${fields.map(f => `<label><span>${f.label}</span>${f.options ? `<select name="${f.name}">${f.options.map(([v, l]) => `<option value="${v}"${v == f.value ? ' selected' : ''}>${l}</option>`).join('')}</select>` : `<input name="${f.name}" type="${f.type || 'number'}" value="${f.value}"${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}${f.step ? ` step="${f.step}"` : ''} inputmode="decimal">`}</label>`).join('')}</form>`; }
+const vals = box => Object.fromEntries([...box.querySelectorAll('form [name]')].map(e => [e.name, e.type === 'date' || e.tagName === 'SELECT' ? e.value : +e.value]));
+const stats = list => `<div class="kpis">${list.map(([l, v, cls]) => `<div><span>${l}</span><b class="${cls || ''}">${v}</b></div>`).join('')}</div>`;
+function calcShell(box, fields, run){
+  box.innerHTML = form(fields) + '<div class="calc-out"></div><div class="calc-chart"></div>';
+  const go = () => { try { run(vals(box), box.querySelector('.calc-out'), box.querySelector('.calc-chart')); } catch(e){ box.querySelector('.calc-out').innerHTML = '<p class="note">Check the inputs.</p>'; console.error(e); } };
+  box.querySelector('form').addEventListener('input', go); go();
+}
+add('Calculators', 'dca-calculator', 'DCA Calculator', 'What buying a fixed amount on a schedule would be worth today.',
+  'Dollar-cost averaging means buying the same dollar amount on a regular schedule, regardless of price. This uses real daily closing prices; fees and taxes are not included. Past results do not predict future returns.',
+  D => ({calc(box){ calcShell(box, [{label: 'Amount per buy (USD)', name: 'amt', value: 100, min: 1}, {label: 'Every', name: 'freq', value: 7, options: [[1, 'Day'], [7, 'Week'], [14, 'Two weeks'], [30, 'Month']]}, {label: 'Start date', name: 'start', type: 'date', value: isoD(D.T[D.n - 1] - 4 * 365 * DAY)}, {label: 'End date', name: 'end', type: 'date', value: isoD(D.T[D.n - 1])}],
+    (v, out, ch) => { const a = idxOf(D, v.start), b = idxOf(D, v.end); let btc = 0, inv = 0; const X = [], val = [], invA = [];
+      for (let i = a, k = 0; i <= b; i++, k++){ if (k % v.freq === 0){ btc += v.amt / D.c[i]; inv += v.amt; } X.push(D.T[i]); val.push(btc * D.c[i]); invA.push(inv); }
+      const now = btc * D.c[b], g = (now / inv - 1) * 100;
+      out.innerHTML = stats([['Total invested', fmtUSD(inv)], ['Bitcoin bought', fmtBTC(+btc.toFixed(8))], ['Value on end date', fmtUSD(now)], ['Gain / loss', (g >= 0 ? '+' : '−') + Math.abs(g).toFixed(1) + '%', g >= 0 ? 'pos' : 'neg'], ['Average cost', fmtUSD(inv / btc) + ' per BTC']]);
+      BWChart.create(ch, {X, left: {label: 'USD', fmt: MONEY}, series: [{type: 'band', y0: val, y1: invA, fill: 'rgba(61,220,132,.12)', neg: 'rgba(255,92,92,.14)'}, {type: 'line', name: 'Portfolio value', y: val, color: ORANGE, width: 2, fmt: MONEY}, {type: 'line', name: 'Total invested', y: invA, color: WHITE, width: 1.3, dash: true, fmt: MONEY}]}).draw();
+    }); }}));
+add('Calculators', 'lump-sum-vs-dca', 'Lump Sum vs DCA Backtest', 'Invest all at once, or spread it out? See how each would have done.',
+  'Compares putting a full amount in on the start date with splitting it into equal weekly buys over a chosen period, then holding both to the end date. Real daily closes, no fees.',
+  D => ({calc(box){ calcShell(box, [{label: 'Total amount (USD)', name: 'amt', value: 10000, min: 1}, {label: 'Spread DCA over', name: 'weeks', value: 52, options: [[13, '3 months'], [26, '6 months'], [52, '1 year'], [104, '2 years']]}, {label: 'Start date', name: 'start', type: 'date', value: isoD(D.T[D.n - 1] - 4 * 365 * DAY)}, {label: 'End date', name: 'end', type: 'date', value: isoD(D.T[D.n - 1])}],
+    (v, out, ch) => { const a = idxOf(D, v.start), b = idxOf(D, v.end), per = v.amt / v.weeks, lumpBtc = v.amt / D.c[a]; let dBtc = 0, n = 0; const X = [], L = [], Dc = [];
+      for (let i = a, k = 0; i <= b; i++, k++){ if (k % 7 === 0 && n < v.weeks){ dBtc += per / D.c[i]; n++; } const cash = (v.weeks - n) * per; X.push(D.T[i]); L.push(lumpBtc * D.c[i]); Dc.push(dBtc * D.c[i] + cash); }
+      const lv = L[L.length - 1], dv = Dc[Dc.length - 1], win = lv >= dv ? 'Lump sum' : 'DCA';
+      out.innerHTML = stats([['Lump sum ends at', fmtUSD(lv), lv >= v.amt ? 'pos' : 'neg'], ['DCA ends at', fmtUSD(dv), dv >= v.amt ? 'pos' : 'neg'], ['Winner', `${win} by ${fmtUSD(Math.abs(lv - dv))}`]]) + (n < v.weeks ? `<p class="note">The end date came before all ${v.weeks} DCA buys; the unspent ${fmtUSD((v.weeks - n) * per)} is counted as cash.</p>` : '');
+      BWChart.create(ch, {X, left: {label: 'USD', fmt: MONEY}, series: [{type: 'line', name: 'Lump sum', y: L, color: ORANGE, width: 2, fmt: MONEY}, {type: 'line', name: 'DCA', y: Dc, color: BLUE, width: 2, fmt: MONEY}], refs: [{v: v.amt, label: 'Amount invested', color: GREY}]}).draw();
+    }); }}));
+add('Calculators', 'cagr-calculator', 'CAGR Calculator', 'Compound annual growth rate between any two dates.',
+  'CAGR is the steady yearly growth rate that would turn the starting price into the ending price over the same time. The table shows trailing CAGR over common periods ending on the end date.',
+  D => ({calc(box){ calcShell(box, [{label: 'Start date', name: 'start', type: 'date', value: isoD(D.T[D.n - 1] - 5 * 365 * DAY)}, {label: 'End date', name: 'end', type: 'date', value: isoD(D.T[D.n - 1])}],
+    (v, out, ch) => { const a = idxOf(D, v.start), b = idxOf(D, v.end), yrs = (D.T[b] - D.T[a]) / (365.25 * DAY), m = D.c[b] / D.c[a], cagr = (Math.pow(m, 1 / yrs) - 1) * 100;
+      const trail = [1, 2, 3, 4, 5, 8, 10, 12, 15].filter(y => D.T[b] - y * 365.25 * DAY >= D.T[0]).map(y => { const i = idxOf(D, isoD(D.T[b] - y * 365.25 * DAY)), c = (Math.pow(D.c[b] / D.c[i], 1 / y) - 1) * 100; return `<tr><td>${y} year${y > 1 ? 's' : ''}</td><td>${fmtUSD(D.c[i])}</td><td class="${c >= 0 ? 'pos' : 'neg'}">${c >= 0 ? '+' : '−'}${Math.abs(c).toFixed(1)}%</td></tr>`; }).join('');
+      out.innerHTML = stats([['Start price', fmtUSD(D.c[a])], ['End price', fmtUSD(D.c[b])], ['Total return', `${((m - 1) * 100).toFixed(1)}% (${m.toFixed(2)}×)`, m >= 1 ? 'pos' : 'neg'], ['CAGR', `${cagr >= 0 ? '+' : '−'}${Math.abs(cagr).toFixed(1)}% a year`, cagr >= 0 ? 'pos' : 'neg']]) + `<table class="ctable"><thead><tr><th>Trailing period</th><th>Price then</th><th>CAGR</th></tr></thead><tbody>${trail}</tbody></table>`;
+      BWChart.create(ch, {X: D.T.slice(a, b + 1), left: PRICE_AX, series: [{type: 'line', name: 'BTC price', y: D.c.slice(a, b + 1), color: ORANGE, width: 1.8, fmt: MONEY}]}).draw();
+    }); }}));
+add('Calculators', 'retirement-calculator', 'Retirement Calculator', 'Project a Bitcoin stack under growth rates you choose.',
+  'A what-if tool, not a forecast. It grows your current holdings plus monthly buys at three yearly growth rates you set, then shows the yearly income a withdrawal rate would give at retirement. Real outcomes can be far worse, including large losses.',
+  D => ({calc(box){ const p = D.c[D.n - 1]; calcShell(box, [{label: 'BTC you hold now', name: 'btc', value: 0.1, step: 0.001, min: 0}, {label: 'Monthly buy (USD)', name: 'mo', value: 200, min: 0}, {label: 'Years until retirement', name: 'yrs', value: 20, min: 1, max: 50}, {label: 'Low growth % a year', name: 'g1', value: 5}, {label: 'Mid growth % a year', name: 'g2', value: 15}, {label: 'High growth % a year', name: 'g3', value: 30}, {label: 'Withdrawal rate %', name: 'wd', value: 4, step: 0.5}],
+    (v, out, ch) => { const months = Math.round(v.yrs * 12), path = g => { const r = Math.pow(1 + g / 100, 1 / 12); let price = p, btc = v.btc; const ys = [btc * price]; for (let m = 1; m <= months; m++){ btc += v.mo / price; price *= r; if (m % 12 === 0) ys.push(btc * price); } return {ys, btc, price}; };
+      const P = [v.g1, v.g2, v.g3].map(path), X = P[0].ys.map((_, i) => i), inv = v.btc * p + v.mo * months;
+      out.innerHTML = stats([['Today’s price used', fmtUSD(p)], ['You would put in', fmtUSD(inv)], ...[v.g1, v.g2, v.g3].map((g, k) => [`At ${g}% a year`, `${fmtUSD(P[k].ys[P[k].ys.length - 1])} → ${fmtUSD(P[k].ys[P[k].ys.length - 1] * v.wd / 100)}/yr income`])]) + '<p class="note">Amounts are in future dollars and ignore inflation, fees and taxes.</p>';
+      BWChart.create(ch, {X, xType: 'num', xInt: true, xName: 'Year', xLabel: 'Years from now', left: {log: true, label: 'Portfolio value (USD)', fmt: MONEY}, series: [{type: 'line', name: `${v.g3}% a year`, y: P[2].ys, color: GREEN, width: 2, fmt: MONEY}, {type: 'line', name: `${v.g2}% a year`, y: P[1].ys, color: ORANGE, width: 2, fmt: MONEY}, {type: 'line', name: `${v.g1}% a year`, y: P[0].ys, color: BLUE, width: 2, fmt: MONEY}]}).draw();
+    }); }}));
+add('Calculators', 'loan-calculator', 'BTC-Backed Loan Calculator', 'Liquidation price, margin call price and how often history would have hit them.',
+  'Enter the BTC you would post as collateral and the loan amount. The calculator shows your loan-to-value (LTV), the prices that trigger a margin call and a liquidation, and the share of past days on which BTC fell that far within the loan term. Terms vary by lender; check yours.',
+  D => ({calc(box){ const p = D.c[D.n - 1]; calcShell(box, [{label: 'BTC collateral', name: 'btc', value: 1, step: 0.01, min: 0.0001}, {label: 'Loan amount (USD)', name: 'loan', value: Math.round(p * 0.4 / 100) * 100, min: 1}, {label: 'Interest rate % a year', name: 'apr', value: 12, step: 0.1}, {label: 'Term (months)', name: 'term', value: 12, min: 1, max: 60}, {label: 'Margin call at LTV %', name: 'mc', value: 70}, {label: 'Liquidation at LTV %', name: 'liq', value: 85}],
+    (v, out, ch) => { const ltv = v.loan / (v.btc * p) * 100, mcP = v.loan / (v.btc * v.mc / 100), liqP = v.loan / (v.btc * v.liq / 100), interest = v.loan * v.apr / 100 * v.term / 12;
+      const days = Math.round(v.term * 30.44), dropMc = 1 - mcP / p, dropLiq = 1 - liqP / p; let hitMc = 0, hitLiq = 0, tot = 0; const start = idxOf(D, '2015-01-01');
+      for (let i = start; i + days < D.n; i++){ let lo = Infinity; for (let j = i + 1; j <= i + days; j++) if (D.l[j] < lo) lo = D.l[j]; const dd = 1 - lo / D.c[i]; tot++; if (dd >= dropMc) hitMc++; if (dd >= dropLiq) hitLiq++; }
+      out.innerHTML = stats([['Current LTV', ltv.toFixed(1) + '%', ltv >= v.mc ? 'neg' : ''], ['Margin call if BTC falls to', `${fmtUSD(mcP)} (${dropMc > 0 ? '−' + (dropMc * 100).toFixed(0) + '%' : 'already'})`], ['Liquidation if BTC falls to', `${fmtUSD(liqP)} (${dropLiq > 0 ? '−' + (dropLiq * 100).toFixed(0) + '%' : 'already'})`, 'neg'], ['Interest over the term', fmtUSD(interest)], ['Since 2015, share of start days that hit margin call within the term', (hitMc / tot * 100).toFixed(0) + '%'], ['…and liquidation', (hitLiq / tot * 100).toFixed(0) + '%', hitLiq / tot > 0.1 ? 'neg' : '']]);
+      const a = idxOf(D, isoD(D.T[D.n - 1] - 2 * 365 * DAY)); BWChart.create(ch, {X: D.T.slice(a), left: PRICE_AX, series: [{type: 'line', name: 'BTC price', y: D.c.slice(a), color: ORANGE, width: 1.6, fmt: MONEY}], refs: [{v: mcP, label: 'Margin call ' + fmtUSD(mcP), color: YELLOW}, {v: liqP, label: 'Liquidation ' + fmtUSD(liqP), color: RED}]}).draw();
+    }); }}));
 
 const longest = s => s.reduce((a, b) => b.x.length > a.length ? b.x : a, []);
 // shared expensive calc: days higher / profitable share
