@@ -6,22 +6,91 @@ const params = new URLSearchParams(location.search), id = params.get('c');
 const cur = CH.find(c => c.id === id);
 const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-');
 
-// sidebar + mobile picker
-$('side').innerHTML = `<a class="side-home${cur ? '' : ' on'}" href="charts.html">All charts</a>` + SECS.map(s => `<div class="side-sec"><h4>${esc(s)}</h4>${CH.filter(c => c.section === s).map(c => `<a href="charts.html?c=${c.id}"${cur && cur.id === c.id ? ' class="on" aria-current="page"' : ''}>${esc(c.title)}</a>`).join('')}</div>`).join('');
-$('pick').innerHTML = `<option value="">All charts</option>` + SECS.map(s => `<optgroup label="${esc(s)}">${CH.filter(c => c.section === s).map(c => `<option value="${c.id}"${cur && cur.id === c.id ? ' selected' : ''}>${esc(c.title)}</option>`).join('')}</optgroup>`).join('');
+// section look: icon, color, one-line blurb
+const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const META = {
+  'Moving Averages': ['#f7931a', '<path d="M3 17c4-9 6-9 9-3s5 6 9-5"/>', 'Price against its long-run averages and the multiples that marked past tops and bottoms.'],
+  'Price': ['#ffb347', '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', 'Price history, drawdowns, returns by day, month, quarter and year.'],
+  'Indicators': ['#5ac8fa', '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/>', 'Momentum oscillators like RSI and MACD.'],
+  'Price Models': ['#b18cff', '<path d="M3 20C9 19 15 14 21 4"/><path d="M3 15C9 14 14 9 19 3" opacity=".5"/>', 'Power law fits and the bands around them.'],
+  'Stock to Flow': ['#ff7eb6', '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', 'Scarcity models built from the issuance schedule.'],
+  'Valuation': ['#3ddc84', '<path d="M12 3v18M5 7h14"/><path d="M5 7l-3 6h6zM19 7l-3 6h6z"/>', 'Market value against what holders actually paid: MVRV, NUPL, realized price.'],
+  'Mining': ['#ffd84d', '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', 'Hashrate, difficulty, miner revenue and the subsidy schedule.'],
+  'On-chain': ['#4dd0c8', '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 'Network activity: blocks, transactions, addresses, fees and supply.'],
+  'Sentiment': ['#ff8a65', '<circle cx="12" cy="12" r="9"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/>', 'The Fear & Greed Index and how price behaved after each reading.'],
+  'Macro': ['#8fa8ff', '<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>', 'Inflation, money supply, rates and markets next to Bitcoin.'],
+  'Priced in BTC': ['#e3c07a', '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.2"/>', 'Stocks, groceries, gas and houses measured in bitcoin and sats.'],
+  'Cycles & Halvings': ['#c3e88d', '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>', 'Every cycle lined up by halving, peak and low.'],
+  'Calculators': ['#9ad0ff', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/>', 'Interactive tools: DCA, lump sum, CAGR, retirement and loans.']
+};
+const meta = s => META[s] || ['#f7931a', '<circle cx="12" cy="12" r="8"/>', ''];
+const icon = s => `<i class="sic" style="--c:${meta(s)[0]}">${I(meta(s)[1])}</i>`;
+const isTool = c => c.section === 'Calculators' || c.id === 'stocks-vs-btc';
+const inSec = s => CH.filter(c => c.section === s);
+const FEAT = ['btc-price', 'ma-200w', 'mayer-multiple', 'power-law', 'mvrv-z-score', 'fear-greed', 'halving-cycles', 'dca-calculator'].map(i => CH.find(c => c.id === i)).filter(Boolean);
+const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
+const hay = c => norm(c.title + ' ' + c.desc + ' ' + c.section);
+const matches = (c, q) => !q || q.split(/\s+/).filter(Boolean).every(w => hay(c).includes(w));
+const card = (c, big) => `<a class="ccard${big ? ' hot' : ''}" href="charts.html?c=${c.id}" style="--c:${meta(c.section)[0]}" data-id="${c.id}">${big ? icon(c.section) : ''}<b>${esc(c.title)}${isTool(c) ? '<em class="tag">Tool</em>' : ''}</b><span>${esc(c.desc)}</span>${big ? `<small>${esc(c.section)}</small>` : ''}</a>`;
+
+// keep sticky bits just under the pinned header
+{ const tb = document.querySelector('.topbar'); const setTb = () => document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px'); setTb(); addEventListener('resize', setTb); }
+
+// sidebar (chart pages) + mobile picker
+$('side').innerHTML = `<a class="side-home" href="charts.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>All charts</a>
+  <label class="sfind"><span class="sr">Filter charts</span><input id="sq" type="search" placeholder="Filter charts" autocomplete="off"></label>` +
+  SECS.map(s => `<details class="side-sec" style="--c:${meta(s)[0]}"${cur && cur.section === s ? ' open' : ''}><summary>${icon(s)}<span>${esc(s)}</span><em>${inSec(s).length}</em></summary>${inSec(s).map(c => `<a href="charts.html?c=${c.id}" data-id="${c.id}"${cur && cur.id === c.id ? ' class="on" aria-current="page"' : ''}>${esc(c.title)}</a>`).join('')}</details>`).join('');
+$('sq').addEventListener('input', e => {
+  const q = norm(e.target.value).trim();
+  $('side').querySelectorAll('.side-sec').forEach(d => {
+    let n = 0; d.querySelectorAll('a').forEach(a => { const ok = matches(CH.find(c => c.id === a.dataset.id), q); a.hidden = !ok; n += ok; });
+    d.hidden = !n; if (q) d.open = true; else d.open = !!(cur && d.querySelector('a.on'));
+  });
+});
+{ const on = $('side').querySelector('a.on'); if (on) requestAnimationFrame(() => { const sd = $('side'); if (on.offsetTop > sd.clientHeight - 60) sd.scrollTop = on.offsetTop - sd.clientHeight / 2; }); }
+$('pick').innerHTML = `<option value="">All charts</option>` + SECS.map(s => `<optgroup label="${esc(s)}">${inSec(s).map(c => `<option value="${c.id}"${cur && cur.id === c.id ? ' selected' : ''}>${esc(c.title)}</option>`).join('')}</optgroup>`).join('');
 $('pick').addEventListener('change', e => { location.href = e.target.value ? 'charts.html?c=' + e.target.value : 'charts.html'; });
 
 if (!cur){
   document.title = 'Bitcoin Charts | Blockworx';
-  $('main').innerHTML = `<h1>Bitcoin charts</h1><p class="lede">${CH.length} charts built from Bitcoin’s full daily price history since July 2010, updated every day and topped up with the live price. Pick one to open it.</p>` +
-    SECS.map(s => `<div class="grp" id="${slug(s)}"><h2>${esc(s)}</h2><div class="cards">${CH.filter(c => c.section === s).map(c => `<a class="ccard" href="charts.html?c=${c.id}"><b>${esc(c.title)}</b><span>${esc(c.desc)}</span></a>`).join('')}</div></div>`).join('');
+  document.body.classList.add('cindex');
+  const tools = CH.filter(isTool).length;
+  $('main').innerHTML = `<div class="ihero"><h1>Bitcoin charts</h1>
+    <p class="lede">${CH.length - tools} charts and ${tools} calculators built from Bitcoin’s full price history since July 2010. Updated daily and topped up with the live price.</p>
+    <div class="isearch"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search charts, like “200 week”, “MVRV” or “halving”" aria-label="Search charts" autocomplete="off"><kbd>/</kbd></div>
+    <p class="qcount" id="qcount" aria-live="polite"></p></div>
+    <nav class="chips" id="chips" aria-label="Chart sections">${SECS.map(s => `<a href="#${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}">${icon(s)}${esc(s)}<em>${inSec(s).length}</em></a>`).join('')}</nav>
+    <div class="grp topgrp" id="start-here"><div class="ghead"><div><h2>Start here</h2><p>The charts people check most.</p></div></div><div class="cards fcards">${FEAT.map(c => card(c, true)).join('')}</div></div>` +
+    SECS.map(s => `<div class="grp" id="${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}"><div class="ghead">${icon(s)}<div><h2>${esc(s)} <em>${inSec(s).length}</em></h2><p>${esc(meta(s)[2])}</p></div></div><div class="cards">${inSec(s).map(c => card(c)).join('')}</div></div>`).join('') +
+    `<p class="nores" id="nores" hidden>No charts match that search. Try a shorter word, like “MA” or “fees”.</p>`;
+  const q = $('q');
+  q.addEventListener('input', () => {
+    const v = norm(q.value).trim(); let total = 0;
+    document.querySelectorAll('#main .grp').forEach(g => {
+      let n = 0; g.querySelectorAll('.ccard').forEach(a => { const ok = matches(CH.find(c => c.id === a.dataset.id), v); a.hidden = !ok; n += ok; });
+      if (g.classList.contains('topgrp')){ g.hidden = !!v; return; }
+      g.hidden = !n; total += n;
+    });
+    document.querySelectorAll('#chips a').forEach(a => { a.hidden = v && document.getElementById(a.dataset.s).hidden; });
+    $('qcount').textContent = v ? `${total} ${total === 1 ? 'match' : 'matches'}` : '';
+    $('nores').hidden = !v || total > 0;
+  });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter'){ const f = document.querySelector('#main .grp:not(.topgrp):not([hidden]) .ccard:not([hidden])'); if (f) location.href = f.href; } if (e.key === 'Escape'){ q.value = ''; q.dispatchEvent(new Event('input')); } });
+  document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); q.focus(); } });
+  // highlight the section in view
+  const chips = $('chips'), links = [...chips.querySelectorAll('a')];
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ links.forEach(a => a.classList.toggle('on', a.dataset.s === en.target.dataset.s)); const a = links.find(l => l.dataset.s === en.target.dataset.s); if (a) chips.scrollTo({left: a.offsetLeft - chips.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth'}); } }), {rootMargin: '-45% 0px -50% 0px'});
+  document.querySelectorAll('#main .grp[data-s]').forEach(g => io.observe(g));
 } else {
   document.title = cur.title + ' | Blockworx Charts';
   const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', cur.desc);
-  $('main').innerHTML = `<div class="chead"><div><p class="crumb">${esc(cur.section)}</p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
+  $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="charts.html">Charts</a> / <a href="charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
     <div class="ctools"><div class="seg" id="rng" role="group" aria-label="Time range"></div><button class="tbtn" id="csv">Download CSV</button></div></div>
     <div class="cbox" id="cbox"><p class="loading">Loading price history…</p></div>
-    <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>`;
+    <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>
+    <div class="cmore" style="--c:${meta(cur.section)[0]}"><h2>${icon(cur.section)}More in ${esc(cur.section)}</h2><div class="cards">${inSec(cur.section).filter(c => c.id !== cur.id).map(c => card(c)).join('')}</div></div>
+    <nav class="cnext" aria-label="Previous and next chart">${(() => { const O = SECS.flatMap(inSec), k = O.indexOf(cur), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length]; return `<a href="charts.html?c=${p.id}"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="charts.html?c=${n.id}"><small>Next →</small><b>${esc(n.title)}</b></a>`; })()}</nav>`;
   Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json()))]).then(([D, ...extra]) => {
     const align = (start, v, ff) => { const off = Math.round((Date.parse(start + 'T00:00:00Z') - D.T[0]) / 864e5), o = new Array(D.n).fill(null); let last = null; for (let i = 0; i < D.n; i++){ const j = i - off, x = j >= 0 && j < v.length ? v[j] : null; if (x != null) last = x; o[i] = x != null ? x : (ff && j >= 0 && last != null ? last : null); } return o; };
     (cur.needs || []).forEach((k, n) => { const j = extra[n]; if (k === 'onchain') D.m = (name, ff) => { const s = j.m[name]; return s ? align(s.start, s.v, ff) : new Array(D.n).fill(null); }; if (k === 'fng') D.fg = () => align(j.start, j.v, false);
