@@ -1,0 +1,25 @@
+2026-12-14T04:37:36.304806+00:00
+coinmetrics CapRealUSD FAILED https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapRealUSD&frequency=1d&start_time=2: <HTTPError 403: 'Forbidden'>
+coinmetrics CapMrktCurUSD 5993
+coinmetrics CapMVRVCur 5993
+coinmetrics SplyCur 6554
+coinmetrics HashRate 6548
+coinmetrics DiffMean FAILED https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=DiffMean&frequency=1d&start_time=200: <HTTPError 403: 'Forbidden'>
+coinmetrics BlkCnt 6554
+coinmetrics TxCnt 6554
+coinmetrics AdrActCnt 6554
+coinmetrics FeeTotNtv 6554
+coinmetrics FeeTotUSD FAILED https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=FeeTotUSD&frequency=1d&start_time=20: <HTTPError 403: 'Forbidden'>
+coinmetrics IssTotNtv 6548
+coinmetrics IssTotUSD 5993
+coinmetrics RevUSD FAILED https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=RevUSD&frequency=1d&start_time=2009-: <HTTPError 403: 'Forbidden'>
+coinmetrics TxTfrValAdjUSD FAILED https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=TxTfrValAdjUSD&frequency=1d&start_ti: <HTTPError 403: 'Forbidden'>
+blockchain.com utxo-count 6535
+blockchain.com mvrv FAILED https://api.blockchain.info/charts/mvrv?timespan=all&sampled=false&format=json: <HTTPError 404: 'Not Found'>
+blockchain.com hash-rate 6546
+blockchain.com difficulty 6546
+blockchain.com miners-revenue 6535
+blockchain.com n-transactions 6532
+using blockchain.com for DiffMean
+wrote onchain.json with 16 metrics
+wrote fng.json 3239 days
