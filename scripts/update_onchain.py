@@ -1,0 +1,84 @@
+"""Build data/onchain.json (daily network + valuation metrics) and data/fng.json (Fear & Greed).
+Sources: Coin Metrics community API (no key, Creative Commons), Blockchain.com Charts API, alternative.me.
+Each metric is fetched separately so one missing metric never breaks the rest. Logs to data/onchain-log.txt."""
+import json, os, time, traceback, datetime as dt, urllib.request
+os.makedirs('data', exist_ok=True)
+UTC = dt.timezone.utc
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; blockworx-data/1.1; +https://blockworx.org)', 'Accept': 'application/json'}
+LOG = []
+def log(*a):
+    s = ' '.join(str(x) for x in a); print(s); LOG.append(s)
+def get(url):
+    last = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r: return json.load(r)
+        except Exception as e:
+            last = e; time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f'{url[:120]}: {last!r}')
+def sig(v):
+    if v is None: return None
+    v = float(v)
+    return 0 if v == 0 else float(f'{v:.6g}')
+
+series = {}   # name -> {date: value}
+CM = ['CapRealUSD', 'CapMrktCurUSD', 'CapMVRVCur', 'SplyCur', 'HashRate', 'DiffMean', 'BlkCnt', 'TxCnt', 'AdrActCnt',
+      'FeeTotNtv', 'FeeTotUSD', 'IssTotNtv', 'IssTotUSD', 'RevUSD', 'TxTfrValAdjUSD']
+for m in CM:
+    try:
+        url = f'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics={m}&frequency=1d&start_time=2009-01-03&paging_from=start&page_size=10000'
+        out = {}
+        while url:
+            j = get(url)
+            for r in j.get('data', []):
+                if r.get(m) not in (None, ''): out[r['time'][:10]] = sig(r[m])
+            url = j.get('next_page_url')
+        series[m] = out; log('coinmetrics', m, len(out))
+    except Exception as e:
+        log('coinmetrics', m, 'FAILED', str(e)[:300])
+    time.sleep(0.8)
+
+BC = {'utxo-count': 'UTXOCnt', 'mvrv': 'bc_mvrv', 'hash-rate': 'bc_hashrate', 'difficulty': 'bc_difficulty', 'miners-revenue': 'bc_minerrev', 'n-transactions': 'bc_txcnt'}
+for chart, name in BC.items():
+    try:
+        j = get(f'https://api.blockchain.info/charts/{chart}?timespan=all&sampled=false&format=json')
+        out = {}
+        for p in j.get('values', []):
+            out[dt.datetime.fromtimestamp(p['x'], UTC).date().isoformat()] = sig(p['y'])
+        series[name] = out; log('blockchain.com', chart, len(out))
+    except Exception as e:
+        log('blockchain.com', chart, 'FAILED', str(e)[:300])
+
+# Fill gaps in Coin Metrics series from Blockchain.com where the meaning matches
+for cm, bc in (('HashRate', 'bc_hashrate'), ('DiffMean', 'bc_difficulty'), ('TxCnt', 'bc_txcnt')):
+    if not series.get(cm) and series.get(bc): series[cm] = series[bc]; log('using blockchain.com for', cm)
+
+today = dt.datetime.now(UTC).date()
+packed = {}
+for name, d in series.items():
+    if not d: continue
+    days = sorted(k for k in d if k < today.isoformat())
+    if not days: continue
+    start = dt.date.fromisoformat(days[0]); end = dt.date.fromisoformat(days[-1])
+    vals, cur = [], start
+    while cur <= end:
+        vals.append(d.get(cur.isoformat())); cur += dt.timedelta(days=1)
+    packed[name] = {'start': start.isoformat(), 'v': vals}
+with open('data/onchain.json', 'w') as f:
+    json.dump({'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'),
+               'source': 'Coin Metrics community data (CC license), Blockchain.com Charts API', 'm': packed}, f, separators=(',', ':'))
+log('wrote onchain.json with', len(packed), 'metrics')
+
+try:
+    j = get('https://api.alternative.me/fng/?limit=0&format=json')
+    rows = sorted((dt.datetime.fromtimestamp(int(r['timestamp']), UTC).date().isoformat(), int(r['value'])) for r in j['data'])
+    start = dt.date.fromisoformat(rows[0][0]); d = dict(rows); vals, cur = [], start
+    while cur.isoformat() <= rows[-1][0]:
+        vals.append(d.get(cur.isoformat())); cur += dt.timedelta(days=1)
+    with open('data/fng.json', 'w') as f:
+        json.dump({'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': 'alternative.me Crypto Fear & Greed Index', 'start': start.isoformat(), 'v': vals}, f, separators=(',', ':'))
+    log('wrote fng.json', len(vals), 'days')
+except Exception:
+    log('fear & greed FAILED', traceback.format_exc()[-400:])
+
+with open('data/onchain-log.txt', 'w') as f: f.write(dt.datetime.now(UTC).isoformat() + '\n' + '\n'.join(LOG) + '\n')

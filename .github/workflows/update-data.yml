@@ -1,11 +1,11 @@
-name: Update price data
+name: Update price and on-chain data
 on:
   schedule:
     - cron: '17 0 * * *'   # daily, 00:17 UTC
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/update_data.py', '.github/workflows/update-data.yml']
+    paths: ['scripts/**', '.github/workflows/update-data.yml']
 permissions:
   contents: write
 concurrency: update-data
@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: python scripts/update_data.py
+        continue-on-error: true
+      - run: python scripts/update_onchain.py
         continue-on-error: true
       - name: Commit if changed
         run: |
