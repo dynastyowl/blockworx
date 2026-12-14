@@ -19,7 +19,7 @@ def get(url):
 def sig(v):
     if v is None: return None
     v = float(v)
-    return 0 if v == 0 else float(f'{v:.6g}')
+    return 0 if v == 0 else float(f'{v:.5g}')
 
 series = {}   # name -> {date: value}
 CM = ['CapMrktCurUSD', 'CapMVRVCur', 'SplyCur', 'HashRate', 'BlkCnt', 'TxCnt', 'AdrActCnt', 'FeeTotNtv', 'IssTotNtv', 'IssTotUSD']  # others are not in the free tier
@@ -54,8 +54,9 @@ for cm, bc in (('HashRate', 'bc_hashrate'), ('DiffMean', 'bc_difficulty'), ('TxC
 
 today = dt.datetime.now(UTC).date()
 packed = {}
+KEEP = set(CM) | {'UTXOCnt', 'DiffMean', 'bc_minerrev', 'bc_txvolusd'}
 for name, d in series.items():
-    if not d: continue
+    if not d or name not in KEEP: continue
     days = sorted(k for k in d if k < today.isoformat())
     if not days: continue
     start = dt.date.fromisoformat(days[0]); end = dt.date.fromisoformat(days[-1])
