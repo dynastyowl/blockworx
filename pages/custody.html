@@ -1,0 +1,53 @@
+title: Self-custody guide | Blockworx
+description: How to hold your own bitcoin keys safely: choosing a hardware wallet, backing up the seed phrase, testing a recovery, multisig, inheritance and common mistakes.
+h1: Self-custody guide
+lede: Holding your own keys means no company can freeze, lose or gamble with your bitcoin. It also means backups are your job. Here's how to do it without losing anything.
+og: og-custody.png
+crumb: <a href="learn.html">Learn</a> / Self-custody
+current: learn.html
+---
+<section class="pg"><div class="wrap prose">
+<h2>Pick your level</h2>
+<table class="tbl stackm"><thead><tr><th>Setup</th><th>Good for</th><th>Main risk</th></tr></thead><tbody>
+<tr><td><b>Exchange or ETF</b><br><span class="src">A company holds the keys</span></td><td>Getting started, small amounts, retirement accounts</td><td>The company fails, freezes withdrawals or your login gets hacked</td></tr>
+<tr><td><b>Phone wallet</b><br><span class="src">Keys on your phone</span></td><td>Spending money, learning how self-custody works</td><td>Phone lost, stolen, searched or infected</td></tr>
+<tr><td><b>Hardware wallet</b><br><span class="src">Keys on a dedicated offline device</span></td><td>Most people's long-term savings</td><td>Losing or exposing the seed phrase backup</td></tr>
+<tr><td><b>Multisig (for example 2 of 3)</b><br><span class="src">Several keys, any two can spend</span></td><td>Larger amounts, families, inheritance planning</td><td>More moving parts; you must back up the wallet setup file too</td></tr>
+</tbody></table>
+<h2>Set up a hardware wallet, step by step</h2>
+<ol>
+<li><b>Buy direct from the maker.</b> Never buy a used device or one from a third-party marketplace listing. Check the packaging seals.</li>
+<li><b>Set it up yourself.</b> The device should generate a new seed phrase on its own screen. If a device arrives with words already printed on a card, it's a scam. Return it.</li>
+<li><b>Write the seed phrase down by hand,</b> in order, and double-check every word against the device. Never photograph it, type it into a phone or computer, or store it in a password manager or cloud drive.</li>
+<li><b>Make a durable backup.</b> Stamp or engrave the words onto metal. Paper is fine as a first copy but burns and floods.</li>
+<li><b>Send a small test amount first.</b> Receive a few dollars, then send it back out, before moving anything meaningful.</li>
+<li><b>Do a recovery test.</b> Reset the device (or use a second one) and restore from your backup. Confirm the same receiving address appears. This is the step most people skip and the one that matters most.</li>
+<li><b>Move your savings,</b> then check the address on the device's own screen before every deposit.</li>
+</ol>
+<div class="callout red"><b>The one rule:</b> nobody legitimate will ever ask for your seed phrase. Not support staff, not an exchange, not a wallet company, not a "recovery service." Anyone asking is stealing.</div>
+<h2>Where to keep backups</h2>
+<ul>
+<li>Keep the seed backup <b>somewhere other than</b> the hardware wallet, so one fire or burglary can't take both.</li>
+<li>A home safe plus a second location (a safe deposit box or a trusted relative's safe) covers most disasters.</li>
+<li>If you add a <a href="glossary.html#passphrase">passphrase</a>, store it separately from the seed words. A passphrase stored with the seed adds no protection; a passphrase nobody can find loses the coins.</li>
+<li>Write down which wallet app and settings you used. Your heirs will need that more than you think.</li>
+</ul>
+<h2>When multisig is worth it</h2>
+<p>A 2-of-3 multisig keeps three keys in three places, and any two can move the funds. One key can be lost or stolen without losing anything. It's worth considering once your holdings would seriously hurt to lose, or when you want a family member to be able to recover funds with help. Collaborative custody services hold one of the three keys and can help with recovery, while you keep the other two so they can't move funds alone.</p>
+<h2>Plan for your family</h2>
+<ul>
+<li>Write a <b>letter of instruction</b>: what you hold, where the device and backups are, which app to use, and who can help. Never include the seed words in the letter.</li>
+<li>Make sure your will and power of attorney cover digital assets. Your base legal office can help at no cost.</li>
+<li>Tell one trusted person that the plan exists and where to find it.</li>
+<li>Service members: work through the <a href="service-members.html#deploy">pre-deployment plan</a>, which covers this and more.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li>Typing the seed phrase into a website or "wallet validator."</li>
+<li>Keeping the only backup in the same drawer as the device.</li>
+<li>Never testing the recovery.</li>
+<li>Downloading wallet apps from ads or links instead of the maker's official site.</li>
+<li>Telling people online how much bitcoin you hold.</li>
+</ul>
+<p class="src">General education only, not security advice. Device features differ; follow your wallet maker's official instructions.</p>
+</div></section>

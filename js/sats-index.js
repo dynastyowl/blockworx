@@ -4,6 +4,7 @@ const root = document.getElementById('satsIndex');
 if (!root) return;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day = new Date().toISOString().slice(0, 10);
+const whenNear = (el, fn) => { if (!('IntersectionObserver' in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); fn(); } }, {rootMargin: '800px'}); io.observe(el); };
 const ITEMS = [
   {id: 'gas', name: 'Gallon of gas', cat: 'energy', src: 'm:GASREGW', from: 'EIA weekly US regular gasoline'},
   {id: 'oil', name: 'Barrel of oil', cat: 'energy', src: 'm:DCOILWTICO', from: 'WTI crude, EIA via FRED'},
@@ -39,7 +40,7 @@ const mLabel = m => MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
 // ---------- data ----------
 let M = null; // {months, btc[], items: {id: {usd[], sats[], last: {m, v}}}}
 const get = u => fetch(u + '?d=' + day).then(r => r.ok ? r.json() : null).catch(() => null);
-Promise.all([get('data/btc-daily.json'), get('data/macro.json'), get('data/prices.json')]).then(([b, m, p]) => {
+const start = () => Promise.all([get('data/btc-daily.json'), get('data/everyday.json'), get('data/prices.json')]).then(([b, m, p]) => {
   if (!b || !b.c){ root.innerHTML = '<p class="note">Price history is unavailable right now.</p>'; return; }
   const t0 = Date.parse(b.start + 'T00:00:00Z'), acc = {};
   b.c.forEach((v, i) => { const k = new Date(t0 + i * 864e5).toISOString().slice(0, 7); (acc[k] = acc[k] || [0, 0])[0] += v; acc[k][1]++; });
@@ -59,6 +60,7 @@ Promise.all([get('data/btc-daily.json'), get('data/macro.json'), get('data/price
   if (!M.items[st.item]) st.item = 'gas';
   draw();
 });
+whenNear(root, start);
 const live = () => (window.BWLive && window.BWLive.price) || (M && M.lastClose);
 const avail = () => ITEMS.filter(it => M.items[it.id]);
 // average for a calendar year (dollar and sats)

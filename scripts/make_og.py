@@ -1,0 +1,42 @@
+"""Generate 1200x630 social preview images in assets/ (run locally: python scripts/make_og.py)."""
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import subprocess
+def font(name, size):
+    path = subprocess.run(['fc-match', '-f', '%{file}', name], capture_output=True, text=True).stdout
+    return ImageFont.truetype(path, size)
+CARDS = {
+ 'og-about.png': ('About Blockworx', 'Free, independent, bitcoin-only. Sourced data, no ads.'),
+ 'og-charts.png': ('100+ bitcoin charts', 'Price, valuation, mining, on-chain and macro. Updated daily.'),
+ 'og-service.png': ('Bitcoin for service members', 'Pay calculator, deployment plan, TSP, clearances and taxes.'),
+ 'og-tsp.png': ('TSP vs. bitcoin', 'Your TSP contributions against the same dollars in bitcoin.'),
+ 'og-sdp.png': ('Savings Deposit Program', '10% on up to $10,000 while deployed, compared with bitcoin.'),
+ 'og-learn.png': ('Bitcoin 101', 'What bitcoin is, how it works and how to start safely.'),
+ 'og-glossary.png': ('Bitcoin glossary', 'Plain-English definitions, from sats to the mempool.'),
+ 'og-custody.png': ('Self-custody guide', 'Hold your own keys without losing them.'),
+ 'og-scams.png': ('Bitcoin scam alerts', 'The scams that target service members, and how to spot them.'),
+ 'og-fees.png': ('Bitcoin fee estimator', 'What it costs to send right now, and when it is cheaper.'),
+}
+W, H = 1200, 630
+mark = Image.open('assets/wordmark.png').convert('RGBA')
+mark = mark.resize((int(mark.width * 96 / mark.height), 96))
+for fn, (title, sub) in CARDS.items():
+    im = Image.new('RGB', (W, H), (14, 14, 16))
+    glow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
+    gd.ellipse((W - 560, -320, W + 260, 420), fill=(247, 147, 26, 70)); glow = glow.filter(ImageFilter.GaussianBlur(120))
+    im.paste(glow, (0, 0), glow)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, H - 10, W, H), fill=(247, 147, 26))
+    im.paste(mark, (72, 64), mark)
+    tf = font('Archivo Black', 76)
+    words, lines, cur = title.split(), [], ''
+    for w in words:
+        t = (cur + ' ' + w).strip()
+        if d.textlength(t, font=tf) > W - 150: lines.append(cur); cur = w
+        else: cur = t
+    lines.append(cur)
+    y = H - 150 - len(lines) * 88
+    for l in lines: d.text((72, y), l, font=tf, fill=(255, 255, 255)); y += 88
+    d.text((74, y + 14), sub, font=font('Inter:weight=500', 34), fill=(201, 201, 209))
+    d.text((W - 72, 92), 'blockworx.org', font=font('Inter:weight=600', 28), fill=(247, 147, 26), anchor='ra')
+    im.save('assets/' + fn)
+print('ok', len(CARDS))

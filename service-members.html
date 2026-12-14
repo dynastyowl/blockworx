@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://blockworx.org/service-members.html">
 <meta property="og:title" content="Bitcoin for Service Members | Blockworx">
 <meta property="og:description" content="TSP, clearances, financial disclosure, taxes and deployment planning for service members who hold Bitcoin.">
-<meta property="og:image" content="https://blockworx.org/assets/og.png">
+<meta property="og:image" content="https://blockworx.org/assets/og-service.png">
 <meta property="og:url" content="https://blockworx.org/service-members.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e10">
@@ -18,38 +18,23 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=nav1">
-<link rel="stylesheet" href="css/paycalc.css?v=pay1">
-<style>
-.ghero{background:var(--dk);color:#f1f1f3;padding:48px 0 40px;border:0}
-.ghero h1{font-size:clamp(34px,5vw,52px);color:#fff;max-width:18ch}
-.ghero p{color:#c9c9d1;max-width:60ch;margin:0}
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.toc a{color:#f1f1f3;text-decoration:none;font-size:14px;padding:8px 12px;border:1px solid #33333a;border-radius:99px}
-.toc a:hover{border-color:var(--or);color:var(--or)}
-.guide{display:grid;gap:12px 48px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.guide{grid-template-columns:260px minmax(0,1fr)}}
-.guide h2{font-size:clamp(26px,3.4vw,34px)}
-.guide .side .num{font:800 56px/1 Archivo,sans-serif;color:var(--or)}
-.guide .body{max-width:68ch}
-.guide .body p,.guide .body li{margin:0 0 12px}
-.key{background:var(--card);border-left:4px solid var(--or);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0}
-.src{font-size:13px;color:var(--mut)}
-.src a{color:var(--mut)}
-</style>
+<link rel="stylesheet" href="css/site.css?v=p3">
+<link rel="stylesheet" href="css/page.css?v=p3">
+<link rel="stylesheet" href="css/paycalc.css?v=p3">
+<style>.toolrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0 0}.toolrow a{display:block;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--or);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none}.toolrow a:hover{border-color:var(--or)}.toolrow b{display:block;margin-bottom:3px}.toolrow span{font-size:13px;color:var(--mut);line-height:1.45}</style>
 </head>
 <body>
 
 <div class="topbar">
 <header><div class="wrap">
 <a class="logo" href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
-<nav aria-label="Sections"><a href="/">Home</a><a href="charts.html">Charts</a><a href="service-members.html" aria-current="page">Service members</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a><a href="/#blocks">Block archaeology</a></nav>
+<nav aria-label="Sections"><a href="/">Home</a><a href="charts.html">Charts</a><a href="service-members.html" aria-current="page">Service members</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Scorecard</a><a href="learn.html">Learn</a></nav>
 </div></header>
 <div class="ticker" aria-live="off"><div class="wrap">
 <div class="tk tk-main"><span class="dot" id="tDot"></span><span class="tk-coin">BTC</span><b id="tPrice">…</b><span class="chg" id="tChg"></span></div>
 <div class="tk"><span>Sats per $1</span><b id="tSats">…</b></div>
 <div class="tk"><span>Block</span><b id="tHeight">…</b></div>
-<div class="tk"><span>Fast fee</span><b id="tFee">…</b></div>
+<div class="tk"><a class="tk-link" href="fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
 <div class="tk"><span>Next halving</span><b id="tHalving">…</b></div>
 <div class="tk tk-state"><span id="tState">Connecting</span></div>
 </div></div>
@@ -69,6 +54,12 @@
 <h2>Military pay calculator</h2>
 <p class="lede">Basic pay, BAH for your duty station, BAS, COLA and estimated taxes, rolled into one monthly take-home number.</p>
 <div id="paycalc"><p class="note">Loading the pay calculator…</p></div>
+<div class="toolrow">
+<a href="tsp-vs-bitcoin.html"><b>TSP vs. bitcoin</b><span>Your contributions in a TSP fund vs. bitcoin, with the BRS match.</span></a>
+<a href="sdp.html"><b>Deployment SDP calculator</b><span>The 10% Savings Deposit Program vs. the same money in bitcoin.</span></a>
+<a href="scams.html"><b>Scam alerts</b><span>The bitcoin scams that target service members, and where to report.</span></a>
+<a href="custody.html"><b>Self-custody guide</b><span>Set up a hardware wallet and plan for your family.</span></a>
+</div>
 </div></section>
 
 <section id="tsp"><div class="wrap guide">
@@ -77,6 +68,7 @@
 <p>The Thrift Savings Plan has no Bitcoin fund. You can't buy Bitcoin, or a Bitcoin ETF, inside it. The TSP is run by its own federal board under its own law, so the 2025 and 2026 changes that open private 401(k) plans to crypto don't add anything to the TSP by themselves.</p>
 <p>If you're under the Blended Retirement System, the government puts in 1% of your base pay automatically and matches your own contributions up to another 4%. Contribute 5% and you get the full 5% match. Skipping that match to buy more Bitcoin means turning down a guaranteed 100% return on that money.</p>
 <div class="key"><b>A common order of operations:</b> contribute enough to get the full TSP match, keep an emergency fund, then decide how much Bitcoin you want to hold outside the TSP. In a Roth IRA, gains on a Bitcoin ETF can grow tax-free. In a regular account, you own the coins yourself and can self-custody them.</div>
+<p><a href="tsp-vs-bitcoin.html"><b>Run the numbers: TSP vs. bitcoin calculator →</b></a></p>
 <p class="src">Sources: <a href="https://www.tsp.gov" rel="noopener">tsp.gov</a> · <a href="https://veteran.com/investing-bitcoin-tsp" rel="noopener">Veteran.com on Bitcoin and the TSP</a></p>
 </div>
 </div></section>
@@ -171,16 +163,20 @@
 </div></section>
 
 <footer><div class="wrap">
-<img src="assets/wordmark.png" alt="Blockworx" width="110" height="30">
-<p style="margin:0">Educational information only. Nothing on this site is financial, legal or tax advice.</p>
-<p style="margin:0"><a href="/">Back to Blockworx</a></p>
-<p style="margin:0">© 2026 Blockworx</p>
+<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
+<div class="ft-cols">
+<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
+<div><h4>Learn</h4><a href="learn.html">Bitcoin 101</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
+<div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+</div>
+<p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
+<p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
-<script src="js/data.js?v=nav1"></script>
-<script src="js/live.js?v=nav1"></script>
-<script src="js/ticker.js?v=nav1"></script>
-<script src="js/pay-data.js?v=pay1"></script>
-<script src="js/paycalc.js?v=pay1"></script>
+<script src="js/data.js?v=p3"></script>
+<script src="js/live.js?v=p3"></script>
+<script src="js/ticker.js?v=p3"></script>
+<script src="js/pay-data.js?v=p3"></script>
+<script src="js/paycalc.js?v=p3"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

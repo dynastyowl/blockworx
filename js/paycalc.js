@@ -131,7 +131,7 @@ async function calc(){
   const g = S.grade, enl = g[0] === 'E', off = g[0] === 'O', yos = Math.max(0, +S.yos || 0);
   const year = S.year, drill = S.status === 'dr';
   const [basic, bnote] = basicPay(g, yos, year);
-  const d = await loadBah(year), mha = mhaFor(d, S.zip.trim());
+  const d = /^\d{5}$/.test(S.zip.trim()) ? await loadBah(year) : null, mha = mhaFor(d, S.zip.trim());
   const area = mha && d.mha[mha];
   const withDeps = (+S.deps || 0) > 0;
   let bah = 0, areaTxt = 'BAH is set by the ZIP of your permanent duty station.';

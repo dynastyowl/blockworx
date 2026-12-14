@@ -1,0 +1,24 @@
+title: Bitcoin fee estimator | Blockworx
+description: Live bitcoin transaction fees in dollars, for your wallet type, plus the cheapest hours of the day to send based on the past week.
+h1: Bitcoin fee estimator
+lede: What it costs to send bitcoin right now, in dollars, and when it's usually cheapest.
+og: og-fees.png
+crumb: <a href="learn.html">Learn</a> / Fee estimator
+current: learn.html
+js: fees.js
+---
+<section class="pg"><div class="wrap">
+<div class="tool" id="feeApp"></div>
+<div class="prose">
+<h2>How bitcoin fees work</h2>
+<p>Fees don't depend on how much bitcoin you send. They depend on how much space your transaction takes in a block, measured in virtual bytes (vB), and how busy the network is. Miners pick the transactions paying the most per byte first, so when the <a href="glossary.html#mempool">mempool</a> is crowded, fees rise.</p>
+<h2>Ways to pay less</h2>
+<ul>
+<li><b>Don't rush.</b> If it can wait a few hours, pick a low fee rate. Weekends and U.S. overnight hours are often cheaper.</li>
+<li><b>Use a modern address type.</b> Native SegWit (bc1q) and Taproot (bc1p) addresses cost less to spend from than older ones.</li>
+<li><b>Buy in bigger chunks, or consolidate when fees are low.</b> Each small deposit becomes a separate input you'll pay for later. Combining them when fees are cheap saves money down the road.</li>
+<li><b>Use Lightning for small payments.</b> The <a href="glossary.html#lightning">Lightning Network</a> sends small amounts for a fraction of a cent.</li>
+<li><b>Stuck transaction?</b> Many wallets let you raise the fee with "replace-by-fee" (RBF).</li>
+</ul>
+<p class="src">Sizes are estimates for standard single-signature transactions. Exchanges set their own withdrawal fees, which are often higher than the network fee.</p>
+</div></div></section>

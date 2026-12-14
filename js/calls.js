@@ -123,9 +123,11 @@ root.addEventListener('change', e => { if (e.target.id === 'clSort'){ st.sort = 
 let lastLive = 0;
 window.addEventListener('bw:price', () => { if (P && Date.now() - lastLive > 30000){ lastLive = Date.now(); regrade(); } });
 
-fetch('data/btc-daily.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+const whenNear = (el, fn) => { if (!('IntersectionObserver' in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); fn(); } }, {rootMargin: '800px'}); io.observe(el); };
+const load = () => fetch('data/btc-daily.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
   if (!j || !j.c){ root.innerHTML = '<p class="note">Price history is unavailable right now, so calls can’t be graded.</p>'; return; }
   P = j; T0 = Date.parse(j.start + 'T00:00:00Z'); LAST = j.c.length - 1;
   shell(); regrade();
 });
+whenNear(root, load);
 })();

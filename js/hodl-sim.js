@@ -49,12 +49,14 @@ root.innerHTML = `
 <p class="hs-rec" id="hsRec"></p>`;
 const $ = s => root.querySelector(s);
 
-fetch('data/btc-daily.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+const whenNear = (el, fn) => { if (!('IntersectionObserver' in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); fn(); } }, {rootMargin: '800px'}); io.observe(el); };
+const load = () => fetch('data/btc-daily.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
   if (!j || !j.c || !j.c.length){ $('#hsMsg').textContent = 'Price history is unavailable right now. Try again later.'; return; }
   P = j.c; T0 = Date.parse(j.start + 'T00:00:00Z');
   FIRST = Math.max(0, Math.round((Date.UTC(2012, 0, 1) - T0) / 864e5));
   newGame();
 });
+whenNear(root, load);
 
 function readCfg(){
   cfg.amount = Math.min(1e8, Math.max(10, +$('#hsAmt').value || 10000)); $('#hsAmt').value = cfg.amount;

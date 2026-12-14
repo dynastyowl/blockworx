@@ -40,4 +40,14 @@ if out:
     with open('data/macro.json', 'w') as f:
         json.dump({'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': 'FRED, Federal Reserve Bank of St. Louis', 's': out}, f, separators=(',', ':'))
     log('wrote macro.json with', len(out), 'series')
+    # slim monthly file for the homepage sats index
+    keep = ['GASREGW','DCOILWTICO','APU000072610','APU0000708111','APU0000709112','APU0000702111','APU0000703112','APU0000706111','APU0000717311','MSPUS','CES0500000003','MEHOINUSA646N']
+    slim = {}
+    for sid in keep:
+        if sid not in out: continue
+        acc = {}
+        for d, v in zip(out[sid]['d'], out[sid]['v']): acc.setdefault(d[:7], []).append(v)
+        ks = sorted(acc); slim[sid] = {'d': [k + '-01' for k in ks], 'v': [round(sum(acc[k]) / len(acc[k]), 4) for k in ks]}
+    with open('data/everyday.json', 'w') as f: json.dump({'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'), 's': slim}, f, separators=(',', ':'))
+    log('wrote everyday.json')
 with open('data/macro-log.txt', 'w') as f: f.write(dt.datetime.now(UTC).isoformat() + '\n' + '\n'.join(LOG) + '\n')

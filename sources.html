@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data sources and licensing | Blockworx</title>
+<meta name="description" content="Every data source Blockworx uses, what it powers, how often it updates and the terms it comes with.">
+<link rel="canonical" href="https://blockworx.org/sources.html">
+<meta property="og:title" content="Data sources and licensing | Blockworx">
+<meta property="og:description" content="Every data source Blockworx uses, what it powers, how often it updates and the terms it comes with.">
+<meta property="og:image" content="https://blockworx.org/assets/og-about.png">
+<meta property="og:url" content="https://blockworx.org/sources.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e10">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=p3">
+<link rel="stylesheet" href="css/page.css?v=p3">
+</head>
+<body>
+
+<div class="topbar">
+<header><div class="wrap">
+<a class="logo" href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
+<nav aria-label="Sections"><a href="/">Home</a><a href="charts.html">Charts</a><a href="service-members.html">Service members</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Scorecard</a><a href="learn.html">Learn</a></nav>
+</div></header>
+<div class="ticker" aria-live="off"><div class="wrap">
+<div class="tk tk-main"><span class="dot" id="tDot"></span><span class="tk-coin">BTC</span><b id="tPrice">…</b><span class="chg" id="tChg"></span></div>
+<div class="tk"><span>Sats per $1</span><b id="tSats">…</b></div>
+<div class="tk"><span>Block</span><b id="tHeight">…</b></div>
+<div class="tk"><a class="tk-link" href="fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
+<div class="tk"><span>Next halving</span><b id="tHalving">…</b></div>
+<div class="tk tk-state"><span id="tState">Connecting</span></div>
+</div></div>
+</div>
+
+<section class="ghero"><div class="wrap">
+
+<h1>Data sources</h1>
+<p>Where every number on Blockworx comes from, how often it updates, and the terms each source comes with.</p>
+</div></section>
+<section class="pg"><div class="wrap prose" style="max-width:1040px">
+<div class="callout"><b>Why the terms matter.</b> Most sources here are public government data or open data. A few are free only for non-commercial use, so Blockworx stays free, ad-free and unmonetized. Anyone reusing this data should check each source's current terms directly.</div>
+<h2>Prices and the network</h2>
+<table class="tbl stackm"><thead><tr><th>Source</th><th>Used for</th><th>Updates</th><th>Terms</th></tr></thead><tbody>
+<tr><td><a href="https://www.bitstamp.net/api/" rel="noopener">Bitstamp</a></td><td>Daily bitcoin open, high, low and close since 2011</td><td>Daily</td><td>Public market data API</td></tr>
+<tr><td><a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" rel="noopener">Coinbase Exchange</a></td><td>Live price ticker, recent daily candles</td><td>Live</td><td>Public market data API</td></tr>
+<tr><td><a href="https://mempool.space/docs/api" rel="noopener">mempool.space</a></td><td>Latest blocks, fees, difficulty, fee history</td><td>Live</td><td>Free public API from an open-source project</td></tr>
+<tr><td><a href="https://coinmetrics.io/community-network-data/" rel="noopener">Coin Metrics Community</a></td><td>Market cap, MVRV, supply, hashrate, transactions, addresses</td><td>Daily</td><td>Community data. Its license limits commercial use</td></tr>
+<tr><td><a href="https://www.blockchain.com/explorer/charts" rel="noopener">Blockchain.com Charts</a></td><td>UTXO count, miner revenue, transaction volume</td><td>Daily</td><td>Public charts API under Blockchain.com's terms</td></tr>
+<tr><td><a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me</a></td><td>Fear and Greed Index</td><td>Daily</td><td>Free to use with attribution shown next to the data</td></tr>
+</tbody></table>
+<h2>Economy and everyday prices</h2>
+<table class="tbl stackm"><thead><tr><th>Source</th><th>Used for</th><th>Updates</th><th>Terms</th></tr></thead><tbody>
+<tr><td><a href="https://fred.stlouisfed.org/" rel="noopener">FRED, St. Louis Fed</a></td><td>CPI, money supply, rates, stock indexes, oil, wages, income, and grocery, gas, electricity and home prices</td><td>As released</td><td>Free with attribution. Most series are U.S. government data; a few (such as stock indexes) carry their owners' copyright</td></tr>
+<tr><td>Bureau of Labor Statistics, Energy Information Administration, Census Bureau</td><td>The original publishers of the grocery, energy, wage, income and home price series shown through FRED</td><td>Monthly or quarterly</td><td>U.S. government works, public domain</td></tr>
+<tr><td><a href="https://github.com/TheEconomist/big-mac-data" rel="noopener">The Economist Big Mac index</a></td><td>U.S. Big Mac price</td><td>Twice a year</td><td>MIT license</td></tr>
+<tr><td><a href="https://github.com/datasets/gold-prices" rel="noopener">Gold prices dataset</a></td><td>Monthly gold price</td><td>Monthly</td><td>Public Domain Dedication and License</td></tr>
+</tbody></table>
+<h2>Military pay, benefits and taxes</h2>
+<table class="tbl stackm"><thead><tr><th>Source</th><th>Used for</th><th>Updates</th><th>Terms</th></tr></thead><tbody>
+<tr><td><a href="https://www.dfas.mil/MilitaryMembers/payentitlements/Pay-Tables/" rel="noopener">DFAS pay tables</a></td><td>Basic pay by grade and years of service</td><td>Each January</td><td>U.S. government work, public domain</td></tr>
+<tr><td><a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/" rel="noopener">DTMO</a></td><td>BAH by ZIP code and grade, CONUS COLA areas</td><td>Each January</td><td>U.S. government work, public domain</td></tr>
+<tr><td><a href="https://militarypay.defense.gov/" rel="noopener">DoD military compensation</a></td><td>BAS rates, Savings Deposit Program rules</td><td>Each January</td><td>U.S. government work, public domain</td></tr>
+<tr><td><a href="https://www.irs.gov/" rel="noopener">IRS</a> and <a href="https://www.ssa.gov/" rel="noopener">SSA</a></td><td>Federal tax brackets, standard deduction, child tax credit, Social Security wage base</td><td>Each year</td><td>U.S. government works, public domain</td></tr>
+<tr><td><a href="https://www.tsp.gov/fund-performance/share-price-history/" rel="noopener">Thrift Savings Plan</a></td><td>G, F, C, S and I Fund share prices since 2003</td><td>Daily</td><td>Public data published by the FRTIB</td></tr>
+</tbody></table>
+<h2>Prediction scorecard</h2>
+<p>Each price call links to the news report or publication where it was made. Calls are graded with the daily highs and lows listed above.</p>
+<h2>How updates work</h2>
+<p>A scheduled job runs every day at 00:17 UTC, downloads the latest data from these sources and publishes it to the site. If a source stops updating, the job flags it so it can be fixed. Pay, allowance and tax tables are updated by hand each January when the new official tables are published.</p>
+</div></section>
+
+<footer><div class="wrap">
+<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
+<div class="ft-cols">
+<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
+<div><h4>Learn</h4><a href="learn.html">Bitcoin 101</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
+<div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+</div>
+<p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
+<p class="ft-note">© <span id="year">2026</span> Blockworx</p>
+</div></footer>
+
+<script src="js/data.js?v=p3"></script>
+<script src="js/live.js?v=p3"></script>
+<script src="js/ticker.js?v=p3"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

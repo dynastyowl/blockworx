@@ -1,0 +1,37 @@
+title: Data sources and licensing | Blockworx
+description: Every data source Blockworx uses, what it powers, how often it updates and the terms it comes with.
+h1: Data sources
+lede: Where every number on Blockworx comes from, how often it updates, and the terms each source comes with.
+og: og-about.png
+---
+<section class="pg"><div class="wrap prose" style="max-width:1040px">
+<div class="callout"><b>Why the terms matter.</b> Most sources here are public government data or open data. A few are free only for non-commercial use, so Blockworx stays free, ad-free and unmonetized. Anyone reusing this data should check each source's current terms directly.</div>
+<h2>Prices and the network</h2>
+<table class="tbl stackm"><thead><tr><th>Source</th><th>Used for</th><th>Updates</th><th>Terms</th></tr></thead><tbody>
+<tr><td><a href="https://www.bitstamp.net/api/" rel="noopener">Bitstamp</a></td><td>Daily bitcoin open, high, low and close since 2011</td><td>Daily</td><td>Public market data API</td></tr>
+<tr><td><a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" rel="noopener">Coinbase Exchange</a></td><td>Live price ticker, recent daily candles</td><td>Live</td><td>Public market data API</td></tr>
+<tr><td><a href="https://mempool.space/docs/api" rel="noopener">mempool.space</a></td><td>Latest blocks, fees, difficulty, fee history</td><td>Live</td><td>Free public API from an open-source project</td></tr>
+<tr><td><a href="https://coinmetrics.io/community-network-data/" rel="noopener">Coin Metrics Community</a></td><td>Market cap, MVRV, supply, hashrate, transactions, addresses</td><td>Daily</td><td>Community data. Its license limits commercial use</td></tr>
+<tr><td><a href="https://www.blockchain.com/explorer/charts" rel="noopener">Blockchain.com Charts</a></td><td>UTXO count, miner revenue, transaction volume</td><td>Daily</td><td>Public charts API under Blockchain.com's terms</td></tr>
+<tr><td><a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me</a></td><td>Fear and Greed Index</td><td>Daily</td><td>Free to use with attribution shown next to the data</td></tr>
+</tbody></table>
+<h2>Economy and everyday prices</h2>
+<table class="tbl stackm"><thead><tr><th>Source</th><th>Used for</th><th>Updates</th><th>Terms</th></tr></thead><tbody>
+<tr><td><a href="https://fred.stlouisfed.org/" rel="noopener">FRED, St. Louis Fed</a></td><td>CPI, money supply, rates, stock indexes, oil, wages, income, and grocery, gas, electricity and home prices</td><td>As released</td><td>Free with attribution. Most series are U.S. government data; a few (such as stock indexes) carry their owners' copyright</td></tr>
+<tr><td>Bureau of Labor Statistics, Energy Information Administration, Census Bureau</td><td>The original publishers of the grocery, energy, wage, income and home price series shown through FRED</td><td>Monthly or quarterly</td><td>U.S. government works, public domain</td></tr>
+<tr><td><a href="https://github.com/TheEconomist/big-mac-data" rel="noopener">The Economist Big Mac index</a></td><td>U.S. Big Mac price</td><td>Twice a year</td><td>MIT license</td></tr>
+<tr><td><a href="https://github.com/datasets/gold-prices" rel="noopener">Gold prices dataset</a></td><td>Monthly gold price</td><td>Monthly</td><td>Public Domain Dedication and License</td></tr>
+</tbody></table>
+<h2>Military pay, benefits and taxes</h2>
+<table class="tbl stackm"><thead><tr><th>Source</th><th>Used for</th><th>Updates</th><th>Terms</th></tr></thead><tbody>
+<tr><td><a href="https://www.dfas.mil/MilitaryMembers/payentitlements/Pay-Tables/" rel="noopener">DFAS pay tables</a></td><td>Basic pay by grade and years of service</td><td>Each January</td><td>U.S. government work, public domain</td></tr>
+<tr><td><a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/" rel="noopener">DTMO</a></td><td>BAH by ZIP code and grade, CONUS COLA areas</td><td>Each January</td><td>U.S. government work, public domain</td></tr>
+<tr><td><a href="https://militarypay.defense.gov/" rel="noopener">DoD military compensation</a></td><td>BAS rates, Savings Deposit Program rules</td><td>Each January</td><td>U.S. government work, public domain</td></tr>
+<tr><td><a href="https://www.irs.gov/" rel="noopener">IRS</a> and <a href="https://www.ssa.gov/" rel="noopener">SSA</a></td><td>Federal tax brackets, standard deduction, child tax credit, Social Security wage base</td><td>Each year</td><td>U.S. government works, public domain</td></tr>
+<tr><td><a href="https://www.tsp.gov/fund-performance/share-price-history/" rel="noopener">Thrift Savings Plan</a></td><td>G, F, C, S and I Fund share prices since 2003</td><td>Daily</td><td>Public data published by the FRTIB</td></tr>
+</tbody></table>
+<h2>Prediction scorecard</h2>
+<p>Each price call links to the news report or publication where it was made. Calls are graded with the daily highs and lows listed above.</p>
+<h2>How updates work</h2>
+<p>A scheduled job runs every day at 00:17 UTC, downloads the latest data from these sources and publishes it to the site. If a source stops updating, the job flags it so it can be fixed. Pay, allowance and tax tables are updated by hand each January when the new official tables are published.</p>
+</div></section>
