@@ -213,43 +213,9 @@ async function loadCandles(startISO){
   try { localStorage.setItem(KEY, JSON.stringify({start: startISO, at: Date.now(), rows})); } catch(e){}
   return rows;
 }
-function grade(c){
-  if (c.result) return {r: c.result, note: c.evidence || '', auto: false};
-  const up = c.dir !== 'below';
-  let best = null;
-  const take = v => { if (v == null) return; best = best == null ? v : (up ? Math.max(best, v) : Math.min(best, v)); };
-  if (up && c.made <= D.known.through) take(D.known.high);
-  if (CANDLES) CANDLES.forEach(([d, lo, hi]) => { if (d >= c.made && d <= c.deadline) take(up ? hi : lo); });
-  if (isLive() && TODAY <= c.deadline) take(price());
-  const hit = best != null && (up ? best >= c.target : best <= c.target);
-  if (hit) return {r: 'hit', note: `Reached ${money(best)}. Graded automatically.`, auto: true};
-  if (TODAY > c.deadline) return {r: 'miss', note: best != null ? `${up ? 'Highest' : 'Lowest'} before the deadline: ${money(best)}. Graded automatically.` : 'Deadline passed. Graded automatically.', auto: true};
-  const gap = best != null ? Math.abs(c.target / best - 1) * 100 : null;
-  return {r: 'open', note: best != null ? `${up ? 'Highest' : 'Lowest'} since the call: ${money(best)}. Needs ${up ? '+' : '−'}${gap.toFixed(gap < 10 ? 1 : 0)}% more.` : 'Waiting for price data.', auto: true};
-}
-function callsDraw(){
-  const rows = D.calls.map(c => ({c, g: grade(c)}));
-  const order = {open: 0, hit: 1, miss: 2};
-  rows.sort((a, b) => order[a.g.r] - order[b.g.r] || (a.g.r === 'open' ? a.c.deadline.localeCompare(b.c.deadline) : b.c.deadline.localeCompare(a.c.deadline)));
-  const lbl = {hit: 'Hit', miss: 'Miss', open: 'Pending'};
-  $('callRows').innerHTML = rows.map(({c, g}) => `<tr>
-    <td><b>${esc(c.who)}</b></td>
-    <td>${esc(c.claim)}<div class="note">${esc(g.note)} <a href="${esc(c.src)}" rel="noopener">Source: ${esc(c.srcName)}</a></div></td>
-    <td>${esc(c.madeLabel || niceDate(c.made))}</td>
-    <td>${esc(niceDate(c.deadline))}</td>
-    <td><span class="tag ${g.r}">${lbl[g.r]}</span></td></tr>`).join('');
-  const done = rows.filter(x => x.g.r !== 'open'), hits = done.filter(x => x.g.r === 'hit').length;
-  $('callStats').innerHTML = [[D.calls.length, 'Calls tracked'], [done.length, 'Graded'], [done.length ? Math.round(hits / done.length * 100) + '%' : '0%', 'Hit rate'], [rows.length - done.length, 'Still open']]
-    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
-  const sc = {};
-  done.forEach(({c, g}) => { const k = c.who.replace(/ \(.*\)$/, ''); sc[k] = sc[k] || [0, 0]; sc[k][1]++; if (g.r === 'hit') sc[k][0]++; });
-  $('board').innerHTML = Object.entries(sc).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1] || b[1][1] - a[1][1]).map(([k, [h, t]]) => `<div class="row" style="grid-template-columns:minmax(0,1fr) 5em 3em"><span>${esc(k)}</span><div class="bar" style="width:${Math.max(h / t * 100, 3)}%"></div><span class="v">${h}/${t}</span></div>`).join('');
-}
 async function refreshCalls(){
-  const open = D.calls.filter(c => !c.result && c.deadline >= D.known.through);
-  const yearAgo = isoDay(new Date(Date.now() - 366 * 864e5));
-  const start = [D.known.through, yearAgo, ...open.map(c => c.made > D.known.through ? c.made : D.known.through)].sort()[0];
-  try { CANDLES = (await loadCandles(start)).sort((a, b) => a[0].localeCompare(b[0])); callsDraw(); drawHero(); } catch(e){ /* keep static data */ }
+  // recent daily candles keep the hero chart's last year current
+  try { CANDLES = (await loadCandles(isoDay(new Date(Date.now() - 366 * 864e5)))).sort((a, b) => a[0].localeCompare(b[0])); drawHero(); } catch(e){ /* keep static data */ }
 }
 
 /* ---------- blocks ---------- */
@@ -267,9 +233,9 @@ $('tl').addEventListener('click', e => { const t = e.target.closest('button'); i
 
 /* ---------- boot ---------- */
 $('year').textContent = new Date().getFullYear();
-renderPrice(); payDraw(); callsDraw(); feat(doy % B.length);
+renderPrice(); payDraw(); feat(doy % B.length);
 let hLiveAt = 0;
-window.addEventListener('bw:price', () => { renderPrice(); payDraw(); callsDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden && !hSel && !hDrag) drawHero(); } });
+window.addEventListener('bw:price', () => { renderPrice(); payDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden && !hSel && !hDrag) drawHero(); } });
 refreshCalls();
 window.addEventListener('bw:block', e => renderBlock(e.detail));
 if (window.BWLive && window.BWLive.block) renderBlock(window.BWLive.block);

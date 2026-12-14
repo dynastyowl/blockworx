@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/paycalc.css?v=plan1">
 <link rel="stylesheet" href="css/sats-index.css?v=si1">
 <link rel="stylesheet" href="css/hodl-sim.css?v=hs1">
+<link rel="stylesheet" href="css/calls.css?v=cl1">
 </head>
 <body>
 
@@ -143,15 +144,10 @@
 </div></section>
 
 <section id="calls"><div class="wrap">
+<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Prediction scorecard</span>
 <h2>Every price call, graded</h2>
-<p class="lede">Public Bitcoin price predictions from famous bulls, banks and funds, each linked to its source. Past calls are graded against the record, and open calls grade themselves against live prices the moment they hit or their deadline passes.</p>
-<style>.cstats{display:flex;flex-wrap:wrap;gap:28px;margin:0 0 22px}.cstats b{display:block;font:800 30px Archivo,sans-serif;color:var(--orD)}.cstats span{font-size:13px;color:var(--mut)}#calls td .note{margin-top:4px}</style>
-<div class="cstats" id="callStats"></div>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
-<div class="card scroll" style="grid-column:1/-1"><table class="stack"><thead><tr><th>Caller</th><th>Prediction</th><th>Made</th><th>Deadline</th><th>Result</th></tr></thead><tbody id="callRows"></tbody></table></div>
-<div class="card"><h3>Leaderboard</h3><p class="note">Graded calls only.</p><div id="board"></div></div>
-<div class="card"><h3>How grading works</h3><p>A bullish call is a <b>hit</b> if BTC traded at or above the target at any point between the day it was made and the deadline. A bearish call needs BTC at or below its target. Miss the deadline and it's a <b>miss</b>.</p><p class="note">Open calls are checked against Coinbase daily highs and lows plus the live price. Older calls were graded by hand from the price record. Know a call we should track? Send it with a link to the source.</p></div>
-</div>
+<p class="lede">Public bitcoin price targets from banks, funds, executives, media personalities and chartists. Each one links to its source and is graded automatically against the price record, so you can see who has actually been right.</p>
+<div id="callsApp"><p class="note">Loading calls…</p></div>
 </div></section>
 
 <section id="blocks"><div class="wrap">
@@ -179,7 +175,9 @@
 <script src="js/deploy-plan.js?v=plan1"></script>
 <script src="js/sats-index.js?v=si1"></script>
 <script src="js/hodl-sim.js?v=hs1"></script>
-<script src="js/app.js?v=hs1"></script>
+<script src="js/calls-data.js?v=cl1"></script>
+<script src="js/calls.js?v=cl1"></script>
+<script src="js/app.js?v=cl1"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
