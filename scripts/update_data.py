@@ -2,7 +2,8 @@
 Sources, merged by day: Bitstamp daily candles (2011+, primary), Coin Metrics community PriceUSD
 (2010+, fills early history and gaps), Coinbase daily candles (recent gaps).
 Runs in GitHub Actions once a day. Standard library only. Never crashes: writes data/update-log.txt."""
-import json, time, traceback, datetime as dt, urllib.request
+import json, os, time, traceback, datetime as dt, urllib.request
+os.makedirs("data", exist_ok=True)
 
 UTC = dt.timezone.utc
 TODAY = dt.datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
