@@ -22,6 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=nav1">
 <link rel="stylesheet" href="css/paycalc.css?v=plan1">
+<link rel="stylesheet" href="css/sats-index.css?v=si1">
 </head>
 <body>
 
@@ -127,13 +128,10 @@
 </div></section>
 
 <section id="index"><div class="wrap">
+<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Sats index</span>
 <h2>Everything gets cheaper in sats</h2>
-<p class="lede">The price of everyday things measured in satoshis (100,000,000 sats = 1 BTC), using each year's average BTC price and today's live price.</p>
-<div id="items" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px"></div>
-<div class="grid">
-<div class="card"><div id="idxBars"></div></div>
-<div class="card"><p class="note">Change in sats, 2015 to today</p><div class="big or" id="idxDrop">…</div><p id="idxText"></p><p class="note" id="idxNote">Item prices are approximate US national averages.</p></div>
-</div>
+<p class="lede">In dollars, the things you buy keep getting more expensive. Priced in bitcoin, almost all of them have gotten cheaper. Pick something you buy to see how its price changed both ways.</p>
+<div id="satsIndex"><p class="note">Loading prices…</p></div>
 </div></section>
 
 <section id="hodl"><div class="wrap">
@@ -184,7 +182,8 @@
 <script src="js/pay-data.js?v=pay1"></script>
 <script src="js/paycalc.js?v=pay1"></script>
 <script src="js/deploy-plan.js?v=plan1"></script>
-<script src="js/app.js?v=plan1"></script>
+<script src="js/sats-index.js?v=si1"></script>
+<script src="js/app.js?v=si1"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

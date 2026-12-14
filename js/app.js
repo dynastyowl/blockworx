@@ -166,16 +166,6 @@ hero.addEventListener('pointerleave', hLeave);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hSel){ clearSel(); hLeave(); } });
 $('hcRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hRange = b.dataset.r; [...$('hcRange').children].forEach(x => x.classList.toggle('on', x === b)); hSel = null; hDrag = null; tip.hidden = true; drawHero(); });
 const heroRO = new ResizeObserver(drawHero); heroRO.observe(hero);
-// everyday prices from FRED (via the daily data job)
-fetch('data/macro.json?d=' + isoDay(new Date())).then(r => r.ok ? r.json() : null).then(j => {
-  if (!j || !j.s) return;
-  const map = {'Gallon of gas': 'GASREGW', 'Dozen eggs': 'APU0000708111', 'Median US home': 'MSPUS'};
-  D.itemNow = {};
-  Object.entries(map).forEach(([k, id]) => { const s = j.s[id]; if (!s || !D.items[k]) return;
-    D.items[k] = D.itemYears.map((y, n) => { const v = s.v.filter((_, i) => s.d[i].startsWith(String(y))); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : D.items[k][n]; });
-    D.itemNow[k] = s.v[s.v.length - 1]; });
-  D.itemSrc = true; idxDraw();
-}).catch(() => {});
 fetch('data/btc-daily.json?d=' + isoDay(new Date())).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.c || !j.c.length) return;
   const t0 = Date.parse(j.start + 'T00:00:00Z'), pts = [];
@@ -184,7 +174,7 @@ fetch('data/btc-daily.json?d=' + isoDay(new Date())).then(r => r.ok ? r.json() :
   // real yearly average prices for the sats index and pay chart
   const sums = {}; j.c.forEach((p, i) => { const y = new Date(t0 + i * 864e5).getUTCFullYear(); (sums[y] = sums[y] || [0, 0])[0] += p; sums[y][1]++; });
   Object.keys(sums).forEach(y => { D.yearAvg[y] = sums[y][0] / sums[y][1]; });
-  payDraw(); idxDraw();
+  payDraw();
 }).catch(() => {});
 
 /* ---------- service members ---------- */
@@ -202,24 +192,7 @@ window.addEventListener('bw:pay', payDraw);
 
 
 
-/* ---------- sats index ---------- */
-let cur = Object.keys(D.items)[0];
-function idxDraw(){
-  $('items').innerHTML = Object.keys(D.items).map(k => `<button class="${k === cur ? 'on' : ''}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
-  const p = D.items[cur], ys = D.itemYears;
-  const v = ys.map((y, i) => sats(p[i], D.yearAvg[y]));
-  const nowP = (D.itemNow && D.itemNow[cur]) || p[p.length - 1], nowV = sats(nowP, price());
-  const all = [...v, nowV], mx = Math.max(...all);
-  const big = v[0] >= 1e8;
-  const show = n => big ? (n / 1e8).toFixed(n / 1e8 < 10 ? 2 : 0) + ' BTC' : fmt(n) + ' sats';
-  $('idxBars').innerHTML = ys.map((y, i) => `<div class="row"><span>${y}</span><div class="bar" style="width:${logW(v[i], all)}%"></div><span class="v">${show(v[i])}</span></div>`).join('')
-    + `<div class="row"><span>Today</span><div class="bar now" style="width:${logW(nowV, all)}%"></div><span class="v">${show(nowV)}</span></div><p class="note" style="margin-bottom:0">Bar lengths use a log scale, so every year stays visible.</p>`;
-  const drop = (1 - nowV / v[0]) * 100;
-  $('idxDrop').textContent = (drop >= 0 ? '−' : '+') + Math.abs(drop).toFixed(1) + '%';
-  $('idxText').textContent = `In dollars, ${cur.toLowerCase()} went from ${nowP < 100 ? '$' + p[0].toFixed(2) : usd(p[0])} in ${ys[0]} to about ${nowP < 100 ? '$' + nowP.toFixed(2) : usd(nowP)}. In sats it went from ${show(v[0])} to ${show(nowV)} today.`;
-  const nt = $('idxNote'); if (nt) nt.textContent = D.itemSrc ? 'Gas, eggs and home prices: US averages from FRED (BLS, EIA, Census), yearly averages and the latest release. Big Mac: approximate menu prices.' : 'Item prices are approximate US national averages.';
-}
-$('items').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ cur = b.dataset.k; idxDraw(); } });
+
 
 /* ---------- HODL simulator ---------- */
 const sim = $('simChart'); let st;
@@ -320,9 +293,9 @@ $('tl').addEventListener('click', e => { const t = e.target.closest('button'); i
 
 /* ---------- boot ---------- */
 $('year').textContent = new Date().getFullYear();
-renderPrice(); payDraw(); idxDraw(); reset(); callsDraw(); feat(doy % B.length);
+renderPrice(); payDraw(); reset(); callsDraw(); feat(doy % B.length);
 let hLiveAt = 0;
-window.addEventListener('bw:price', () => { renderPrice(); payDraw(); idxDraw(); callsDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden && !hSel && !hDrag) drawHero(); } });
+window.addEventListener('bw:price', () => { renderPrice(); payDraw(); callsDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden && !hSel && !hDrag) drawHero(); } });
 refreshCalls();
 window.addEventListener('bw:block', e => renderBlock(e.detail));
 if (window.BWLive && window.BWLive.block) renderBlock(window.BWLive.block);
