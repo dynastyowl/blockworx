@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=nav1">
+<link rel="stylesheet" href="css/paycalc.css?v=pay1">
 </head>
 <body>
 
@@ -60,32 +61,34 @@
 <div class="wrap note" id="hcNote"></div>
 </section>
 
-<section id="military"><div class="wrap">
+<section id="military" class="sm-sec"><div class="wrap">
+<div class="sm-head"><div>
+<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 4v5c0 5-3.5 9-7 11-3.5-2-7-6-7-11V6z"/></svg>For people in uniform</span>
 <h2>Bitcoin for service members</h2>
-<p class="lede">Built for people in uniform: your pay priced in sats, what to settle before you deploy, and the questions your clearance paperwork raises.</p>
-<div class="grid">
-<div class="card">
-<h3>Your monthly pay in sats</h3>
-<label class="note" for="pay">Monthly base pay (USD)</label>
-<input id="pay" type="number" inputmode="decimal" value="4500" min="0">
-<p class="note">Example figure. Enter your own from the pay tables.</p>
+<p class="lede">Work out your real monthly pay, with basic pay, housing, food, COLA and taxes in one number, then see what it looks like in sats.</p>
+</div></div>
+<div id="paycalc"><p class="note">Loading the pay calculator…</p></div>
+<div class="sm-cards">
+<div class="sm-card">
+<h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i>Your take-home in sats</h3>
+<p class="note" style="margin-top:0">The take-home above, priced at each year's average bitcoin price.</p>
 <div id="payBars"></div>
 </div>
-<div class="card">
-<h3>Pre-deployment custody checklist</h3>
-<p class="note">Tick as you go. Saved in this browser only.</p>
+<div class="sm-card">
+<h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></i>Pre-deployment custody checklist</h3>
+<p class="note" style="margin-top:0">Tick as you go. Saved in this browser only.</p>
 <style>.ck{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.ck input{width:22px;min-height:22px;flex:none;accent-color:#f7931a}</style>
 <div id="check"></div>
 <p class="note" id="checkCount"></p>
 </div>
-<div class="card">
-<h3>Clearance and money questions</h3>
+<div class="sm-card">
+<h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i>Clearance and money questions</h3>
 <p>Clearance forms and periodic reinvestigations ask about your finances. Bitcoin holdings, exchange accounts and big swings in net worth can come up.</p>
 <p>The rule of thumb: be honest, keep records of buys and sells, and ask your security manager how your situation should be reported before the form is due.</p>
 <p class="note">General information, not legal or security guidance.</p>
 </div>
 </div>
-<p style="margin-top:22px"><a class="cta" href="service-members.html">Read the full service member guides: TSP, clearances, financial disclosure, taxes, deployment and estate planning</a></p>
+<nav class="sm-guides" aria-label="Service member guides"><a class="cta" href="service-members.html">All service member guides →</a><a href="service-members.html#tsp">TSP</a><a href="service-members.html#clearance">Clearances</a><a href="service-members.html#disclosure">OGE 450</a><a href="service-members.html#taxes">Taxes and deployment</a><a href="service-members.html#deploy">Before you deploy</a><a href="service-members.html#pcs">PCS moves</a></nav>
 </div></section>
 
 <section id="index"><div class="wrap">
@@ -143,6 +146,8 @@
 <script src="js/data.js?v=nav1"></script>
 <script src="js/live.js?v=nav1"></script>
 <script src="js/ticker.js?v=nav1"></script>
+<script src="js/pay-data.js?v=pay1"></script>
+<script src="js/paycalc.js?v=pay1"></script>
 <script src="js/app.js?v=nav1"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

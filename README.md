@@ -26,3 +26,8 @@ Every push to the main branch redeploys automatically.
 
 ## Cache busting
 CSS and JS links in the HTML end in `?v=<version>`. Bump that value on every change to a .css or .js file so visitors load the new file immediately instead of a cached copy.
+
+## Military pay calculator data (update once a year)
+
+- `js/pay-data.js`: basic pay tables, BAS, federal tax brackets, state rules and the CONUS COLA list. Update each January from DFAS, DoD, IRS and DTMO.
+- `data/bah-YYYY.json`: built from DTMO's official BAH ASCII zip. DTMO blocks automated downloads, so download "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`.

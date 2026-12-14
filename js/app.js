@@ -9,6 +9,8 @@ const usd = n => '$' + fmt(n);
 const sats = (u, p) => u / p * 1e8;
 const qLabel = i => `Q${i % 4 + 1} ${D.firstQuarterYear + Math.floor(i / 4)}`;
 const price = () => (window.BWLive && window.BWLive.price) || FALLBACK;
+// log-scale bar width so a 100x drop still leaves every bar readable
+const logW = (v, all) => { const lo = Math.log10(Math.min(...all)), hi = Math.log10(Math.max(...all)), span = Math.max(hi - lo, 0.001); return 8 + 92 * (Math.log10(v) - lo) / span; };
 const isLive = () => !!(window.BWLive && window.BWLive.price);
 const dark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
 
@@ -188,13 +190,15 @@ fetch('data/btc-daily.json?d=' + isoDay(new Date())).then(r => r.ok ? r.json() :
 /* ---------- service members ---------- */
 const PAYY = [2015, 2017, 2019, 2021, 2023, 2025];
 function payDraw(){
-  const pay = +$('pay').value || 0;
+  const el = $('payBars'); if (!el) return;
+  const pay = (window.BWPayCalc && window.BWPayCalc.net) || 0;
+  if (!pay){ el.innerHTML = '<p class="note">Fill in the calculator to see this.</p>'; return; }
   const rows = PAYY.map(y => [String(y), sats(pay, D.yearAvg[y]), false]);
   rows.push(['Today', sats(pay, price()), true]);
-  const mx = Math.max(...rows.map(r => r[1])) || 1;
-  $('payBars').innerHTML = rows.map(([y, v, now]) => `<div class="row"><span>${y}</span><div class="bar${now ? ' now' : ''}" style="width:${Math.max(v / mx * 100, 1)}%"></div><span class="v">${fmt(v)}</span></div>`).join('') + '<p class="note">Sats per month at each year\'s average price. "Today" uses the current price.</p>';
+  const all = rows.map(r => r[1]);
+  el.innerHTML = rows.map(([y, v, now]) => `<div class="row"><span>${y}</span><div class="bar${now ? ' now' : ''}" style="width:${logW(v, all)}%"></div><span class="v">${fmt(v)}</span></div>`).join('') + `<p class="note">Sats per month on ${'$' + fmt(pay)} take-home. "Today" uses the live price. Log scale.</p>`;
 }
-$('pay').addEventListener('input', payDraw);
+window.addEventListener('bw:pay', payDraw);
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('bw-ck') || '{}'); } catch(e){}
@@ -214,8 +218,8 @@ function idxDraw(){
   const all = [...v, nowV], mx = Math.max(...all);
   const big = v[0] >= 1e8;
   const show = n => big ? (n / 1e8).toFixed(n / 1e8 < 10 ? 2 : 0) + ' BTC' : fmt(n) + ' sats';
-  $('idxBars').innerHTML = ys.map((y, i) => `<div class="row"><span>${y}</span><div class="bar" style="width:${Math.max(v[i] / mx * 100, .8)}%"></div><span class="v">${show(v[i])}</span></div>`).join('')
-    + `<div class="row"><span>Today</span><div class="bar now" style="width:${Math.max(nowV / mx * 100, .8)}%"></div><span class="v">${show(nowV)}</span></div>`;
+  $('idxBars').innerHTML = ys.map((y, i) => `<div class="row"><span>${y}</span><div class="bar" style="width:${logW(v[i], all)}%"></div><span class="v">${show(v[i])}</span></div>`).join('')
+    + `<div class="row"><span>Today</span><div class="bar now" style="width:${logW(nowV, all)}%"></div><span class="v">${show(nowV)}</span></div><p class="note" style="margin-bottom:0">Bar lengths use a log scale, so every year stays visible.</p>`;
   const drop = (1 - nowV / v[0]) * 100;
   $('idxDrop').textContent = (drop >= 0 ? '−' : '+') + Math.abs(drop).toFixed(1) + '%';
   $('idxText').textContent = `In dollars, ${cur.toLowerCase()} went from ${nowP < 100 ? '$' + p[0].toFixed(2) : usd(p[0])} in ${ys[0]} to about ${nowP < 100 ? '$' + nowP.toFixed(2) : usd(nowP)}. In sats it went from ${show(v[0])} to ${show(nowV)} today.`;
