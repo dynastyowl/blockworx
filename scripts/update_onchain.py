@@ -22,8 +22,7 @@ def sig(v):
     return 0 if v == 0 else float(f'{v:.6g}')
 
 series = {}   # name -> {date: value}
-CM = ['CapRealUSD', 'CapMrktCurUSD', 'CapMVRVCur', 'SplyCur', 'HashRate', 'DiffMean', 'BlkCnt', 'TxCnt', 'AdrActCnt',
-      'FeeTotNtv', 'FeeTotUSD', 'IssTotNtv', 'IssTotUSD', 'RevUSD', 'TxTfrValAdjUSD']
+CM = ['CapMrktCurUSD', 'CapMVRVCur', 'SplyCur', 'HashRate', 'BlkCnt', 'TxCnt', 'AdrActCnt', 'FeeTotNtv', 'IssTotNtv', 'IssTotUSD']  # others are not in the free tier
 for m in CM:
     try:
         url = f'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics={m}&frequency=1d&start_time=2009-01-03&paging_from=start&page_size=10000'
@@ -38,7 +37,7 @@ for m in CM:
         log('coinmetrics', m, 'FAILED', str(e)[:300])
     time.sleep(0.8)
 
-BC = {'utxo-count': 'UTXOCnt', 'mvrv': 'bc_mvrv', 'hash-rate': 'bc_hashrate', 'difficulty': 'bc_difficulty', 'miners-revenue': 'bc_minerrev', 'n-transactions': 'bc_txcnt'}
+BC = {'utxo-count': 'UTXOCnt', 'mvrv': 'bc_mvrv', 'hash-rate': 'bc_hashrate', 'difficulty': 'bc_difficulty', 'miners-revenue': 'bc_minerrev', 'n-transactions': 'bc_txcnt', 'estimated-transaction-volume-usd': 'bc_txvolusd'}
 for chart, name in BC.items():
     try:
         j = get(f'https://api.blockchain.info/charts/{chart}?timespan=all&sampled=false&format=json')
