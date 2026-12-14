@@ -1,0 +1,2 @@
+https://www.tsp.gov/data/fund-price-history.csv: 5876 rows
+wrote 284 months 2003-05 -> 2026-12
