@@ -16,6 +16,9 @@ CARDS = {
  'og-scams.png': ('Bitcoin scam alerts', 'The scams that target service members, and how to spot them.'),
  'og-indicators.png': ('Indicator report cards', 'Which bitcoin cycle signals actually worked? We graded them.'),
  'og-calls.png': ('Who gets bitcoin right?', 'Every public price call, graded against what really happened.'),
+ 'og-career.png': ('Career stack projector', 'Your pay, the TSP match, a sats stack and your pension, career-long.'),
+ 'og-family.png': ('Family emergency kit', 'A letter that tells your family how to recover your bitcoin.'),
+ 'og-pcs.png': ('PCS move planner', 'BAH, state taxes and a moving checklist for bitcoin holders.'),
  'og-fees.png': ('Bitcoin fee estimator', 'What it costs to send right now, and when it is cheaper.'),
 }
 W, H = 1200, 630

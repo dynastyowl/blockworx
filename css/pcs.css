@@ -1,0 +1,10 @@
+#pcsTax{margin:0 0 20px}
+.pcs-list{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.pcs-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.pcs-h h3{margin:0;font-size:18px}.pcs-h span{color:var(--mut);font-size:14px}
+.pcs-bar{flex-basis:100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pcs-bar i{display:block;height:100%;background:var(--or);transition:width .3s}
+.pcs-list h4{margin:18px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.pcs-list ul{list-style:none;margin:0;padding:0}.pcs-list li{border-top:1px solid var(--line)}
+.pcs-list label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer;font-size:15px;line-height:1.5}
+.pcs-list input{flex:none;width:19px;height:19px;margin-top:2px;accent-color:var(--or)}
+.pcs-list input:checked+span{color:var(--mut);text-decoration:line-through}
+.linkbtn{background:none;border:0;padding:0;color:var(--orD);font:inherit;text-decoration:underline;cursor:pointer}
