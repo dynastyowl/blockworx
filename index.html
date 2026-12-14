@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blockworx | Bitcoin only. Nothing else.</title>
-<meta name="description" content="Bitcoin-only tools and history: a live price and block feed, everyday prices measured in sats, a HODL simulator, a graded prediction scorecard, block archaeology and a Bitcoin guide for service members.">
-<meta name="claude:search" content="Blockworx, a Bitcoin-only website with a live price ticker and five tools: a section for service members with pay priced in sats and a deployment custody checklist, a sats price index of everyday goods, a blind HODL simulator game, a pundit prediction scorecard, and block archaeology. Dark charcoal and Bitcoin orange, with a 3D orange block logo.">
+<meta name="description" content="Bitcoin-only tools and history: a live price and block feed, everyday prices measured in sats, a HODL simulator, a graded prediction scorecard and block archaeology.">
+<meta name="claude:search" content="Blockworx, a Bitcoin-only website with a live price ticker and four tools: a sats price index of everyday goods, a blind HODL simulator game, a pundit prediction scorecard, and block archaeology. Dark charcoal and Bitcoin orange, with a 3D orange block logo.">
 <link rel="canonical" href="https://blockworx.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Blockworx">
@@ -25,7 +25,6 @@
 <link rel="stylesheet" href="css/sats-index.css?v=p4">
 <link rel="stylesheet" href="css/hodl-sim.css?v=p4">
 <link rel="stylesheet" href="css/calls.css?v=p4">
-<style>.toolrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0 0}.toolrow a{display:block;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--or);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none}.toolrow a:hover{border-color:var(--or)}.toolrow b{display:block;margin-bottom:3px}.toolrow span{font-size:13px;color:var(--mut);line-height:1.45}</style>
 </head>
 <body>
 
@@ -64,78 +63,6 @@
 </div>
 <div class="wrap note" id="hcNote"></div>
 </section>
-
-<section id="military" class="sm-sec"><div class="wrap">
-<div class="sm-head"><div>
-<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 4v5c0 5-3.5 9-7 11-3.5-2-7-6-7-11V6z"/></svg>For people in uniform</span>
-<h2>Bitcoin for service members</h2>
-<p class="lede">Work out your real monthly pay, with basic pay, housing, food, COLA and taxes in one number, then see what it looks like in sats.</p>
-</div></div>
-<div id="paycalc"><p class="note">Loading the pay calculator…</p></div>
-<div class="sm-card sm-satscard">
-<h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i>Your take-home in sats</h3>
-<p class="note" style="margin-top:0">The take-home above, priced at each year's average bitcoin price.</p>
-<div id="payBars"></div>
-</div>
-
-<div class="toolrow">
-<a href="tsp-vs-bitcoin.html"><b>TSP vs. bitcoin</b><span>Your contributions in a TSP fund vs. bitcoin, with the BRS match.</span></a>
-<a href="sdp.html"><b>Deployment SDP calculator</b><span>The 10% Savings Deposit Program vs. the same money in bitcoin.</span></a>
-<a href="scams.html"><b>Scam alerts</b><span>The bitcoin scams that target service members, and where to report.</span></a>
-<a href="custody.html"><b>Self-custody guide</b><span>Set up a hardware wallet and plan for your family.</span></a>
-</div>
-
-<div class="dp" id="plan"><p class="note">Loading the checklist…</p></div>
-
-<div class="clr" id="clearance-money">
-<div class="clr-head"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><div><h3>Clearances and bitcoin</h3><p>Owning bitcoin doesn’t disqualify you. Hiding it, overextending to buy it, or holding it somewhere foreign without telling anyone can.</p></div></div>
-
-<div class="clr-alert"><b>Must report: foreign-hosted crypto.</b> DoD’s reporting rules for clearance holders require you to self-report cryptocurrency backed, hosted or managed by a foreign government, and wallets hosted by foreign exchanges. Report it to your security manager when you get it, not at your next reinvestigation.</div>
-
-<h4 class="clr-sub">What adjudicators look at</h4>
-<div class="clr-grid">
-<div class="clr-c"><span class="clr-tag">Guideline F</span><b>Financial considerations</b><p>Debt you can’t pay and unexplained affluence. A big jump in net worth isn’t a problem if your records show where it came from. Borrowing or using margin to buy is a red flag.</p></div>
-<div class="clr-c"><span class="clr-tag">Guideline E</span><b>Personal conduct</b><p>Honesty. Leaving something off a form is treated far more seriously than the holding itself. When unsure, disclose and explain.</p></div>
-<div class="clr-c"><span class="clr-tag">Guideline B</span><b>Foreign influence</b><p>Accounts on foreign exchanges, foreign co-investors or business partners, and anything a foreign party could use as leverage over you.</p></div>
-</div>
-
-<h4 class="clr-sub">Where it shows up</h4>
-<div class="clr-grid">
-<div class="clr-c"><b>SF-86, Section 20A</b><p>Asks about foreign financial interests. Whether foreign-hosted bitcoin counts here isn’t settled, so ask your security manager instead of guessing.</p></div>
-<div class="clr-c"><b>SF-86, Section 26</b><p>Your financial record: delinquent debts, judgments, bankruptcies. Losses from a leveraged crypto trade that turn into unpaid debt land here.</p></div>
-<div class="clr-c"><b>Continuous vetting</b><p>Clearance holders are now monitored between reinvestigations. Large financial changes can come up at any time, not only at a periodic reinvestigation.</p></div>
-<div class="clr-c"><b>OGE Form 450</b><p>If your position files a confidential financial disclosure, bitcoin and bitcoin ETFs above the threshold go on it. <a href="service-members.html#disclosure">Read the guide</a>.</p></div>
-</div>
-
-<div class="clr-two">
-<div class="clr-do"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Good habits</h4><ul>
-<li>Keep a running record of every buy, sell and transfer, with dates and cost basis.</li>
-<li>Use US-regulated exchanges and brokerages.</li>
-<li>Invest from savings you can afford to lose, not loans or credit.</li>
-<li>Report changes early, before a form asks.</li>
-<li>Keep wallets, exchange apps and price alerts off government devices and networks.</li>
-</ul></div>
-<div class="clr-dont"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Avoid</h4><ul>
-<li>Foreign exchanges or foreign-issued coins you haven’t reported.</li>
-<li>Services built to hide where money came from.</li>
-<li>Margin, loans or leverage to buy more.</li>
-<li>Talking about your holdings with foreign nationals or strangers online.</li>
-<li>Leaving holdings off a form because you weren’t sure.</li>
-</ul></div>
-</div>
-
-<details class="clr-q"><summary>Questions to bring to your security manager</summary><ol>
-<li>Do I need to report bitcoin held on a foreign-based exchange, or a coin issued by a foreign government?</li>
-<li>Do self-custody wallets count as a foreign financial interest on the SF-86?</li>
-<li>Should I self-report a large gain, a large sale or a big change in net worth?</li>
-<li>Does my position require an OGE 450, and how should bitcoin ETFs and direct holdings be listed?</li>
-<li>Is there anything about how I store or trade bitcoin that you’d want to know about now?</li>
-</ol></details>
-<p class="note" style="margin:14px 0 0">General information, not legal or security guidance. Your security manager’s answer is the one that counts.</p>
-</div>
-
-<nav class="sm-guides" aria-label="Service member guides"><a class="cta" href="service-members.html">All service member guides →</a><a href="service-members.html#tsp">TSP</a><a href="service-members.html#clearance">Clearances</a><a href="service-members.html#disclosure">OGE 450</a><a href="service-members.html#taxes">Taxes and deployment</a><a href="service-members.html#deploy">Before you deploy</a><a href="service-members.html#pcs">PCS moves</a></nav>
-</div></section>
 
 <section id="index"><div class="wrap">
 <span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Sats index</span>
@@ -183,9 +110,6 @@
 <script src="js/data.js?v=p4"></script>
 <script src="js/live.js?v=p4"></script>
 <script src="js/ticker.js?v=p4"></script>
-<script src="js/pay-data.js?v=p4"></script>
-<script src="js/paycalc.js?v=p4"></script>
-<script src="js/deploy-plan.js?v=p4"></script>
 <script src="js/sats-index.js?v=p4"></script>
 <script src="js/hodl-sim.js?v=p4"></script>
 <script src="js/calls-data.js?v=p4"></script>

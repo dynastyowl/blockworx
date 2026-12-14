@@ -44,7 +44,7 @@
 <h1>Bitcoin for service members</h1>
 <p>The rules that apply to you and not to everyone else: what the TSP can and can't do, what your clearance and ethics paperwork asks, how deployment changes your taxes, and how to make sure your family can reach your coins if something happens to you.</p>
 <div class="toc">
-<a href="#pay">Pay calculator</a><a href="#tsp">TSP first</a><a href="#clearance">Your clearance</a><a href="#disclosure">Financial disclosure</a><a href="#taxes">Taxes and deployment</a><a href="#deploy">Before you deploy</a><a href="#opsec">OPSEC</a><a href="#ethics">Ethics on duty</a><a href="#pcs">PCS moves</a>
+<a href="#pay">Pay calculator</a><a href="#tsp">TSP first</a><a href="#clearance">Your clearance</a><a href="#clearance-money">Clearance Q&amp;A</a><a href="#disclosure">Financial disclosure</a><a href="#taxes">Taxes and deployment</a><a href="#deploy">Before you deploy</a><a href="#plan">Deployment plan</a><a href="#opsec">OPSEC</a><a href="#ethics">Ethics on duty</a><a href="#pcs">PCS moves</a>
 </div>
 </div></section>
 
@@ -54,6 +54,11 @@
 <h2>Military pay calculator</h2>
 <p class="lede">Basic pay, BAH for your duty station, BAS, COLA and estimated taxes, rolled into one monthly take-home number.</p>
 <div id="paycalc"><p class="note">Loading the pay calculator…</p></div>
+<div class="sm-card sm-satscard">
+<h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i>Your take-home in sats</h3>
+<p class="note" style="margin-top:0">The take-home above, priced at each year's average bitcoin price.</p>
+<div id="payBars"></div>
+</div>
 <div class="toolrow">
 <a href="tsp-vs-bitcoin.html"><b>TSP vs. bitcoin</b><span>Your contributions in a TSP fund vs. bitcoin, with the BRS match.</span></a>
 <a href="sdp.html"><b>Deployment SDP calculator</b><span>The 10% Savings Deposit Program vs. the same money in bitcoin.</span></a>
@@ -84,6 +89,55 @@
 </ul>
 <div class="key">Keep a simple record of every buy, sell and transfer. If your holdings or trading ever change in a way that might matter, tell your security manager before your next reinvestigation asks.</div>
 <p class="src">Sources: <a href="https://news.clearancejobs.com/2022/11/27/crypto-and-clearances-an-updated-legal-perspective/" rel="noopener">ClearanceJobs: crypto and clearances, updated legal perspective</a> · <a href="https://www.steptoe.com/en/news-publications/blockchain-blog/can-your-cryptocurrency-get-a-clearance.html" rel="noopener">Steptoe: can your cryptocurrency get a clearance?</a></p>
+</div>
+</div></section>
+
+<section id="clearance-qa" class="sm-sec"><div class="wrap">
+<div class="clr" id="clearance-money">
+<div class="clr-head"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><div><h3>Clearances and bitcoin</h3><p>Owning bitcoin doesn’t disqualify you. Hiding it, overextending to buy it, or holding it somewhere foreign without telling anyone can.</p></div></div>
+
+<div class="clr-alert"><b>Must report: foreign-hosted crypto.</b> DoD’s reporting rules for clearance holders require you to self-report cryptocurrency backed, hosted or managed by a foreign government, and wallets hosted by foreign exchanges. Report it to your security manager when you get it, not at your next reinvestigation.</div>
+
+<h4 class="clr-sub">What adjudicators look at</h4>
+<div class="clr-grid">
+<div class="clr-c"><span class="clr-tag">Guideline F</span><b>Financial considerations</b><p>Debt you can’t pay and unexplained affluence. A big jump in net worth isn’t a problem if your records show where it came from. Borrowing or using margin to buy is a red flag.</p></div>
+<div class="clr-c"><span class="clr-tag">Guideline E</span><b>Personal conduct</b><p>Honesty. Leaving something off a form is treated far more seriously than the holding itself. When unsure, disclose and explain.</p></div>
+<div class="clr-c"><span class="clr-tag">Guideline B</span><b>Foreign influence</b><p>Accounts on foreign exchanges, foreign co-investors or business partners, and anything a foreign party could use as leverage over you.</p></div>
+</div>
+
+<h4 class="clr-sub">Where it shows up</h4>
+<div class="clr-grid">
+<div class="clr-c"><b>SF-86, Section 20A</b><p>Asks about foreign financial interests. Whether foreign-hosted bitcoin counts here isn’t settled, so ask your security manager instead of guessing.</p></div>
+<div class="clr-c"><b>SF-86, Section 26</b><p>Your financial record: delinquent debts, judgments, bankruptcies. Losses from a leveraged crypto trade that turn into unpaid debt land here.</p></div>
+<div class="clr-c"><b>Continuous vetting</b><p>Clearance holders are now monitored between reinvestigations. Large financial changes can come up at any time, not only at a periodic reinvestigation.</p></div>
+<div class="clr-c"><b>OGE Form 450</b><p>If your position files a confidential financial disclosure, bitcoin and bitcoin ETFs above the threshold go on it. <a href="service-members.html#disclosure">Read the guide</a>.</p></div>
+</div>
+
+<div class="clr-two">
+<div class="clr-do"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Good habits</h4><ul>
+<li>Keep a running record of every buy, sell and transfer, with dates and cost basis.</li>
+<li>Use US-regulated exchanges and brokerages.</li>
+<li>Invest from savings you can afford to lose, not loans or credit.</li>
+<li>Report changes early, before a form asks.</li>
+<li>Keep wallets, exchange apps and price alerts off government devices and networks.</li>
+</ul></div>
+<div class="clr-dont"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Avoid</h4><ul>
+<li>Foreign exchanges or foreign-issued coins you haven’t reported.</li>
+<li>Services built to hide where money came from.</li>
+<li>Margin, loans or leverage to buy more.</li>
+<li>Talking about your holdings with foreign nationals or strangers online.</li>
+<li>Leaving holdings off a form because you weren’t sure.</li>
+</ul></div>
+</div>
+
+<details class="clr-q"><summary>Questions to bring to your security manager</summary><ol>
+<li>Do I need to report bitcoin held on a foreign-based exchange, or a coin issued by a foreign government?</li>
+<li>Do self-custody wallets count as a foreign financial interest on the SF-86?</li>
+<li>Should I self-report a large gain, a large sale or a big change in net worth?</li>
+<li>Does my position require an OGE 450, and how should bitcoin ETFs and direct holdings be listed?</li>
+<li>Is there anything about how I store or trade bitcoin that you’d want to know about now?</li>
+</ol></details>
+<p class="note" style="margin:14px 0 0">General information, not legal or security guidance. Your security manager’s answer is the one that counts.</p>
 </div>
 </div></section>
 
@@ -122,8 +176,12 @@
 <li><b>Consider multisig or a simpler setup.</b> A 2-of-3 multisig wallet, or moving part of your holdings to a U.S. exchange or ETF your family can claim, can be easier for them than a single hardware wallet.</li>
 <li><b>Test it.</b> Walk your trusted person through recovering a small amount before you leave.</li>
 </ol>
-<p><a class="cta" href="/#military">Use the pre-deployment custody checklist</a></p>
+<p><a class="cta" href="#plan">Use the pre-deployment plan below</a></p>
 </div>
+</div></section>
+
+<section id="deploy-plan" class="sm-sec"><div class="wrap">
+<div class="dp" id="plan"><p class="note">Loading the checklist…</p></div>
 </div></section>
 
 <section id="opsec"><div class="wrap guide">
@@ -177,6 +235,8 @@
 <script src="js/ticker.js?v=p4"></script>
 <script src="js/pay-data.js?v=p4"></script>
 <script src="js/paycalc.js?v=p4"></script>
+<script src="js/pay-sats.js?v=p4"></script>
+<script src="js/deploy-plan.js?v=p4"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
