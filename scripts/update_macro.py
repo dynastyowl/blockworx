@@ -10,7 +10,10 @@ SERIES = {
   'DGS2': '2-year Treasury yield (%)', 'MORTGAGE30US': '30-year mortgage rate (%)', 'VIXCLS': 'VIX', 'GDP': 'US GDP (billions, SAAR)',
   'DTWEXBGS': 'Broad US dollar index', 'SP500': 'S&P 500', 'NASDAQCOM': 'NASDAQ Composite',
   'APU0000708111': 'Eggs, grade A large, per dozen', 'GASREGW': 'Regular gasoline, per gallon', 'MSPUS': 'Median US home sale price',
-  'APU0000703112': 'Ground beef, per lb'}
+  'APU0000703112': 'Ground beef, per lb',
+  'DCOILWTICO': 'WTI crude oil, per barrel', 'APU0000709112': 'Whole milk, per gallon', 'APU0000702111': 'White bread, per lb',
+  'APU0000717311': 'Ground coffee, per lb', 'APU0000706111': 'Whole chicken, per lb', 'APU000072610': 'Electricity, per kWh',
+  'CES0500000003': 'Average hourly earnings, private workers', 'MEHOINUSA646N': 'Median household income (annual)'}
 LOG = []
 def log(*a):
     s = ' '.join(str(x) for x in a); print(s); LOG.append(s)
