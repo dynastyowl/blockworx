@@ -1,0 +1,5 @@
+2026-12-14T04:21:40.366575+00:00
+bitstamp days: 983
+coinmetrics days: 5993
+coinbase days: 600
+wrote 5993 days 2010-07-18 -> 2026-12-13
