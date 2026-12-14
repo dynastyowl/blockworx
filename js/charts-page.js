@@ -24,7 +24,9 @@ if (!cur){
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>`;
   Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json()))]).then(([D, ...extra]) => {
     const align = (start, v, ff) => { const off = Math.round((Date.parse(start + 'T00:00:00Z') - D.T[0]) / 864e5), o = new Array(D.n).fill(null); let last = null; for (let i = 0; i < D.n; i++){ const j = i - off, x = j >= 0 && j < v.length ? v[j] : null; if (x != null) last = x; o[i] = x != null ? x : (ff && j >= 0 && last != null ? last : null); } return o; };
-    (cur.needs || []).forEach((k, n) => { const j = extra[n]; if (k === 'onchain') D.m = (name, ff) => { const s = j.m[name]; return s ? align(s.start, s.v, ff) : new Array(D.n).fill(null); }; if (k === 'fng') D.fg = () => align(j.start, j.v, false); });
+    (cur.needs || []).forEach((k, n) => { const j = extra[n]; if (k === 'onchain') D.m = (name, ff) => { const s = j.m[name]; return s ? align(s.start, s.v, ff) : new Array(D.n).fill(null); }; if (k === 'fng') D.fg = () => align(j.start, j.v, false);
+      if (k === 'macro'){ const sparse = (id, ff) => { const s = j.s[id], o = new Array(D.n).fill(null); if (!s) return o; let k2 = 0, last = null; const ts = s.d.map(d => Date.parse(d + 'T00:00:00Z')); for (let i = 0; i < D.n; i++){ let hit = null; while (k2 < ts.length && ts[k2] <= D.T[i]){ last = s.v[k2]; if (ts[k2] === D.T[i]) hit = s.v[k2]; k2++; } o[i] = ff ? (ts.length && D.T[i] >= ts[0] ? last : null) : hit; } return o; };
+        D.x = id => sparse(id, true); D.xRaw = id => sparse(id, false); } });
     const built = cur.build(D);
     if ((cur.needs || []).includes('onchain') && built.xType !== 'num' && built.xMin == null && !built.X) built.xMin = Date.UTC(2011, 0, 1);
     if ((cur.needs || []).includes('fng')){ const at = document.createElement('p'); at.className = 'note attrib'; at.innerHTML = 'Fear &amp; Greed data: <a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me Crypto Fear &amp; Greed Index</a>'; $('cbox').after(at); }

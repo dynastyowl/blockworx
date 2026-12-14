@@ -1,6 +1,6 @@
 // Batch 1 chart definitions. Each build(D) returns a spec for BWChart, or {table}/{catbars} for non-time charts.
 // D: {T: ms per day, c: close, h: high, l: low, n}
-window.BW_SECTIONS = ['Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Cycles & Halvings', 'Calculators'];
+window.BW_SECTIONS = ['Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Macro', 'Priced in BTC', 'Cycles & Halvings', 'Calculators'];
 (() => {
 const DAY = 864e5, GENESIS = Date.UTC(2009, 0, 3);
 const ORANGE = '#f7931a', WHITE = '#e9e9ee', BLUE = '#4da3ff', GREEN = '#3ddc84', RED = '#ff5c5c', PURPLE = '#b18cff', YELLOW = '#ffd23f', GREY = '#8a8a94';
@@ -465,6 +465,76 @@ add('Sentiment', 'fear-greed-returns', 'Returns After Fear & Greed Readings', 'A
   D => { const f = D.fg(), B = [['Extreme fear (0–24)', 0, 24], ['Fear (25–44)', 25, 44], ['Neutral (45–55)', 45, 55], ['Greed (56–75)', 56, 75], ['Extreme greed (76–100)', 76, 100]], out = B.map(() => []);
     f.forEach((v, i) => { if (v == null || i + 90 >= D.n) return; const k = B.findIndex(b => v >= b[1] && v <= b[2]); if (k >= 0) out[k].push((D.c[i + 90] / D.c[i] - 1) * 100); });
     return {catbars: B.map((b, k) => [`${b[0]} · ${out[k].length} days`, out[k].reduce((a, x) => a + x, 0) / (out[k].length || 1)]), unit: '%'}; }, FNG);
+
+
+// ===== Batch 3: FRED macro data via D.x(seriesId) (forward-filled to daily) =====
+const MAC = {needs: ['macro']}, MAC_ON = {needs: ['macro', 'onchain']};
+const FRED = ' Data: FRED, Federal Reserve Bank of St. Louis; refreshed daily. Monthly, weekly and quarterly series are carried forward until the next release.';
+const T2 = v => v == null ? null : v / 1000;   // billions -> trillions
+const TRIL = {money: true, suffix: 'T', dec: 2};
+const yoy = (a, D) => a.map((v, i) => { if (v == null || i < 365 || a[i - 365] == null) return null; return (v / a[i - 365] - 1) * 100; });
+const macroVsPrice = (D, y, name, fmt, extra = {}) => ({left: {label: name, fmt: fmt, ...(extra.left || {})}, right: PRICE_AX, xMin: extra.xMin,
+  series: [{type: 'line', name, y, color: ORANGE, width: 1.8, fmt}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff99', width: 1, fmt: MONEY}], refs: extra.refs});
+add('Macro', 'cpi-inflation', 'CPI Inflation', 'US consumer price inflation, year over year.',
+  'The 12-month change in the Consumer Price Index for all urban consumers. It is the standard measure of how fast the dollar is losing purchasing power.' + FRED,
+  D => macroVsPrice(D, yoy(D.x('CPIAUCSL'), D), 'CPI, year over year', PCT, {refs: [{v: 2, label: 'Fed 2% target', color: GREEN}, {v: 0, color: GREY}]}), MAC);
+add('Macro', 'm2-money-supply', 'US M2 Money Supply', 'Cash, deposits and money-market funds in the US.',
+  'M2 is the broad money supply. Bitcoin’s fixed 21 million cap is often framed against the steady growth of dollars shown here. The readout also shows the year-over-year change.' + FRED,
+  D => { const m = D.x('M2SL').map(T2); return {left: {label: 'M2 (USD trillions)', fmt: TRIL}, right: PRICE_AX, series: [{type: 'line', name: 'M2', y: m, color: ORANGE, width: 2, fmt: TRIL}, {type: 'line', axis: 'none', noLegend: true, name: 'M2 change, 1 year', y: yoy(m, D), color: GREY, fmt: PCT}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff99', width: 1, fmt: MONEY}]}; }, MAC);
+add('Macro', 'm1-money-supply', 'US M1 Money Supply', 'Currency plus checking and savings deposits.',
+  'M1 jumped in May 2020 when the Fed reclassified savings deposits into M1, so the step that month is a definition change, not new money.' + FRED,
+  D => macroVsPrice(D, D.x('M1SL').map(T2), 'M1 (USD trillions)', TRIL), MAC);
+add('Macro', 'dollar-devaluation', 'US Dollar Devaluation', 'What one 2010 dollar buys today, against Bitcoin.',
+  'The white line is the purchasing power of a dollar held in cash since July 2010, from CPI. The orange line is what that same dollar became if it had bought bitcoin on the same day, on a log scale. Both start at $1.00.' + FRED,
+  D => { const c = D.x('CPIAUCSL'), i0 = c.findIndex(v => v != null), pp = c.map(v => v == null ? null : c[i0] / v), btc = D.c.map(p => p / D.c[i0]);
+    return {left: {log: true, label: 'Value of $1 from July 2010', fmt: MONEY}, series: [{type: 'line', name: '$1 held as dollars', y: pp, color: WHITE, width: 2, fmt: MONEY}, {type: 'line', name: '$1 held as bitcoin', y: btc, color: ORANGE, width: 1.6, fmt: MONEY}], refs: [{v: 1, color: GREY}]}; }, MAC);
+add('Macro', 'treasury-yields', 'US Treasury Yields', '10-year and 2-year Treasury yields and the spread.',
+  'Yields set the "risk-free" return that every other asset competes with. When the 2-year yields more than the 10-year (shaded red), the curve is inverted, which has often come before recessions.' + FRED,
+  D => { const y10 = D.x('DGS10'), y2 = D.x('DGS2'); return {left: {label: 'Yield (%)', fmt: {dec: 1, suffix: '%'}}, right: PRICE_AX,
+    series: [{type: 'band', y0: y10, y1: y2, fill: 'rgba(61,220,132,.0)', neg: 'rgba(255,92,92,.3)'}, {type: 'line', name: '10-year', y: y10, color: ORANGE, width: 1.6, fmt: {dec: 2, suffix: '%'}}, {type: 'line', name: '2-year', y: y2, color: BLUE, width: 1.4, fmt: {dec: 2, suffix: '%'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff88', width: 1, fmt: MONEY}]}; }, MAC);
+add('Macro', 'fed-funds-rate', 'Fed Funds Rate', 'The Federal Reserve’s effective policy rate.',
+  'The overnight rate the Fed targets. Bitcoin’s biggest rallies have tended to come when rates were low or being cut, and its worst drawdown (2022) came during the fastest hiking cycle in decades.' + FRED,
+  D => macroVsPrice(D, D.x('DFF'), 'Fed funds rate', {dec: 2, suffix: '%'}, {left: {min: 0}}), MAC);
+add('Macro', 'mortgage-rate', '30-Year Mortgage Rate', 'Average US 30-year fixed mortgage rate.',
+  'Freddie Mac’s weekly survey rate. It moves with long-term Treasury yields and drives what buyers can afford, which feeds into the median home priced in BTC.' + FRED,
+  D => macroVsPrice(D, D.x('MORTGAGE30US'), '30-year mortgage rate', {dec: 2, suffix: '%'}), MAC);
+add('Macro', 'fed-balance-sheet', 'Fed Balance Sheet', 'Total assets held by the Federal Reserve.',
+  'The Fed buys bonds to add money to the system (quantitative easing) and lets them run off to remove it (quantitative tightening). The 2020 jump was the pandemic response.' + FRED,
+  D => macroVsPrice(D, D.x('WALCL').map(v => v == null ? null : v / 1e6), 'Fed assets (USD trillions)', TRIL), MAC);
+add('Macro', 'vix', 'Volatility Index (VIX)', 'Expected 30-day volatility of the S&P 500.',
+  'The VIX is Wall Street’s fear gauge. Spikes above 30 mark stock market panics, which have usually hit Bitcoin at the same time.' + FRED,
+  D => macroVsPrice(D, D.x('VIXCLS'), 'VIX', {dec: 1}, {refs: [{v: 30, label: '30', color: RED}, {v: 20, label: '20', color: GREY}]}), MAC);
+add('Macro', 'dollar-index', 'US Dollar Index (Broad)', 'The trade-weighted value of the dollar against major currencies.',
+  'The Fed’s broad dollar index, a free alternative to the DXY that covers more currencies. A strong dollar has often been a headwind for Bitcoin. Starts in 2006.' + FRED,
+  D => macroVsPrice(D, D.x('DTWEXBGS'), 'Broad dollar index', {dec: 1}), MAC);
+add('Macro', 'btc-vs-gdp', 'Bitcoin vs US GDP', 'Bitcoin’s market cap as a share of US annual GDP.',
+  'Bitcoin’s market value divided by US nominal GDP (annual rate). A simple way to see how large Bitcoin has become relative to the US economy.' + FRED + SRC_ON,
+  D => { const v = val2(D), g = D.x('GDP'), r = map2(v.mcap, g, (a, b) => b ? a / (b * 1e9) * 100 : null); return {left: {label: 'Share of US GDP', fmt: {dec: 1, suffix: '%'}, min: 0}, right: PRICE_AX,
+    series: [{type: 'line', name: 'BTC market cap ÷ GDP', y: r, color: ORANGE, width: 1.8, fmt: {dec: 2, suffix: '%'}}, {type: 'line', axis: 'none', noLegend: true, name: 'US GDP', y: g.map(T2), color: GREY, fmt: TRIL}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff88', width: 1, fmt: MONEY}]}; }, MAC_ON);
+add('Macro', 'btc-equity-correlation', 'Bitcoin vs Stocks Correlation', 'Rolling 90-day correlation of daily returns with the NASDAQ and S&P 500.',
+  'Correlation runs from −1 (opposite moves) to +1 (identical moves). Near 0, Bitcoin moves independently of stocks. Only days when both markets traded are used.' + FRED,
+  D => { const corr = id => { const s = D.xRaw(id), o = new Array(D.n).fill(null), q = []; for (let i = 1; i < D.n; i++){ if (s[i] == null || s[i - 1] == null || D.c[i - 1] == null){ o[i] = o[i - 1]; continue; } q.push([Math.log(D.c[i] / D.c[i - 1]), Math.log(s[i] / s[i - 1])]); if (q.length > 90) q.shift(); if (q.length < 60) continue; const n = q.length, ma = q.reduce((t, r) => t + r[0], 0) / n, mb = q.reduce((t, r) => t + r[1], 0) / n; let c = 0, va = 0, vb = 0; q.forEach(([a, b]) => { c += (a - ma) * (b - mb); va += (a - ma) ** 2; vb += (b - mb) ** 2; }); o[i] = c / Math.sqrt(va * vb); } return o; };
+    return {left: {label: 'Correlation', fmt: {dec: 1}, min: -0.6, max: 1}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1), series: [{type: 'line', name: 'vs NASDAQ', y: corr('NASDAQCOM'), color: ORANGE, width: 1.5, fmt: {dec: 2}}, {type: 'line', name: 'vs S&P 500', y: corr('SP500'), color: BLUE, width: 1.3, fmt: {dec: 2}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff66', width: 1, fmt: MONEY}], refs: [{v: 0, color: GREY}]}; }, MAC);
+
+// ===== Priced in BTC =====
+const inBTC = (id, title, desc, about, unit, opts = {}) => add('Priced in BTC', opts.id, title, desc, about + FRED,
+  D => { const usd = D.x(id), btc = map2(usd, D.c, (a, p) => a / p), sats = unit === 'sats';
+    return {left: {log: true, label: sats ? 'Sats' : 'BTC', fmt: {}}, right: {log: true, label: 'USD price', fmt: MONEY}, xMin: opts.xMin,
+      series: [{type: 'line', name: sats ? `${opts.short} in sats` : `${opts.short} in BTC`, y: sats ? btc.map(v => v == null ? null : v * 1e8) : btc, color: ORANGE, width: 2, fmt: sats ? {dec: 0, suffix: ' sats'} : {dec: 3, suffix: ' BTC'}}, {type: 'line', axis: 'right', name: `${opts.short} in USD`, y: usd, color: '#ffffff88', width: 1.2, fmt: MONEY}]}; }, MAC);
+inBTC('SP500', 'S&P 500 Priced in Bitcoin', 'The S&P 500 index measured in BTC.', 'The S&P 500 index level divided by the BTC price. A falling line means Bitcoin is outperforming US large-cap stocks. FRED only provides the last 10 years of this index.', 'btc', {id: 'sp500-in-btc', short: 'S&P 500'});
+inBTC('NASDAQCOM', 'NASDAQ Priced in Bitcoin', 'The NASDAQ Composite measured in BTC.', 'The NASDAQ Composite index level divided by the BTC price. A falling line means Bitcoin is outperforming tech stocks.', 'btc', {id: 'nasdaq-in-btc', short: 'NASDAQ'});
+inBTC('APU0000708111', 'Eggs Priced in Bitcoin', 'A dozen grade A large eggs, in sats.', 'The US average price of a dozen eggs from the Bureau of Labor Statistics, converted to sats with each day’s BTC price.', 'sats', {id: 'eggs-in-btc', short: 'Dozen eggs'});
+inBTC('GASREGW', 'Gasoline Priced in Bitcoin', 'A gallon of regular gas, in sats.', 'The US weekly average retail price of regular gasoline, converted to sats.', 'sats', {id: 'gas-in-btc', short: 'Gallon of gas'});
+inBTC('APU0000703112', 'Beef Priced in Bitcoin', 'A pound of ground beef, in sats.', 'The US average price of 100% ground beef per pound, converted to sats.', 'sats', {id: 'beef-in-btc', short: 'Pound of beef'});
+inBTC('MSPUS', 'Median US Home Priced in Bitcoin', 'The median sale price of a new US home, in BTC.', 'The quarterly median sales price of houses sold in the US, divided by the BTC price. In 2011 a median home cost tens of thousands of bitcoin.', 'btc', {id: 'house-in-btc', short: 'Median home'});
+add('Priced in BTC', 'stocks-vs-btc', 'Stocks vs Bitcoin', 'Growth of $1 in Bitcoin, the NASDAQ and the S&P 500.',
+  'Each line shows what $1 invested on the first day of the chart became, on a log scale. Pick a start date to compare any period. Index levels exclude dividends.' + FRED,
+  D => ({calc(box){ calcShell(box, [{label: 'Start date', name: 'start', type: 'date', value: isoD(D.T[D.n - 1] - 5 * 365 * DAY)}, {label: 'End date', name: 'end', type: 'date', value: isoD(D.T[D.n - 1])}],
+    (v, out, ch) => { const a = idxOf(D, v.start), b = idxOf(D, v.end), X = D.T.slice(a, b + 1), sp = D.x('SP500'), nq = D.x('NASDAQCOM'), norm = arr => { const s0 = arr.slice(a, b + 1).find(x => x != null); return arr.slice(a, b + 1).map(x => x == null || s0 == null ? null : x / s0); };
+      const B = norm(D.c), N = norm(nq), S = norm(sp), last = arr => arr.filter(x => x != null).pop(), yrs = (D.T[b] - D.T[a]) / (365.25 * DAY), cg = m => m == null ? '–' : ((Math.pow(m, 1 / yrs) - 1) * 100).toFixed(1) + '% a year';
+      out.innerHTML = stats([['Bitcoin', `${last(B) != null ? last(B).toFixed(2) + '×' : '–'} · ${cg(last(B))}`, last(B) >= 1 ? 'pos' : 'neg'], ['NASDAQ', `${last(N) != null ? last(N).toFixed(2) + '×' : '–'} · ${cg(last(N))}`, last(N) >= 1 ? 'pos' : 'neg'], ['S&P 500', S.some(x => x != null) ? `${last(S).toFixed(2)}× · ${cg(last(S))}` : 'No data this early', last(S) >= 1 ? 'pos' : 'neg']]);
+      BWChart.create(ch, {X, left: {log: true, label: 'Value of $1', fmt: MONEY}, series: [{type: 'line', name: 'Bitcoin', y: B, color: ORANGE, width: 2, fmt: MONEY}, {type: 'line', name: 'NASDAQ', y: N, color: BLUE, width: 1.6, fmt: MONEY}, {type: 'line', name: 'S&P 500', y: S, color: GREEN, width: 1.6, fmt: MONEY}], refs: [{v: 1, color: GREY}]}).draw();
+    }); }}), MAC);
 
 const longest = s => s.reduce((a, b) => b.x.length > a.length ? b.x : a, []);
 // shared expensive calc: days higher / profitable share
