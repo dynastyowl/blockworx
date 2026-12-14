@@ -2,8 +2,10 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CH = window.BW_CHARTS, SECS = window.BW_SECTIONS;
-const params = new URLSearchParams(location.search), id = params.get('c');
+const params = new URLSearchParams(location.search), id = window.BW_CHART_ID || params.get('c');
 const cur = CH.find(c => c.id === id);
+// old links like charts.html?c=mayer-multiple move to the static page /charts/mayer-multiple/
+if (cur && !window.BW_CHART_ID) location.replace('/charts/' + cur.id + '/' + location.hash);
 const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-');
 
 // section look: icon, color, one-line blurb
@@ -31,15 +33,15 @@ const FEAT = ['btc-price', 'ma-200w', 'mayer-multiple', 'power-law', 'mvrv-z-sco
 const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
 const hay = c => norm(c.title + ' ' + c.desc + ' ' + c.section);
 const matches = (c, q) => !q || q.split(/\s+/).filter(Boolean).every(w => hay(c).includes(w));
-const card = (c, big) => `<a class="ccard${big ? ' hot' : ''}" href="charts.html?c=${c.id}" style="--c:${meta(c.section)[0]}" data-id="${c.id}">${big ? icon(c.section) : ''}<b>${esc(c.title)}${isTool(c) ? '<em class="tag">Tool</em>' : ''}</b><span>${esc(c.desc)}</span>${big ? `<small>${esc(c.section)}</small>` : ''}</a>`;
+const card = (c, big) => `<a class="ccard${big ? ' hot' : ''}" href="/charts/${c.id}/" style="--c:${meta(c.section)[0]}" data-id="${c.id}">${big ? icon(c.section) : ''}<b>${esc(c.title)}${isTool(c) ? '<em class="tag">Tool</em>' : ''}</b><span>${esc(c.desc)}</span>${big ? `<small>${esc(c.section)}</small>` : ''}</a>`;
 
 // keep sticky bits just under the pinned header
 { const tb = document.querySelector('.topbar'); const setTb = () => document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px'); setTb(); addEventListener('resize', setTb); }
 
 // sidebar (chart pages) + mobile picker
-$('side').innerHTML = `<a class="side-home" href="charts.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>All charts</a>
+$('side').innerHTML = `<a class="side-home" href="/charts.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>All charts</a>
   <label class="sfind"><span class="sr">Filter charts</span><input id="sq" type="search" placeholder="Filter charts" autocomplete="off"></label>` +
-  SECS.map(s => `<details class="side-sec" style="--c:${meta(s)[0]}"${cur && cur.section === s ? ' open' : ''}><summary>${icon(s)}<span>${esc(s)}</span><em>${inSec(s).length}</em></summary>${inSec(s).map(c => `<a href="charts.html?c=${c.id}" data-id="${c.id}"${cur && cur.id === c.id ? ' class="on" aria-current="page"' : ''}>${esc(c.title)}</a>`).join('')}</details>`).join('');
+  SECS.map(s => `<details class="side-sec" style="--c:${meta(s)[0]}"${cur && cur.section === s ? ' open' : ''}><summary>${icon(s)}<span>${esc(s)}</span><em>${inSec(s).length}</em></summary>${inSec(s).map(c => `<a href="/charts/${c.id}/" data-id="${c.id}"${cur && cur.id === c.id ? ' class="on" aria-current="page"' : ''}>${esc(c.title)}</a>`).join('')}</details>`).join('');
 $('sq').addEventListener('input', e => {
   const q = norm(e.target.value).trim();
   $('side').querySelectorAll('.side-sec').forEach(d => {
@@ -49,7 +51,7 @@ $('sq').addEventListener('input', e => {
 });
 { const on = $('side').querySelector('a.on'); if (on) requestAnimationFrame(() => { const sd = $('side'); if (on.offsetTop > sd.clientHeight - 60) sd.scrollTop = on.offsetTop - sd.clientHeight / 2; }); }
 $('pick').innerHTML = `<option value="">All charts</option>` + SECS.map(s => `<optgroup label="${esc(s)}">${inSec(s).map(c => `<option value="${c.id}"${cur && cur.id === c.id ? ' selected' : ''}>${esc(c.title)}</option>`).join('')}</optgroup>`).join('');
-$('pick').addEventListener('change', e => { location.href = e.target.value ? 'charts.html?c=' + e.target.value : 'charts.html'; });
+$('pick').addEventListener('change', e => { location.href = e.target.value ? '/charts/' + e.target.value + '/' : '/charts.html'; });
 
 if (!cur){
   document.title = 'Bitcoin Charts | Blockworx';
@@ -85,13 +87,13 @@ if (!cur){
 } else {
   document.title = cur.title + ' | Blockworx Charts';
   const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', cur.desc);
-  $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="charts.html">Charts</a> / <a href="charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
-    <div class="ctools"><div class="seg" id="rng" role="group" aria-label="Time range"></div><button class="tbtn" id="csv">Download CSV</button></div></div>
+  $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="/charts.html">Charts</a> / <a href="/charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
+    <div class="ctools"><div class="seg" id="rng" role="group" aria-label="Time range"></div><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button></div></div>
     <div class="cbox" id="cbox"><p class="loading">Loading price history…</p></div>
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>
     <div class="cmore" style="--c:${meta(cur.section)[0]}"><h2>${icon(cur.section)}More in ${esc(cur.section)}</h2><div class="cards">${inSec(cur.section).filter(c => c.id !== cur.id).map(c => card(c)).join('')}</div></div>
-    <nav class="cnext" aria-label="Previous and next chart">${(() => { const O = SECS.flatMap(inSec), k = O.indexOf(cur), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length]; return `<a href="charts.html?c=${p.id}"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="charts.html?c=${n.id}"><small>Next →</small><b>${esc(n.title)}</b></a>`; })()}</nav>`;
-  Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json()))]).then(([D, ...extra]) => {
+    <nav class="cnext" aria-label="Previous and next chart">${(() => { const O = SECS.flatMap(inSec), k = O.indexOf(cur), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length]; return `<a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a>`; })()}</nav>`;
+  Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`/data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json()))]).then(([D, ...extra]) => {
     const align = (start, v, ff) => { const off = Math.round((Date.parse(start + 'T00:00:00Z') - D.T[0]) / 864e5), o = new Array(D.n).fill(null); let last = null; for (let i = 0; i < D.n; i++){ const j = i - off, x = j >= 0 && j < v.length ? v[j] : null; if (x != null) last = x; o[i] = x != null ? x : (ff && j >= 0 && last != null ? last : null); } return o; };
     (cur.needs || []).forEach((k, n) => { const j = extra[n]; if (k === 'onchain') D.m = (name, ff) => { const s = j.m[name]; return s ? align(s.start, s.v, ff) : new Array(D.n).fill(null); }; if (k === 'fng') D.fg = () => align(j.start, j.v, false);
       if (k === 'macro'){ const sparse = (id, ff) => { const s = j.s[id], o = new Array(D.n).fill(null); if (!s) return o; let k2 = 0, last = null; const ts = s.d.map(d => Date.parse(d + 'T00:00:00Z')); for (let i = 0; i < D.n; i++){ let hit = null; while (k2 < ts.length && ts[k2] <= D.T[i]){ last = s.v[k2]; if (ts[k2] === D.T[i]) hit = s.v[k2]; k2++; } o[i] = ff ? (ts.length && D.T[i] >= ts[0] ? last : null) : hit; } return o; };
@@ -101,7 +103,8 @@ if (!cur){
     if ((cur.needs || []).includes('fng')){ const at = document.createElement('p'); at.className = 'note attrib'; at.innerHTML = 'Fear &amp; Greed data: <a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me Crypto Fear &amp; Greed Index</a>'; $('cbox').after(at); }
     if (built.kpis){ const kp = document.createElement('div'); kp.className = 'kpis live-kpis'; kp.innerHTML = '<div><span>Live estimate</span><b>Loading…</b></div>'; $('cbox').before(kp); built.kpis().then(rows => { kp.innerHTML = rows.map(([l, v, c]) => `<div><span>${esc(l)}</span><b class="${c || ''}">${esc(v)}</b></div>`).join(''); }).catch(() => kp.remove()); }
     $('src').textContent = `Data: ${D.source}. Daily closes in UTC, last point is today’s live price. Educational only, not financial advice.`;
-    if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; return; }
+    if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; return; }
+    if (built.table || built.catbars) $('tblBtn').hidden = true;
     if (built.table) return drawTable(built.table);
     if (built.catbars) return drawBars(built);
     built.X = built.X || D.T;
@@ -113,6 +116,21 @@ if (!cur){
     const set = k => { const r = ranges.find(x => x[0] === k); if (!r) return; ch.setRange(r[2], null); [...$('rng').children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
     $('rng').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.k); });
     if (ranges.length) set(built.defaultRange || 'all'); else ch.draw();
+    // accessible data table: the month-end value of each series, newest first
+    $('tblBtn').onclick = () => {
+      let t = $('dtable');
+      if (t){ t.remove(); $('tblBtn').setAttribute('aria-expanded', 'false'); $('tblBtn').classList.remove('active'); return; }
+      const ss = built.series.filter(s => s.name && Array.isArray(s.y) && (!s.x || s.x === built.X) && s.y.length === built.X.length).slice(0, 6);
+      const fm = s => s.fmt || (s.axis === 'right' ? built.right && built.right.fmt : built.left && built.left.fmt) || {};
+      const num = built.xType === 'num', idx = [];
+      if (num) built.X.forEach((_, i) => { if (i % Math.max(1, Math.round(built.X.length / 120)) === 0 || i === built.X.length - 1) idx.push(i); });
+      else { const seen = {}; built.X.forEach((x, i) => { seen[new Date(x).toISOString().slice(0, 7)] = i; }); idx.push(...Object.values(seen)); }
+      const label = i => num ? `${built.xName || 'Day'} ${BWChart.fmt(built.X[i])}` : (d => `${BWChart.MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`)(new Date(built.X[i]));
+      t = document.createElement('div'); t.id = 'dtable'; t.className = 'dtable';
+      t.innerHTML = `<div class="tscroll" tabindex="0"><table><caption>${esc(cur.title)}: ${num ? 'sampled values' : 'month-end values, newest first'}</caption><thead><tr><th scope="col">${num ? esc(built.xName || 'Day') : 'Date'}</th>${ss.map(s => `<th scope="col">${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${idx.slice().reverse().map(i => `<tr><th scope="row">${label(i)}</th>${ss.map(s => `<td>${s.y[i] == null ? '' : BWChart.fmtFull(s.y[i], fm(s))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      $('cbox').after(t); $('tblBtn').setAttribute('aria-expanded', 'true'); $('tblBtn').classList.add('active');
+    };
+    if (!ss0(built).length) $('tblBtn').hidden = true;
     $('csv').onclick = () => {
       const ss = built.series.filter(s => s.name && (s.y || s.c) && (s.x === built.X || !s.x));
       const head = ['date', ...ss.map(s => s.name)];
@@ -121,6 +139,7 @@ if (!cur){
     };
   }).catch(e => { $('cbox').innerHTML = `<p class="loading">Couldn’t load price data right now. Please refresh in a minute.</p>`; console.error(e); });
 }
+function ss0(b){ return (b.series || []).filter(s => s.name && Array.isArray(s.y) && (!s.x || s.x === b.X) && s.y.length === b.X.length); }
 function download(name, text){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/csv'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function cell(v){ if (v == null) return '<td></td>'; const a = Math.min(Math.abs(v) / 60, 1), bg = v >= 0 ? `rgba(61,220,132,${0.12 + a * 0.6})` : `rgba(255,92,92,${0.12 + a * 0.6})`; return `<td style="background:${bg}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%</td>`; }
 function drawTable(t){

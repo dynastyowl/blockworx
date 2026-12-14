@@ -1,0 +1,38 @@
+"""Builds data/search.json for the site search: every page, guide section, chart, tool and glossary term.
+Run after build_pages.py and build_chart_pages.js (the daily job does this)."""
+import glob, html, json, os, re
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+strip = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
+TOOLS = {'tsp-vs-bitcoin.html', 'sdp.html', 'fees.html'}
+FEAT = {'charts.html', 'service-members.html#pay', 'tsp-vs-bitcoin.html', 'fees.html', 'learn.html', '/#hodl', '/charts/mayer-multiple/', '/charts/power-law-rainbow/', 'custody.html', 'scams.html'}
+items, seen = [], set()
+def add(t, u, k, d='', s=''):
+    if not t or u in seen: return
+    seen.add(u); items.append({'t': t, 'u': u, 'k': k, 'd': d[:150], 's': s, **({'feat': 1} if u.lstrip('/') in FEAT or u in FEAT else {})})
+for f in sorted(glob.glob('*.html')):
+    if f in ('404.html',): continue
+    s = open(f, encoding='utf-8').read()
+    title = strip(re.search(r'<title>(.*?)</title>', s, re.S).group(1)).split(' | ')[0]
+    desc = (re.search(r'<meta name="description" content="([^"]*)"', s) or [None, ''])[1]
+    url = '/' if f == 'index.html' else '/' + f
+    add('Blockworx home' if f == 'index.html' else title, url, 'Tool' if f in TOOLS else 'Page', html.unescape(desc))
+    body = s.split('</header>', 1)[-1].split('<footer>', 1)[0]
+    # homepage and long guides: sections and headings that carry an id
+    for m in re.finditer(r'<section id="([\w-]+)"[^>]*>(.*?)</section>', body, re.S):
+        h = re.search(r'<h2[^>]*>(.*?)</h2>', m.group(2), re.S)
+        p = re.search(r'<p[^>]*>(.*?)</p>', m.group(2), re.S)
+        if h: add(strip(h.group(1)), (url if url != '/' else '/') + '#' + m.group(1), 'Tool' if m.group(1) in ('pay', 'hodl', 'index', 'calls', 'deploy-plan') else ('Section' if f == 'index.html' else 'Guide'), strip(p.group(1)) if p else '', title)
+    for m in re.finditer(r'<h[23][^>]*\bid="([\w-]+)"[^>]*>(.*?)</h[23]>', body, re.S):
+        add(strip(m.group(2)), url + '#' + m.group(1), 'Guide', '', title)
+    if f == 'glossary.html':
+        for m in re.finditer(r'<div id="([\w-]+)"><dt>(.*?)</dt><dd>(.*?)</dd></div>', s, re.S):
+            add(strip(m.group(2)), '/glossary.html#' + m.group(1), 'Glossary', strip(m.group(3)))
+add('Pre-deployment custody plan', '/service-members.html#plan', 'Tool', 'A 28-step checklist for self-custody and custodial holdings before you deploy.', 'Bitcoin for Service Members')
+add('Clearance money questions', '/service-members.html#clearance-money', 'Guide', 'What adjudicators look at, foreign-hosted crypto reporting, good habits and what to avoid.', 'Bitcoin for Service Members')
+meta = json.load(open('data/chart-meta.json'))['charts']
+for cid, m in meta.items():
+    lat = m['latest'][0] if m['latest'] else None
+    add(m['title'], f'/charts/{cid}/', 'Tool' if m['section'] == 'Calculators' else 'Chart', m['desc'] + (f" Latest: {lat['text']}." if lat else ''), m['section'])
+json.dump({'items': items}, open('data/search.json', 'w'), separators=(',', ':'))
+print(len(items), 'search entries', os.path.getsize('data/search.json') // 1024, 'KB')

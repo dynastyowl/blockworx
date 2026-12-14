@@ -139,3 +139,13 @@ body.cindex .side,body.cindex .pickwrap{display:none}
 @media(prefers-reduced-motion:reduce){.ccard,.ccard::after{transition:none}.ccard:hover{transform:none}}
 .chips{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent);padding-left:4px;padding-right:40px}
 @media(max-width:640px){.fcards{grid-template-columns:1fr 1fr;gap:8px}.ccard.hot{padding:12px 12px 14px}.ccard.hot span,.ccard.hot small,.ccard.hot .tag{display:none}.ccard.hot b{font-size:14.5px;padding-right:0}.ccard.hot .sic{width:30px;height:30px}.ccard.hot::after{display:none}.chips a{font-size:13px}.chips a .sic{width:22px;height:22px}.ihero h1{margin-bottom:4px}.ccard{padding:14px 16px 14px 18px}.cards{gap:8px}}
+/* data table toggle + static year table */
+.tbtn.active{background:#f7931a;color:#111;border-color:#f7931a}
+.dtable{margin:14px 0 0}
+.tscroll{max-height:460px;overflow:auto;border:1px solid #232329;border-radius:12px;background:#121216}
+.tscroll table{width:100%;border-collapse:collapse;font-size:13px;color:#d8d8de;font-variant-numeric:tabular-nums}
+.tscroll caption{text-align:left;padding:10px 12px;color:#a3a3ad;font-size:12px}
+.tscroll th,.tscroll td{padding:7px 12px;border-top:1px solid #1f1f25;text-align:right;white-space:nowrap}
+.tscroll th:first-child,.tscroll td:first-child,.tscroll tbody th{text-align:left}
+.tscroll thead th{position:sticky;top:0;background:#18181d;color:#fff;font-weight:600}
+.stable{margin:18px 0}.stable summary{cursor:pointer;font-weight:600}

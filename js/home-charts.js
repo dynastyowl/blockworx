@@ -14,7 +14,7 @@ const whenNear = (el, fn) => { if (!('IntersectionObserver' in window)) return f
 root.innerHTML = `
 <div class="hc-tabs" role="tablist" aria-label="Featured charts">${FEAT.map(([id, l]) => `<button type="button" role="tab" data-id="${id}" aria-selected="${id === cur}">${l}</button>`).join('')}</div>
 <div class="hc-frame">
-  <div class="hc-top"><div><b id="hcTitle">Loading charts…</b><span id="hcDesc"></span></div><a id="hcOpen" class="hc-open" href="charts.html?c=${cur}">Open full chart <span aria-hidden="true">→</span></a></div>
+  <div class="hc-top"><div><b id="hcTitle">Loading charts…</b><span id="hcDesc"></span></div><a id="hcOpen" class="hc-open" href="/charts/${cur}/">Open full chart <span aria-hidden="true">→</span></a></div>
   <div id="hcBox" class="hc-box"><p class="hc-load">Loading price history…</p></div>
 </div>
 <div class="hc-ribbon" aria-hidden="true"><div class="hc-track" id="hcTrack"></div></div>
@@ -23,7 +23,7 @@ root.innerHTML = `
 
 function draw(){
   const c = window.BW_CHARTS.find(x => x.id === cur); if (!c || !D) return;
-  $('#hcTitle').textContent = c.title; $('#hcDesc').textContent = c.desc; $('#hcOpen').href = 'charts.html?c=' + c.id;
+  $('#hcTitle').textContent = c.title; $('#hcDesc').textContent = c.desc; $('#hcOpen').href = '/charts/' + c.id + '/';
   root.querySelectorAll('.hc-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.id === cur));
   try {
     const spec = c.build(D); spec.X = spec.X || D.T;
@@ -41,7 +41,7 @@ whenNear(root, async () => {
     const tools = CH.filter(c => c.section === 'Calculators' || c.id === 'stocks-vs-btc').length;
     $('#hcAll').innerHTML = `Explore all ${CH.length} charts and tools <span aria-hidden="true">→</span>`;
     $('#hcCount').textContent = `${CH.length - tools} charts and ${tools} calculators across ${SECS.length} sections. Updated daily.`;
-    const names = CH.map(c => `<a href="charts.html?c=${c.id}" tabindex="-1" style="--c:${COLORS[c.section] || '#f7931a'}">${esc(c.title)}</a>`).join('');
+    const names = CH.map(c => `<a href="/charts/${c.id}/" tabindex="-1" style="--c:${COLORS[c.section] || '#f7931a'}">${esc(c.title)}</a>`).join('');
     $('#hcTrack').innerHTML = names + names; // doubled for a seamless loop
     $('#hcSecs').innerHTML = SECS.map(s => `<a href="charts.html#${slug(s)}" style="--c:${COLORS[s] || '#f7931a'}"><i></i>${esc(s)}<em>${CH.filter(c => c.section === s).length}</em></a>`).join('');
     D = await BWData.load();

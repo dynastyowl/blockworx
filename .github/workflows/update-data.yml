@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/**', '.github/workflows/update-data.yml']
+    paths: ['scripts/**', 'pages/**', 'js/chart-defs.js', 'js/chart-engine.js', '.github/workflows/update-data.yml']
 permissions:
   contents: write
   issues: write
@@ -32,6 +32,15 @@ jobs:
       - name: Weekly sats snapshot image (Mondays)
         run: pip install --quiet pillow && python scripts/make_snapshot.py
         continue-on-error: true
+      - name: Rebuild pages, chart pages, preview images and search
+        run: |
+          pip install --quiet pillow
+          python scripts/build_pages.py
+          node scripts/build_chart_pages.js
+          python scripts/make_chart_og.py
+          node scripts/build_chart_pages.js
+          python scripts/build_search.py
+        continue-on-error: true
       - name: Check data freshness
         id: fresh
         run: python scripts/check_stale.py
@@ -40,7 +49,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ assets/sats-weekly.png
+          git add data/ assets/ charts/ *.html sitemap.xml
           git diff --cached --quiet || (git commit -m "Update daily price data" && git push)
       - name: Open or close the stale-data issue
         if: always()

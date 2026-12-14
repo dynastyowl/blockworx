@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html
 
-V = 'p4'  # cache-busting version for shared assets on built pages
+V = 'p5'  # cache-busting version for shared assets on built pages
 NAV = [('/', 'Home'), ('charts.html', 'Charts'), ('service-members.html', 'Service members'), ('/#index', 'Sats index'),
        ('/#hodl', 'HODL simulator'), ('/#calls', 'Scorecard'), ('learn.html', 'Learn')]
 TICKER = '''<div class="ticker" aria-live="off"><div class="wrap">
@@ -21,15 +21,19 @@ FOOTER = '''<footer><div class="wrap">
 <div class="ft-cols">
 <div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
 <div><h4>Learn</h4><a href="learn.html">Bitcoin 101</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
-<div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+<div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
 <p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
+<p class="ft-note ft-fresh"><a href="status.html" id="ftFresh"><i></i>Data status</a></p>
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>'''
 
+SEARCH_BTN = '<button type="button" class="srch-btn" data-search aria-label="Search Blockworx"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>'
+SITE_JS = '<script src="js/site.js?v={V}"></script>'
+
 def nav(current):
     return '<nav aria-label="Sections">' + ''.join(
-        f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>' for h, t in NAV) + '</nav>'
+        f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>' for h, t in NAV) + SEARCH_BTN + '</nav>'
 
 def topbar(current):
     return f'''<div class="topbar">
@@ -85,7 +89,8 @@ def page(meta, body, slug):
 
 <script src="js/data.js?v={V}"></script>
 <script src="js/live.js?v={V}"></script>
-<script src="js/ticker.js?v={V}"></script>{js}
+<script src="js/ticker.js?v={V}"></script>
+{SITE_JS.format(V=V)}{js}
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "608ede1f8b64473787abb16dc8131432"}}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
@@ -107,9 +112,11 @@ def build():
         s = re.sub(r'<nav aria-label="Sections">.*?</nav>', nav(cur), s, count=1, flags=re.S)
         s = re.sub(r'<footer>.*?</footer>', FOOTER, s, count=1, flags=re.S)
         s = re.sub(r'<div class="tk"><span>Fast fee</span><b id="tFee">…</b></div>', '<div class="tk"><a class="tk-link" href="fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>', s)
+        if 'js/site.js' not in s: s = s.replace('<script src="js/ticker.js', SITE_JS.format(V=V) + '\n<script src="js/ticker.js', 1)
         open(f, 'w', encoding='utf-8').write(s)
     # sitemap
-    urls = ['', 'charts.html', 'service-members.html'] + built
+    charts = sorted(f'charts/{d}/' for d in os.listdir('charts') if os.path.isfile(f'charts/{d}/index.html')) if os.path.isdir('charts') else []
+    urls = ['', 'charts.html', 'service-members.html'] + built + charts
     open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
         ''.join(f'<url><loc>https://blockworx.org/{u}</loc></url>' for u in urls) + '</urlset>\n')
     print('built', built)

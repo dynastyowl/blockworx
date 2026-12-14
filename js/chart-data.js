@@ -17,7 +17,7 @@ window.BWData = (() => {
     const today = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
     let T = [], c = [], h = [], l = [], source = [];
     try {
-      const j = await getJSON('data/btc-daily.json?d=' + iso(today));
+      const j = await getJSON('/data/btc-daily.json?d=' + iso(today));
       const t0 = Date.parse(j.start + 'T00:00:00Z');
       T = j.c.map((_, i) => t0 + i * DAY); c = j.c.slice(); h = j.h.slice(); l = j.l.slice();
       source.push(j.source.replace(/ daily BTC\/USD \(UTC\)/, '') + ' daily history');

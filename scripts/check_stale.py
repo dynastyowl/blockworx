@@ -34,7 +34,7 @@ for name, newest, allowed in checks:
     ok = age is not None and age <= allowed
     rows.append({'feed': name, 'newest': newest.isoformat() if newest else None, 'age_days': age, 'allowed_days': allowed, 'ok': ok})
     if not ok: stale.append(f'{name}: newest data {newest or "missing"} ({age if age is not None else "?"} days old, allowed {allowed})')
-json.dump({'checked': today.isoformat(), 'ok': not stale, 'stale': stale, 'feeds': rows}, open(os.path.join(ROOT, 'data', 'health.json'), 'w'), indent=1)
+json.dump({'checked': today.isoformat(), 'checked_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'ok': not stale, 'stale': stale, 'feeds': rows}, open(os.path.join(ROOT, 'data', 'health.json'), 'w'), indent=1)
 print(f'{len(rows)} feeds checked, {len(stale)} stale')
 for s in stale: print('STALE', s)
 if stale:

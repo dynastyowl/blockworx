@@ -1,0 +1,24 @@
+title: Data status | Blockworx
+description: Live health of every data feed behind Blockworx: when each one last updated and whether it is current.
+h1: Data status
+lede: Every chart and tool on Blockworx runs on public data that a daily job refreshes. This page shows how fresh each feed is, checked automatically every day.
+current:
+---
+<section class="pg"><div class="wrap">
+<div class="tool" id="statusApp"><p class="src">Loading…</p></div>
+<div class="prose">
+<h2>How this works</h2>
+<p>Every night a job downloads new prices, on-chain metrics, economic data and TSP share prices, rebuilds the chart pages and runs a freshness check. Each feed has an allowed age based on how often its source publishes: about a day for prices, a few months for monthly government data, longer for yearly figures. If a feed falls behind, it shows here in red and the problem gets logged for fixing.</p>
+<p>Monthly and quarterly government data is published weeks after the period ends, so an "age" of 40 to 80 days is normal for those feeds. Sources and licenses are listed on the <a href="sources.html">data sources page</a>.</p>
+</div></div></section>
+<style>.st-sum{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;margin-bottom:6px}.st-sum i{width:14px;height:14px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 5px rgba(31,157,85,.15)}.st-sum.bad i{background:#d64545;box-shadow:0 0 0 5px rgba(214,69,69,.15)}.st-tbl td:last-child,.st-tbl th:last-child{text-align:right}.st-ok{color:#1f9d55;font-weight:700}.st-bad{color:#d64545;font-weight:700}.st-grp td{background:var(--bg);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}</style>
+<script>(function(){
+const el = document.getElementById('statusApp'), esc = s => String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+fetch('/data/health.json?d=' + Date.now()).then(r => r.json()).then(h => {
+  const bad = h.feeds.filter(f => !f.ok).length, grp = f => f.feed.split(':')[0].replace(/^File .*/, 'Files');
+  const groups = {}; h.feeds.forEach(f => (groups[f.feed.includes(':') ? grp(f) : 'Prices'] = groups[f.feed.includes(':') ? grp(f) : 'Prices'] || []).push(f));
+  const when = h.checked_at ? new Date(h.checked_at).toLocaleString('en-US', {dateStyle: 'medium', timeStyle: 'short'}) : h.checked;
+  el.innerHTML = `<div class="st-sum${bad ? ' bad' : ''}"><i></i>${bad ? `${bad} of ${h.feeds.length} feeds are behind` : `All ${h.feeds.length} feeds are current`}</div><p class="src">Last checked ${when}.</p>
+  <table class="tbl st-tbl"><thead><tr><th>Feed</th><th>Newest data</th><th>Age</th><th>Status</th></tr></thead><tbody>${Object.entries(groups).map(([g, fs]) => `<tr class="st-grp"><td colspan="4">${esc(g)}</td></tr>` + fs.map(f => `<tr><td>${esc(f.feed.includes(':') ? f.feed.split(': ').slice(1).join(': ') : f.feed)}</td><td>${f.newest || '—'}</td><td>${f.age_days == null ? '—' : f.age_days + ' days'} <span class="src">/ ${f.allowed_days}</span></td><td class="${f.ok ? 'st-ok' : 'st-bad'}">${f.ok ? 'Current' : 'Behind'}</td></tr>`).join('')).join('')}</tbody></table>`;
+}).catch(() => { el.innerHTML = '<p>Status is unavailable right now.</p>'; });
+})();</script>
