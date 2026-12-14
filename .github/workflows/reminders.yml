@@ -1,0 +1,52 @@
+name: Upkeep reminders
+on:
+  schedule:
+    - cron: '23 14 3 1 *'      # January 3: yearly pay, tax and BAH updates
+    - cron: '41 14 5 */2 *'    # 5th of every other month: add new prediction calls
+  workflow_dispatch:
+    inputs:
+      which: { description: 'yearly or calls', default: 'calls' }
+permissions:
+  issues: write
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open reminder issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WHICH: ${{ github.event.schedule == '23 14 3 1 *' && 'yearly' || inputs.which || 'calls' }}
+        run: |
+          Y=$(date -u +%Y)
+          if [ "$WHICH" = "yearly" ]; then
+            T="Yearly update: $Y military pay, BAH and tax tables"
+            cat > body.md <<EOT
+          New year, new numbers. Update these so the pay calculator and guides stay accurate:
+
+          - [ ] **Basic pay**: new DFAS tables for all grades → \`js/pay-data.js\` (and set the next year's pending raise)
+          - [ ] **BAS**: enlisted and officer rates → \`js/pay-data.js\`
+          - [ ] **BAH**: download the $Y BAH ASCII zip (DTMO blocks GitHub Actions, so use a mirror or download it yourself) → run \`python scripts/build_bah.py\` to make \`data/bah-$Y.json\`
+          - [ ] **CONUS COLA** indexes → \`js/pay-data.js\`
+          - [ ] **Federal tax**: brackets, standard deductions, Child Tax Credit, Social Security wage base → \`js/pay-data.js\`
+          - [ ] **State tax rules** for military pay, if any state changed → \`js/pay-data.js\`
+          - [ ] **Combat zone exclusion** officer cap (top enlisted pay + hostile fire pay)
+          - [ ] **TSP limits** mentioned in guides, and the deployment/SDP rules if they changed
+          - [ ] Bump the \`?v=\` cache tags and rebuild pages: \`python scripts/build_pages.py\`
+
+          Ask Claude: "Do the yearly Blockworx pay update" and point it at this issue.
+          EOT
+          else
+            T="Add new prediction calls ($(date -u +%b) $Y)"
+            cat > body.md <<EOT
+          Time to refresh the prediction scorecard with calls made in the last two months:
+
+          - [ ] Search for new public bitcoin price targets (banks, funds, executives, media, strategists)
+          - [ ] Add each with a source link, the date it was made, the target, and a deadline → \`js/calls-data.js\`
+          - [ ] Only add calls with a specific price and date. Grading stays automatic.
+
+          Ask Claude: "Add new bitcoin price calls to the Blockworx scorecard" and point it at this issue.
+          EOT
+          fi
+          sed -i 's/^          //' body.md
+          gh issue list --state open --search "\"$T\" in:title" --json number --jq 'length' | grep -q '^0$' && gh issue create --title "$T" --body-file body.md || echo "already open"

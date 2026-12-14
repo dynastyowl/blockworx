@@ -1,0 +1,44 @@
+"""Data freshness check. Looks at the newest data point in every feed (not just the file's timestamp),
+writes data/health.json, and exits 1 if anything has stopped updating so the workflow fails and GitHub emails the owner."""
+import json, os, sys, datetime as dt
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+today = dt.datetime.now(dt.timezone.utc).date()
+D = lambda s: dt.date.fromisoformat(s[:10]) if len(s) >= 10 else dt.date.fromisoformat(s + '-01')
+def load(n):
+    try: return json.load(open(os.path.join(ROOT, 'data', n)))
+    except Exception as e: return None
+checks = []  # (feed, newest date, allowed age in days)
+b = load('btc-daily.json')
+checks.append(('Bitcoin daily price', D(b['end']) if b else None, 3))
+f = load('fng.json')
+checks.append(('Fear & Greed index', D(f['start']) + dt.timedelta(days=len(f['v']) - 1) if f else None, 5))
+o = load('onchain.json')
+for k, s in (o or {}).get('m', {}).items():
+    checks.append((f'On-chain: {k}', D(s['start']) + dt.timedelta(days=len(s['v']) - 1), 7))
+def series(label, s):
+    ds = [D(x) for x in s['d'][-7:]]
+    gaps = sorted((ds[i + 1] - ds[i]).days for i in range(len(ds) - 1)) or [30]
+    gap = gaps[len(gaps) // 2]  # typical spacing: daily 1, weekly 7, monthly ~30, quarterly ~91, annual 365
+    checks.append((label, ds[-1], 2 * gap + 30))  # allows normal publishing lag plus one missed release
+m = load('macro.json')
+for k, s in (m or {}).get('s', {}).items(): series(f'FRED: {k}', s)
+p = load('prices.json')
+for k, s in (p or {}).get('s', {}).items(): series(f'Prices: {k}', s)
+t = load('tsp.json')
+checks.append(('TSP share prices', D(max(t['m'])) if t else None, 45))
+for n in ('macro.json', 'prices.json', 'everyday.json', 'tsp.json', 'btc-daily.json'):
+    if load(n) is None: checks.append((f'File {n}', None, 0))
+rows, stale = [], []
+for name, newest, allowed in checks:
+    age = (today - newest).days if newest else None
+    ok = age is not None and age <= allowed
+    rows.append({'feed': name, 'newest': newest.isoformat() if newest else None, 'age_days': age, 'allowed_days': allowed, 'ok': ok})
+    if not ok: stale.append(f'{name}: newest data {newest or "missing"} ({age if age is not None else "?"} days old, allowed {allowed})')
+json.dump({'checked': today.isoformat(), 'ok': not stale, 'stale': stale, 'feeds': rows}, open(os.path.join(ROOT, 'data', 'health.json'), 'w'), indent=1)
+print(f'{len(rows)} feeds checked, {len(stale)} stale')
+for s in stale: print('STALE', s)
+if stale:
+    with open(os.path.join(ROOT, 'data', 'stale.md'), 'w') as fh:
+        fh.write('The daily data job found feeds that have stopped updating:\n\n' + '\n'.join('- ' + s for s in stale) +
+                 '\n\nCheck the latest **Update price and on-chain data** run log for errors. Details are in `data/health.json`. This issue closes itself once every feed is current again.\n')
+    sys.exit(1)

@@ -8,6 +8,7 @@ on:
     paths: ['scripts/**', '.github/workflows/update-data.yml']
 permissions:
   contents: write
+  issues: write
 concurrency: update-data
 jobs:
   update:
@@ -28,9 +29,31 @@ jobs:
         continue-on-error: true
       - run: python scripts/update_tsp.py
         continue-on-error: true
+      - name: Weekly sats snapshot image (Mondays)
+        run: pip install --quiet pillow && python scripts/make_snapshot.py
+        continue-on-error: true
+      - name: Check data freshness
+        id: fresh
+        run: python scripts/check_stale.py
+        continue-on-error: true
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add data/ assets/sats-weekly.png
           git diff --cached --quiet || (git commit -m "Update daily price data" && git push)
+      - name: Open or close the stale-data issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="Data feed stopped updating"
+          N=$(gh issue list --state open --search "\"$T\" in:title" --json number --jq '.[0].number')
+          if [ "${{ steps.fresh.outcome }}" = "failure" ]; then
+            if [ -z "$N" ]; then gh issue create --title "$T" --body-file data/stale.md; else gh issue comment "$N" --body-file data/stale.md; fi
+          elif [ -n "$N" ]; then
+            gh issue close "$N" --comment "All feeds are current again as of $(date -u +%F)."
+          fi
+      - name: Fail the run if data is stale (GitHub emails the owner)
+        if: steps.fresh.outcome == 'failure'
+        run: exit 1

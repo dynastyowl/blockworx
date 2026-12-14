@@ -99,6 +99,37 @@ function advance(n){
   msg(`${n > 1 ? 'Skipped ahead.' : `Price ${ch >= 0 ? 'rose' : 'fell'} ${pctS(ch).replace(/^[+−]/, '')} over the last ${STEPS[cfg.step][1]}.`} ${value() >= hodlVal() ? 'You’re ahead of the holder.' : 'The holder is ahead.'}`);
   draw();
 }
+// "Share my result": draws a 1200x630 image card and shares or downloads it.
+function shareCard(r){
+  const W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const F = (w, z) => `${w} ${z}px Inter, "Helvetica Neue", Arial, sans-serif`;
+  x.fillStyle = '#0d0d0f'; x.fillRect(0, 0, W, H);
+  const gr = x.createRadialGradient(W, 0, 0, W, 0, 700); gr.addColorStop(0, 'rgba(247,147,26,.28)'); gr.addColorStop(1, 'rgba(247,147,26,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#f7931a'; x.font = F(900, 34); x.fillText('Blockworx', 60, 78);
+  x.fillStyle = '#9a9aa3'; x.font = F(500, 24); x.fillText('Can you beat just holding?', 270, 76);
+  x.fillStyle = r.win ? '#1f9d55' : '#d64545'; const badge = r.win ? 'I BEAT HOLDING' : 'HOLDING WON'; x.font = F(800, 22);
+  const bw = x.measureText(badge).width + 36; x.beginPath(); x.roundRect(60, 112, bw, 44, 22); x.fill(); x.fillStyle = '#fff'; x.fillText(badge, 78, 142);
+  x.fillStyle = '#fff'; x.font = F(800, 46); x.fillText(`${r.from} to ${r.to}`, 60, 222);
+  const box = (bx, label, v, sub, hi) => { x.fillStyle = hi ? 'rgba(247,147,26,.14)' : 'rgba(255,255,255,.06)'; x.beginPath(); x.roundRect(bx, 262, 330, 150, 18); x.fill(); if (hi){ x.strokeStyle = '#f7931a'; x.lineWidth = 2; x.stroke(); }
+    x.fillStyle = '#9a9aa3'; x.font = F(700, 20); x.fillText(label, bx + 24, 300); x.fillStyle = '#fff'; x.font = F(800, 50); x.fillText(usd(v), bx + 24, 362); x.fillStyle = '#9a9aa3'; x.font = F(500, 20); x.fillText(sub, bx + 24, 394); };
+  box(60, 'ME', r.you, `${pctS(r.you / r.a - 1)} · ${r.trades} trade${r.trades === 1 ? '' : 's'}`, r.win);
+  box(410, 'JUST HOLDING', r.hold, `${pctS(r.hold / r.a - 1)} · 0 trades`, !r.win);
+  // mini chart of both paths
+  const hs = r.hist, vals = hs.flatMap(h => [h[1], h[2]]).filter(v => v > 0), lo = Math.log(Math.min(...vals)), hi = Math.log(Math.max(...vals)) || lo + 1;
+  const cx = 780, cy = 262, cw = 360, ch = 150, tx = t => cx + t / (hs[hs.length - 1][0] || 1) * cw, ty = v => cy + ch - (Math.log(Math.max(v, 1e-9)) - lo) / ((hi - lo) || 1) * ch;
+  [[2, '#8fa8ff'], [1, '#f7931a']].forEach(([i, col]) => { x.strokeStyle = col; x.lineWidth = 4; x.lineJoin = 'round'; x.beginPath(); hs.forEach((h, j) => j ? x.lineTo(tx(h[0]), ty(h[i])) : x.moveTo(tx(h[0]), ty(h[i]))); x.stroke(); });
+  x.font = F(600, 18); x.fillStyle = '#f7931a'; x.fillText('● Me', cx, 440); x.fillStyle = '#8fa8ff'; x.fillText('● Holder', cx + 80, 440);
+  x.fillStyle = '#fff'; x.font = F(700, 28); const d = r.you - r.hold; x.fillText(`${d >= 0 ? 'Ahead by' : 'Behind by'} ${usd(Math.abs(d))}, starting with ${usd(r.a)}`, 60, 500);
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(60, 540, W - 120, 2);
+  x.fillStyle = '#9a9aa3'; x.font = F(500, 22); x.fillText('Real bitcoin price history. Think you can beat it?', 60, 588);
+  x.fillStyle = '#f7931a'; x.font = F(800, 24); x.textAlign = 'right'; x.fillText('blockworx.org/#hodl', W - 60, 588);
+  c.toBlob(async b => {
+    const file = new File([b], 'blockworx-hodl-result.png', {type: 'image/png'}), text = `${r.win ? 'I beat' : 'I lost to'} just holding bitcoin from ${r.from} to ${r.to}. Try it: https://blockworx.org/#hodl`;
+    try { if (navigator.canShare && navigator.canShare({files: [file]})) return await navigator.share({files: [file], text}); } catch(e){ if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg('Saved your result card as an image. Post it anywhere.');
+  }, 'image/png');
+}
 function finish(){
   g.done = true;
   const you = value(), hold = hodlVal(), a = cfg.amount, yrs = g.L / 365.25;
@@ -122,8 +153,9 @@ function finish(){
       <div><span>Difference</span><b class="${win ? 'pos' : 'neg'}">${usd(you - hold)}</b><small>${g.trades.length} trades · ${usd(g.fees)} in fees</small></div>
     </div>
     ${g.trades.length > 1 ? `<div class="hs-moves"><p><b>Best move:</b> ${esc(tlabel(best))}. ${esc(after(best))}</p><p><b>Costliest move:</b> ${esc(tlabel(worst))}. ${esc(after(worst))}</p></div>` : ''}
-    <div class="hs-end-act"><button type="button" class="pri" id="hsAgain">Play again</button><button type="button" id="hsSame">Replay this period</button></div>`;
+    <div class="hs-end-act"><button type="button" class="pri" id="hsAgain">Play again</button><button type="button" id="hsSame">Replay this period</button><button type="button" id="hsShare">Share my result</button></div>`;
   $('#hsAgain').onclick = () => newGame();
+  $('#hsShare').onclick = () => shareCard({you, hold, a, win, from: dLabel(g.s0), to: dLabel(g.s0 + g.L), trades: g.trades.length, hist: g.hist.slice()});
   $('#hsSame').onclick = () => { const s = g.s0; newGame(); g.s0 = s; g.pre = Math.min(cfg.step === 'week' ? 182 : 365, s); g.hodlBtc = cfg.amount * (1 - cfg.fee / 100) / P[s]; g.hist = [[0, cfg.amount, cfg.amount]]; msg('Same period, second try. The dates are hidden again.'); draw(); };
   msg(win ? 'Nicely done. Most people who trade end up behind the holder.' : 'The holder wins this one, as they usually do.');
   draw();

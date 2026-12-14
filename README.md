@@ -1,33 +1,37 @@
 # Blockworx
 
-Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript: no build step, no server, no API keys.
+Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub Pages: no server, no tracking cookies, no API keys in the browser. A daily GitHub Actions job refreshes the data files.
 
-## Files
-- `index.html`: the page
-- `css/site.css`: styles
-- `js/data.js`: historical prices, sats index items, notable blocks, prediction calls, checklist (edit this to update content)
-- `js/live.js`: live BTC price (Coinbase public WebSocket) and blocks/fees (mempool.space)
-- `js/app.js`: all section logic
-- `assets/`: logos, icons, social share image
-- `_headers`: security and caching headers (Cloudflare Pages)
+## Pages
+- Hand-written: `index.html` (home), `charts.html`, `service-members.html`
+- Built from `pages/*.html` fragments by `python scripts/build_pages.py`: about, legal (disclaimer and privacy), sources, learn (Bitcoin 101), glossary, custody, scams, fees, sdp, tsp-vs-bitcoin
 
-## Deploy on Cloudflare Pages (free)
-1. Create a new GitHub repo (e.g. `blockworx`) and upload these files to it.
-2. Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git > pick the repo.
-3. Build settings: Framework preset "None", build command empty, output directory `/`.
-4. After the first deploy: Custom domains > add `blockworx.org` (and `www.blockworx.org`).
-   If the domain is registered outside Cloudflare, follow the prompts to point its nameservers or CNAME at Cloudflare.
+`build_pages.py` also re-syncs the shared nav and footer into the three hand-written pages and regenerates `sitemap.xml`. To add a page: write `pages/<name>.html` (a `key: value` header, `---`, then the body) and run the script.
 
-Every push to the main branch redeploys automatically.
+## Main files
+- `css/site.css` (shared), `css/page.css` (guide pages and calculators), plus one CSS file per big component
+- `js/live.js` live price (Coinbase) and blocks/fees (mempool.space); `js/ticker.js` header ticker
+- Components: `paycalc.js` + `pay-data.js` (pay calculator), `deploy-plan.js`, `sats-index.js`, `hodl-sim.js` (includes the share-image card), `calls.js` + `calls-data.js` (scorecard), `tsp-btc.js`, `sdp.js`, `fees.js`, `charts-page.js` + `chart-defs.js`
+- Heavy data loads only when its section scrolls near the screen.
 
-## Updating content
-- New prediction: add a row to `calls` in `js/data.js` with a source URL.
-- New year of data: add the year to `yearAvg`, `itemYears` and each item, and add four quarter closes to `quarters`.
+## Daily data job (`.github/workflows/update-data.yml`, 00:17 UTC)
+1. `update_data.py` BTC daily prices · `update_onchain.py` on-chain metrics · `update_macro.py` FRED series (needs the `FRED_API_KEY` secret) and the slim `everyday.json` · `update_prices.py` gold and Big Mac · `update_tsp.py` TSP share prices
+2. `make_snapshot.py` redraws `assets/sats-weekly.png` on Mondays
+3. `check_stale.py` checks the newest data point in every feed and writes `data/health.json`. If anything stopped updating, the run fails (GitHub emails you) and an issue titled "Data feed stopped updating" opens. It closes itself when feeds recover.
+
+## Upkeep reminders (`.github/workflows/reminders.yml`)
+Opens a GitHub issue with a checklist:
+- **January 3:** new basic pay, BAS, BAH, COLA, tax brackets and limits
+- **Every other month:** add new prediction calls to `js/calls-data.js`
+
+Run either one by hand from the Actions tab ("Run workflow").
+
+## Yearly pay data
+- `js/pay-data.js`: basic pay, BAS, tax brackets, state rules, CONUS COLA
+- `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links in the HTML end in `?v=<version>`. Bump that value on every change to a .css or .js file so visitors load the new file immediately instead of a cached copy.
+CSS and JS links end in `?v=<version>` (currently `p3`; `V` in `build_pages.py`). Bump it whenever a .css or .js file changes so visitors get the new file.
 
-## Military pay calculator data (update once a year)
-
-- `js/pay-data.js`: basic pay tables, BAS, federal tax brackets, state rules and the CONUS COLA list. Update each January from DFAS, DoD, IRS and DTMO.
-- `data/bah-YYYY.json`: built from DTMO's official BAH ASCII zip. DTMO blocks automated downloads, so download "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`.
+## Images
+`python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).
