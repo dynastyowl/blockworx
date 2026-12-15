@@ -32,6 +32,7 @@ def body_of(j, k):
     rd = ''.join(f'<tr><td><a href="/charts/{r["chart"]}/">{e(r["name"].replace("The ", ""))}</a></td><td><b>{e(r["now"])}</b></td><td>{e(r["prev"] or "—")}</td></tr>' for r in j['readings'])
     return f'''<div class="wk-price"><div><span>Close, {MON[D(j['week']).month - 1]} {D(j['week']).day}, {D(j['week']).year}</span><b>${j['price']:,.0f}</b></div><div><span>This week</span><b class="{'pos' if j['change'] >= 0 else 'neg'}">{'+' if j['change'] >= 0 else '−'}{abs(j['change']):.1f}%</b></div></div>
 {block('The price', j['facts'])}
+{block('Regime map', [dict(x, chart=None) for x in j.get('regime', [])], '<p class="src">See the full <a href="/regime.html">regime map, trap detector and strategy tester</a>.</p>')}
 {block('Indicators that crossed a line', j['cross'])}
 {block('Report card signals', j['signals'], '<p class="src">How often each signal has been right is on the <a href="/indicators.html">indicator report cards</a>. A record of the past, not a forecast.</p>')}
 {block('Predictions graded this week', j['calls'])}
@@ -54,7 +55,7 @@ if issues:
     meta = {'title': 'This week in bitcoin: price, indicators and predictions | Blockworx', 'description': 'A weekly summary written from the data: how bitcoin moved, which indicators crossed key levels, new report card signals and which price predictions hit or expired.',
             'h1': 'This week in bitcoin', 'lede': 'What changed this week, written straight from the data every Monday: the price, indicators that crossed key levels, new signals and graded predictions. No opinions.', 'og': 'og-weekly.png', 'css': 'weekly.css', 'current': ''}
     open('weekly/index.html', 'w').write(absl(page(meta, body, 'weekly/')))
-    items = ''.join(f'''<item><title>{e(x['title'])}</title><link>https://blockworx.org/weekly/{x['week']}/</link><guid isPermaLink="true">https://blockworx.org/weekly/{x['week']}/</guid><pubDate>{format_datetime(dt.datetime.combine(D(x['week']) + dt.timedelta(days=1), dt.time(6), dt.timezone.utc))}</pubDate><description>{e(' '.join(f['t'] for f in x['facts'] + x['cross'] + x['signals'] + x['calls']))}</description></item>''' for x in issues[:30])
+    items = ''.join(f'''<item><title>{e(x['title'])}</title><link>https://blockworx.org/weekly/{x['week']}/</link><guid isPermaLink="true">https://blockworx.org/weekly/{x['week']}/</guid><pubDate>{format_datetime(dt.datetime.combine(D(x['week']) + dt.timedelta(days=1), dt.time(6), dt.timezone.utc))}</pubDate><description>{e(' '.join(f['t'] for f in x['facts'] + x.get('regime', []) + x['cross'] + x['signals'] + x['calls']))}</description></item>''' for x in issues[:30])
     open('weekly/feed.xml', 'w').write(f'''<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>This week in bitcoin | Blockworx</title><link>https://blockworx.org/weekly/</link><atom:link href="https://blockworx.org/weekly/feed.xml" rel="self" type="application/rss+xml"/><description>A weekly bitcoin summary written from the data: price, indicators, signals and graded predictions.</description><language>en-us</language><lastBuildDate>{format_datetime(dt.datetime.now(dt.timezone.utc))}</lastBuildDate>{items}</channel></rss>
 ''')

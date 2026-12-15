@@ -39,6 +39,7 @@ jobs:
           pip install --quiet pillow
           node scripts/grade_calls.js
           node scripts/originals.js
+          node scripts/regime.js
           node scripts/grade_indicators.js
           node scripts/weekly_facts.js
           python scripts/build_weekly.py

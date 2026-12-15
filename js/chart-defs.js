@@ -526,6 +526,14 @@ add('Bitcoin vs Gold', 'gold-in-sats', 'Gold Priced in Sats', 'How many sats one
   'Gold’s price in satoshis (1 bitcoin = 100 million sats). Measured in bitcoin, gold has lost most of its value over the years, even while it set records in dollars.' + AU_NOTE,
   D => { const g = D.au(), s = map2(g, D.c, (a, b) => a / b * 1e8); return {left: {label: 'Sats per ounce of gold', log: true, fmt: {}}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2010, 6, 18),
     series: [{type: 'line', name: 'Sats per ounce', y: s, color: YELLOW, width: 1.6, fmt: {dec: 0}}, priceRight(D, s)], refs: [{v: 1e8, label: '1 BTC', color: WHITE}]}; }, AU);
+add('Sentiment', 'funding-rate', 'Bitcoin Funding Rate', 'What leveraged traders pay to hold perpetual futures, 7-day average.',
+  'Perpetual futures traders pay each other every 8 hours to keep the contract near the spot price. Positive funding means longs pay shorts (leverage is crowded long); negative means shorts pay longs. Extreme readings show crowded positioning. In our tests it did not predict which breakouts or breakdowns became traps; see the regime map. Data: daily average across Kraken Futures, OKX and Hyperliquid; 2020–2023 from an open MIT-licensed dataset covering Binance, Bybit, Gate, HTX, KuCoin, MEXC and dYdX. Shown as % per 8 hours.',
+  D => { const f = D.fund(), a = f.map((_, i) => { let s = 0, n = 0; for (let k = 0; k < 7; k++){ const v = f[i - k]; if (v != null){ s += v; n++; } } return n ? s / n : null; });
+    return {left: {label: 'Funding, % per 8 hours', fmt: {dec: 3, suffix: '%'}}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2020, 0, 1),
+      zones: [{from: 0.03, to: 1, color: 'rgba(255,92,92,.10)'}, {from: -1, to: 0, color: 'rgba(77,163,255,.10)'}],
+      series: [{type: 'line', name: 'Funding (7-day avg)', y: a, color: YELLOW, width: 1.4, fmt: {dec: 4, suffix: '%'}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => a[i] == null ? null : p), colorBy: a, fmt: MONEY}],
+      refs: [{v: 0.01, label: 'Normal (0.01%)', color: GREY}, {v: 0, color: WHITE}]}; }, {needs: ['derivs']});
+
 
 // ===== Batch 3: FRED macro data via D.x(seriesId) (forward-filled to daily) =====
 const MAC = {needs: ['macro']}, MAC_ON = {needs: ['macro', 'onchain']};

@@ -48,3 +48,4 @@
 .or-rule-grid div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .or-rule-grid b{font-size:16px}.or-rule-grid p{margin:4px 0 0;font-size:14px;color:var(--mut)}
 .or-rules h2{font-size:clamp(22px,2.6vw,26px);margin:0}
+.or-regime{display:block;padding:18px 20px;border-radius:16px;background:linear-gradient(120deg,rgba(61,139,255,.12),rgba(31,174,91,.1) 40%,rgba(229,72,77,.1));border:1px solid var(--line);color:var(--ink);text-decoration:none}.or-regime:hover{border-color:var(--or)}.or-regime span{font-size:12px;font-weight:800;color:var(--orD)}.or-regime b{display:block;font-size:20px;margin:2px 0 4px}.or-regime p{margin:0 0 8px;color:var(--mut)}.or-regime em{font-style:normal;font-weight:700;color:var(--orD)}

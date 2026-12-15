@@ -1,0 +1,74 @@
+title: Bitcoin regime map, trap detector and strategy tester | Blockworx
+description: Where bitcoin sits in its cycle today, what each market regime has led to, how often breakouts and breakdowns were traps, and a strategy tester you can run against real history.
+h1: Regime map
+lede: One master chart that combines cycle, trend, momentum and leverage into six market regimes. See what each regime has led to, how often breaks were traps, and test your own trading rules on real history.
+og: og-regime.png
+crumb: <a href="originals.html">Blockworx Originals</a> / Regime map
+current: charts.html
+css: regime.css
+js: regime.js
+---
+<section class="pg"><div class="wrap">
+<div id="rgToday" class="rg-today" aria-live="polite"><p class="src">Loading today’s regime…</p></div>
+
+<div class="rg-sec" id="map">
+  <h2>The master chart</h2>
+  <p class="rg-lede">Every day since late 2011 is shaded by its regime, worked out only from what was known that day. Below the price: the Cycle Gauge and the funding rate traders pay to hold leveraged positions. Hover or tap for details.</p>
+  <div class="rg-panel">
+    <div class="rg-tools" id="rgRng"></div>
+    <div class="rg-chart"><svg id="rgSvg" height="600" role="img" aria-label="Bitcoin price shaded by market regime, with the Cycle Gauge and funding rate below"></svg><div class="rg-tip" id="rgTip" hidden></div></div>
+    <div class="rg-leg" id="rgLeg"></div>
+  </div>
+  <div class="rg-rules" id="rgRules"></div>
+</div>
+
+<div class="rg-sec" id="outcomes">
+  <h2>What each regime has led to</h2>
+  <p class="rg-lede">For every day spent in each regime, how bitcoin did over the next 90 days and the next year. This is where the map is most useful: it tells you what kind of market you’re in.</p>
+  <div class="rg-panel scroll"><table class="tbl"><thead><tr><th>Regime</th><th class="r">Share of days</th><th class="r">Median next 90 days</th><th class="r">Median next year</th><th class="r">Higher a year later</th></tr></thead><tbody id="rgOut"></tbody></table></div>
+  <div class="callout">Bull has been the best place to simply hold. Accumulation has been choppy for months but usually higher a year later. Euphoria has often kept rising for a while, which is why selling the moment it gets hot has usually been early.</div>
+</div>
+
+<div class="rg-sec" id="traps">
+  <h2>Trap detector</h2>
+  <p class="rg-lede">A <b>breakdown</b> is the first close below the 20-week average after 30 or more days above it; a <b>breakout</b> is the reverse. It counts as a <b>trap</b> if price is back on the other side within 21 days. Split by the bigger trend: whether price was above (uptrend) or below (downtrend) its 200-day average.</p>
+  <div class="rg-cards" id="rgTrapCards"></div>
+  <div class="rg-panel scroll"><h3>Every break since 2012</h3><table class="tbl"><thead><tr><th>Date</th><th>20-week average</th><th>Bigger trend</th><th>Result</th><th class="r">Price</th><th class="r">Next 90 days</th></tr></thead><tbody id="rgTrapT"></tbody></table><button type="button" class="rg-more" id="rgTrapMore">Show all</button></div>
+</div>
+
+<div class="rg-sec" id="funding">
+  <h2>Funding and leverage</h2>
+  <p class="rg-lede">Perpetual futures traders pay each other a funding rate every 8 hours. High positive funding means leveraged longs are crowded; negative means shorts are. It’s the classic tool for spotting squeezes, so we tested whether it predicts which breaks become traps.</p>
+  <div class="rg-panel" id="rgFund"></div>
+  <div class="callout"><b>Result: no edge yet.</b> Crowded funding at the moment of a break didn’t separate traps from real moves. We show funding as a reading of leverage, not as a signal. The test reruns every day as more breaks happen.</div>
+</div>
+
+<div class="rg-sec" id="tester">
+  <h2>Strategy tester</h2>
+  <p class="rg-lede">Pick a preset or build your own rule, then see how $1 would have done against simply holding, with trading costs and both halves of history. Built so you can see for yourself which ideas held up.</p>
+  <div class="rg-panel">
+    <div class="rg-presets" id="rgPresets" aria-label="Presets"></div>
+    <form class="calc2 rg-form" id="rgForm" onsubmit="return false"></form>
+    <div class="rg-out"><svg id="rgEq" height="320" role="img" aria-label="Growth of $1: your rule in orange, buy and hold in grey"></svg><div class="rg-leg"><span><i style="background:#f7931a"></i>Your rule</span><span><i class="ln"></i>Buy and hold</span></div></div>
+    <div id="rgRes"></div>
+  </div>
+  <div class="callout"><b>What we found:</b> only a weekly trend rule (hold above the 200-day average, decided on Sunday closes after two weeks) beat buy and hold from 2012, and it trailed holding after 2019 while cutting the worst drop. Regime timing fell well behind, and adding shorts made it worse: bitcoin’s bear-market rallies are violent. Your results will show the same thing for those presets.</div>
+</div>
+
+<div class="rg-sec" id="dca">
+  <h2>DCA tester</h2>
+  <p class="rg-lede">Does buying more when it’s cold and less when it’s hot beat plain dollar-cost averaging? Same weekly budget for both; anything not spent waits as cash.</p>
+  <div class="rg-panel"><form class="calc2" id="rgDcaForm" onsubmit="return false"></form><div class="rg-cards" id="rgDcaRes"></div></div>
+</div>
+
+<div class="rg-sec prose">
+  <h2>How it works and what it can’t do</h2>
+  <ul>
+    <li><b>No hindsight.</b> Every regime, gauge reading and signal uses only data that existed that day. The rules are written out above and haven’t been tuned to make the history look good.</li>
+    <li><b>Small samples.</b> Bitcoin has had only a handful of cycles. A rule that worked in three can fail in the fourth.</li>
+    <li><b>Costs are real.</b> Every trade costs fees and spread, and every sell is a taxable event. Frequent trading loses a lot of what timing gains.</li>
+    <li><b>Shorting is dangerous.</b> The tester ignores funding costs and liquidations on shorts. In real life, leverage can lose more than you put in.</li>
+  </ul>
+  <p class="src">Data: Bitstamp prices, the Blockworx Cycle Gauge, perpetual funding rates from Kraken Futures, OKX and Hyperliquid (2020–2023 from an open MIT-licensed dataset covering Binance, Bybit, Gate, HTX, KuCoin, MEXC and dYdX). The code is public in <a href="https://github.com/dynastyowl/blockworx/blob/main/scripts/regime.js" rel="noopener">regime.js</a>. Educational only, not financial advice.</p>
+</div>
+</div></section>

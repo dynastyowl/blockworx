@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitcoin regime map, trap detector and strategy tester | Blockworx</title>
+<meta name="description" content="Where bitcoin sits in its cycle today, what each market regime has led to, how often breakouts and breakdowns were traps, and a strategy tester you can run against real history.">
+<link rel="canonical" href="https://blockworx.org/regime.html">
+<meta property="og:title" content="Bitcoin regime map, trap detector and strategy tester | Blockworx">
+<meta property="og:description" content="Where bitcoin sits in its cycle today, what each market regime has led to, how often breakouts and breakdowns were traps, and a strategy tester you can run against real history.">
+<meta property="og:image" content="https://blockworx.org/assets/og-regime.png">
+<meta property="og:url" content="https://blockworx.org/regime.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e10">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=p12">
+<link rel="stylesheet" href="css/page.css?v=p12">
+<link rel="stylesheet" href="css/regime.css?v=p12">
+</head>
+<body>
+
+<div class="topbar">
+<header><div class="wrap">
+<a class="logo" href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
+<nav aria-label="Sections"><a href="/">Home</a><a href="charts.html" aria-current="page">Charts</a><a href="service-members.html">Service members</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Scorecard</a><a href="learn.html">Learn</a><button type="button" class="srch-btn" data-search aria-label="Search Blockworx"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button></nav>
+</div></header>
+<div class="ticker" aria-live="off"><div class="wrap">
+<div class="tk tk-main"><span class="dot" id="tDot"></span><span class="tk-coin">BTC</span><b id="tPrice">…</b><span class="chg" id="tChg"></span></div>
+<div class="tk"><span>Sats per $1</span><b id="tSats">…</b></div>
+<div class="tk"><span>Block</span><b id="tHeight">…</b></div>
+<div class="tk"><a class="tk-link" href="fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
+<div class="tk"><span>Next halving</span><b id="tHalving">…</b></div>
+<div class="tk tk-state"><span id="tState">Connecting</span></div>
+</div></div>
+</div>
+
+<section class="ghero"><div class="wrap">
+<p class="crumb"><a href="originals.html">Blockworx Originals</a> / Regime map</p>
+<h1>Regime map</h1>
+<p>One master chart that combines cycle, trend, momentum and leverage into six market regimes. See what each regime has led to, how often breaks were traps, and test your own trading rules on real history.</p>
+</div></section>
+<section class="pg"><div class="wrap">
+<div id="rgToday" class="rg-today" aria-live="polite"><p class="src">Loading today’s regime…</p></div>
+
+<div class="rg-sec" id="map">
+  <h2>The master chart</h2>
+  <p class="rg-lede">Every day since late 2011 is shaded by its regime, worked out only from what was known that day. Below the price: the Cycle Gauge and the funding rate traders pay to hold leveraged positions. Hover or tap for details.</p>
+  <div class="rg-panel">
+    <div class="rg-tools" id="rgRng"></div>
+    <div class="rg-chart"><svg id="rgSvg" height="600" role="img" aria-label="Bitcoin price shaded by market regime, with the Cycle Gauge and funding rate below"></svg><div class="rg-tip" id="rgTip" hidden></div></div>
+    <div class="rg-leg" id="rgLeg"></div>
+  </div>
+  <div class="rg-rules" id="rgRules"></div>
+</div>
+
+<div class="rg-sec" id="outcomes">
+  <h2>What each regime has led to</h2>
+  <p class="rg-lede">For every day spent in each regime, how bitcoin did over the next 90 days and the next year. This is where the map is most useful: it tells you what kind of market you’re in.</p>
+  <div class="rg-panel scroll"><table class="tbl"><thead><tr><th>Regime</th><th class="r">Share of days</th><th class="r">Median next 90 days</th><th class="r">Median next year</th><th class="r">Higher a year later</th></tr></thead><tbody id="rgOut"></tbody></table></div>
+  <div class="callout">Bull has been the best place to simply hold. Accumulation has been choppy for months but usually higher a year later. Euphoria has often kept rising for a while, which is why selling the moment it gets hot has usually been early.</div>
+</div>
+
+<div class="rg-sec" id="traps">
+  <h2>Trap detector</h2>
+  <p class="rg-lede">A <b>breakdown</b> is the first close below the 20-week average after 30 or more days above it; a <b>breakout</b> is the reverse. It counts as a <b>trap</b> if price is back on the other side within 21 days. Split by the bigger trend: whether price was above (uptrend) or below (downtrend) its 200-day average.</p>
+  <div class="rg-cards" id="rgTrapCards"></div>
+  <div class="rg-panel scroll"><h3>Every break since 2012</h3><table class="tbl"><thead><tr><th>Date</th><th>20-week average</th><th>Bigger trend</th><th>Result</th><th class="r">Price</th><th class="r">Next 90 days</th></tr></thead><tbody id="rgTrapT"></tbody></table><button type="button" class="rg-more" id="rgTrapMore">Show all</button></div>
+</div>
+
+<div class="rg-sec" id="funding">
+  <h2>Funding and leverage</h2>
+  <p class="rg-lede">Perpetual futures traders pay each other a funding rate every 8 hours. High positive funding means leveraged longs are crowded; negative means shorts are. It’s the classic tool for spotting squeezes, so we tested whether it predicts which breaks become traps.</p>
+  <div class="rg-panel" id="rgFund"></div>
+  <div class="callout"><b>Result: no edge yet.</b> Crowded funding at the moment of a break didn’t separate traps from real moves. We show funding as a reading of leverage, not as a signal. The test reruns every day as more breaks happen.</div>
+</div>
+
+<div class="rg-sec" id="tester">
+  <h2>Strategy tester</h2>
+  <p class="rg-lede">Pick a preset or build your own rule, then see how $1 would have done against simply holding, with trading costs and both halves of history. Built so you can see for yourself which ideas held up.</p>
+  <div class="rg-panel">
+    <div class="rg-presets" id="rgPresets" aria-label="Presets"></div>
+    <form class="calc2 rg-form" id="rgForm" onsubmit="return false"></form>
+    <div class="rg-out"><svg id="rgEq" height="320" role="img" aria-label="Growth of $1: your rule in orange, buy and hold in grey"></svg><div class="rg-leg"><span><i style="background:#f7931a"></i>Your rule</span><span><i class="ln"></i>Buy and hold</span></div></div>
+    <div id="rgRes"></div>
+  </div>
+  <div class="callout"><b>What we found:</b> only a weekly trend rule (hold above the 200-day average, decided on Sunday closes after two weeks) beat buy and hold from 2012, and it trailed holding after 2019 while cutting the worst drop. Regime timing fell well behind, and adding shorts made it worse: bitcoin’s bear-market rallies are violent. Your results will show the same thing for those presets.</div>
+</div>
+
+<div class="rg-sec" id="dca">
+  <h2>DCA tester</h2>
+  <p class="rg-lede">Does buying more when it’s cold and less when it’s hot beat plain dollar-cost averaging? Same weekly budget for both; anything not spent waits as cash.</p>
+  <div class="rg-panel"><form class="calc2" id="rgDcaForm" onsubmit="return false"></form><div class="rg-cards" id="rgDcaRes"></div></div>
+</div>
+
+<div class="rg-sec prose">
+  <h2>How it works and what it can’t do</h2>
+  <ul>
+    <li><b>No hindsight.</b> Every regime, gauge reading and signal uses only data that existed that day. The rules are written out above and haven’t been tuned to make the history look good.</li>
+    <li><b>Small samples.</b> Bitcoin has had only a handful of cycles. A rule that worked in three can fail in the fourth.</li>
+    <li><b>Costs are real.</b> Every trade costs fees and spread, and every sell is a taxable event. Frequent trading loses a lot of what timing gains.</li>
+    <li><b>Shorting is dangerous.</b> The tester ignores funding costs and liquidations on shorts. In real life, leverage can lose more than you put in.</li>
+  </ul>
+  <p class="src">Data: Bitstamp prices, the Blockworx Cycle Gauge, perpetual funding rates from Kraken Futures, OKX and Hyperliquid (2020–2023 from an open MIT-licensed dataset covering Binance, Bybit, Gate, HTX, KuCoin, MEXC and dYdX). The code is public in <a href="https://github.com/dynastyowl/blockworx/blob/main/scripts/regime.js" rel="noopener">regime.js</a>. Educational only, not financial advice.</p>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
+<div class="ft-cols">
+<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="originals.html">Blockworx Originals</a><a href="regime.html">Regime map and strategy tester</a><a href="indicators.html">Indicator report cards</a><a href="calls/">Prediction track records</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="career.html">Career stack projector</a><a href="family-kit.html">Family emergency kit</a><a href="pcs.html">PCS move planner</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
+<div><h4>Learn</h4><a href="weekly/">This week in bitcoin</a><a href="learn.html">Bitcoin 101</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
+<div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+</div>
+<p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
+<p class="ft-note ft-fresh"><a href="status.html" id="ftFresh"><i></i>Data status</a></p>
+<p class="ft-note">© <span id="year">2026</span> Blockworx</p>
+</div></footer>
+
+<script src="js/data.js?v=p12"></script>
+<script src="js/live.js?v=p12"></script>
+<script src="js/ticker.js?v=p12"></script>
+<script src="js/site.js?v=p12"></script>
+<script src="js/regime.js?v=p12"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

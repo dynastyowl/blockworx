@@ -39,6 +39,8 @@ const series = {};
 for (const m of M){ const c = CH.find(x => x.id === m.chart); if (!c) continue; try { const spec = c.build(dataFor(c)); const get = n => (spec.series.find(x => x.name === n) || {}).y; series[m.chart] = m.pair ? [get(m.pair[0]), get(m.pair[1])] : get(m.s); } catch(e){ console.warn('skip', m.chart, e.message); } }
 const G = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/indicator-grades.json'), 'utf8'));
 const CG = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/calls-graded.json'), 'utf8'));
+let RG = null; try { RG = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/regime.json'), 'utf8')); } catch(e){}
+const rgAt = i => { if (!RG) return null; const k = Math.round((T[i] - Date.parse(RG.start + 'T00:00:00Z')) / DAY); return k >= 0 && k < RG.r.length ? RG.r[k] : null; };
 
 function lastBefore(y, i0, test){ for (let i = i0; i >= 0; i--) if (y[i] != null && test(y[i], i)) return i; return -1; }
 function week(e){
@@ -85,12 +87,25 @@ function week(e){
     else if (c.r === 'miss' && c.deadline >= iso(t0) && c.deadline <= iso(t1)) calls.push({k: 'call', slug: c.slug, t: `${c.who}'s call, “${c.claim}”, expired without reaching ${usd(c.target)}. Best price: ${usd(c.best)}.`});
   });
   const openSoon = CG.calls.filter(c => c.r === 'open' && Date.parse(c.deadline) - t1 <= 45 * DAY && Date.parse(c.deadline) > t1).map(c => ({k: 'call', slug: c.slug, t: `Coming due: ${c.who}'s “${c.claim}” (deadline ${nice(Date.parse(c.deadline))}). Bitcoin needs ${pct(c.target / price - 1)} to get there.`}));
+  // regime map: regime now, any change this week, and 20-week breaks with their historical trap rates
+  const regime = [];
+  if (RG){
+    const a = rgAt(prev), b = rgAt(e);
+    if (b != null){
+      const st = RG.regStats[b];
+      if (a != null && a !== b) regime.push({k: 'regime', h: `Bitcoin moves into ${RG.names[b]}`, t: `The regime map moved from ${RG.names[a]} to ${RG.names[b]}. After past ${RG.names[b]} days, bitcoin was higher a year later ${st.up365}% of the time (median ${st.r365 >= 0 ? '+' : '−'}${Math.abs(st.r365).toFixed(0)}%).`});
+      else regime.push({k: 'regime', t: `The regime map is in ${RG.names[b]}. After past ${RG.names[b]} days, bitcoin was higher a year later ${st.up365}% of the time (median ${st.r365 >= 0 ? '+' : '−'}${Math.abs(st.r365).toFixed(0)}%).`});
+    }
+    RG.traps.filter(x => x.date >= iso(t0) && x.date <= iso(t1)).forEach(x => { const ts = RG.TS[`${x.kind}-${x.trend}`];
+      regime.push({k: 'trap', h: `Bitcoin ${x.kind === 'breakout' ? 'breaks above' : 'breaks below'} its 20-week average`, t: `Bitcoin ${x.kind === 'breakout' ? 'broke above' : 'broke below'} its 20-week average on ${nice(Date.parse(x.date))} in ${x.trend === 'up' ? 'an uptrend' : 'a downtrend'}. Breaks like this reversed within 21 days ${ts.traps} of ${ts.n} times (${ts.rate}%).`}); });
+  }
   // headline: the most notable thing
   const head = athI >= s ? `Bitcoin hits a new all-time high of ${usd(ath)}` :
+    regime.find(x => x.h) && !(bigMove || since != null) ? regime.find(x => x.h).h :
     bigMove || since != null ? `Bitcoin ${chg >= 0 ? 'jumps' : 'drops'} ${pct(Math.abs(chg)).slice(1)} to ${usd(price)}${since != null ? `, its biggest weekly ${chg >= 0 ? 'gain' : 'drop'} since ${monthYr(T[since])}` : ''}` :
     cross.length ? cross[0].h :
     `Bitcoin ${chg >= 0 ? 'up' : 'down'} ${pct(Math.abs(chg)).slice(1)} at ${usd(price)}`;
-  return {week: iso(t1), start: iso(t0), title: head, price: +price.toPrecision(6), change: +(chg * 100).toFixed(2), facts, cross, readings, signals: sig, calls, openSoon};
+  return {week: iso(t1), start: iso(t0), title: head, price: +price.toPrecision(6), change: +(chg * 100).toFixed(2), facts, cross, regime, readings, signals: sig, calls, openSoon};
 }
 let n = 0;
 for (const e of weeks){

@@ -21,6 +21,7 @@ CARDS = {
  'og-pcs.png': ('PCS move planner', 'BAH, state taxes and a moving checklist for bitcoin holders.'),
  'og-weekly.png': ('This week in bitcoin', 'Price, indicators, signals and graded predictions. Every Monday.'),
  'og-originals.png': ('Blockworx Originals', 'The Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap.'),
+ 'og-regime.png': ('Regime map', 'Where bitcoin is in its cycle, the trap detector and a strategy tester.'),
  'og-fees.png': ('Bitcoin fee estimator', 'What it costs to send right now, and when it is cheaper.'),
 }
 W, H = 1200, 630

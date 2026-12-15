@@ -21,12 +21,12 @@
 <link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=p11">
-<link rel="stylesheet" href="css/paycalc.css?v=p11">
-<link rel="stylesheet" href="css/sats-index.css?v=p11">
-<link rel="stylesheet" href="css/hodl-sim.css?v=p11">
-<link rel="stylesheet" href="css/calls.css?v=p11">
-<link rel="stylesheet" href="css/home-charts.css?v=p11">
+<link rel="stylesheet" href="css/site.css?v=p12">
+<link rel="stylesheet" href="css/paycalc.css?v=p12">
+<link rel="stylesheet" href="css/sats-index.css?v=p12">
+<link rel="stylesheet" href="css/hodl-sim.css?v=p12">
+<link rel="stylesheet" href="css/calls.css?v=p12">
+<link rel="stylesheet" href="css/home-charts.css?v=p12">
 </head>
 <body>
 
@@ -70,10 +70,10 @@
 <script>fetch('/data/weekly/latest.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const a=document.getElementById('wkStrip');a.href='/weekly/'+j.week+'/';a.querySelector('b').textContent=j.title;}).catch(()=>{});</script>
 
 <section id="originals" class="orh-sec"><div class="wrap">
-<div class="orh-top"><div><span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Blockworx Originals</span><h2>Four indicators you won&rsquo;t find anywhere else</h2></div><a class="orh-all" href="/originals.html">How they&rsquo;re made &rarr;</a></div>
+<div class="orh-top"><div><span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Blockworx Originals</span><h2>Indicators you won&rsquo;t find anywhere else</h2></div><a class="orh-all" href="/originals.html">How they&rsquo;re made &rarr;</a></div>
 <div class="orh-grid" id="orhGrid"><p class="note">Loading&hellip;</p></div>
 </div></section>
-<script>fetch('/data/originals-latest.json').then(r=>r.ok?r.json():null).then(l=>{if(!l)return;const sp=(a,c)=>{const v=a.map((x,i)=>[i,x]).filter(p=>p[1]>0);if(v.length<2)return'';const ys=v.map(p=>Math.log10(p[1])),lo=Math.min(...ys),hi=Math.max(...ys),n=a.length-1;return`<svg viewBox="0 0 120 40" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${v.map(([i,x])=>`${(i/n*118+1).toFixed(1)},${(37-(Math.log10(x)-lo)/(hi-lo||1)*34).toFixed(1)}`).join(' ')}"/></svg>`};const g=l.gauge.now,w=g<15?['Very cold','#4da3ff']:g<35?['Cold','#6fb6ff']:g<65?['Neutral','#8a8a94']:g<85?['Warm','#f7931a']:['Hot','#ff5c5c'];const t=(h,lab,big,sub,svg,ex)=>`<a class="orh-t" href="/originals.html${h}"><span>${lab}${ex?' <em>Experimental</em>':''}</span><b>${big}</b><small>${sub}</small>${svg}</a>`;document.getElementById('orhGrid').innerHTML=t('#gauge','Cycle Gauge',`${g.toFixed(0)}<i>/100</i>`,`<span style="color:${w[1]};font-weight:700">${w[0]}</span> &middot; colder than ${l.gauge.colderThan}% of history`,`<div class="orh-bar"><i style="left:${g}%"></i></div>`)+t('#paycheck','Paycheck Multiple',`${l.paycheck.now.toFixed(1)}<i> mo</i>`,'of E-4 basic pay buys 1 bitcoin',sp(l.paycheck.spark,'#f7931a'))+t('#hours','Work-hours per bitcoin',`${l.hours.now.toLocaleString('en-US')}<i> h</i>`,`about ${l.hours.weeks} weeks of average U.S. pay`,sp(l.hours.spark,'#4da3ff'))+t('#gap','Crowd Optimism Gap',l.gap.now!=null?`${l.gap.now.toFixed(1)}<i>&times;</i>`:'&mdash;','median open pro target vs. price',sp(l.gap.spark,'#ff7eb6'),1)}).catch(()=>{});</script>
+<script>fetch('/data/originals-latest.json').then(r=>r.ok?r.json():null).then(l=>{if(!l)return;const sp=(a,c)=>{const v=a.map((x,i)=>[i,x]).filter(p=>p[1]>0);if(v.length<2)return'';const ys=v.map(p=>Math.log10(p[1])),lo=Math.min(...ys),hi=Math.max(...ys),n=a.length-1;return`<svg viewBox="0 0 120 40" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${v.map(([i,x])=>`${(i/n*118+1).toFixed(1)},${(37-(Math.log10(x)-lo)/(hi-lo||1)*34).toFixed(1)}`).join(' ')}"/></svg>`};const g=l.gauge.now,w=g<15?['Very cold','#4da3ff']:g<35?['Cold','#6fb6ff']:g<65?['Neutral','#8a8a94']:g<85?['Warm','#f7931a']:['Hot','#ff5c5c'];const t=(h,lab,big,sub,svg,ex)=>`<a class="orh-t" href="/originals.html${h}"><span>${lab}${ex?' <em>Experimental</em>':''}</span><b>${big}</b><small>${sub}</small>${svg}</a>`;Promise.resolve(fetch('/data/regime-latest.json').then(r=>r.ok?r.json():null).catch(()=>null)).then(rg=>{const RCx=['#3d8bff','#22b8aa','#1fae5b','#e5484d','#e08a00','#8b5cf6'];document.getElementById('orhGrid').innerHTML=(rg?`<a class="orh-t orh-reg" href="/regime.html" style="--rc:${RCx[rg.code]}"><span>Market regime</span><b style="color:${RCx[rg.code]}">${rg.regime}</b><small>since ${new Date(rg.since+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})} &middot; next 20-week ${rg.nextEvent.kind} has been a trap ${rg.nextEvent.rate}% of the time</small><em class="orh-go">Open the regime map &rarr;</em></a>`:'')+t('#gauge','Cycle Gauge',`${g.toFixed(0)}<i>/100</i>`,`<span style="color:${w[1]};font-weight:700">${w[0]}</span> &middot; colder than ${l.gauge.colderThan}% of history`,`<div class="orh-bar"><i style="left:${g}%"></i></div>`)+t('#paycheck','Paycheck Multiple',`${l.paycheck.now.toFixed(1)}<i> mo</i>`,'of E-4 basic pay buys 1 bitcoin',sp(l.paycheck.spark,'#f7931a'))+t('#hours','Work-hours per bitcoin',`${l.hours.now.toLocaleString('en-US')}<i> h</i>`,`about ${l.hours.weeks} weeks of average U.S. pay`,sp(l.hours.spark,'#4da3ff'))+t('#gap','Crowd Optimism Gap',l.gap.now!=null?`${l.gap.now.toFixed(1)}<i>&times;</i>`:'&mdash;','median open pro target vs. price',sp(l.gap.spark,'#ff7eb6'),1)})}).catch(()=>{});</script>
 
 <section id="charts-feature"><div class="wrap">
 <span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Charts</span>
@@ -118,7 +118,7 @@
 <footer><div class="wrap">
 <div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
 <div class="ft-cols">
-<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="originals.html">Blockworx Originals</a><a href="indicators.html">Indicator report cards</a><a href="calls/">Prediction track records</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="career.html">Career stack projector</a><a href="family-kit.html">Family emergency kit</a><a href="pcs.html">PCS move planner</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
+<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="originals.html">Blockworx Originals</a><a href="regime.html">Regime map and strategy tester</a><a href="indicators.html">Indicator report cards</a><a href="calls/">Prediction track records</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="career.html">Career stack projector</a><a href="family-kit.html">Family emergency kit</a><a href="pcs.html">PCS move planner</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
 <div><h4>Learn</h4><a href="weekly/">This week in bitcoin</a><a href="learn.html">Bitcoin 101</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
 <div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
@@ -127,16 +127,16 @@
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
 
-<script src="js/data.js?v=p11"></script>
-<script src="js/live.js?v=p11"></script>
-<script src="js/site.js?v=p11"></script>
-<script src="js/ticker.js?v=p11"></script>
-<script src="js/sats-index.js?v=p11"></script>
-<script src="js/hodl-sim.js?v=p11"></script>
-<script src="js/calls-data.js?v=p11"></script>
-<script src="js/calls.js?v=p11"></script>
-<script src="js/home-charts.js?v=p11"></script>
-<script src="js/app.js?v=p11"></script>
+<script src="js/data.js?v=p12"></script>
+<script src="js/live.js?v=p12"></script>
+<script src="js/site.js?v=p12"></script>
+<script src="js/ticker.js?v=p12"></script>
+<script src="js/sats-index.js?v=p12"></script>
+<script src="js/hodl-sim.js?v=p12"></script>
+<script src="js/calls-data.js?v=p12"></script>
+<script src="js/calls.js?v=p12"></script>
+<script src="js/home-charts.js?v=p12"></script>
+<script src="js/app.js?v=p12"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
