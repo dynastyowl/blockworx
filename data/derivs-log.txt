@@ -2,7 +2,11 @@ bitmex failed after 0 days: HTTPError: HTTP Error 403: Forbidden
 deribit failed after 0 days: HTTPError: HTTP Error 503: Service Unavailable
 binance failed after 0 days: HTTPError: HTTP Error 451: 
 okx: 34 days
+kraken PI_XBTUSD: 7780 rates
+kraken PF_XBTUSD: 8877 rates
+kraken: 371 days
+hyperliquid: 5 days
 open interest deribit failed: HTTPError
 open interest bitmex failed: HTTPError
 open interest binance failed: HTTPError
-saved funding for 33 days (2026-11-12 to 2026-12-14); open interest today $1.43B from ['okx']
+saved funding for 370 days (2025-12-10 to 2026-12-14); open interest today $3.64B from ['hyperliquid', 'kraken', 'okx']
