@@ -99,3 +99,34 @@ if liq:
         json.dump({'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': 'FRED (St. Louis Fed, OECD), DefiLlama', 's': liq}, f, separators=(',', ':'))
     log('wrote liquidity.json with', len(liq), 'series')
     with open('data/macro-log.txt', 'w') as f: f.write(dt.datetime.now(UTC).isoformat() + '\n' + '\n'.join(LOG) + '\n')
+
+# ---- global money straight from central banks (FRED's OECD copies stopped in 2023) ----
+import csv as _csv, io as _io
+def _get(url, headers=None):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; blockworx-data/1.1)', **(headers or {})}), timeout=60) as r: return r.read().decode('utf-8', 'replace')
+GM = {}
+try:   # ECB: euro area M2, outstanding amounts, EUR millions, monthly
+    rows = list(_csv.DictReader(_io.StringIO(_get('https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E?format=csvdata&startPeriod=2009-01'))))
+    GM['EZ_M2'] = {'label': 'Euro area M2 (EUR millions, ECB)', 'd': [r['TIME_PERIOD'] + '-01' for r in rows], 'v': [float(r['OBS_VALUE']) for r in rows]}
+    log('global EZ_M2', len(rows), rows[-1]['TIME_PERIOD'])
+except Exception as e: log('global EZ_M2 failed', repr(e)[:160])
+try:   # Bank of Japan: M2, average outstanding (100 million yen), monthly
+    j = json.loads(_get('https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=MD02&code=MAM1NAM2M2MO&startDate=200901'))
+    ser = j['RESULTSET'][0]['VALUES']; d = [f"{str(x)[:4]}-{str(x)[4:6]}-01" for x in ser['SURVEY_DATES']]; v = ser['VALUES']
+    keep = [(a, b) for a, b in zip(d, v) if b is not None]
+    GM['JP_M2'] = {'label': 'Japan M2 (100 million yen, BOJ)', 'd': [a for a, _ in keep], 'v': [float(b) for _, b in keep]}
+    log('global JP_M2', len(keep), keep[-1][0] if keep else None)
+except Exception as e: log('global JP_M2 failed', repr(e)[:160])
+try:   # Bank of England: M4 amounts outstanding, GBP millions, seasonally adjusted, monthly (series LPMAUYN)
+    txt = _get('https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&SeriesCodes=LPMAUYN&UsingCodes=Y&CSVF=TN&Datefrom=01/Jan/2009&Dateto=now', {'Accept': 'text/csv'})
+    rows = [r for r in _csv.reader(_io.StringIO(txt)) if len(r) >= 2 and r[1].strip().replace('.', '', 1).isdigit()]
+    d = [dt.datetime.strptime(r[0].strip(), '%d %b %Y').date().replace(day=1).isoformat() for r in rows]
+    GM['UK_M4'] = {'label': 'UK M4 (GBP millions, Bank of England)', 'd': d, 'v': [float(r[1]) for r in rows]}
+    log('global UK_M4', len(rows), d[-1] if d else None)
+except Exception as e: log('global UK_M4 failed', repr(e)[:160])
+if GM:
+    try:
+        L = json.load(open('data/liquidity.json')); L['s'].update(GM); json.dump(L, open('data/liquidity.json', 'w'), separators=(',', ':'))
+        log('added', len(GM), 'central-bank money series to liquidity.json')
+    except Exception as e: log('could not add global money', repr(e)[:120])
+with open('data/macro-log.txt', 'w') as f: f.write(dt.datetime.now(UTC).isoformat() + '\n' + '\n'.join(LOG) + '\n')
