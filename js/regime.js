@@ -69,6 +69,8 @@ function drawMaster(){
   s += `<text x="${pl + 4}" y="${fy - 7}" class="rg-pt">Funding, 7-day average${fv.length ? '' : ': from 2020'}</text><line class="gl" x1="${pl}" x2="${W - pr}" y1="${FY(0)}" y2="${FY(0)}"/>`;
   if (fv.length){ const bw = Math.max(1, (W - pl - pr) / idx.length); idx.forEach(i => { const v = R.f[i]; if (v == null) return; s += `<rect x="${X(T[i]) - bw / 2}" y="${Math.min(FY(v), FY(0))}" width="${bw}" height="${Math.max(.5, Math.abs(FY(v) - FY(0)))}" fill="${v >= 0 ? '#1fae5b' : '#e5484d'}" opacity=".8"/>`; }); s += `<text x="${pl - 6}" y="${FY(fm) + 8}" text-anchor="end">+${fm.toFixed(3)}%</text><text x="${pl - 6}" y="${FY(-fm)}" text-anchor="end">−${fm.toFixed(3)}%</text>`; }
   s += `<line id="rgCur" x1="0" x2="0" y1="${pt}" y2="${H - pb}" stroke="currentColor" stroke-opacity=".5" style="display:none"/>`;
+  s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
+
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
   const tip = $('rgTip'), cur = $('rgCur');
   svg.onpointermove = e => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width; if (x < pl || x > W - pr){ tip.hidden = true; cur.style.display = 'none'; return; }
@@ -180,6 +182,8 @@ function drawEq(c1, c2, a){
   for (let y = y0 + 1; y <= y1; y += st){ const k = Math.round((Date.UTC(y, 0, 1) - T[a]) / DAY); if (k > 0 && k < n) s += `<text x="${X(k)}" y="${H - 6}" text-anchor="middle">${y}</text>`; }
   const p = c => c.map((v, k) => k % 3 && k !== n - 1 ? '' : (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
   s += `<path d="${p(c2)}" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/><path d="${p(c1)}" fill="none" stroke="#f7931a" stroke-width="2.2"/>`;
+  s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
+
   svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
 }
 // ---------- DCA tester ----------

@@ -62,7 +62,7 @@ function draw(ind){
     ${G.tops.map(t => { const [x, v] = at(t.date); return `<path d="M${X(x)} ${Y(v) - 4}l-5 -8h10z" fill="var(--ink)" opacity=".7"><title>Cycle top ${dl(t.date)}</title></path>`; }).join('')}
     ${G.bottoms.map(t => { const [x, v] = at(t.date); return `<path d="M${X(x)} ${Y(v) + 4}l-5 8h10z" fill="var(--ink)" opacity=".7"><title>Cycle bottom ${dl(t.date)}</title></path>`; }).join('')}
     ${ind.signals.map(s => { const [x, v] = at(s.date); return `<circle cx="${X(x)}" cy="${Y(v)}" r="${W < 600 ? 4.5 : 6}" fill="${col[s.status]}" stroke="var(--bg)" stroke-width="2"><title>${dl(s.date)}: ${s.status === 'hit' ? 'right' : s.status === 'miss' ? 'wrong' : 'too early to judge'}</title></circle>`; }).join('')}
-  </svg>`;
+  ${`<text class="bw-credit" x="${pl + 8}" y="${pt + 18}">Charts by <tspan>Blockworx</tspan></text>`}</svg>`;
 }
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => G && draw(G.indicators.find(x => x.id === sel)), 150); });
 })();

@@ -146,7 +146,7 @@ window.BWChart = (() => {
       // shaded x spans
       (spec.shadeX || []).forEach(([a, b]) => { if (b < x0 || a > x1) return; const xa = sx(Math.max(a, x0)), xb = sx(Math.min(b, x1)); ctx.fillStyle = 'rgba(247,147,26,.07)'; ctx.fillRect(xa, pt, xb - xa, ph); });
       // vertical markers
-      (spec.vmarks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; const x = sx(m.x); ctx.strokeStyle = m.color || '#55555f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); ctx.setLineDash([]); if (m.label){ ctx.fillStyle = '#9a9aa5'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(m.label, x + 4, pt + 4); } });
+      (spec.vmarks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; const x = sx(m.x); ctx.strokeStyle = m.color || '#55555f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); ctx.setLineDash([]); if (m.label){ ctx.fillStyle = '#9a9aa5'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(small ? m.label.replace(/^(\d)\w\w halving$/, 'H$1') : m.label, x + 4, pt + 4); } });
       // lane frames
       lanes.forEach(L => {
         const y0 = L.y(100), y1 = L.y(0);
@@ -208,6 +208,20 @@ window.BWChart = (() => {
         ctx.font = '10px Inter, system-ui, sans-serif'; ctx.fillStyle = '#6e6e78'; ctx.textAlign = 'right';
         ctx.fillText('100', pl - 6, L.y(100)); ctx.fillText('50', pl - 6, L.y(50)); ctx.fillText('0', pl - 6, L.y(0));
       });
+      // credit, top left of the plot area (beside the first lane label on lane charts)
+      if (!spec.noCredit){
+        let cx = pl + 8, cy = pt + 10;
+        if ((spec.vmarks || []).some(m => m.label && m.x >= x0 && m.x <= x1)) cy = pt + 28;   // below the halving labels
+        // step down past any reference-line label drawn at the left edge (text spans y-15..y-3)
+        const refY = (spec.refs || []).filter(r => r.label).map(r => { const A = ax[r.axis || 'left']; return A && r.v >= A.lo && r.v <= A.hi ? A.y(r.v) : null; }).filter(y => y != null);
+        for (let k = 0; k < 4 && refY.some(y => cy + 8 > y - 16 && cy - 8 < y - 2); k++) cy = Math.max(...refY.filter(y => cy + 8 > y - 16 && cy - 8 < y - 2)) + 10;
+        if (lanes.length){ ctx.font = '600 12.5px Inter, system-ui, sans-serif'; cx = pl + 4 + ctx.measureText(lanes[0].name).width + 72; cy = lanes[0].t + 11; }
+        ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `600 ${small ? 10.5 : 11.5}px Inter, system-ui, sans-serif`; ctx.lineJoin = 'round';
+        const a = 'Charts by ', b = 'Blockworx', aw = ctx.measureText(a).width;
+        ctx.strokeStyle = 'rgba(14,14,18,.85)'; ctx.lineWidth = 4; ctx.strokeText(a + b, cx, cy);
+        ctx.fillStyle = 'rgba(232,232,238,.62)'; ctx.fillText(a, cx, cy); ctx.fillStyle = 'rgba(247,147,26,.9)'; ctx.fillText(b, cx + aw, cy);
+        ctx.restore();
+      }
       // axis titles
       ctx.fillStyle = '#8a8a94'; ctx.font = '11px Inter, system-ui, sans-serif';
       const vt = (t, x) => { ctx.save(); ctx.translate(x, pt + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 0, 0); ctx.restore(); };

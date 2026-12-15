@@ -45,6 +45,7 @@ fetch('/data/energy-page.json?d=' + new Date().toISOString().slice(0, 10)).then(
       if (o.band){ const [a, b] = o.band; let p = ''; for (let i = i0; i <= L; i++) if (a[i] != null) p += (p ? 'L' : 'M') + X(T[i]).toFixed(1) + ' ' + Y(b[i]).toFixed(1); for (let i = L; i >= i0; i--) if (a[i] != null) p += 'L' + X(T[i]).toFixed(1) + ' ' + Y(a[i]).toFixed(1); s += `<path d="${p}Z" fill="rgba(247,147,26,.22)"/>`; }
       o.series.forEach(se => { let p = '', on = false; for (let i = i0; i <= L; i++){ const v = se.y[i]; if (v == null || (o.log && v <= 0)){ on = false; continue; } p += (on ? 'L' : 'M') + X(T[i]).toFixed(1) + ' ' + Y(v).toFixed(1); on = true; } s += `<path d="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w || 1.8}" ${se.dash ? 'stroke-dasharray="5 4" stroke-opacity=".7"' : ''} stroke-linejoin="round"/>`; });
       s += `<line id="${id}H" x1="0" x2="0" y1="${pt}" y2="${H - pb}" stroke="currentColor" stroke-opacity=".35" visibility="hidden"/>`;
+      if (!o.noCredit) s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
       svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
       G = {X, t0, t1, pl, pr, W, i0};
     };

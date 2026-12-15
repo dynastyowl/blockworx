@@ -69,6 +69,8 @@ function drawOv(){
   s += `<path d="${p}" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.3"/>`;
   EV.forEach((e, k) => { if (sel !== 'all' && e.c !== sel) return; const t = ms(e.d); if (t < t0) return; const v = priceOn(e.d); if (!v) return;
     s += `<circle tabindex="0" data-k="${k}" cx="${X(t).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${W < 600 ? 4.5 : 5.5}" fill="${CAT[e.c][1]}"><title>${e.title}</title></circle>`; });
+  s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
+
   svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
 }
 const tip = $('hxTip');

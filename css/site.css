@@ -160,3 +160,7 @@ html.srch-open{overflow:hidden}
 .wk-strip em{flex:none;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#111;background:var(--or);border-radius:999px;padding:4px 10px}
 .wk-strip b{flex:1;font-size:16px}.wk-strip span{color:var(--orD);font-weight:800}.wk-strip:hover{border-color:var(--or)}
 @media(max-width:640px){.wk-strip{flex-wrap:wrap;gap:8px}.wk-strip b{flex-basis:100%;order:3}}
+/* "Charts by Blockworx" credit on SVG charts (canvas charts draw it in js/chart-engine.js) */
+svg text.bw-credit{font:600 11.5px Inter,system-ui,sans-serif;fill:var(--mut,#8a8a94);stroke:var(--card,#16161a);stroke-width:4px;stroke-linejoin:round;paint-order:stroke;opacity:.9}
+svg text.bw-credit tspan{fill:#f7931a}
+@media(max-width:600px){svg text.bw-credit{font-size:10.5px}}

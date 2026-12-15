@@ -29,7 +29,8 @@ function chart(id, o){
     for (let y = new Date(t0).getUTCFullYear() + 1; y <= new Date(t1).getUTCFullYear(); y += W < 600 ? 3 : 2) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`;
     (o.refs || []).forEach(r => s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="5 4"/>`);
     o.series.forEach(se => { let p = '', on = false; for (let i = i0; i < T.length; i++){ const v = se.y[i]; if (v == null || (o.log && v <= 0)){ on = false; continue; } p += (on ? 'L' : 'M') + X(T[i]).toFixed(1) + ' ' + Y(v).toFixed(1); on = true; } s += `<path d="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w || 1.8}" stroke-linejoin="round"/>`; });
-    svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+    if (!o.noCredit) s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
+      svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
   };
   draws.push(draw); draw();
 }

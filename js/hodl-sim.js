@@ -186,11 +186,11 @@ function svgChart(el, series, opt){
     ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" class="ax">${esc(opt.yfmt(v))}</text>`).join('')}
     ${xt.map(([t, l]) => `<text x="${X(t)}" y="${H - 7}" text-anchor="middle" class="ax">${esc(l)}</text>`).join('')}
     ${g.t < opt.L ? `<rect x="${X(g.t)}" y="${pt}" width="${Math.max(0, X(opt.L) - X(g.t))}" height="${H - pt - pb}" class="fog"/><text x="${(X(g.t) + X(opt.L)) / 2}" y="${pt + (H - pt - pb) / 2}" text-anchor="middle" class="fogt">${g.t === 0 ? 'The future' : ''}</text>` : ''}
-    ${pre.length ? `<rect x="${X(x0)}" y="${pt}" width="${X(0) - X(x0)}" height="${H - pt - pb}" class="prebg"/><path d="${path(pre)}" fill="none" class="preln"/><line x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H - pb}" class="startln"/><text x="${X(0) - 6}" y="${pt + 14}" text-anchor="end" class="ax">Before you start</text><text x="${X(0) + 6}" y="${pt + 14}" class="ax strong">Start</text>` : ''}
+    ${pre.length ? `<rect x="${X(x0)}" y="${pt}" width="${X(0) - X(x0)}" height="${H - pt - pb}" class="prebg"/><path d="${path(pre)}" fill="none" class="preln"/><line x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H - pb}" class="startln"/>${X(0) - pl > 110 ? `<text x="${X(0) - 6}" y="${pt + 14}" text-anchor="end" class="ax">Before you start</text>` : ''}<text x="${X(0) + 6}" y="${pt + 14}" class="ax strong">Start</text>` : ''}
     ${series.map(s => (s.area ? `<path d="${path(s.pts)}L${X(s.pts[s.pts.length - 1][0])},${H - pb}L${X(s.pts[0][0])},${H - pb}Z" fill="${s.color}" opacity=".12"/>` : '') + `<path d="${path(s.pts)}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`).join('')}
     ${(opt.marks || []).map(m => { const x = X(m.t), y = Y(m.p); return m.a === 'buy' ? `<path d="M${x},${y + 4}l-6,10h12z" class="mk buy"/>` : `<path d="M${x},${y - 4}l-6,-10h12z" class="mk sell"/>`; }).join('')}
     ${series[0].pts.length ? (() => { const p = series[0].pts[series[0].pts.length - 1]; return `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${series[0].color}" stroke="var(--card)" stroke-width="2"/>`; })() : ''}
-  </svg>`;
+  ${`<text class="bw-credit" x="${pre.length ? X(0) + 8 : pl + 8}" y="${(() => { let cy = pt + (pre.length ? 34 : 18); const q = series[0].pts, d = q.length ? Y(q[q.length - 1][1]) : null; if (d != null && Math.abs(d - cy) < 18 && X(q[q.length - 1][0]) < (pre.length ? X(0) : pl) + 150) cy = d + 24 > H - pb - 8 ? d - 20 : d + 24; return cy; })()}">Charts by <tspan>Blockworx</tspan></text>`}</svg>`;
   return log;
 }
 function draw(){

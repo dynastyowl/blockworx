@@ -97,6 +97,7 @@ function chart(el, xs, ys, {log, color, fmt, label}){
     <circle cx="${X(0)}" cy="${Y(a[1])}" r="4" fill="${color}"/><circle cx="${X(pts.length - 1)}" cy="${Y(z[1])}" r="5" fill="${color}" stroke="var(--card)" stroke-width="2"/>
     <text x="${X(0) + 2}" y="${Math.max(14, Y(a[1]) - 10)}" class="lb">${esc(fmt(a[1]))}</text>
     <text x="${X(pts.length - 1) - 2}" y="${Math.max(14, Y(z[1]) - 12)}" text-anchor="end" class="lb strong">${esc(fmt(z[1]))}</text>
+    ${`<text class="bw-credit" x="${pl + 6}" y="${Math.max(14, Y(a[1]) - 10) < pt + 30 ? H - pb - 10 : 16}">Charts by <tspan>Blockworx</tspan></text>`}
     <g class="hv" visibility="hidden"><line y1="${pt - 6}" y2="${H - pb}" class="hl"/><circle r="4.5" fill="${color}"/></g>
   </svg><div class="si-tip" hidden></div>`;
   el._pts = pts; el._X = X; el._Y = Y; el._fmt = fmt;

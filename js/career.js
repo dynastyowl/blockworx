@@ -97,7 +97,7 @@ function draw(R, F){
   const xt = []; for (let y = Math.ceil(x0); y <= x1; y += x1 - x0 > 16 ? 4 : 2) xt.push(y);
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" class="ax">${fmt(v)}</text>`).join('')}
     ${xt.map(y => `<text x="${X(y)}" y="${H - 8}" text-anchor="middle" class="ax">${y}y</text>`).join('')}
-    ${L.map(([pts, c, , d]) => `<polyline fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="${d}" stroke-linejoin="round" points="${[[x0, 0], ...pts].map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>`).join('')}</svg>`;
+    ${L.map(([pts, c, , d]) => `<polyline fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="${d}" stroke-linejoin="round" points="${[[x0, 0], ...pts].map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>`).join('')}${`<text class="bw-credit" x="${pl + 8}" y="${pt + 18}">Charts by <tspan>Blockworx</tspan></text>`}</svg>`;
   $('#leg').innerHTML = L.map(([, c, l, d]) => `<span><i style="background:${d ? 'repeating-linear-gradient(90deg,' + c + ' 0 4px,transparent 4px 7px)' : c}"></i>${l}</span>`).join('');
 }
 root.addEventListener('input', e => {

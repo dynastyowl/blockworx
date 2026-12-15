@@ -84,7 +84,7 @@ function draw(series){
   const yrs = months.map((k, i) => [k, i]).filter(([k]) => k.endsWith('-01')).filter((_, j, a) => a.length < 9 || j % 2 === 0);
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" class="ax">${fmt(v)}</text>`).join('')}
     ${yrs.map(([k, i]) => `<text x="${X(i)}" y="${H - 7}" text-anchor="middle" class="ax">${k.slice(0, 4)}</text>`).join('')}
-    ${series.map(([r, c]) => `<polyline fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" points="${r.path.map((p, i) => p[1] > 0 ? `${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}` : '').join(' ')}"/>`).join('')}</svg>`;
+    ${series.map(([r, c]) => `<polyline fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" points="${r.path.map((p, i) => p[1] > 0 ? `${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}` : '').join(' ')}"/>`).join('')}${`<text class="bw-credit" x="${pl + 8}" y="${pt + 18}">Charts by <tspan>Blockworx</tspan></text>`}</svg>`;
   $('#leg').innerHTML = series.map(([, c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
 }
 root.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; S[k] = e.target.value; calc(); });
