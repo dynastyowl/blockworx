@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-15",
- "checked_at": "2026-12-15T10:38:41Z",
+ "checked_at": "2026-12-15T10:51:24Z",
  "ok": true,
  "stale": [],
  "feeds": [
@@ -310,6 +310,13 @@
    "newest": "2026-12-15",
    "age_days": 0,
    "allowed_days": 6,
+   "ok": true
+  },
+  {
+   "feed": "Options implied volatility (OKX)",
+   "newest": "2026-12-15",
+   "age_days": 0,
+   "allowed_days": 4,
    "ok": true
   },
   {
