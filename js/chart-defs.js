@@ -1,6 +1,6 @@
 // Batch 1 chart definitions. Each build(D) returns a spec for BWChart, or {table}/{catbars} for non-time charts.
 // D: {T: ms per day, c: close, h: high, l: low, n}
-window.BW_SECTIONS = ['Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Macro', 'Priced in BTC', 'Cycles & Halvings', 'Calculators'];
+window.BW_SECTIONS = ['Blockworx Originals', 'Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Macro', 'Priced in BTC', 'Cycles & Halvings', 'Calculators'];
 (() => {
 const DAY = 864e5, GENESIS = Date.UTC(2009, 0, 3);
 const ORANGE = '#f7931a', WHITE = '#e9e9ee', BLUE = '#4da3ff', GREEN = '#3ddc84', RED = '#ff5c5c', PURPLE = '#b18cff', YELLOW = '#ffd23f', GREY = '#8a8a94';
@@ -36,6 +36,34 @@ const PRICE_AX = {log: true, label: 'Price (USD)', fmt: MONEY};
 // ---------- chart list ----------
 const C = [];
 const add = (section, id, title, desc, about, build, opts = {}) => C.push({section, id, title, desc, about, build, ...opts});
+
+// ===== Blockworx Originals (computed daily by scripts/originals.js into data/originals.json) =====
+const ORIG = {needs: ['originals']};
+const ORIG_NOTE = ' A Blockworx original: the method is public in scripts/originals.js on GitHub, and nothing in it looks at the future.';
+const GAUGE_ZONES = [{from: 85, to: 100, color: 'rgba(255,92,92,.10)'}, {from: 0, to: 15, color: 'rgba(77,163,255,.12)'}];
+add('Blockworx Originals', 'cycle-gauge', 'Blockworx Cycle Gauge', 'One reading from 0 to 100 for where bitcoin sits against its own history.',
+  'The gauge averages five different kinds of evidence: valuation (NUPL), trend (Mayer Multiple), miner revenue (Puell Multiple), sentiment (Fear & Greed) and momentum (weekly RSI). Each is ranked against every earlier day, from 0 (lowest ever so far) to 100 (highest), using only data that existed that day. Low readings mean bitcoin is cold against its own history; high readings mean it is hot. We tested it as a buy and sell signal and it failed, so read it as a temperature, not a trigger. The full test is on the Blockworx Originals page.' + ORIG_NOTE,
+  D => { const g = D.o('gauge'); return {left: {label: 'Cycle Gauge (0–100)', fmt: {dec: 0}, min: 0, max: 100}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2011, 9, 1), zones: GAUGE_ZONES,
+    series: [{type: 'line', name: 'Cycle Gauge', y: g, color: '#ffffffaa', width: 1.2, fmt: {dec: 1}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => g[i] == null ? null : p), colorBy: g, fmt: MONEY}],
+    refs: [{v: 85, label: 'Hot', color: RED}, {v: 50, color: GREY}, {v: 15, label: 'Cold', color: BLUE}]}; }, ORIG);
+add('Blockworx Originals', 'cycle-gauge-parts', 'Cycle Gauge: The Five Parts', 'Each piece of the gauge, ranked from 0 to 100 against its own history.',
+  'The five readings the Cycle Gauge averages, so you can see what is pushing it up or down. Each line is that day’s value ranked against every earlier day (0 = the lowest so far, 100 = the highest). Fear & Greed starts in 2018, so before then the gauge averages the other four.' + ORIG_NOTE,
+  D => { const P = [['Valuation (NUPL)', 'parts.Valuation', ORANGE], ['Trend (Mayer)', 'parts.Trend', WHITE], ['Miners (Puell)', 'parts.Miners', YELLOW], ['Sentiment (F&G)', 'parts.Sentiment', PURPLE], ['Momentum (RSI)', 'parts.Momentum', BLUE]];
+    return {left: {label: 'Percentile (0–100)', fmt: {dec: 0}, min: 0, max: 100}, xMin: Date.UTC(2011, 9, 1), defaultRange: '4y', zones: GAUGE_ZONES,
+      series: [...P.map(([n, k, c]) => ({type: 'line', name: n, y: D.o(k), color: c, width: 1.2, fmt: {dec: 0}})), {type: 'line', name: 'Cycle Gauge', y: D.o('gauge'), color: GREEN, width: 2.4, fmt: {dec: 1}}]}; }, ORIG);
+add('Blockworx Originals', 'paycheck-multiple', 'Paycheck Multiple', 'How many months of junior enlisted basic pay one bitcoin costs.',
+  'Bitcoin’s price divided by the monthly basic pay of an E-4 with over two years of service, using the pay table in effect that day. Each cycle’s top and bottom have cost more months of pay than the one before. Pay history checked against published DoD pay tables; April 2025 includes the extra 10% raise for E-1 to E-4.' + ORIG_NOTE,
+  D => { const m = D.o('paycheck'); return {left: {label: 'Months of E-4 pay per BTC', log: true, fmt: {dec: 1}}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2012, 0, 1),
+    series: [{type: 'line', name: 'Months of pay', y: m, color: ORANGE, width: 1.8, fmt: {dec: 1}}, priceRight(D, m)], refs: [{v: 12, label: '1 year of pay', color: WHITE}]}; }, ORIG);
+add('Blockworx Originals', 'work-hours', 'Work-Hours per Bitcoin', 'Bitcoin priced in hours of the average U.S. wage.',
+  'Bitcoin’s price divided by average hourly earnings of all U.S. private-sector employees (BLS series CES0500000003, monthly, via FRED). Wages rise every year, so this compares cycles without inflation getting in the way. 2,080 hours is one year of full-time work.' + ORIG_NOTE,
+  D => { const h = D.o('hours'); return {left: {label: 'Hours of work per BTC', log: true, fmt: {dec: 0}}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2012, 0, 1),
+    series: [{type: 'line', name: 'Work-hours', y: h, color: BLUE, width: 1.8, fmt: {dec: 0}}, priceRight(D, h)], refs: [{v: 2080, label: '1 year full-time', color: WHITE}, {v: 40, label: '1 week', color: GREY}]}; }, ORIG);
+add('Blockworx Originals', 'optimism-gap', 'Crowd Optimism Gap', 'How far above the price the pros’ open targets sit. Experimental.',
+  'The median target of all bullish price calls in the Blockworx scorecard that were still open that day, divided by the price. Shown when at least three calls were open. When price catches up to the targets (a narrow gap), the following year has tended to be weak; when targets sit far above price, it has tended to be strong. Experimental: it rests on a few dozen calls chosen for the archive after the fact, over about two cycles, and it will be graded once it has a full cycle of its own.' + ORIG_NOTE,
+  D => { const g = D.o('gap'), n = D.o('openCalls'); return {left: {label: 'Median target ÷ price', log: true, fmt: {dec: 1}}, right: {label: 'Open calls', fmt: {dec: 0}}, xMin: Date.UTC(2018, 0, 1),
+    series: [{type: 'line', name: 'Optimism Gap', y: g, color: '#ff7eb6', width: 2, fmt: {dec: 2}}, {type: 'line', axis: 'right', name: 'Open calls', y: n.map((v, i) => g[i] == null ? null : v), color: '#ffffff44', width: 1, fmt: {dec: 0}}],
+    refs: [{v: 1, label: 'Targets reached', color: WHITE}]}; }, ORIG);
 
 // ===== Moving Averages =====
 add('Moving Averages', 'mayer-multiple', 'Mayer Multiple', 'Price divided by its 200-day moving average.',

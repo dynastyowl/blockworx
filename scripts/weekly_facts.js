@@ -27,6 +27,10 @@ const M = [
   {chart: 'fear-greed', s: 'Fear & Greed', name: 'The Fear & Greed Index', fmt: v => String(Math.round(v)), lines: [[90, '90'], [75, '75 (extreme greed)'], [25, '25 (extreme fear)'], [10, '10']]},
   {chart: 'rsi-weekly', s: 'Weekly RSI', fmt: v => v.toFixed(0), lines: [[70, '70'], [30, '30']]},
   {chart: 'puell-multiple', s: 'Puell Multiple', fmt: v => v.toFixed(2), lines: [[4, '4'], [0.5, '0.5']]},
+  {chart: 'cycle-gauge', s: 'Cycle Gauge', name: 'The Blockworx Cycle Gauge', fmt: v => v.toFixed(0), lines: [[85, '85 (hot)'], [50, '50'], [15, '15 (cold)']]},
+  {chart: 'paycheck-multiple', s: 'Months of pay', name: 'The Paycheck Multiple', fmt: v => v.toFixed(1) + ' months of E-4 pay', lines: [[12, 'one year of E-4 basic pay']]},
+  {chart: 'work-hours', s: 'Work-hours', name: 'Work-hours per bitcoin', fmt: v => Math.round(v).toLocaleString('en-US') + ' hours', lines: [[2080, 'one year of full-time work']]},
+  {chart: 'optimism-gap', s: 'Optimism Gap', name: 'The Crowd Optimism Gap', fmt: v => v.toFixed(1) + '×', lines: []},
   {chart: 'ma-200w', pair: ['BTC price', '200W MA'], name: 'Price vs. the 200-week moving average'},
   {chart: 'realized-price', pair: ['BTC price', 'Realized price'], name: 'Price vs. the realized price'}
 ];

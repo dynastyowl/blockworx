@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blockworx Originals: the Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap | Blockworx</title>
+<meta name="description" content="Four bitcoin indicators made at Blockworx and tested in the open: a 0–100 Cycle Gauge, bitcoin priced in months of junior enlisted pay and in hours of work, and the Crowd Optimism Gap.">
+<link rel="canonical" href="https://blockworx.org/originals.html">
+<meta property="og:title" content="Blockworx Originals: the Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap | Blockworx">
+<meta property="og:description" content="Four bitcoin indicators made at Blockworx and tested in the open: a 0–100 Cycle Gauge, bitcoin priced in months of junior enlisted pay and in hours of work, and the Crowd Optimism Gap.">
+<meta property="og:image" content="https://blockworx.org/assets/og-originals.png">
+<meta property="og:url" content="https://blockworx.org/originals.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e10">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=p10">
+<link rel="stylesheet" href="css/page.css?v=p10">
+<link rel="stylesheet" href="css/originals.css?v=p10">
+</head>
+<body>
+
+<div class="topbar">
+<header><div class="wrap">
+<a class="logo" href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
+<nav aria-label="Sections"><a href="/">Home</a><a href="charts.html" aria-current="page">Charts</a><a href="service-members.html">Service members</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Scorecard</a><a href="learn.html">Learn</a><button type="button" class="srch-btn" data-search aria-label="Search Blockworx"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button></nav>
+</div></header>
+<div class="ticker" aria-live="off"><div class="wrap">
+<div class="tk tk-main"><span class="dot" id="tDot"></span><span class="tk-coin">BTC</span><b id="tPrice">…</b><span class="chg" id="tChg"></span></div>
+<div class="tk"><span>Sats per $1</span><b id="tSats">…</b></div>
+<div class="tk"><span>Block</span><b id="tHeight">…</b></div>
+<div class="tk"><a class="tk-link" href="fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
+<div class="tk"><span>Next halving</span><b id="tHalving">…</b></div>
+<div class="tk tk-state"><span id="tState">Connecting</span></div>
+</div></div>
+</div>
+
+<section class="ghero"><div class="wrap">
+<p class="crumb"><a href="charts.html">Charts</a> / Blockworx Originals</p>
+<h1>Blockworx Originals</h1>
+<p>Four indicators made here, built only from data that existed on each day and tested in the open, including the one that failed. Updated every day.</p>
+</div></section>
+<section class="pg"><div class="wrap">
+<div id="orToday" class="or-today" aria-live="polite"><p class="src">Loading today’s readings…</p></div>
+
+<div class="or-sec" id="gauge">
+  <div class="or-head"><span class="or-n">1</span><div><h2>Cycle Gauge</h2><p>Where bitcoin sits against its own history, from 0 (coldest) to 100 (hottest).</p></div><a class="or-open" href="charts/cycle-gauge/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Five different kinds of evidence, each scored from 0 to 100 by how today compares with every earlier day, then averaged. When valuation, trend, miner income, sentiment and momentum all sit near their historical lows, the gauge reads cold. When they all run hot, it reads hot.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Five readings:</b> NUPL (valuation), Mayer Multiple (trend), Puell Multiple (miners), Fear &amp; Greed (sentiment), weekly RSI (momentum).</li><li><b>Rank each one</b> against all of its own values up to that day, never later ones. At least one year of history is required.</li><li><b>Average</b> the available ranks. At least three are needed, so the gauge starts in late 2011.</li></ol>
+      <p class="or-more"><a href="charts/cycle-gauge-parts/">See all five parts over time →</a></p>
+    </div>
+    <div>
+      <h3>The honest test</h3>
+      <p>We graded the gauge as a buy and sell signal with the same rules as the <a href="indicators.html">indicator report cards</a>. It failed, and we’re showing it anyway.</p>
+      <div class="or-tests" id="orTests"></div>
+      <div class="callout"><b>What this means:</b> a recipe tuned to past cycles looked perfect on them, then caught none of the cycle turns it hadn’t seen. That’s overfitting, and plenty of famous indicators fall into it. Use the gauge as a temperature reading, not as a buy or sell button.</div>
+    </div>
+  </div>
+</div>
+
+<div class="or-sec" id="paycheck">
+  <div class="or-head"><span class="or-n">2</span><div><h2>Paycheck Multiple</h2><p>How many months of junior enlisted basic pay one bitcoin costs.</p></div><a class="or-open" href="charts/paycheck-multiple/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Bitcoin’s price divided by one month of basic pay for an E-4 with over two years of service, using the pay table in effect that day. It turns a price nobody can picture into something every service member already knows: how long it takes to earn.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Price:</b> the daily bitcoin close.</li><li><b>Pay:</b> E-4 over 2 years, monthly basic pay, checked against published DoD tables (2010: $1,986 · 2018: $2,248.50 · 2026: $3,303). April 2025 includes the extra 10% raise for E-1 to E-4.</li><li><b>Divide.</b> No allowances, no taxes: basic pay only.</li></ol>
+      <div class="or-share"><button type="button" id="orShare">Share today’s card</button><span class="src">Saves an image you can post anywhere.</span></div>
+    </div>
+    <div><h3>At every cycle turn</h3><div id="orPayTurns"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="hours">
+  <div class="or-head"><span class="or-n">3</span><div><h2>Work-hours per bitcoin</h2><p>Bitcoin priced in hours of the average U.S. wage.</p></div><a class="or-open" href="charts/work-hours/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>The same idea for everyone: how many hours someone earning the average private-sector wage would have to work to buy one bitcoin. Wages rise every year, so this compares one cycle with another without inflation muddying it.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Price:</b> the daily bitcoin close.</li><li><b>Wage:</b> average hourly earnings of all U.S. private employees, from the Bureau of Labor Statistics (series CES0500000003, monthly, via FRED).</li><li><b>Divide.</b> 2,080 hours is a year of full-time work.</li></ol>
+      <p class="or-more">For the reverse view, how much an hour of work buys in sats, see the <a href="/#index">sats index</a>.</p>
+    </div>
+    <div><h3>Peaks and floors, in hours</h3><div id="orHourBars"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="gap">
+  <div class="or-head"><span class="or-n">4</span><div><h2>Crowd Optimism Gap <em class="or-exp">Experimental</em></h2><p>How far above the price the pros’ open targets sit.</p></div><a class="or-open" href="charts/optimism-gap/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Every public price call in the <a href="calls/">Blockworx scorecard</a> has a target and a deadline. On any day, take the bullish calls still open and find their middle target, then compare it with the price. A gap of 5× means the typical open target is five times higher than bitcoin is trading.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Open calls:</b> bullish calls already made and not yet past their deadline.</li><li><b>Median target</b> of those calls, shown only when at least three are open.</li><li><b>Divide</b> by the daily close.</li></ol>
+    </div>
+    <div>
+      <h3>Why “experimental”</h3>
+      <p>When price has caught up to the targets (a narrow gap), the next year has tended to be weak; when targets sat far above price, it has tended to be strong. That makes sense, but the evidence is thin: a few dozen calls, picked for the archive after the fact, over about two cycles. It gets a report card grade once it has a full cycle of its own. Every call you <a href="https://github.com/dynastyowl/blockworx/issues/new?template=submit-a-call.yml" rel="noopener">submit</a> makes it sturdier.</p>
+    </div>
+  </div>
+</div>
+
+<div class="or-sec or-rules">
+  <h2>How we build our own indicators</h2>
+  <div class="or-rule-grid">
+    <div><b>No hindsight</b><p>Every value uses only data that existed on that day.</p></div>
+    <div><b>Lock it first</b><p>The recipe and its thresholds are written down before the first test, then left alone.</p></div>
+    <div><b>Test on unseen years</b><p>Design on older cycles, then check the ones it never saw.</p></div>
+    <div><b>Show the code</b><p>Everything is public in <a href="https://github.com/dynastyowl/blockworx/blob/main/scripts/originals.js" rel="noopener">originals.js</a>.</p></div>
+  </div>
+  <p class="src">Educational only, not financial advice. Data: Bitstamp prices, Coin Metrics, alternative.me, BLS via FRED, DoD pay tables and the Blockworx prediction archive. See <a href="sources.html">data sources</a>.</p>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
+<div class="ft-cols">
+<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="originals.html">Blockworx Originals</a><a href="indicators.html">Indicator report cards</a><a href="calls/">Prediction track records</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="career.html">Career stack projector</a><a href="family-kit.html">Family emergency kit</a><a href="pcs.html">PCS move planner</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
+<div><h4>Learn</h4><a href="weekly/">This week in bitcoin</a><a href="learn.html">Bitcoin 101</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
+<div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+</div>
+<p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
+<p class="ft-note ft-fresh"><a href="status.html" id="ftFresh"><i></i>Data status</a></p>
+<p class="ft-note">© <span id="year">2026</span> Blockworx</p>
+</div></footer>
+
+<script src="js/data.js?v=p10"></script>
+<script src="js/live.js?v=p10"></script>
+<script src="js/ticker.js?v=p10"></script>
+<script src="js/site.js?v=p10"></script>
+<script src="js/originals.js?v=p10"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

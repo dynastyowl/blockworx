@@ -7,10 +7,11 @@ Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub
 - `indicators.html`: indicator report cards from `scripts/grade_indicators.js` → `data/indicator-grades.json`
 - `calls/` and `calls/<caller>/`: prediction track records from `scripts/grade_calls.js` → `scripts/build_pundits.py`; badges in `badges/`
 - `weekly/`, `weekly/<sunday>/`, `weekly/feed.xml`: "This week in bitcoin" from `scripts/weekly_facts.js` → `scripts/build_weekly.py`. One issue per week, written the first run after each Sunday close.
+- `originals.html` and the Blockworx Originals charts (`cycle-gauge`, `cycle-gauge-parts`, `paycheck-multiple`, `work-hours`, `optimism-gap`): computed by `scripts/originals.js` → `data/originals.json` (daily series) and `data/originals-latest.json` (today's readings). E-4 pay history lives in that script; add each year's raise every January.
 - `data/search.json`: the site search index (`scripts/build_search.py`)
 - `status.html` reads `data/health.json`; the footer shows the same freshness line on every page.
 
-Build order (what the workflow runs): `grade_indicators.js`, `grade_calls.js`, `weekly_facts.js`, `build_weekly.py`, `build_pundits.py`, `build_pages.py`, `build_chart_pages.js`, `make_chart_og.py`, `build_chart_pages.js`, `build_search.py`.
+Build order (what the workflow runs): `grade_calls.js`, `originals.js`, `grade_indicators.js`, `weekly_facts.js`, `build_weekly.py`, `build_pundits.py`, `build_pages.py`, `build_chart_pages.js`, `make_chart_og.py`, `build_chart_pages.js`, `build_search.py`.
 
 New calls submitted through the "Submit a call" form arrive as GitHub issues labeled **new call**. Add the good ones to `js/calls-data.js`.
 

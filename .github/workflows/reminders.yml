@@ -25,6 +25,7 @@ jobs:
           New year, new numbers. Update these so the pay calculator and guides stay accurate:
 
           - [ ] **Basic pay**: new DFAS tables for all grades → \`js/pay-data.js\` (and set the next year's pending raise)
+          - [ ] **Paycheck Multiple**: add last year's raise to `RAISE` in `scripts/originals.js`
           - [ ] **BAS**: enlisted and officer rates → \`js/pay-data.js\`
           - [ ] **BAH**: download the $Y BAH ASCII zip (DTMO blocks GitHub Actions, so use a mirror or download it yourself) → run \`python scripts/build_bah.py\` to make \`data/bah-$Y.json\`
           - [ ] **CONUS COLA** indexes → \`js/pay-data.js\`

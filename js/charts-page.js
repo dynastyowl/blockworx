@@ -11,6 +11,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-');
 // section look: icon, color, one-line blurb
 const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const META = {
+  'Blockworx Originals': ['#ffb000', '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', 'Indicators made here: the Cycle Gauge, the Paycheck Multiple, work-hours per bitcoin and the Crowd Optimism Gap.'],
   'Moving Averages': ['#f7931a', '<path d="M3 17c4-9 6-9 9-3s5 6 9-5"/>', 'Price against its long-run averages and the multiples that marked past tops and bottoms.'],
   'Price': ['#ffb347', '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', 'Price history, drawdowns, returns by day, month, quarter and year.'],
   'Indicators': ['#5ac8fa', '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/>', 'Momentum oscillators like RSI and MACD.'],
@@ -95,7 +96,7 @@ if (!cur){
     <nav class="cnext" aria-label="Previous and next chart">${(() => { const O = SECS.flatMap(inSec), k = O.indexOf(cur), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length]; return `<a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a>`; })()}</nav>`;
   Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`/data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json()))]).then(([D, ...extra]) => {
     const align = (start, v, ff) => { const off = Math.round((Date.parse(start + 'T00:00:00Z') - D.T[0]) / 864e5), o = new Array(D.n).fill(null); let last = null; for (let i = 0; i < D.n; i++){ const j = i - off, x = j >= 0 && j < v.length ? v[j] : null; if (x != null) last = x; o[i] = x != null ? x : (ff && j >= 0 && last != null ? last : null); } return o; };
-    (cur.needs || []).forEach((k, n) => { const j = extra[n]; if (k === 'onchain') D.m = (name, ff) => { const s = j.m[name]; return s ? align(s.start, s.v, ff) : new Array(D.n).fill(null); }; if (k === 'fng') D.fg = () => align(j.start, j.v, false);
+    (cur.needs || []).forEach((k, n) => { const j = extra[n]; if (k === 'originals') D.o = key => { const a = key.includes('.') ? j[key.split('.')[0]][key.split('.')[1]] : j[key]; return align(j.start, a, false); }; if (k === 'onchain') D.m = (name, ff) => { const s = j.m[name]; return s ? align(s.start, s.v, ff) : new Array(D.n).fill(null); }; if (k === 'fng') D.fg = () => align(j.start, j.v, false);
       if (k === 'macro'){ const sparse = (id, ff) => { const s = j.s[id], o = new Array(D.n).fill(null); if (!s) return o; let k2 = 0, last = null; const ts = s.d.map(d => Date.parse(d + 'T00:00:00Z')); for (let i = 0; i < D.n; i++){ let hit = null; while (k2 < ts.length && ts[k2] <= D.T[i]){ last = s.v[k2]; if (ts[k2] === D.T[i]) hit = s.v[k2]; k2++; } o[i] = ff ? (ts.length && D.T[i] >= ts[0] ? last : null) : hit; } return o; };
         D.x = id => sparse(id, true); D.xRaw = id => sparse(id, false); } });
     const built = cur.build(D);

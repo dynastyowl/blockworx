@@ -35,8 +35,9 @@ jobs:
       - name: Rebuild pages, chart pages, preview images and search
         run: |
           pip install --quiet pillow
-          node scripts/grade_indicators.js
           node scripts/grade_calls.js
+          node scripts/originals.js
+          node scripts/grade_indicators.js
           node scripts/weekly_facts.js
           python scripts/build_weekly.py
           python scripts/build_pundits.py

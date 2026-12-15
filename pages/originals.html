@@ -1,0 +1,87 @@
+title: Blockworx Originals: the Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap | Blockworx
+description: Four bitcoin indicators made at Blockworx and tested in the open: a 0–100 Cycle Gauge, bitcoin priced in months of junior enlisted pay and in hours of work, and the Crowd Optimism Gap.
+h1: Blockworx Originals
+lede: Four indicators made here, built only from data that existed on each day and tested in the open, including the one that failed. Updated every day.
+og: og-originals.png
+crumb: <a href="charts.html">Charts</a> / Blockworx Originals
+current: charts.html
+css: originals.css
+js: originals.js
+---
+<section class="pg"><div class="wrap">
+<div id="orToday" class="or-today" aria-live="polite"><p class="src">Loading today’s readings…</p></div>
+
+<div class="or-sec" id="gauge">
+  <div class="or-head"><span class="or-n">1</span><div><h2>Cycle Gauge</h2><p>Where bitcoin sits against its own history, from 0 (coldest) to 100 (hottest).</p></div><a class="or-open" href="charts/cycle-gauge/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Five different kinds of evidence, each scored from 0 to 100 by how today compares with every earlier day, then averaged. When valuation, trend, miner income, sentiment and momentum all sit near their historical lows, the gauge reads cold. When they all run hot, it reads hot.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Five readings:</b> NUPL (valuation), Mayer Multiple (trend), Puell Multiple (miners), Fear &amp; Greed (sentiment), weekly RSI (momentum).</li><li><b>Rank each one</b> against all of its own values up to that day, never later ones. At least one year of history is required.</li><li><b>Average</b> the available ranks. At least three are needed, so the gauge starts in late 2011.</li></ol>
+      <p class="or-more"><a href="charts/cycle-gauge-parts/">See all five parts over time →</a></p>
+    </div>
+    <div>
+      <h3>The honest test</h3>
+      <p>We graded the gauge as a buy and sell signal with the same rules as the <a href="indicators.html">indicator report cards</a>. It failed, and we’re showing it anyway.</p>
+      <div class="or-tests" id="orTests"></div>
+      <div class="callout"><b>What this means:</b> a recipe tuned to past cycles looked perfect on them, then caught none of the cycle turns it hadn’t seen. That’s overfitting, and plenty of famous indicators fall into it. Use the gauge as a temperature reading, not as a buy or sell button.</div>
+    </div>
+  </div>
+</div>
+
+<div class="or-sec" id="paycheck">
+  <div class="or-head"><span class="or-n">2</span><div><h2>Paycheck Multiple</h2><p>How many months of junior enlisted basic pay one bitcoin costs.</p></div><a class="or-open" href="charts/paycheck-multiple/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Bitcoin’s price divided by one month of basic pay for an E-4 with over two years of service, using the pay table in effect that day. It turns a price nobody can picture into something every service member already knows: how long it takes to earn.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Price:</b> the daily bitcoin close.</li><li><b>Pay:</b> E-4 over 2 years, monthly basic pay, checked against published DoD tables (2010: $1,986 · 2018: $2,248.50 · 2026: $3,303). April 2025 includes the extra 10% raise for E-1 to E-4.</li><li><b>Divide.</b> No allowances, no taxes: basic pay only.</li></ol>
+      <div class="or-share"><button type="button" id="orShare">Share today’s card</button><span class="src">Saves an image you can post anywhere.</span></div>
+    </div>
+    <div><h3>At every cycle turn</h3><div id="orPayTurns"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="hours">
+  <div class="or-head"><span class="or-n">3</span><div><h2>Work-hours per bitcoin</h2><p>Bitcoin priced in hours of the average U.S. wage.</p></div><a class="or-open" href="charts/work-hours/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>The same idea for everyone: how many hours someone earning the average private-sector wage would have to work to buy one bitcoin. Wages rise every year, so this compares one cycle with another without inflation muddying it.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Price:</b> the daily bitcoin close.</li><li><b>Wage:</b> average hourly earnings of all U.S. private employees, from the Bureau of Labor Statistics (series CES0500000003, monthly, via FRED).</li><li><b>Divide.</b> 2,080 hours is a year of full-time work.</li></ol>
+      <p class="or-more">For the reverse view, how much an hour of work buys in sats, see the <a href="/#index">sats index</a>.</p>
+    </div>
+    <div><h3>Peaks and floors, in hours</h3><div id="orHourBars"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="gap">
+  <div class="or-head"><span class="or-n">4</span><div><h2>Crowd Optimism Gap <em class="or-exp">Experimental</em></h2><p>How far above the price the pros’ open targets sit.</p></div><a class="or-open" href="charts/optimism-gap/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Every public price call in the <a href="calls/">Blockworx scorecard</a> has a target and a deadline. On any day, take the bullish calls still open and find their middle target, then compare it with the price. A gap of 5× means the typical open target is five times higher than bitcoin is trading.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Open calls:</b> bullish calls already made and not yet past their deadline.</li><li><b>Median target</b> of those calls, shown only when at least three are open.</li><li><b>Divide</b> by the daily close.</li></ol>
+    </div>
+    <div>
+      <h3>Why “experimental”</h3>
+      <p>When price has caught up to the targets (a narrow gap), the next year has tended to be weak; when targets sat far above price, it has tended to be strong. That makes sense, but the evidence is thin: a few dozen calls, picked for the archive after the fact, over about two cycles. It gets a report card grade once it has a full cycle of its own. Every call you <a href="https://github.com/dynastyowl/blockworx/issues/new?template=submit-a-call.yml" rel="noopener">submit</a> makes it sturdier.</p>
+    </div>
+  </div>
+</div>
+
+<div class="or-sec or-rules">
+  <h2>How we build our own indicators</h2>
+  <div class="or-rule-grid">
+    <div><b>No hindsight</b><p>Every value uses only data that existed on that day.</p></div>
+    <div><b>Lock it first</b><p>The recipe and its thresholds are written down before the first test, then left alone.</p></div>
+    <div><b>Test on unseen years</b><p>Design on older cycles, then check the ones it never saw.</p></div>
+    <div><b>Show the code</b><p>Everything is public in <a href="https://github.com/dynastyowl/blockworx/blob/main/scripts/originals.js" rel="noopener">originals.js</a>.</p></div>
+  </div>
+  <p class="src">Educational only, not financial advice. Data: Bitstamp prices, Coin Metrics, alternative.me, BLS via FRED, DoD pay tables and the Blockworx prediction archive. See <a href="sources.html">data sources</a>.</p>
+</div>
+</div></section>

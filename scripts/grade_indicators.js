@@ -39,6 +39,7 @@ const SIG = [
   ['nupl-high', 'top', 'NUPL euphoria', 'nupl', 'Unrealized profit at least 75% of market cap', above('NUPL', 0.75)],
   ['puell-high', 'top', 'Puell Multiple above 4', 'puell-multiple', 'Miner revenue at least 4× its yearly average', above('Puell Multiple', 4)],
   ['rsi-high', 'top', 'Weekly RSI above 90', 'rsi-weekly', 'Weekly RSI at 90 or higher', above('Weekly RSI', 90)],
+  ['gauge-hot', 'top', 'Blockworx Cycle Gauge 80+', 'cycle-gauge', 'Our own composite reading 80 or higher (thresholds locked before testing)', above('Cycle Gauge', 80)],
   ['fg-high', 'top', 'Extreme greed (90+)', 'fear-greed', 'Fear & Greed Index at 90 or higher', above('Fear & Greed', 90)],
   ['pi-cycle-bottom', 'bottom', 'Pi Cycle Bottom', 'pi-cycle-bottom', 'The 150-day EMA crosses below 0.745× the 471-day average', s => evs(s)],
   ['mayer-low', 'bottom', 'Mayer Multiple below 0.6', 'mayer-multiple', 'Price at most 0.6× its 200-day average', below('Mayer Multiple', 0.6)],
@@ -49,6 +50,7 @@ const SIG = [
   ['below-realized', 'bottom', 'Price below realized price', 'realized-price', 'Daily close below the average on-chain cost basis', s => { const p = ser(s, 'BTC price'), m = ser(s, 'Realized price'); return p.map((x, i) => x != null && m[i] != null && x < m[i]); }],
   ['hash-ribbons', 'bottom', 'Hash Ribbons buy signal', 'hash-ribbons', 'Hashrate recovers after a miner capitulation', s => evs(s, true)],
   ['rsi-low', 'bottom', 'Weekly RSI below 30', 'rsi-weekly', 'Weekly RSI at 30 or lower', below('Weekly RSI', 30)],
+  ['gauge-cold', 'bottom', 'Blockworx Cycle Gauge 20 or less', 'cycle-gauge', 'Our own composite reading 20 or lower (thresholds locked before testing)', below('Cycle Gauge', 20)],
   ['fg-low', 'bottom', 'Extreme fear (10 or less)', 'fear-greed', 'Fear & Greed Index at 10 or lower', below('Fear & Greed', 10)]
 ];
 
