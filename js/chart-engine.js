@@ -66,6 +66,8 @@ window.BWChart = (() => {
     const legend = wrap.querySelector('.bwc-legend');
     const S = {spec, from: -Infinity, to: Infinity, hover: null, geo: null};
     const X = spec.X;
+    if (spec.height){ const setH = () => { cv.style.height = (window.innerWidth < 900 ? spec.height[1] : spec.height[0]) + 'px'; }; setH(); window.addEventListener('resize', setH); }
+    if (spec.lanes) legend.style.display = 'none';
     spec.series.forEach(s => { s.x = s.x || X; if (s.colorBy && !s._pc) s._pc = percentiles(s.colorBy); });
     legend.innerHTML = spec.series.filter(s => s.name && !s.noLegend).map(s => {
       const sw = s.type === 'dots' ? `<i style="background:linear-gradient(90deg,${ramp(0)},${ramp(.5)},${ramp(1)})"></i>` : s.type === 'bars' ? `<i style="background:${s.up || s.color}"></i>` : s.type === 'band' ? `<i style="background:${s.fill}"></i>` : `<i class="ln" style="border-color:${s.color}${s.dash ? ';border-top-style:dashed' : ''}"></i>`;
@@ -106,13 +108,20 @@ window.BWChart = (() => {
         const f = sp.log ? Math.log10 : v => v, flo = f(lo), fhi = f(hi);
         ax[a] = {sp, lo, hi, y: v => pt + (1 - (f(Math.max(v, sp.log ? 1e-12 : -Infinity)) - flo) / (fhi - flo || 1)) * ph};
       }
+      // lanes: each series with lane:k gets its own 0-100 strip stacked top to bottom
+      const lanes = [];
+      if (spec.lanes){
+        const gap = small ? 8 : 12, wsum = spec.lanes.reduce((a, l) => a + (l.weight || 1), 0), avail = ph - gap * (spec.lanes.length - 1);
+        let top = pt;
+        spec.lanes.forEach(l => { const h = avail * (l.weight || 1) / wsum, t = top, ih = h - 22; lanes.push({...l, t, h, y: v => t + 20 + (1 - Math.max(0, Math.min(100, v)) / 100) * ih}); top += h + gap; });
+      }
       S.geo = {sx, ax, pl, pt, pw, ph, x0, x1};
       ctx.font = '12px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
       // zones
-      (spec.zones || []).forEach(z => { const A = ax[z.axis || 'left']; const ya = A.y(Math.min(z.to, A.hi)), yb = A.y(Math.max(z.from, A.lo)); ctx.fillStyle = z.color; ctx.fillRect(pl, ya, pw, yb - ya); });
+      if (!spec.lanes) (spec.zones || []).forEach(z => { const A = ax[z.axis || 'left']; const ya = A.y(Math.min(z.to, A.hi)), yb = A.y(Math.max(z.from, A.lo)); ctx.fillStyle = z.color; ctx.fillRect(pl, ya, pw, yb - ya); });
       // y grid + labels
       for (const a of ['left', 'right']){
-        const A = ax[a]; if (!A) continue;
+        const A = ax[a]; if (!A || spec.lanes) continue;
         const ticks = A.sp.log ? logTicks(A.lo, A.hi, small ? 6 : 9) : niceTicks(A.lo, A.hi, small ? 5 : 7);
         ctx.fillStyle = '#8a8a94'; ctx.textAlign = a === 'left' ? 'right' : 'left';
         ticks.forEach(v => {
@@ -138,9 +147,18 @@ window.BWChart = (() => {
       (spec.shadeX || []).forEach(([a, b]) => { if (b < x0 || a > x1) return; const xa = sx(Math.max(a, x0)), xb = sx(Math.min(b, x1)); ctx.fillStyle = 'rgba(247,147,26,.07)'; ctx.fillRect(xa, pt, xb - xa, ph); });
       // vertical markers
       (spec.vmarks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; const x = sx(m.x); ctx.strokeStyle = m.color || '#55555f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); ctx.setLineDash([]); if (m.label){ ctx.fillStyle = '#9a9aa5'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(m.label, x + 4, pt + 4); } });
+      // lane frames
+      lanes.forEach(L => {
+        const y0 = L.y(100), y1 = L.y(0);
+        ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(pl, L.t, pw, L.h);
+        (spec.zones || []).forEach(z => { const ya = L.y(z.to), yb = L.y(z.from); ctx.fillStyle = z.color; ctx.fillRect(pl, ya, pw, yb - ya); });
+        ctx.strokeStyle = '#2a2a32'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(pl, L.y(50)); ctx.lineTo(pl + pw, L.y(50)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = '#2e2e36'; ctx.beginPath(); ctx.moveTo(pl, y1 + .5); ctx.lineTo(pl + pw, y1 + .5); ctx.stroke();
+      });
       // series
       for (const s of spec.series){
-        const A = ax[s.axis || 'left']; if (!A) continue;
+        const L = s.lane != null ? lanes[s.lane] : null;
+        const A = L ? {sp: {}, y: L.y} : ax[s.axis || 'left']; if (!A) continue;
         const i0 = Math.max(0, lb(s.x, x0) - 1), i1 = Math.min(s.x.length - 1, lb(s.x, x1) + 1);
         if (s.type === 'band'){
           for (let i = i0; i < i1; i++){
@@ -161,6 +179,11 @@ window.BWChart = (() => {
         } else if (s.type === 'events'){
           (s.events || []).forEach(e => { if (e.x < x0 || e.x > x1) return; const x = sx(e.x), y = A.y(e.y); ctx.fillStyle = e.color || s.color; ctx.beginPath(); if (e.up){ ctx.moveTo(x, y + 6); ctx.lineTo(x - 6, y + 16); ctx.lineTo(x + 6, y + 16); } else { ctx.moveTo(x, y - 6); ctx.lineTo(x - 6, y - 16); ctx.lineTo(x + 6, y - 16); } ctx.fill(); });
         } else {
+          if (L){
+            ctx.fillStyle = s.color + '2e'; ctx.beginPath(); let st = null, lx = null;
+            for (let i = i0; i <= i1; i++){ const v = s.y[i]; if (v == null){ if (st != null){ ctx.lineTo(lx, L.y(0)); ctx.lineTo(st, L.y(0)); ctx.closePath(); st = null; } continue; } const X2 = sx(s.x[i]), Y2 = L.y(v); if (st == null){ ctx.moveTo(X2, L.y(0)); ctx.lineTo(X2, Y2); st = X2; } else ctx.lineTo(X2, Y2); lx = X2; }
+            if (st != null){ ctx.lineTo(lx, L.y(0)); ctx.lineTo(st, L.y(0)); ctx.closePath(); } ctx.fill();
+          }
           ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.6; ctx.setLineDash(s.dash ? [5, 4] : []); ctx.lineJoin = 'round';
           ctx.beginPath(); let on = false;
           for (let i = i0; i <= i1; i++){ const v = s.y[i]; if (v == null || !isFinite(v) || (A.sp.log && v <= 0)){ on = false; continue; } const X2 = sx(s.x[i]), Y2 = A.y(v); if (on) ctx.lineTo(X2, Y2); else { ctx.moveTo(X2, Y2); on = true; } }
@@ -172,10 +195,23 @@ window.BWChart = (() => {
       // hover
       if (S.hover != null){ const x = sx(S.hover); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); }
       ctx.restore();
+      // lane labels
+      lanes.forEach((L, k) => {
+        const s = spec.series.find(q => q.lane === k); if (!s) return;
+        const iEnd = S.hover != null ? nearest(s.x, S.hover) : Math.min(s.x.length - 1, lb(s.x, x1 + 1)); let v = null; for (let i = iEnd; i >= 0 && v == null; i--) if (s.y[i] != null) v = s.y[i];
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '600 12.5px Inter, system-ui, sans-serif';
+        const lbl = L.name, tw = ctx.measureText(lbl).width;
+        ctx.fillStyle = 'rgba(14,14,18,.85)'; ctx.fillRect(pl + 4, L.t + 2, tw + 60, 17);
+        ctx.fillStyle = s.color; ctx.fillRect(pl + 8, L.t + 7, 8, 8);
+        ctx.fillStyle = '#e8e8ee'; ctx.fillText(lbl, pl + 22, L.t + 11);
+        if (v != null){ ctx.fillStyle = v >= 85 ? '#ff7a7a' : v <= 15 ? '#6cb6ff' : '#b8b8c2'; ctx.font = '700 12.5px Inter, system-ui, sans-serif'; ctx.fillText(v.toFixed(0), pl + 30 + tw, L.t + 11); }
+        ctx.font = '10px Inter, system-ui, sans-serif'; ctx.fillStyle = '#6e6e78'; ctx.textAlign = 'right';
+        ctx.fillText('100', pl - 6, L.y(100)); ctx.fillText('50', pl - 6, L.y(50)); ctx.fillText('0', pl - 6, L.y(0));
+      });
       // axis titles
       ctx.fillStyle = '#8a8a94'; ctx.font = '11px Inter, system-ui, sans-serif';
       const vt = (t, x) => { ctx.save(); ctx.translate(x, pt + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 0, 0); ctx.restore(); };
-      if (spec.left && spec.left.label && !small) vt(spec.left.label, 10);
+      if (spec.left && spec.left.label && !small && !spec.lanes) vt(spec.left.label, 10);
       if (spec.right && spec.right.label && !small) vt(spec.right.label, pl + pw + pr - (spec.colorbar ? 44 : 8));
       if (spec.xLabel && !small){ ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(spec.xLabel, pl + pw / 2, H - 1); }
       // color bar

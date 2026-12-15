@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html
 
-V = 'p13'  # cache-busting version for shared assets on built pages
+V = 'p14'  # cache-busting version for shared assets on built pages
 NAV = [('/', 'Home'), ('charts.html', 'Charts'), ('service-members.html', 'Service members'), ('/#index', 'Sats index'),
        ('/#hodl', 'HODL simulator'), ('/#calls', 'Scorecard'), ('learn.html', 'Learn')]
 TICKER = '''<div class="ticker" aria-live="off"><div class="wrap">
