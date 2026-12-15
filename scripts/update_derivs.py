@@ -6,6 +6,9 @@ Funding rate: what traders holding perpetual futures pay each other every 8 hour
   2. Deribit BTC-PERPETUAL (from 2019)
   3. Binance BTCUSDT (from 2019; often blocks U.S. servers)
   4. OKX BTC-USDT-SWAP (recent months)
+  5. Kraken Futures PI_XBTUSD / PF_XBTUSD (from 2018, serves U.S. servers)
+  6. Hyperliquid BTC (from 2023, serves U.S. servers)
+Kraken and Hyperliquid settle funding hourly; their rates are scaled to 8 hours to match the others.
 Open interest: no free source offers years of history, so today's total from each reachable venue is appended
 every day and the history builds from here.
 New data is merged into what's already saved, so a failed run never erases history.
@@ -63,12 +66,49 @@ def okx():
         log.append(f'okx: {len(out)} days'); return out
     except Exception as e: log.append(f'okx failed: {type(e).__name__}: {str(e)[:100]}'); return out
 
+def kraken():
+    out = {}
+    for sym in ('PI_XBTUSD', 'PF_XBTUSD'):
+        try:
+            j = get(f'https://futures.kraken.com/derivatives/api/v4/historicalfundingrates?symbol={sym}', timeout=60)
+            n = 0
+            for r in j.get('rates', []):
+                d = r['timestamp'][:10]; out.setdefault(d, []).append(float(r['relativeFundingRate']) * 8 * 100); n += 1
+            log.append(f'kraken {sym}: {n} rates')
+        except Exception as e: log.append(f'kraken {sym} failed: {type(e).__name__}: {str(e)[:100]}')
+    log.append(f'kraken: {len(out)} days'); return out
+
+def hyperliquid(since_ms):
+    out, t = {}, max(since_ms, 1683849600000)
+    try:
+        now = int(time.time() * 1000)
+        while t < now:
+            req = urllib.request.Request('https://api.hyperliquid.xyz/info', data=json.dumps({'type': 'fundingHistory', 'coin': 'BTC', 'startTime': int(t)}).encode(), headers={**UA, 'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req, timeout=30) as r: rows = json.loads(r.read())
+            if not rows: break
+            for r in rows: out.setdefault(day(r['time']), []).append(float(r['fundingRate']) * 8 * 100)
+            if len(rows) < 500: break
+            t = rows[-1]['time'] + 1; time.sleep(0.4)
+        log.append(f'hyperliquid: {len(out)} days'); return out
+    except Exception as e: log.append(f'hyperliquid failed after {len(out)} days: {type(e).__name__}: {str(e)[:100]}'); return out
+
+def hl_oi():
+    req = urllib.request.Request('https://api.hyperliquid.xyz/info', data=json.dumps({'type': 'metaAndAssetCtxs'}).encode(), headers={**UA, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=30) as r: meta, ctx = json.loads(r.read())
+    k = [a['name'] for a in meta['universe']].index('BTC'); return float(ctx[k]['openInterest']) * float(ctx[k]['markPx'])
+
+def kraken_oi():
+    for t in get('https://futures.kraken.com/derivatives/api/v3/tickers')['tickers']:
+        if t.get('symbol') == 'PF_XBTUSD': return float(t['openInterest']) * float(t['markPrice'])
+    raise ValueError('no PF_XBTUSD')
+
 def open_interest():
     tot, parts = 0.0, {}
     for name, fn in [('deribit', lambda: get('https://www.deribit.com/api/v2/public/get_book_summary_by_instrument?instrument_name=BTC-PERPETUAL')['result'][0]['open_interest']),  # USD
                      ('bitmex', lambda: get('https://www.bitmex.com/api/v1/instrument?symbol=XBTUSD')[0]['openInterest']),  # USD contracts
                      ('binance', lambda: float(get('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT')['openInterest']) * float(get('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT')['markPrice'])),
-                     ('okx', lambda: float(get('https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP')['data'][0]['oiUsd']))]:
+                     ('okx', lambda: float(get('https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP')['data'][0]['oiUsd'])),
+                     ('kraken', kraken_oi), ('hyperliquid', hl_oi)]:
         try: v = float(fn()); parts[name] = round(v); tot += v
         except Exception as e: log.append(f'open interest {name} failed: {type(e).__name__}')
     return round(tot), parts
@@ -82,7 +122,7 @@ last = max(fund) if fund else '2016-05-01'
 since = (dt.date.fromisoformat(last) - dt.timedelta(days=3)).isoformat()
 since_ms = int(dt.datetime.fromisoformat(since).replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
 got = {}
-for name, data in [('bitmex', bitmex(since)), ('deribit', deribit(max(since_ms, 1556668800000))), ('binance', binance(max(since_ms, 1568102400000))), ('okx', okx())]:
+for name, data in [('bitmex', bitmex(since)), ('deribit', deribit(max(since_ms, 1556668800000))), ('binance', binance(max(since_ms, 1568102400000))), ('okx', okx()), ('kraken', kraken()), ('hyperliquid', hyperliquid(since_ms))]:
     for d, vals in data.items(): got.setdefault(d, {})[name] = sum(vals) / len(vals)
 today = dt.date.today().isoformat()
 for d, by in got.items():
