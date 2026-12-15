@@ -32,6 +32,9 @@ const M = [
   {chart: 'work-hours', s: 'Work-hours', name: 'Work-hours per bitcoin', fmt: v => Math.round(v).toLocaleString('en-US') + ' hours', lines: [[2080, 'one year of full-time work']]},
   {chart: 'optimism-gap', s: 'Optimism Gap', name: 'The Crowd Optimism Gap', fmt: v => v.toFixed(1) + '×', lines: []},
   {chart: 'btc-in-gold', s: 'Ounces per BTC', name: 'Bitcoin priced in gold', fmt: v => v.toFixed(1) + ' ounces', lines: [[10, '10 ounces of gold']]},
+  {chart: 'net-liquidity', s: 'Net liquidity', name: 'Fed net liquidity', fmt: v => '$' + v.toFixed(2) + 'T', lines: []},
+  {chart: 'stablecoin-supply', s: 'Stablecoin supply', name: 'Stablecoin supply', fmt: v => '$' + v.toFixed(0) + 'B', lines: []},
+  {chart: 'global-m2', s: 'Global M2', name: 'Global M2', fmt: v => '$' + v.toFixed(1) + 'T', lines: []},
   {chart: 'ma-200w', pair: ['BTC price', '200W MA'], name: 'Price vs. the 200-week moving average'},
   {chart: 'realized-price', pair: ['BTC price', 'Realized price'], name: 'Price vs. the realized price'}
 ];
@@ -99,6 +102,14 @@ function week(e){
     RG.traps.filter(x => x.date >= iso(t0) && x.date <= iso(t1)).forEach(x => { const ts = RG.TS[`${x.kind}-${x.trend}`];
       regime.push({k: 'trap', h: `Bitcoin ${x.kind === 'breakout' ? 'breaks above' : 'breaks below'} its 20-week average`, t: `Bitcoin ${x.kind === 'breakout' ? 'broke above' : 'broke below'} its 20-week average on ${nice(Date.parse(x.date))} in ${x.trend === 'up' ? 'an uptrend' : 'a downtrend'}. Breaks like this reversed within 21 days ${ts.traps} of ${ts.n} times (${ts.rate}%).`}); });
   }
+  // Fed target-rate moves this week
+  try {
+    const tu = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/liquidity.json'), 'utf8')).s.DFEDTARU;
+    for (let q = 1; q < tu.d.length; q++) if (tu.d[q] >= iso(t0) && tu.d[q] <= iso(t1) && tu.v[q] !== tu.v[q - 1]){
+      const up = tu.v[q] > tu.v[q - 1];
+      regime.push({k: 'fed', h: `The Fed ${up ? 'raises' : 'cuts'} rates to ${(tu.v[q] - 0.25).toFixed(2)}–${tu.v[q].toFixed(2)}%`, t: `The Federal Reserve ${up ? 'raised' : 'cut'} its target rate by ${Math.abs(tu.v[q] - tu.v[q - 1]).toFixed(2)} points to ${(tu.v[q] - 0.25).toFixed(2)}–${tu.v[q].toFixed(2)}% on ${nice(Date.parse(tu.d[q]))}. How bitcoin did after past Fed moves is on the Money vs Bitcoin page.`});
+    }
+  } catch(err){}
   // headline: the most notable thing
   const head = athI >= s ? `Bitcoin hits a new all-time high of ${usd(ath)}` :
     regime.find(x => x.h) && !(bigMove || since != null) ? regime.find(x => x.h).h :

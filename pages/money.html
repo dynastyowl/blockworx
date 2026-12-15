@@ -1,0 +1,59 @@
+title: Does money printing move bitcoin? M2, liquidity, stablecoins and the Fed, tested | Blockworx
+description: We tested US and global M2, Fed net liquidity, stablecoin supply, real yields, financial conditions and Fed rate moves against bitcoin since 2012. Here is what leads, what moves with it, and what doesn't matter.
+h1: Money vs bitcoin
+lede: Does money printing move bitcoin? We tested the monetary measures people cite most, with every series delayed by its real publication time so nothing uses data before it was public. Rerun every day.
+og: og-money.png
+crumb: <a href="charts.html#macro">Macro</a> / Money vs bitcoin
+current: charts.html
+css: money.css
+js: money.js
+---
+<section class="pg"><div class="wrap">
+<div class="mn-kpis" id="mnKpis" aria-live="polite"><p class="src">Loading…</p></div>
+
+<div class="mn-sec" id="report">
+  <h2>The report card</h2>
+  <p class="mn-lede">For each measure, we compared its change over 13 weeks with bitcoin’s return over the following 13 weeks, at every head start from 0 to 26 weeks. A correlation runs from −1 to +1; about 0.3 or more is a real but modest link. Because the windows overlap, the bar for “not just chance” is about 0.26.</p>
+  <div class="mn-panel scroll"><table class="tbl mn-rc"><thead><tr><th>Measure</th><th>Verdict</th><th class="r">Best head start</th><th class="r">Correlation</th><th class="r">2012–2019</th><th class="r">2020–2026</th><th>Today</th></tr></thead><tbody id="mnRc"></tbody></table>
+  <p class="src">“Leads”: its moves came before bitcoin’s by the head start shown, strongly enough to clear the bar. “Weak but consistent”: pointed the same way in both halves of history but didn’t clear the bar. The two halves show whether a link held up.</p></div>
+  <div class="callout" id="mnRcV"></div>
+</div>
+
+<div class="mn-sec" id="leadlag">
+  <h2>Lead and lag, measure by measure</h2>
+  <p class="mn-lede">Each bar is the correlation at one head start. Bars past the dashed lines cleared the bar for chance. The popular claim that money supply leads bitcoin by about 10–12 weeks would show up as tall bars around 10 to 12.</p>
+  <div class="mn-panel"><div class="mn-tools" id="mnLlBtns"></div><svg class="mn-ch" id="mnLl" height="280" role="img" aria-label="Correlation at each head start"></svg><p class="src" id="mnLlNote"></p></div>
+</div>
+
+<div class="mn-sec" id="overlay">
+  <h2>Against the price</h2>
+  <p class="mn-lede">Bitcoin (log scale) against each measure, weekly since 2012. Each one also has a full chart page in the <a href="charts.html#macro">Macro charts</a>.</p>
+  <div class="mn-panel"><div class="mn-tools" id="mnOvBtns"></div><svg class="mn-ch" id="mnOv" height="360" role="img" aria-label="Bitcoin against the selected measure"></svg><div class="mn-leg" id="mnOvLeg"></div></div>
+</div>
+
+<div class="mn-sec" id="share">
+  <h2>Bitcoin as a share of the money supply</h2>
+  <p class="mn-lede">Bitcoin’s market cap divided by US M2 and by global M2. It takes money printing out of the price.</p>
+  <div class="mn-cards" id="mnShare"></div>
+  <div class="mn-panel"><svg class="mn-ch" id="mnSh" height="320" role="img" aria-label="Bitcoin market cap as a percent of US and global M2"></svg><div class="mn-leg"><span><i style="background:#f7931a"></i>% of US M2</span><span><i style="background:#4da3ff"></i>% of global M2</span></div></div>
+</div>
+
+<div class="mn-sec" id="fed">
+  <h2>Bitcoin after Fed rate moves</h2>
+  <p class="mn-lede">Every change to the Fed’s target rate since 2015, with bitcoin’s return over the next 3, 6 and 12 months. The first move in a new direction is highlighted.</p>
+  <div class="mn-cards" id="mnFedCards"></div>
+  <div class="mn-panel scroll"><table class="tbl"><thead><tr><th>Date</th><th>Move</th><th class="r">Target after</th><th class="r">BTC price</th><th class="r">Next 3 months</th><th class="r">6 months</th><th class="r">12 months</th></tr></thead><tbody id="mnFedT"></tbody></table></div>
+  <div class="callout" id="mnFedV"></div>
+</div>
+
+<div class="mn-sec prose">
+  <h2>How the test works</h2>
+  <ul>
+    <li><b>No peeking.</b> Each series is used only from when it was actually published: monthly money supply about 8 weeks after the month, weekly Fed data about 6 days after, daily data the next day.</li>
+    <li><b>Changes, not levels.</b> Almost everything rises over time, so comparing levels finds links that aren’t there. The test compares 13-week changes.</li>
+    <li><b>Small samples.</b> 13-week windows that overlap leave far fewer independent data points than weeks, so the bar for a real link is set high.</li>
+    <li><b>Global M2</b> here is the US, euro area, Japan and UK, converted to dollars. China is left out because no current free source exists.</li>
+  </ul>
+  <p class="src">Data: FRED (Federal Reserve, Treasury, Chicago Fed), European Central Bank, Bank of Japan, Bank of England, DefiLlama, Bitstamp. Code: <a href="https://github.com/dynastyowl/blockworx/blob/main/scripts/money.js" rel="noopener">money.js</a>. Educational only, not financial advice.</p>
+</div>
+</div></section>

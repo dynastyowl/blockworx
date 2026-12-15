@@ -57,9 +57,6 @@ LIQ = {
   'WTREGEN': 'Treasury General Account (billions, weekly)', 'RRPONTSYD': 'Overnight reverse repo (billions, daily)',
   'DFII10': '10-year real yield, TIPS (%)', 'NFCI': 'Chicago Fed National Financial Conditions Index (weekly)',
   'DFEDTARU': 'Fed funds target, upper bound (%)', 'DFEDTARL': 'Fed funds target, lower bound (%)',
-  'MABMM301USM189S': 'Broad money, United States (OECD, USD)', 'MABMM301EZM189S': 'Broad money, euro area (OECD, EUR)',
-  'MABMM301JPM189S': 'Broad money, Japan (OECD, JPY)', 'MABMM301GBM189S': 'Broad money, United Kingdom (OECD, GBP)',
-  'MABMM301CNM189S': 'Broad money, China (OECD, CNY)',
   'DEXUSEU': 'USD per euro', 'DEXJPUS': 'Yen per USD', 'DEXUSUK': 'USD per pound', 'DEXCHUS': 'Yuan per USD'}
 liq = {}
 for sid, label in LIQ.items():

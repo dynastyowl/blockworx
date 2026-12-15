@@ -584,6 +584,40 @@ add('Macro', 'btc-equity-correlation', 'Bitcoin vs Stocks Correlation', 'Rolling
   D => { const corr = id => { const s = D.xRaw(id), o = new Array(D.n).fill(null), q = []; for (let i = 1; i < D.n; i++){ if (s[i] == null || s[i - 1] == null || D.c[i - 1] == null){ o[i] = o[i - 1]; continue; } q.push([Math.log(D.c[i] / D.c[i - 1]), Math.log(s[i] / s[i - 1])]); if (q.length > 90) q.shift(); if (q.length < 60) continue; const n = q.length, ma = q.reduce((t, r) => t + r[0], 0) / n, mb = q.reduce((t, r) => t + r[1], 0) / n; let c = 0, va = 0, vb = 0; q.forEach(([a, b]) => { c += (a - ma) * (b - mb); va += (a - ma) ** 2; vb += (b - mb) ** 2; }); o[i] = c / Math.sqrt(va * vb); } return o; };
     return {left: {label: 'Correlation', fmt: {dec: 1}, min: -0.6, max: 1}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1), series: [{type: 'line', name: 'vs NASDAQ', y: corr('NASDAQCOM'), color: ORANGE, width: 1.5, fmt: {dec: 2}}, {type: 'line', name: 'vs S&P 500', y: corr('SP500'), color: BLUE, width: 1.3, fmt: {dec: 2}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff66', width: 1, fmt: MONEY}], refs: [{v: 0, color: GREY}]}; }, MAC);
 
+// ===== Money and liquidity (data/liquidity.json via D.lq(id), forward-filled; US series via D.x) =====
+const LIQ = {needs: ['macro', 'liquidity']};
+const TRN = {dec: 2, suffix: 'T'};
+const LIQ_NOTE = ' How it relates to bitcoin is tested on the Money vs Bitcoin page.';
+const globalM2 = D => { const us = D.x('M2SL'), ez = D.lq('EZ_M2'), jp = D.lq('JP_M2'), uk = D.lq('UK_M4'), eur = D.lq('DEXUSEU'), jpy = D.lq('DEXJPUS'), gbp = D.lq('DEXUSUK');
+  return D.T.map((_, i) => [us[i], ez[i], jp[i], uk[i], eur[i], jpy[i], gbp[i]].some(v => v == null) ? null : (us[i] + ez[i] / 1000 * eur[i] + jp[i] * 0.1 / jpy[i] + uk[i] / 1000 * gbp[i]) / 1000); };
+add('Macro', 'global-m2', 'Global M2 Money Supply', 'Money supply of the US, euro area, Japan and the UK, in dollars.',
+  'US M2 (Federal Reserve) plus euro-area M2 (European Central Bank), Japan M2 (Bank of Japan) and UK M4 (Bank of England), each converted to dollars at that day’s exchange rate. China is left out because no current free source exists. Monthly data, published several weeks after each month ends; exchange-rate moves alone can shift the dollar total.' + LIQ_NOTE,
+  D => { const g = globalM2(D); return {left: {label: 'Trillions of US dollars', fmt: TRN}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1),
+    series: [{type: 'line', name: 'Global M2', y: g, color: BLUE, width: 2, fmt: TRN}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.2, fmt: MONEY}]}; }, LIQ);
+add('Macro', 'net-liquidity', 'Fed Net Liquidity', 'The Fed’s balance sheet minus the Treasury’s cash and reverse repos.',
+  'A measure many macro traders watch: Federal Reserve total assets, minus the Treasury General Account (government cash parked at the Fed), minus overnight reverse repos (cash money funds park at the Fed). Money in either of those isn’t circulating in markets.' + LIQ_NOTE,
+  D => { const w = D.x('WALCL'), t = D.lq('WTREGEN'), r = D.lq('RRPONTSYD'), n = D.T.map((_, i) => w[i] == null || t[i] == null ? null : (w[i] / 1000 - t[i] / 1000 - (r[i] ?? 0)) / 1000);
+    return {left: {label: 'Trillions of US dollars', fmt: TRN}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1),
+      series: [{type: 'line', name: 'Net liquidity', y: n, color: GREEN, width: 2, fmt: TRN}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.2, fmt: MONEY}]}; }, LIQ);
+add('Macro', 'stablecoin-supply', 'Stablecoin Supply', 'All US dollar stablecoins in circulation.',
+  'The total supply of dollar-pegged stablecoins, from DefiLlama. Stablecoins are the cash of crypto markets: rising supply means more dollars waiting on exchanges and in wallets. In our tests it was the one money measure that led bitcoin, by about 11 weeks, mostly in its early years.' + LIQ_NOTE,
+  D => { const s = D.lq('STABLES').map(v => v == null ? null : v); return {left: {label: 'Billions of US dollars', log: true, fmt: {dec: 0, suffix: 'B'}}, right: PRICE_AX, xMin: Date.UTC(2018, 0, 1),
+    series: [{type: 'line', name: 'Stablecoin supply', y: s, color: '#22b8aa', width: 2, fmt: {dec: 1, suffix: 'B'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.2, fmt: MONEY}]}; }, LIQ);
+add('Macro', 'real-yield', '10-Year Real Yield', 'The 10-year Treasury yield after inflation (TIPS).',
+  'What investors earn on 10-year government bonds after expected inflation. Higher real yields make holding assets that pay nothing, like gold and bitcoin, more costly, so they are often called the price of money. In our tests, changes in real yields didn’t reliably lead bitcoin.' + LIQ_NOTE,
+  D => { const y = D.lq('DFII10'); return {left: {label: 'Real yield (%)', fmt: {dec: 2, suffix: '%'}}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1),
+    series: [{type: 'line', name: '10-year real yield', y, color: RED, width: 1.8, fmt: {dec: 2, suffix: '%'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.2, fmt: MONEY}], refs: [{v: 0, color: WHITE}]}; }, LIQ);
+add('Macro', 'financial-conditions', 'Financial Conditions (NFCI)', 'How tight or loose US credit is, from the Chicago Fed.',
+  'The Chicago Fed’s National Financial Conditions Index blends over 100 measures of credit, risk and leverage. Zero is average; above zero means tighter than average, below means looser. In our tests, tightening lined up with weaker bitcoin about 13 weeks later in both halves of history: a weak but steady link.' + LIQ_NOTE,
+  D => { const n = D.lq('NFCI'); return {left: {label: 'NFCI (0 = average)', fmt: {dec: 2}}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1),
+    zones: [{from: 0, to: 5, color: 'rgba(255,92,92,.10)'}, {from: -5, to: 0, color: 'rgba(77,163,255,.08)'}],
+    series: [{type: 'line', name: 'Financial conditions', y: n, color: PURPLE, width: 1.8, fmt: {dec: 2}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.2, fmt: MONEY}], refs: [{v: 0, label: 'Average', color: WHITE}]}; }, LIQ);
+add('Macro', 'btc-share-of-m2', 'Bitcoin as a Share of Money Supply', 'Bitcoin’s market cap divided by US M2 and by global M2.',
+  'Bitcoin’s market cap (price × coins issued) as a percentage of the US money supply and of global M2 (US, euro area, Japan, UK). It takes money printing out of bitcoin’s price, the way the work-hours chart takes out wage growth.' + LIQ_NOTE,
+  D => { const us = D.x('M2SL'), g = globalM2(D), cap = D.T.map((t, i) => D.c[i] * supplyAt(heightAt(t)));
+    return {left: {label: 'Percent of money supply', log: true, fmt: {suffix: '%'}}, xMin: Date.UTC(2012, 0, 1),
+      series: [{type: 'line', name: '% of US M2', y: cap.map((c, i) => us[i] ? c / (us[i] * 1e9) * 100 : null), color: ORANGE, width: 1.8, fmt: {dec: 2, suffix: '%'}}, {type: 'line', name: '% of global M2', y: cap.map((c, i) => g[i] ? c / (g[i] * 1e12) * 100 : null), color: BLUE, width: 1.8, fmt: {dec: 2, suffix: '%'}}]}; }, LIQ);
+
 // ===== Priced in BTC =====
 const inBTC = (id, title, desc, about, unit, opts = {}) => add('Priced in BTC', opts.id, title, desc, about + FRED,
   D => { const usd = D.x(id), btc = map2(usd, D.c, (a, p) => a / p), sats = unit === 'sats';

@@ -10,10 +10,11 @@ Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub
 - `originals.html` and the Blockworx Originals charts (`cycle-gauge`, `cycle-gauge-parts`, `paycheck-multiple`, `work-hours`, `optimism-gap`): computed by `scripts/originals.js` → `data/originals.json` (daily series) and `data/originals-latest.json` (today's readings). E-4 pay history lives in that script; add each year's raise every January.
 - `regime.html`: regime map, trap detector, funding test and the in-browser strategy and DCA testers, from `scripts/regime.js` → `data/regime.json` and `data/regime-latest.json`.
 - Funding rates and open interest come from a separate daily workflow (`.github/workflows/derivs.yml`, 01:37 UTC) running `scripts/update_derivs.py` → `data/derivs.json`. Live sources: Kraken Futures, OKX, Hyperliquid (BitMEX, Deribit and Binance block U.S. servers). 2020–2023 base: `data/funding-seed.json` from an open MIT-licensed dataset.
+- `money.html` (Money vs bitcoin) and the Macro charts global M2, net liquidity, stablecoin supply, real yield, financial conditions and bitcoin as a share of M2: `scripts/money.js` → `data/money.json`. Inputs in `data/liquidity.json`, written by `update_macro.py` from FRED, the ECB, the Bank of Japan, the Bank of England and DefiLlama.
 - `data/search.json`: the site search index (`scripts/build_search.py`)
 - `status.html` reads `data/health.json`; the footer shows the same freshness line on every page.
 
-Build order (what the workflow runs): `grade_calls.js`, `originals.js`, `regime.js`, `grade_indicators.js`, `weekly_facts.js`, `build_weekly.py`, `build_pundits.py`, `build_pages.py`, `build_chart_pages.js`, `make_chart_og.py`, `build_chart_pages.js`, `build_search.py`.
+Build order (what the workflow runs): `grade_calls.js`, `originals.js`, `regime.js`, `money.js`, `grade_indicators.js`, `weekly_facts.js`, `build_weekly.py`, `build_pundits.py`, `build_pages.py`, `build_chart_pages.js`, `make_chart_og.py`, `build_chart_pages.js`, `build_search.py`.
 
 New calls submitted through the "Submit a call" form arrive as GitHub issues labeled **new call**. Add the good ones to `js/calls-data.js`.
 

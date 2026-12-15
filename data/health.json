@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-15",
- "checked_at": "2026-12-15T09:46:52Z",
+ "checked_at": "2026-12-15T09:51:50Z",
  "ok": true,
  "stale": [],
  "feeds": [
@@ -317,6 +317,104 @@
    "newest": "2026-12-14",
    "age_days": 1,
    "allowed_days": 4,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: WTREGEN",
+   "newest": "2026-12-09",
+   "age_days": 6,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: RRPONTSYD",
+   "newest": "2026-12-14",
+   "age_days": 1,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: DFII10",
+   "newest": "2026-12-11",
+   "age_days": 4,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: NFCI",
+   "newest": "2026-12-04",
+   "age_days": 11,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: DFEDTARU",
+   "newest": "2026-12-14",
+   "age_days": 1,
+   "allowed_days": 32,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: DFEDTARL",
+   "newest": "2026-12-14",
+   "age_days": 1,
+   "allowed_days": 32,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: DEXUSEU",
+   "newest": "2026-12-11",
+   "age_days": 4,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: DEXJPUS",
+   "newest": "2026-12-11",
+   "age_days": 4,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: DEXUSUK",
+   "newest": "2026-12-11",
+   "age_days": 4,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: DEXCHUS",
+   "newest": "2026-12-11",
+   "age_days": 4,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: STABLES",
+   "newest": "2026-12-15",
+   "age_days": 0,
+   "allowed_days": 44,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: EZ_M2",
+   "newest": "2026-10-01",
+   "age_days": 75,
+   "allowed_days": 92,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: JP_M2",
+   "newest": "2026-11-01",
+   "age_days": 44,
+   "allowed_days": 92,
+   "ok": true
+  },
+  {
+   "feed": "Liquidity: UK_M4",
+   "newest": "2026-10-01",
+   "age_days": 75,
+   "allowed_days": 92,
    "ok": true
   },
   {

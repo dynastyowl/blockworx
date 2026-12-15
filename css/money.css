@@ -1,0 +1,19 @@
+.mn-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:8px}
+.mn-kpis div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.mn-kpis span{display:block;font-size:13px;font-weight:700;color:var(--mut)}.mn-kpis b{display:block;font-size:26px;font-weight:800;line-height:1.2;margin:2px 0}.mn-kpis small{font-size:13px;color:var(--mut)}
+.mn-sec{border-top:1px solid var(--line);padding:30px 0 8px}
+.mn-sec h2{font-size:clamp(22px,2.8vw,28px);margin:0 0 6px}
+.mn-lede{color:var(--mut);max-width:840px;margin:0 0 16px;font-size:16px;line-height:1.6}
+.mn-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;color:var(--ink)}
+.mn-rc td{vertical-align:top}.mn-rc small{display:block;color:var(--mut);font-size:12px}
+.mn-chip{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.mn-lead{background:rgba(31,174,91,.14);color:#1f9d55}.mn-weak{background:rgba(247,147,26,.16);color:var(--orD)}.mn-none{background:rgba(127,127,127,.14);color:var(--mut)}
+.mn-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.mn-tools button{font:600 14px Inter,sans-serif;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:38px}
+.mn-tools button[aria-pressed=true]{background:var(--or);color:#111;border-color:var(--or)}
+.mn-ch{display:block;width:100%}.mn-ch text{fill:var(--mut);font:11px Inter,sans-serif}.mn-ch .gl{stroke:var(--line)}
+.mn-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}.mn-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.mn-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.mn-cards div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mn-cards span{font-size:13px;font-weight:700;color:var(--mut)}.mn-cards b{display:block;font-size:30px;font-weight:800;line-height:1.15;margin:2px 0}.mn-cards p{margin:0;font-size:14px}
+tr.mn-first td{background:rgba(247,147,26,.07)}

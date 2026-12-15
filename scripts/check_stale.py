@@ -28,6 +28,8 @@ au = load('gold.json')
 checks.append(('Gold daily price', D(au['d'][-1]) if au else None, 6))
 dv = load('derivs.json')
 checks.append(('Funding rates', D(dv['funding']['d'][-1]) if dv else None, 4))
+lq = load('liquidity.json')
+for k, s in (lq or {}).get('s', {}).items(): series(f'Liquidity: {k}', s)
 t = load('tsp.json')
 checks.append(('TSP share prices', D(max(t['m'])) if t else None, 45))
 for n in ('macro.json', 'prices.json', 'everyday.json', 'tsp.json', 'btc-daily.json'):
