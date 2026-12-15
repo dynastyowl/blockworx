@@ -122,9 +122,9 @@ function shareCard(r){
   x.fillStyle = '#fff'; x.font = F(700, 28); const d = r.you - r.hold; x.fillText(`${d >= 0 ? 'Ahead by' : 'Behind by'} ${usd(Math.abs(d))}, starting with ${usd(r.a)}`, 60, 500);
   x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(60, 540, W - 120, 2);
   x.fillStyle = '#9a9aa3'; x.font = F(500, 22); x.fillText('Real bitcoin price history. Think you can beat it?', 60, 588);
-  x.fillStyle = '#f7931a'; x.font = F(800, 24); x.textAlign = 'right'; x.fillText('blockworx.org/#hodl', W - 60, 588);
+  x.fillStyle = '#f7931a'; x.font = F(800, 24); x.textAlign = 'right'; x.fillText('blockworx.org/hodl', W - 60, 588);
   c.toBlob(async b => {
-    const file = new File([b], 'blockworx-hodl-result.png', {type: 'image/png'}), text = `${r.win ? 'I beat' : 'I lost to'} just holding bitcoin from ${r.from} to ${r.to}. Try it: https://blockworx.org/#hodl`;
+    const file = new File([b], 'blockworx-hodl-result.png', {type: 'image/png'}), text = `${r.win ? 'I beat' : 'I lost to'} just holding bitcoin from ${r.from} to ${r.to}. Try it: https://blockworx.org/hodl`;
     try { if (navigator.canShare && navigator.canShare({files: [file]})) return await navigator.share({files: [file], text}); } catch(e){ if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     msg('Saved your result card as an image. Post it anywhere.');

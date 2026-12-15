@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blockworx | Bitcoin only. Nothing else.</title>
-<meta name="description" content="Bitcoin-only tools and history: a live price and block feed, everyday prices measured in sats, a HODL simulator, a graded prediction scorecard and block archaeology.">
+<title>Blockworx | Bitcoin today: price, cycle, valuation and research</title>
+<meta name="description" content="Where bitcoin stands today in one screen: the Cycle Gauge, price against what it costs to mine and what holders paid, the market regime, and in-depth research, tools and charts. Bitcoin only.">
 <meta name="claude:search" content="Blockworx, a Bitcoin-only website with a live price ticker and four tools: a sats price index of everyday goods, a blind HODL simulator game, a pundit prediction scorecard, and block archaeology. Dark charcoal and Bitcoin orange, with a 3D orange block logo.">
 <link rel="canonical" href="https://blockworx.org/">
 <meta property="og:type" content="website">
@@ -21,41 +21,41 @@
 <link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=p20">
-<link rel="stylesheet" href="css/paycalc.css?v=p20">
-<link rel="stylesheet" href="css/sats-index.css?v=p20">
-<link rel="stylesheet" href="css/hodl-sim.css?v=p20">
-<link rel="stylesheet" href="css/calls.css?v=p20">
-<link rel="stylesheet" href="css/home-charts.css?v=p20">
+<link rel="stylesheet" href="css/site.css?v=p21">
+<link rel="stylesheet" href="css/home-charts.css?v=p21">
+<link rel="stylesheet" href="css/home.css?v=p21">
 </head>
 <body>
 
 <div class="topbar">
 <header><div class="wrap">
-<a class="logo" href="#top" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
-<nav aria-label="Sections"><a href="/" aria-current="page">Home</a><a href="charts.html">Charts</a><a href="service-members.html">Service members</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Scorecard</a><a href="learn.html">Learn</a><button type="button" class="srch-btn" data-search aria-label="Search Blockworx"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button></nav>
+<a class="logo" href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
+<nav aria-label="Sections" class="mn"><div class="mn-links" id="mnLinks"><a class="mn-a" href="/" aria-current="page">Today</a><div class="mn-i"><button type="button" class="mn-b" aria-expanded="false" aria-controls="mn-research">Research<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mn-p mn-research" id="mn-research" hidden><div class="mn-cols"><div class="mn-g"><p class="mn-gh">Is bitcoin cheap?</p><a href="/valuation.html"><b>Valuation models</b><span>Ten ways to value it, run daily</span><em data-m="valuation"></em></a><a href="/energy.html"><b>Energy and cost to mine</b><span>What a coin costs in electricity</span><em data-m="energy"></em></a></div><div class="mn-g"><p class="mn-gh">Where in the cycle?</p><a href="/originals.html"><b>Cycle Gauge and Originals</b><span>Our own indicators, tested</span><em data-m="originals"></em></a><a href="/regime.html"><b>Regime map</b><span>Trend, traps and a strategy tester</span><em data-m="regime"></em></a></div><div class="mn-g"><p class="mn-gh">What moves it?</p><a href="/money.html"><b>Money vs bitcoin</b><span>M2, liquidity and the Fed, tested</span><em data-m="money"></em></a><a href="/treasuries.html"><b>Treasury companies</b><span>Strategy, Strive, Metaplanet and more</span><em data-m="treasuries"></em></a></div><div class="mn-g"><p class="mn-gh">Who got it right?</p><a href="/indicators.html"><b>Indicator report cards</b><span>Every signal graded A to F</span><em data-m="indicators"></em></a><a href="/scorecard.html"><b>Prediction scorecard</b><span>Public price calls, checked</span><em data-m="scorecard"></em></a><a href="/calls/"><b>Pundit track records</b><span>Each caller’s full record</span></a></div></div><div class="mn-foot"><a class="mn-hub" href="/research.html">All research &rarr;</a><a class="mn-all" href="/charts.html">Or browse all the charts &rarr;</a></div></div></div><a class="mn-a" href="/charts.html">Charts</a><div class="mn-i"><button type="button" class="mn-b" aria-expanded="false" aria-controls="mn-tools">Tools<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mn-p mn-tools" id="mn-tools" hidden><div class="mn-cols"><div class="mn-g"><p class="mn-gh">Try it with your numbers</p><a href="/sats-index.html"><b>Sats index</b><span>Everything gets cheaper in sats</span></a><a href="/hodl.html"><b>HODL simulator</b><span>Can you beat just holding?</span></a><a href="/fees.html"><b>Fee estimator</b><span>What a payment costs right now</span></a></div><div class="mn-g"><p class="mn-gh">Plan and test</p><a href="/regime.html#tester"><b>Strategy and DCA tester</b><span>Back-test a plan on real history</span></a><a href="/valuation.html#adoption"><b>Valuation calculators</b><span>Your own adoption DCF</span></a><a href="/custody.html"><b>Self-custody planner</b><span>Pick a setup that fits</span></a></div></div><div class="mn-foot"><a class="mn-hub" href="/tools.html">All tools &rarr;</a></div></div></div><div class="mn-i"><button type="button" class="mn-b" aria-expanded="false" aria-controls="mn-military">Military<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mn-p mn-military" id="mn-military" hidden><div class="mn-cols"><div class="mn-g"><p class="mn-gh">Pay and savings</p><a href="/service-members.html#pay"><b>Military pay in bitcoin</b><span>Your grade and years, in sats</span></a><a href="/tsp-vs-bitcoin.html"><b>TSP vs. bitcoin</b><span>C Fund against a small allocation</span></a><a href="/sdp.html"><b>Savings Deposit Program</b><span>The 10% deployment account</span></a></div><div class="mn-g"><p class="mn-gh">Career and family</p><a href="/career.html"><b>Career stack projector</b><span>Twenty years of pay, stacked</span></a><a href="/family-kit.html"><b>Family emergency kit</b><span>Access for your spouse and heirs</span></a><a href="/pcs.html"><b>PCS move planner</b><span>Moving with your keys</span></a></div></div><div class="mn-foot"><a class="mn-hub" href="/service-members.html">Service member hub &rarr;</a></div></div></div><div class="mn-i"><button type="button" class="mn-b" aria-expanded="false" aria-controls="mn-learn">Learn<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mn-p mn-learn" id="mn-learn" hidden><div class="mn-cols"><div class="mn-g"><p class="mn-gh">Start here</p><a href="/learn.html"><b>Bitcoin 101</b><span>The whole idea in ten minutes</span></a><a href="/custody.html"><b>Self-custody guide</b><span>Moving coins off an exchange</span></a><a href="/scams.html"><b>Scam alerts</b><span>The patterns that cost people most</span></a><a href="/glossary.html"><b>Glossary</b><span>Every term on the site</span></a></div><div class="mn-g"><p class="mn-gh">Stories and news</p><a href="/weekly/"><b>This week in bitcoin</b><span>The weekly issue and archive</span></a><a href="/history.html"><b>Bitcoin history</b><span>Every big moment, block by block</span></a><a href="/satoshi.html"><b>Who is Satoshi?</b><span>The suspects and our odds</span></a><a href="/blocks.html"><b>Block archaeology</b><span>Famous blocks and today’s newest</span></a></div></div><div class="mn-foot"><a class="mn-hub" href="/learn.html">Bitcoin 101 &rarr;</a></div></div></div></div><button type="button" class="srch-btn" data-search aria-label="Search Blockworx"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button><button type="button" class="mn-burger" aria-expanded="false" aria-controls="mnLinks" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
 </div></header>
 
 <div class="ticker" aria-live="off"><div class="wrap">
 <div class="tk tk-main"><span class="dot" id="tDot"></span><span class="tk-coin">BTC</span><b id="tPrice">…</b><span class="chg" id="tChg"></span></div>
+<div class="tk"><a class="tk-link" href="/originals.html#gauge"><span>Cycle Gauge</span><b id="tGauge">…</b></a></div>
+<div class="tk"><a class="tk-link" href="/regime.html"><span>Regime</span><b id="tRegime">…</b></a></div>
 <div class="tk"><span>Sats per $1</span><b id="tSats">…</b></div>
 <div class="tk"><span>Block</span><b id="tHeight">…</b></div>
-<div class="tk"><a class="tk-link" href="fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
+<div class="tk"><a class="tk-link" href="/fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
 <div class="tk"><span>Next halving</span><b id="tHalving">…</b></div>
 <div class="tk tk-state"><span id="tState">Connecting</span></div>
 </div></div>
 </div>
 
 <section class="hero" id="top"><div class="wrap">
-<div>
-<img class="mark" src="assets/mark.png" alt="" width="84" height="87">
-<h1>Bitcoin only. Nothing else.</h1>
-<p>Tools, history and accountability for people who already know which coin matters. No altcoins, no tokens, no casino.</p>
+<div class="hm-lead">
+<p class="hm-eye"><!--today:date-->Bitcoin today &middot; Dec 14, 2026 &middot; 63% below the high<!--/today:date--></p>
+<h1 class="hm-h1"><!--today:head-->Very cold. Bitcoin is trading near what it costs to mine and below what the average holder paid.<!--/today:head--></h1>
+<p class="hm-sub"><!--today:sub-->After past accumulation days, bitcoin was higher a year later 75% of the time. No model on this site has called turns reliably, so read these as ranges, not targets.<!--/today:sub--></p>
 <div class="stats">
 <div><b id="sPrice">…</b><span id="sPriceLbl">BTC price</span></div>
 <div><b id="sSats">…</b><span>Sats per $1</span></div>
 <div><b id="sHeight">840,000</b><span id="sHeightLbl">Last halving block</span></div>
 </div>
+<div class="hm-cta"><a class="cta" href="/research.html">See all the research</a><a class="hm-ghost" id="wkLink" href="/weekly/2026-12-13/">Read this week’s issue</a></div>
 </div>
 <div class="hchart">
 <div class="hc-top"><div><span class="hc-lbl">Bitcoin price</span><b id="hcNow">…</b><span id="hcMult" class="hc-mult"></span></div>
@@ -66,78 +66,91 @@
 <div class="wrap note" id="hcNote"></div>
 </section>
 
-<section id="this-week" class="wk-strip-sec"><div class="wrap"><a class="wk-strip" id="wkStrip" href="/weekly/"><em>This week in bitcoin</em><b>Read the weekly summary</b><span>→</span></a></div></section>
-<script>fetch('/data/weekly/latest.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const a=document.getElementById('wkStrip');a.href='/weekly/'+j.week+'/';a.querySelector('b').textContent=j.title;}).catch(()=>{});</script>
-
-<section id="originals" class="orh-sec"><div class="wrap">
-<div class="orh-top"><div><span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Blockworx Originals</span><h2>Indicators you won&rsquo;t find anywhere else</h2></div><a class="orh-all" href="/originals.html">How they&rsquo;re made &rarr;</a></div>
-<div class="orh-grid" id="orhGrid"><p class="note">Loading&hellip;</p></div>
-</div></section>
-<script>fetch('/data/originals-latest.json').then(r=>r.ok?r.json():null).then(l=>{if(!l)return;const sp=(a,c)=>{const v=a.map((x,i)=>[i,x]).filter(p=>p[1]>0);if(v.length<2)return'';const ys=v.map(p=>Math.log10(p[1])),lo=Math.min(...ys),hi=Math.max(...ys),n=a.length-1;return`<svg viewBox="0 0 120 40" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${v.map(([i,x])=>`${(i/n*118+1).toFixed(1)},${(37-(Math.log10(x)-lo)/(hi-lo||1)*34).toFixed(1)}`).join(' ')}"/></svg>`};const g=l.gauge.now,w=g<15?['Very cold','#4da3ff']:g<35?['Cold','#6fb6ff']:g<65?['Neutral','#8a8a94']:g<85?['Warm','#f7931a']:['Hot','#ff5c5c'];const t=(h,lab,big,sub,svg,ex)=>`<a class="orh-t" href="/originals.html${h}"><span>${lab}${ex?' <em>Experimental</em>':''}</span><b>${big}</b><small>${sub}</small>${svg}</a>`;Promise.resolve(fetch('/data/regime-latest.json').then(r=>r.ok?r.json():null).catch(()=>null)).then(rg=>{const RCx=['#3d8bff','#22b8aa','#1fae5b','#e5484d','#e08a00','#8b5cf6'];document.getElementById('orhGrid').innerHTML=(rg?`<a class="orh-t orh-reg" href="/regime.html" style="--rc:${RCx[rg.code]}"><span>Market regime</span><b style="color:${RCx[rg.code]}">${rg.regime}</b><small>since ${new Date(rg.since+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})} &middot; next 20-week ${rg.nextEvent.kind} has been a trap ${rg.nextEvent.rate}% of the time</small><em class="orh-go">Open the regime map &rarr;</em></a>`:'')+t('#gauge','Cycle Gauge',`${g.toFixed(0)}<i>/100</i>`,`<span style="color:${w[1]};font-weight:700">${w[0]}</span> &middot; colder than ${l.gauge.colderThan}% of history`,`<div class="orh-bar"><i style="left:${g}%"></i></div>`)+t('#paycheck','Paycheck Multiple',`${l.paycheck.now.toFixed(1)}<i> mo</i>`,'of E-4 basic pay buys 1 bitcoin',sp(l.paycheck.spark,'#f7931a'))+t('#hours','Work-hours per bitcoin',`${l.hours.now.toLocaleString('en-US')}<i> h</i>`,`about ${l.hours.weeks} weeks of average U.S. pay`,sp(l.hours.spark,'#4da3ff'))+t('#gap','Crowd Optimism Gap',l.gap.now!=null?`${l.gap.now.toFixed(1)}<i>&times;</i>`:'&mdash;','median open pro target vs. price',sp(l.gap.spark,'#ff7eb6'),1)})}).catch(()=>{});</script>
-
-<section id="charts-feature"><div class="wrap">
-<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Charts</span>
-<h2>Every way to look at bitcoin</h2>
-<p class="lede">Moving averages, power laws, cycles, valuation, mining, on-chain and macro. Here's a taste. Hover over the chart for exact numbers, then open the full library.</p>
-<div id="chartShow"><p class="note">Loading charts…</p></div>
+<section class="hm-read"><div class="wrap">
+<div class="hm-head"><h2>Six readings, updated daily</h2><a href="/research.html">All research &rarr;</a></div>
+<div class="hm-grid"><!--today:read--><a class="hm-r hm-cold" href="/originals.html#gauge"><span>Cycle Gauge</span><b>6/100</b><i class="hm-bar"><i style="left:5.7%"></i></i><small>Colder than 97% of days since 2012</small><em>Very cold</em></a><a class="hm-r hm-cheap" href="/valuation.html#book"><span>Price vs book value</span><b>0.90×</b><small>What the average holder paid: $50,775</small><em>Cheap</em></a><a class="hm-r hm-cheap" href="/energy.html"><span>Price vs cost to mine</span><b>0.97×</b><small>Electricity cost at 5¢/kWh: $46,973</small><em>Cheap</em></a><a class="hm-r hm-neutral" href="/regime.html"><span>Regime</span><b>Accumulation</b><small>Since Nov 16, 2026</small></a><a class="hm-r hm-neutral" href="/originals.html#paycheck"><span>Paycheck Multiple</span><b>13.8 mo</b><small>Months of E-4 basic pay for one bitcoin</small></a><a class="hm-r hm-neutral" href="/treasuries.html"><span>Treasury companies</span><b>1.00×</b><small>Combined mNAV; 4 of 5 below 1×</small><em>No premium</em></a><!--/today:read--></div>
 </div></section>
 
-<section id="index"><div class="wrap">
-<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Sats index</span>
-<h2>Everything gets cheaper in sats</h2>
-<p class="lede">In dollars, the things you buy keep getting more expensive. Priced in bitcoin, almost all of them have gotten cheaper. Pick something you buy to see how its price changed both ways.</p>
-<div id="satsIndex"><p class="note">Loading prices…</p></div>
-<p class="note" style="margin-top:14px"><a href="assets/sats-weekly.png" target="_blank" rel="noopener">This week's snapshot as an image →</a> Updated every Monday, ready to share.</p>
-</div></section>
-
-<section id="hodl"><div class="wrap">
-<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>HODL simulator</span>
-<h2>Can you beat just holding?</h2>
-<p class="lede">Trade through a real stretch of bitcoin history, one turn at a time, without knowing what comes next. At the end you’re compared against someone who bought on day one and never touched it.</p>
-<div id="hodlSim"><p class="note">Loading price history…</p></div>
-</div></section>
-
-<section id="calls"><div class="wrap">
-<span class="sm-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Prediction scorecard</span>
-<h2>Every price call, graded</h2>
-<p class="lede">Public bitcoin price targets from banks, funds, executives, media personalities and chartists. Each one links to its source and is graded automatically against the price record, so you can see who has actually been right.</p>
-<div id="callsApp"><p class="note">Loading calls…</p></div>
-<p class="note" style="margin-top:14px">Pundits aren’t the only ones graded. <a href="indicators.html"><b>See how the famous cycle indicators score →</b></a></p>
-</div></section>
-
-<section id="blocks"><div class="wrap">
-<h2>Block archaeology</h2>
-<p class="lede">Every block is a page of history. Here's the newest block on the chain, today's featured block, and the timeline of blocks that changed Bitcoin.</p>
-<div class="card latest" id="latest" hidden style="margin-bottom:18px"></div>
-<div class="grid">
-<div class="feat" id="feat"></div>
-<div class="tl" id="tl"></div>
+<section class="hm-path"><div class="wrap">
+<h2>What brings you here?</h2>
+<div class="hm-pick" role="tablist" aria-label="Pick your path">
+<button type="button" role="tab" id="pt-new" aria-controls="pp-new" aria-selected="false" data-p="new"><b>New to bitcoin</b><span>What it is, how to buy and keep it safe</span></button>
+<button type="button" role="tab" id="pt-saver" aria-controls="pp-saver" aria-selected="true" data-p="saver"><b>Long-term saver</b><span>Is now a good time, and how much is enough?</span></button>
+<button type="button" role="tab" id="pt-trader" aria-controls="pp-trader" aria-selected="false" data-p="trader"><b>Trader</b><span>Cycle, trend, signals and who called it</span></button>
+<button type="button" role="tab" id="pt-mil" aria-controls="pp-mil" aria-selected="false" data-p="mil"><b>Service member</b><span>Pay, TSP, SDP, PCS and family planning</span></button>
 </div>
-<p class="note" style="margin-top:14px"><a href="history.html"><b>See every major event in bitcoin’s history, block by block →</b></a></p>
+<div class="hm-pp" id="pp-new" role="tabpanel" aria-labelledby="pt-new" hidden>
+<div class="hm-ppl"><p class="hm-k">Start here</p><h3>Understand it before you buy any</h3><p>Ten minutes on what bitcoin is, then the history, the scams to avoid and how to hold your own keys.</p><a class="cta" href="/learn.html">Start Bitcoin 101</a></div>
+<div class="hm-ppg"><a href="/learn.html"><b>Bitcoin 101</b><em>Quick</em><span>The whole idea in ten minutes</span></a><a href="/history.html"><b>Bitcoin history</b><em>Story</em><span>Every big moment, block by block</span></a><a href="/satoshi.html"><b>Who is Satoshi?</b><em>Story</em><span>The suspects and our odds</span></a><a href="/custody.html"><b>Self-custody guide</b><em>Guide</em><span>Moving coins off an exchange</span></a><a href="/scams.html"><b>Scam alerts</b><em>Guide</em><span>The patterns that cost people most</span></a><a href="/glossary.html"><b>Glossary</b><em>Reference</em><span>Every term on the site, plainly</span></a></div>
+</div>
+<div class="hm-pp" id="pp-saver" role="tabpanel" aria-labelledby="pt-saver">
+<div class="hm-ppl"><p class="hm-k">For savers</p><h3>Is bitcoin cheap right now?</h3><p>The valuation and energy pages show where price sits against ten models and the cost to mine, and the tools show how holding through past lows worked out.</p><a class="cta" href="/valuation.html">See the valuation</a></div>
+<div class="hm-ppg"><a href="/valuation.html"><b>Valuation models</b><em>In depth</em><span data-m="valuation">Ten ways to value it, run daily</span></a><a href="/energy.html"><b>Energy and cost to mine</b><em>In depth</em><span data-m="energy">What a coin costs in electricity</span></a><a href="/hodl.html"><b>HODL simulator</b><em>Tool</em><span>Can you beat just holding?</span></a><a href="/sats-index.html"><b>Sats index</b><em>Tool</em><span>What your dollars buy in sats</span></a><a href="/treasuries.html"><b>Treasury companies</b><em>In depth</em><span data-m="treasuries">Stocks that hold bitcoin, compared</span></a><a href="/indicators.html"><b>Indicator report cards</b><em>In depth</em><span>Which signals have earned trust</span></a></div>
+</div>
+<div class="hm-pp" id="pp-trader" role="tabpanel" aria-labelledby="pt-trader" hidden>
+<div class="hm-ppl"><p class="hm-k">For traders</p><h3>Where are we in the cycle?</h3><p>The Cycle Gauge and regime map read the trend, and every signal on the site is graded on its record before you lean on it.</p><a class="cta" href="/originals.html">Open the Cycle Gauge</a></div>
+<div class="hm-ppg"><a href="/originals.html"><b>Cycle Gauge and Originals</b><em>In depth</em><span data-m="originals">Five parts, one temperature</span></a><a href="/regime.html"><b>Regime map</b><em>In depth</em><span data-m="regime">Trend, traps and a strategy tester</span></a><a href="/money.html"><b>Money vs bitcoin</b><em>In depth</em><span data-m="money">M2, net liquidity and the Fed</span></a><a href="/valuation.html#options"><b>Options-implied range</b><em>Data</em><span>What the options market expects</span></a><a href="/scorecard.html"><b>Prediction scorecard</b><em>Data</em><span data-m="scorecard">Public calls, checked</span></a><a href="/charts.html"><b>All the charts</b><em>Library</em><span>Filter by category, export CSV</span></a></div>
+</div>
+<div class="hm-pp" id="pp-mil" role="tabpanel" aria-labelledby="pt-mil" hidden>
+<div class="hm-ppl"><p class="hm-k">For service members</p><h3>Bitcoin and your military pay</h3><p>Calculators built around the pay chart, the TSP, the 10% Savings Deposit Program and a PCS move, plus a kit for your family.</p><a class="cta" href="/service-members.html">Open the military hub</a></div>
+<div class="hm-ppg"><a href="/service-members.html#pay"><b>Military pay in bitcoin</b><em>Tool</em><span>Your grade and years, in sats</span></a><a href="/tsp-vs-bitcoin.html"><b>TSP vs. bitcoin</b><em>Tool</em><span>C Fund against a small allocation</span></a><a href="/sdp.html"><b>Savings Deposit Program</b><em>Tool</em><span>The 10% deployment account</span></a><a href="/career.html"><b>Career stack projector</b><em>Tool</em><span>Twenty years of pay, stacked</span></a><a href="/family-kit.html"><b>Family emergency kit</b><em>Guide</em><span>Access for your spouse and heirs</span></a><a href="/pcs.html"><b>PCS move planner</b><em>Tool</em><span>Moving with your keys</span></a></div>
+</div>
 </div></section>
+
+<section class="hm-two"><div class="wrap">
+<a class="hm-wk" id="wkCard" href="/weekly/2026-12-13/"><p class="hm-k"><!--today:wkdate-->This week in bitcoin &middot; Dec 7–13<!--/today:wkdate--></p><h2><!--today:wktitle-->The Fed raises rates to 4.00–4.25%<!--/today:wktitle--></h2><p>Every number that moved this week, what crossed a line, and what it has meant before.</p><span class="hm-go">Read the full issue &rarr;</span></a>
+<a class="hm-lib" href="/charts.html"><p class="hm-k">The chart library</p><h2><!--today:charts-->126<!--/today:charts--> charts</h2><p>On-chain, valuation, cycle, macro, mining and our own indicators. Every chart has a data table and a CSV download.</p><span class="hm-go">Browse the charts &rarr;</span></a>
+</div></section>
+
+<section class="hm-deep"><div class="wrap">
+<div class="hm-head"><h2>Go deeper</h2><a href="/research.html">All research &rarr;</a></div>
+<div class="hm-q">
+<a href="/research.html#cheap"><p class="hm-k">Is it cheap?</p><b>Valuation and energy</b><span>DCF, quantity theory, gold share, cost to mine, book value.</span></a>
+<a href="/research.html#cycle"><p class="hm-k">Where in the cycle?</p><b>Cycle Gauge and regime map</b><span>Our own indicators, a trap detector and a strategy tester.</span></a>
+<a href="/research.html#moves"><p class="hm-k">What moves it?</p><b>Money, the Fed and companies</b><span>M2 and rates tested; every treasury company compared.</span></a>
+<a href="/research.html#right"><p class="hm-k">Who got it right?</p><b>Report cards and scorecard</b><span>Every indicator graded; every public price call checked.</span></a>
+</div>
+</div></section>
+
+<section class="hm-more"><div class="wrap">
+<div><h3>Try it with your numbers</h3><a href="/sats-index.html">Sats index: everything gets cheaper in sats</a><a href="/hodl.html">HODL simulator: can you beat holding?</a><a href="/fees.html">Fee estimator</a><a href="/tools.html">All tools &rarr;</a></div>
+<div><h3>For service members</h3><a href="/service-members.html#pay">Military pay in bitcoin</a><a href="/tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="/sdp.html">Savings Deposit Program</a><a href="/service-members.html">Military hub &rarr;</a></div>
+<div><h3>New to bitcoin?</h3><a href="/learn.html">Bitcoin 101, in ten minutes</a><a href="/history.html">Bitcoin history, block by block</a><a href="/blocks.html">Block archaeology</a><a href="/learn.html">Learn &rarr;</a></div>
+</div></section>
+<script>
+(function(){
+  // old homepage sections now have their own pages
+  var old = {'#index': '/sats-index.html', '#hodl': '/hodl.html', '#calls': '/scorecard.html', '#blocks': '/blocks.html', '#originals': '/originals.html', '#charts-feature': '/charts.html', '#this-week': '/weekly/'};
+  if (old[location.hash]) location.replace(old[location.hash]);
+  var tabs = [].slice.call(document.querySelectorAll('.hm-pick [role=tab]'));
+  function pick(k, save, focus){
+    tabs.forEach(function(b){ var on = b.dataset.p === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById('pp-' + b.dataset.p).hidden = !on; if (on && focus) b.focus(); });
+    if (save) try { localStorage.setItem('bw-path', k); } catch(e){}
+  }
+  var saved = null; try { saved = localStorage.getItem('bw-path'); } catch(e){}
+  pick(saved && document.getElementById('pp-' + saved) ? saved : 'saver');
+  tabs.forEach(function(b, i){
+    b.addEventListener('click', function(){ pick(b.dataset.p, true); });
+    b.addEventListener('keydown', function(e){ var j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : -1; if (j >= 0){ e.preventDefault(); pick(tabs[j].dataset.p, true, true); } });
+  });
+})();
+</script>
 
 <footer><div class="wrap">
-<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
-<div class="ft-cols">
-<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="originals.html">Blockworx Originals</a><a href="regime.html">Regime map and strategy tester</a><a href="money.html">Money vs bitcoin</a><a href="energy.html">Energy and the cost to mine</a><a href="treasuries.html">Bitcoin treasury companies</a><a href="valuation.html">Bitcoin valuation models</a><a href="indicators.html">Indicator report cards</a><a href="calls/">Prediction track records</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="career.html">Career stack projector</a><a href="family-kit.html">Family emergency kit</a><a href="pcs.html">PCS move planner</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
-<div><h4>Learn</h4><a href="weekly/">This week in bitcoin</a><a href="learn.html">Bitcoin 101</a><a href="history.html">Bitcoin history</a><a href="satoshi.html">Who is Satoshi?</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
-<div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
+<div class="ft-cols ft-cols5"><div><h4><a href="/research.html">Research</a></h4><a href="/valuation.html">Valuation models</a><a href="/energy.html">Energy and cost to mine</a><a href="/originals.html">Cycle Gauge and Originals</a><a href="/regime.html">Regime map</a><a href="/money.html">Money vs bitcoin</a><a href="/treasuries.html">Treasury companies</a><a href="/indicators.html">Indicator report cards</a><a href="/scorecard.html">Prediction scorecard</a><a href="/calls/">Pundit track records</a></div><div><h4><a href="/charts.html">Charts</a></h4><a href="/charts.html">All charts</a><a href="/charts.html#macro">Macro</a><a href="/charts.html#mining">Mining</a></div><div><h4><a href="/tools.html">Tools</a></h4><a href="/sats-index.html">Sats index</a><a href="/hodl.html">HODL simulator</a><a href="/fees.html">Fee estimator</a><a href="/regime.html#tester">Strategy and DCA tester</a><a href="/valuation.html#adoption">Valuation calculators</a><a href="/custody.html">Self-custody planner</a></div><div><h4><a href="/service-members.html">Military</a></h4><a href="/service-members.html#pay">Military pay in bitcoin</a><a href="/tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="/sdp.html">Savings Deposit Program</a><a href="/career.html">Career stack projector</a><a href="/family-kit.html">Family emergency kit</a><a href="/pcs.html">PCS move planner</a></div><div><h4><a href="/learn.html">Learn</a></h4><a href="/learn.html">Bitcoin 101</a><a href="/custody.html">Self-custody guide</a><a href="/scams.html">Scam alerts</a><a href="/glossary.html">Glossary</a><a href="/weekly/">This week in bitcoin</a><a href="/history.html">Bitcoin history</a><a href="/satoshi.html">Who is Satoshi?</a><a href="/blocks.html">Block archaeology</a></div>
+<div><h4>About</h4><a href="/about.html">About Blockworx</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
 <p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
-<p class="ft-note ft-fresh"><a href="status.html" id="ftFresh"><i></i>Data status</a></p>
+<p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
 
-<script src="js/data.js?v=p20"></script>
-<script src="js/live.js?v=p20"></script>
-<script src="js/site.js?v=p20"></script>
-<script src="js/ticker.js?v=p20"></script>
-<script src="js/sats-index.js?v=p20"></script>
-<script src="js/hodl-sim.js?v=p20"></script>
-<script src="js/calls-data.js?v=p20"></script>
-<script src="js/calls.js?v=p20"></script>
-<script src="js/home-charts.js?v=p20"></script>
-<script src="js/app.js?v=p20"></script>
+<script src="js/data.js?v=p21"></script>
+<script src="js/live.js?v=p21"></script>
+<script src="js/site.js?v=p21"></script>
+<script src="js/ticker.js?v=p21"></script>
+<script src="js/app.js?v=p21"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

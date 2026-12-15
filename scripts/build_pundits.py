@@ -102,7 +102,7 @@ for sl, cs in by.items():
 </div></section>'''
     meta = {'title': f"{name}'s bitcoin price predictions, graded | Blockworx", 'description': f"Every public bitcoin price call from {name} on record, with sources, graded automatically against actual prices: {rate} hit{', ' + str(R['open']) + ' still open' if R['open'] else ''}.",
             'h1': f"{e(name)}'s bitcoin calls", 'lede': f"Every public bitcoin price prediction from {e(name)} that we've found, graded against what bitcoin actually did.",
-            'crumb': '<a href="/#calls">Scorecard</a> / <a href="/calls/">Callers</a> / ' + e(name), 'og': 'og-calls.png', 'css': 'pundits.css', 'current': '/#calls'}
+            'crumb': '<a href="/scorecard.html">Scorecard</a> / <a href="/calls/">Callers</a> / ' + e(name), 'og': 'og-calls.png', 'css': 'pundits.css', 'current': ''}
     os.makedirs(f'calls/{sl}'); open(f'calls/{sl}/index.html', 'w').write(absl(page(meta, body, f'calls/{sl}/')))
 # leaderboard
 rows = ''.join(f'''<tr><td><a href="/calls/{sl}/"><b>{e(cs[0]['by'])}</b></a><br><span class="src">{e(G['cats'][cs[0]['cat']])}</span></td><td>{record(cs)['h']} of {record(cs)['t']}</td><td>{str(round(record(cs)['h'] / record(cs)['t'] * 100)) + '%' if record(cs)['t'] else '—'}</td><td>{str(record(cs)['reach']) + '%' if record(cs)['reach'] is not None else '—'}</td><td>{record(cs)['open']}</td></tr>''' for sl, cs in board)
@@ -110,11 +110,11 @@ tot = record(calls)
 body = f'''<section class="pg"><div class="wrap">
 <div class="pd-stats"><div><span>Calls tracked</span><b>{len(calls)}</b><small>from {len(by)} callers</small></div><div><span>Hit their target</span><b>{tot['h']} of {tot['t']}</b><small>{round(tot['h'] / tot['t'] * 100)}% of graded calls</small></div><div><span>Average reach</span><b>{tot['reach']}%</b><small>of the target</small></div><div><span>Still open</span><b>{tot['open']}</b><small>deadline ahead</small></div></div>
 <table class="tbl pd-board"><thead><tr><th>Caller</th><th>Hits</th><th>Hit rate</th><th>Avg reach</th><th>Open</th></tr></thead><tbody>{rows}</tbody></table>
-<div class="prose"><p>Ranked by hit rate, then by number of graded calls. "Reach" is how close the best price got to the target. All calls are graded automatically every day; see the full list with filters on the <a href="/#calls">scorecard</a>. Missing someone? <a href="{SUBMIT}" rel="noopener">Submit a call</a>.</p>
+<div class="prose"><p>Ranked by hit rate, then by number of graded calls. "Reach" is how close the best price got to the target. All calls are graded automatically every day; see the full list with filters on the <a href="/scorecard.html">scorecard</a>. Missing someone? <a href="{SUBMIT}" rel="noopener">Submit a call</a>.</p>
 <p>Want a badge? Every caller's page has an embeddable record badge, and every indicator on the <a href="/indicators.html">report cards</a> has one too.</p></div>
 </div></section>'''
 meta = {'title': 'Bitcoin price prediction track records: every caller, graded | Blockworx', 'description': f"Track records for {len(by)} banks, funds, executives and media personalities who made public bitcoin price calls. {tot['h']} of {tot['t']} graded calls hit their target.",
-        'h1': 'Who gets bitcoin right?', 'lede': 'Every caller in our prediction archive, ranked by how often their public bitcoin price targets actually hit.', 'crumb': '<a href="/#calls">Scorecard</a> / Callers', 'og': 'og-calls.png', 'css': 'pundits.css', 'current': '/#calls'}
+        'h1': 'Who gets bitcoin right?', 'lede': 'Every caller in our prediction archive, ranked by how often their public bitcoin price targets actually hit.', 'crumb': '<a href="/scorecard.html">Scorecard</a> / Callers', 'og': 'og-calls.png', 'css': 'pundits.css', 'current': ''}
 open('calls/index.html', 'w').write(absl(page(meta, body, 'calls/')))
 # indicator badges
 try:

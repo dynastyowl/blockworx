@@ -66,3 +66,31 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape' && box && !box.hidden) close();
 });
 })();
+
+// ---- six-section menu: dropdowns on desktop, one panel on phones ----
+(function(){
+  const nav = document.querySelector('nav.mn'); if (!nav) return;
+  const btns = [...nav.querySelectorAll('.mn-b')], burger = nav.querySelector('.mn-burger');
+  const wide = () => window.matchMedia('(min-width:1001px)').matches;
+  const set = (b, on) => { b.setAttribute('aria-expanded', on ? 'true' : 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = !on; };
+  const closeAll = except => btns.forEach(b => { if (b !== except) set(b, false); });
+  btns.forEach(b => {
+    b.addEventListener('click', () => { const on = b.getAttribute('aria-expanded') !== 'true'; if (wide()) closeAll(b); set(b, on); });
+    const item = b.parentElement; let t;
+    item.addEventListener('mouseenter', () => { if (!wide() || !matchMedia('(hover:hover)').matches) return; clearTimeout(t); t = setTimeout(() => { closeAll(b); set(b, true); }, 120); });
+    item.addEventListener('mouseleave', () => { if (!wide() || !matchMedia('(hover:hover)').matches) return; clearTimeout(t); t = setTimeout(() => set(b, false), 220); });
+  });
+  if (burger) burger.addEventListener('click', () => { const on = !nav.classList.contains('mn-open'); nav.classList.toggle('mn-open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on){ const cur = btns.find(b => b.hasAttribute('data-cur')); if (cur) set(cur, true); } });
+  document.addEventListener('click', e => { if (!nav.contains(e.target)){ if (wide()) closeAll(); } });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const o = btns.find(b => b.getAttribute('aria-expanded') === 'true'); closeAll(); if (nav.classList.contains('mn-open')){ nav.classList.remove('mn-open'); burger && burger.setAttribute('aria-expanded', 'false'); burger && burger.focus(); } else if (o) o.focus(); });
+  window.addEventListener('resize', () => { if (wide() && nav.classList.contains('mn-open')){ nav.classList.remove('mn-open'); burger && burger.setAttribute('aria-expanded', 'false'); closeAll(); } });
+})();
+
+// ---- today's readings: menu numbers, ticker cells, and anything marked data-today ----
+window.BWToday = fetch('/data/today.json?d=' + new Date().toISOString().slice(0, 13)).then(r => r.ok ? r.json() : null).catch(() => null);
+window.BWToday.then(t => {
+  if (!t) return;
+  document.querySelectorAll('[data-m]').forEach(el => { const v = (t.menu || {})[el.dataset.m]; if (v) el.textContent = v; });
+  const g = document.getElementById('tGauge'); if (g) g.textContent = Math.round(t.gauge) + '/100 · ' + t.temp.toLowerCase();
+  const r = document.getElementById('tRegime'); if (r && t.strip) r.textContent = t.strip.regime || '—';
+});

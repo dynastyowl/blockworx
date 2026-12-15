@@ -3,42 +3,148 @@
 Fragment format: a first block of `key: value` lines (title, description, h1, lede, og, css, js, current),
 then a line with `---`, then the page body HTML. Run: python scripts/build_pages.py
 """
-import glob, os, re, html
+import glob, os, re, html, json
 
-V = 'p20'  # cache-busting version for shared assets on built pages
-NAV = [('/', 'Home'), ('charts.html', 'Charts'), ('service-members.html', 'Service members'), ('/#index', 'Sats index'),
-       ('/#hodl', 'HODL simulator'), ('/#calls', 'Scorecard'), ('learn.html', 'Learn')]
+V = 'p21'  # cache-busting version for shared assets on built pages
+
+# Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
+MENU = {
+    'research': ('Research', '/research.html', 'All research', [
+        ('Is bitcoin cheap?', [('/valuation.html', 'Valuation models', 'Ten ways to value it, run daily', 'valuation'),
+                               ('/energy.html', 'Energy and cost to mine', 'What a coin costs in electricity', 'energy')]),
+        ('Where in the cycle?', [('/originals.html', 'Cycle Gauge and Originals', 'Our own indicators, tested', 'originals'),
+                                 ('/regime.html', 'Regime map', 'Trend, traps and a strategy tester', 'regime')]),
+        ('What moves it?', [('/money.html', 'Money vs bitcoin', 'M2, liquidity and the Fed, tested', 'money'),
+                            ('/treasuries.html', 'Treasury companies', 'Strategy, Strive, Metaplanet and more', 'treasuries')]),
+        ('Who got it right?', [('/indicators.html', 'Indicator report cards', 'Every signal graded A to F', 'indicators'),
+                               ('/scorecard.html', 'Prediction scorecard', 'Public price calls, checked', 'scorecard'),
+                               ('/calls/', 'Pundit track records', 'Each caller’s full record', '')]),
+    ]),
+    'tools': ('Tools', '/tools.html', 'All tools', [
+        ('Try it with your numbers', [('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
+                                      ('/hodl.html', 'HODL simulator', 'Can you beat just holding?', ''),
+                                      ('/fees.html', 'Fee estimator', 'What a payment costs right now', '')]),
+        ('Plan and test', [('/regime.html#tester', 'Strategy and DCA tester', 'Back-test a plan on real history', ''),
+                           ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', ''),
+                           ('/custody.html', 'Self-custody planner', 'Pick a setup that fits', '')]),
+    ]),
+    'military': ('Military', '/service-members.html', 'Service member hub', [
+        ('Pay and savings', [('/service-members.html#pay', 'Military pay in bitcoin', 'Your grade and years, in sats', ''),
+                             ('/tsp-vs-bitcoin.html', 'TSP vs. bitcoin', 'C Fund against a small allocation', ''),
+                             ('/sdp.html', 'Savings Deposit Program', 'The 10% deployment account', '')]),
+        ('Career and family', [('/career.html', 'Career stack projector', 'Twenty years of pay, stacked', ''),
+                               ('/family-kit.html', 'Family emergency kit', 'Access for your spouse and heirs', ''),
+                               ('/pcs.html', 'PCS move planner', 'Moving with your keys', '')]),
+    ]),
+    'learn': ('Learn', '/learn.html', 'Bitcoin 101', [
+        ('Start here', [('/learn.html', 'Bitcoin 101', 'The whole idea in ten minutes', ''),
+                        ('/custody.html', 'Self-custody guide', 'Moving coins off an exchange', ''),
+                        ('/scams.html', 'Scam alerts', 'The patterns that cost people most', ''),
+                        ('/glossary.html', 'Glossary', 'Every term on the site', '')]),
+        ('Stories and news', [('/weekly/', 'This week in bitcoin', 'The weekly issue and archive', ''),
+                              ('/history.html', 'Bitcoin history', 'Every big moment, block by block', ''),
+                              ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
+                              ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', '')]),
+    ]),
+}
+ORDER = [('today', 'Today', '/'), ('research', None, None), ('charts', 'Charts', '/charts.html'),
+         ('tools', None, None), ('military', None, None), ('learn', None, None)]
+
+# Where each built page sits, for the menu highlight and the breadcrumb.
+SEC = {
+    'valuation.html': ('research', 'Valuation models'), 'energy.html': ('research', 'Energy and cost to mine'),
+    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'),
+    'money.html': ('research', 'Money vs bitcoin'), 'treasuries.html': ('research', 'Treasury companies'),
+    'indicators.html': ('research', 'Indicator report cards'), 'scorecard.html': ('research', 'Prediction scorecard'),
+    'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
+    'tools.html': ('tools', ''), 'sats-index.html': ('tools', 'Sats index'), 'hodl.html': ('tools', 'HODL simulator'),
+    'fees.html': ('tools', 'Fee estimator'),
+    'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
+    'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'),
+    'learn.html': ('learn', ''), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
+    'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
+    'blocks.html': ('learn', 'Block archaeology'), 'weekly/': ('learn', 'This week in bitcoin'),
+    'charts.html': ('charts', ''), 'index.html': ('today', ''),
+}
+
+CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+
+
+def panel(key):
+    title, hub, hub_lbl, groups = MENU[key]
+    cols = ''.join(
+        f'<div class="mn-g"><p class="mn-gh">{g}</p>' + ''.join(
+            f'<a href="{h}"><b>{t}</b><span>{b}</span>' + (f'<em data-m="{m}"></em>' if m else '') + '</a>' for h, t, b, m in links) + '</div>'
+        for g, links in groups)
+    extra = '<a class="mn-all" href="/charts.html">Or browse all the charts &rarr;</a>' if key == 'research' else ''
+    return (f'<div class="mn-p mn-{key}" id="mn-{key}" hidden><div class="mn-cols">{cols}</div>'
+            f'<div class="mn-foot"><a class="mn-hub" href="{hub}">{hub_lbl} &rarr;</a>{extra}</div></div>')
+
+
+def nav(current):
+    cur = SEC.get(current, (current, ''))[0] if current else ''
+    items = ''
+    for key, label, href in ORDER:
+        c = ' aria-current="page"' if key == cur else ''
+        if key in MENU:
+            items += (f'<div class="mn-i"><button type="button" class="mn-b" aria-expanded="false" aria-controls="mn-{key}"'
+                      f'{" data-cur" if key == cur else ""}>{MENU[key][0]}{CHEV}</button>{panel(key)}</div>')
+        else:
+            items += f'<a class="mn-a" href="{href}"{c}>{label}</a>'
+    burger = ('<button type="button" class="mn-burger" aria-expanded="false" aria-controls="mnLinks" aria-label="Menu">'
+              '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>')
+    return f'<nav aria-label="Sections" class="mn"><div class="mn-links" id="mnLinks">{items}</div>{SEARCH_BTN}{burger}</nav>'
+
+
+def crumb(slug):
+    sec, name = SEC.get(slug, ('', ''))
+    if not sec or not name or sec == 'today':
+        return ''
+    if sec == 'charts':
+        return ''
+    title, hub = MENU[sec][0], MENU[sec][1]
+    return f'<a href="{hub}">{title}</a> / {name}'
+
+
 TICKER = '''<div class="ticker" aria-live="off"><div class="wrap">
 <div class="tk tk-main"><span class="dot" id="tDot"></span><span class="tk-coin">BTC</span><b id="tPrice">…</b><span class="chg" id="tChg"></span></div>
+<div class="tk"><a class="tk-link" href="/originals.html#gauge"><span>Cycle Gauge</span><b id="tGauge">…</b></a></div>
+<div class="tk"><a class="tk-link" href="/regime.html"><span>Regime</span><b id="tRegime">…</b></a></div>
 <div class="tk"><span>Sats per $1</span><b id="tSats">…</b></div>
 <div class="tk"><span>Block</span><b id="tHeight">…</b></div>
-<div class="tk"><a class="tk-link" href="fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
+<div class="tk"><a class="tk-link" href="/fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
 <div class="tk"><span>Next halving</span><b id="tHalving">…</b></div>
 <div class="tk tk-state"><span id="tState">Connecting</span></div>
 </div></div>'''
+
+
+def _ft_col(key):
+    title, hub, hub_lbl, groups = MENU[key]
+    seen, links = set(), []
+    for _, ls in groups:
+        for h, t, _, _ in ls:
+            if h not in seen:
+                seen.add(h); links.append(f'<a href="{h}">{t}</a>')
+    return f'<div><h4><a href="{hub}">{title}</a></h4>' + ''.join(links) + '</div>'
+
+
 FOOTER = '''<footer><div class="wrap">
-<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
-<div class="ft-cols">
-<div><h4>Tools</h4><a href="charts.html">Bitcoin charts</a><a href="originals.html">Blockworx Originals</a><a href="regime.html">Regime map and strategy tester</a><a href="money.html">Money vs bitcoin</a><a href="energy.html">Energy and the cost to mine</a><a href="treasuries.html">Bitcoin treasury companies</a><a href="valuation.html">Bitcoin valuation models</a><a href="indicators.html">Indicator report cards</a><a href="calls/">Prediction track records</a><a href="service-members.html#pay">Military pay calculator</a><a href="tsp-vs-bitcoin.html">TSP vs. bitcoin</a><a href="sdp.html">Savings Deposit Program</a><a href="career.html">Career stack projector</a><a href="family-kit.html">Family emergency kit</a><a href="pcs.html">PCS move planner</a><a href="fees.html">Fee estimator</a><a href="/#index">Sats index</a><a href="/#hodl">HODL simulator</a><a href="/#calls">Prediction scorecard</a></div>
-<div><h4>Learn</h4><a href="weekly/">This week in bitcoin</a><a href="learn.html">Bitcoin 101</a><a href="history.html">Bitcoin history</a><a href="satoshi.html">Who is Satoshi?</a><a href="glossary.html">Glossary</a><a href="custody.html">Self-custody guide</a><a href="scams.html">Scam alerts</a><a href="service-members.html">Service member guides</a><a href="/#blocks">Block archaeology</a></div>
-<div><h4>About</h4><a href="about.html">About Blockworx</a><a href="sources.html">Data sources</a><a href="legal.html">Disclaimer and privacy</a><a href="status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
+<div class="ft-cols ft-cols5">''' + _ft_col('research') + '<div><h4><a href="/charts.html">Charts</a></h4><a href="/charts.html">All charts</a><a href="/charts.html#macro">Macro</a><a href="/charts.html#mining">Mining</a></div>' + _ft_col('tools') + _ft_col('military') + _ft_col('learn') + '''
+<div><h4>About</h4><a href="/about.html">About Blockworx</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
 <p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
-<p class="ft-note ft-fresh"><a href="status.html" id="ftFresh"><i></i>Data status</a></p>
+<p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>'''
 
 SEARCH_BTN = '<button type="button" class="srch-btn" data-search aria-label="Search Blockworx"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>'
 SITE_JS = '<script src="js/site.js?v={V}"></script>'
 
-def nav(current):
-    return '<nav aria-label="Sections">' + ''.join(
-        f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>' for h, t in NAV) + SEARCH_BTN + '</nav>'
-
 def topbar(current):
     return f'''<div class="topbar">
 <header><div class="wrap">
-<a class="logo" href="/" aria-label="Blockworx home"><img src="assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
+<a class="logo" href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
 {nav(current)}
 </div></header>
 {TICKER}
@@ -47,12 +153,15 @@ def topbar(current):
 def page(meta, body, slug):
     t, d = meta['title'], meta['description']
     og = meta.get('og', 'og.png')
-    css = ''.join(f'\n<link rel="stylesheet" href="css/{c.strip()}?v={V}">' for c in meta.get('css', '').split(',') if c.strip())
-    js = ''.join(f'\n<script src="js/{j.strip()}?v={V}"></script>' for j in meta.get('js', '').split(',') if j.strip())
+    extra_css, extra_js = ('depth.css,', 'depth.js,') if meta.get('depth') else ('', '')
+    css = ''.join(f'\n<link rel="stylesheet" href="css/{c.strip()}?v={V}">' for c in (extra_css + meta.get('css', '')).split(',') if c.strip())
+    js = ''.join(f'\n<script src="js/{j.strip()}?v={V}"></script>' for j in (meta.get('js', '') + ',' + extra_js).split(',') if j.strip())
+    sec_slug = 'weekly/' if slug.startswith('weekly/') else 'calls/' if slug.startswith('calls/') else slug
+    cr = crumb(slug) if slug in SEC else meta.get('crumb', '')
     hero = ''
     if meta.get('h1'):
         hero = f'''<section class="ghero"><div class="wrap">
-{('<p class="crumb">' + meta['crumb'] + '</p>') if meta.get('crumb') else ''}
+{('<p class="crumb">' + cr + '</p>') if cr else ''}
 <h1>{meta['h1']}</h1>
 <p>{meta.get('lede', '')}</p>
 </div></section>
@@ -82,9 +191,9 @@ def page(meta, body, slug):
 </head>
 <body>
 
-{topbar(meta.get('current', ''))}
+{topbar(sec_slug)}
 
-{hero}{body}
+{hero}{depth(meta.get('depth', ''), body)}
 
 {FOOTER}
 
@@ -97,6 +206,55 @@ def page(meta, body, slug):
 </html>
 '''
 
+DEPTH_TABS = [('quick', 'Quick take', '1 min'), ('full', 'Full analysis', 'Everything'), ('data', 'Data<span class="lv-x"> and method</span>', 'Reference')]
+
+
+def depth(key, body):
+    """Research pages get three depth tabs. Without JavaScript the full page shows as before."""
+    if not key:
+        return body
+    tabs = ''.join(f'<button type="button" role="tab" id="dpt-{k}" aria-controls="lv-{k}" aria-selected="false" data-t="{k}"><span>{l}</span><small>{m}</small></button>'
+                   for k, l, m in DEPTH_TABS)
+    return (f'<div class="lv" data-depth="{key}"><div class="wrap"><div class="lv-tabs" role="tablist" aria-label="How deep to go" hidden>{tabs}</div></div></div>\n'
+            f'<section class="lv-quick" id="lv-quick" role="tabpanel" aria-labelledby="dpt-quick" hidden><div class="wrap" id="dpQuick"></div></section>\n'
+            f'<div class="lv-full" id="lv-full" role="tabpanel" aria-labelledby="dpt-full">\n{body}\n</div>\n'
+            f'<section class="lv-data" id="lv-data" role="tabpanel" aria-labelledby="dpt-data" hidden><div class="wrap" id="dpData"></div></section>')
+
+
+def home_inject(s):
+    """Write today's verdict and readings into the homepage so they show before any script runs."""
+    try:
+        t = json.load(open('data/today.json', encoding='utf-8'))
+    except Exception:
+        return s
+    e = html.escape
+    def put(key, val):
+        nonlocal s
+        s = re.sub(rf'<!--today:{key}-->.*?<!--/today:{key}-->', lambda m: f'<!--today:{key}-->{val}<!--/today:{key}-->', s, count=1, flags=re.S)
+    import datetime as _dt
+    d = _dt.date.fromisoformat(t['asof'])
+    put('date', f'Bitcoin today &middot; {d.strftime("%b")} {d.day}, {d.year}' + (f' &middot; {t["offAth"]:.0f}% below the high' if t.get('offAth') else ''))
+    put('head', e(t['headline']))
+    put('sub', e(t.get('sub', '')))
+    cards = ''
+    for r in t['readings']:
+        bar = f'<i class="hm-bar"><i style="left:{r["bar"]}%"></i></i>' if r.get('bar') is not None else ''
+        cards += (f'<a class="hm-r hm-{e(r["tone"])}" href="/{r["href"]}"><span>{e(r["label"])}</span><b>{e(r["value"])}</b>'
+                  f'{bar}<small>{e(r["note"])}</small>' + (f'<em>{e(r["word"])}</em>' if r.get('word') else '') + '</a>')
+    put('read', cards)
+    w = t.get('weekly') or {}
+    if w.get('week'):
+        put('wktitle', e(w['title']))
+        a, b = _dt.date.fromisoformat(w['start']), _dt.date.fromisoformat(w['week'])
+        span = f'{a.strftime("%b")} {a.day}–{b.day}' if a.month == b.month else f'{a.strftime("%b")} {a.day} – {b.strftime("%b")} {b.day}'
+        put('wkdate', f'This week in bitcoin &middot; {span}')
+        s = re.sub(r'(id="wkCard" href=")[^"]*"', rf'\g<1>/weekly/{w["week"]}/"', s)
+        s = re.sub(r'(id="wkLink" href=")[^"]*"', rf'\g<1>/weekly/{w["week"]}/"', s)
+    n = len([x for x in os.listdir('charts') if os.path.isfile(f'charts/{x}/index.html')]) if os.path.isdir('charts') else 0
+    if n: put('charts', str(n))
+    return s
+
+
 def build():
     built = []
     for f in sorted(glob.glob('pages/*.html')):
@@ -108,11 +266,14 @@ def build():
         open(slug, 'w', encoding='utf-8').write(page(meta, body.strip(), slug))
         built.append(slug)
     # keep nav + footer in sync on hand-written pages
-    for f, cur in [('index.html', '/'), ('charts.html', 'charts.html'), ('service-members.html', 'service-members.html')]:
+    for f in ['index.html', 'charts.html', 'service-members.html']:
         s = open(f, encoding='utf-8').read()
-        s = re.sub(r'<nav aria-label="Sections">.*?</nav>', nav(cur), s, count=1, flags=re.S)
-        s = re.sub(r'<footer>.*?</footer>', FOOTER, s, count=1, flags=re.S)
-        s = re.sub(r'<div class="tk"><span>Fast fee</span><b id="tFee">…</b></div>', '<div class="tk"><a class="tk-link" href="fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>', s)
+        s = re.sub(r'<nav aria-label="Sections"[^>]*>.*?</nav>', lambda m: nav(f), s, count=1, flags=re.S)
+        s = re.sub(r'<div class="ticker" aria-live="off">.*?<span id="tState">Connecting</span></div>\s*</div></div>', lambda m: TICKER, s, count=1, flags=re.S)
+        s = s.replace('<a class="logo" href="#top"', '<a class="logo" href="/"').replace('<img src="assets/wordmark.png" alt="Blockworx" width="139"', '<img src="/assets/wordmark.png" alt="Blockworx" width="139"')
+        s = re.sub(r'<footer>.*?</footer>', lambda m: FOOTER, s, count=1, flags=re.S)
+        s = re.sub(r'\?v=p\d+', f'?v={V}', s)
+        if f == 'index.html': s = home_inject(s)
         if 'application/rss+xml' not in s: s = s.replace('<link rel="manifest" href="site.webmanifest">', '<link rel="manifest" href="site.webmanifest">\n<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">', 1)
         if 'js/site.js' not in s: s = s.replace('<script src="js/ticker.js', SITE_JS.format(V=V) + '\n<script src="js/ticker.js', 1)
         open(f, 'w', encoding='utf-8').write(s)
@@ -120,7 +281,7 @@ def build():
     charts = sorted(f'charts/{d}/' for d in os.listdir('charts') if os.path.isfile(f'charts/{d}/index.html')) if os.path.isdir('charts') else []
     callers = (['calls/'] + sorted(f'calls/{d}/' for d in os.listdir('calls') if os.path.isfile(f'calls/{d}/index.html'))) if os.path.isdir('calls') else []
     weeks = (['weekly/'] + sorted(f'weekly/{d}/' for d in os.listdir('weekly') if os.path.isfile(f'weekly/{d}/index.html'))) if os.path.isdir('weekly') else []
-    urls = ['', 'charts.html', 'service-members.html'] + built + charts + callers + weeks
+    urls = ['', 'charts.html', 'service-members.html'] + [b for b in built if b != 'index.html'] + charts + callers + weeks
     open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
         ''.join(f'<url><loc>https://blockworx.org/{u}</loc></url>' for u in urls) + '</urlset>\n')
     print('built', built)

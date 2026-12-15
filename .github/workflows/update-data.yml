@@ -51,6 +51,7 @@ jobs:
           node scripts/weekly_facts.js
           python scripts/build_weekly.py
           python scripts/build_pundits.py
+          python scripts/build_today.py
           python scripts/build_pages.py
           node scripts/build_chart_pages.js
           python scripts/make_chart_og.py
