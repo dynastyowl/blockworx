@@ -22,6 +22,7 @@ CARDS = {
  'og-weekly.png': ('This week in bitcoin', 'Price, indicators, signals and graded predictions. Every Monday.'),
  'og-originals.png': ('Blockworx Originals', 'The Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap.'),
  'og-regime.png': ('Regime map', 'Where bitcoin is in its cycle, the trap detector and a strategy tester.'),
+ 'og-satoshi.png': ('Who is Satoshi Nakamoto?', 'Every serious suspect, the evidence and our odds.'),
  'og-history.png': ('Bitcoin history, block by block', 'Every major event since the white paper, from block 0 to today.'),
  'og-energy.png': ('Energy and the cost to mine', 'What a bitcoin costs in electricity, and which miners still pay.'),
  'og-money.png': ('Money vs bitcoin', 'M2, liquidity, stablecoins and the Fed, tested against bitcoin.'),
