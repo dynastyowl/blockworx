@@ -51,3 +51,51 @@ if out:
     with open('data/everyday.json', 'w') as f: json.dump({'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'), 's': slim}, f, separators=(',', ':'))
     log('wrote everyday.json')
 with open('data/macro-log.txt', 'w') as f: f.write(dt.datetime.now(UTC).isoformat() + '\n' + '\n'.join(LOG) + '\n')
+
+# ---- liquidity and global money (separate file so the macro charts stay light) -> data/liquidity.json ----
+LIQ = {
+  'WTREGEN': 'Treasury General Account (billions, weekly)', 'RRPONTSYD': 'Overnight reverse repo (billions, daily)',
+  'DFII10': '10-year real yield, TIPS (%)', 'NFCI': 'Chicago Fed National Financial Conditions Index (weekly)',
+  'DFEDTARU': 'Fed funds target, upper bound (%)', 'DFEDTARL': 'Fed funds target, lower bound (%)',
+  'MABMM301USM189S': 'Broad money, United States (OECD, USD)', 'MABMM301EZM189S': 'Broad money, euro area (OECD, EUR)',
+  'MABMM301JPM189S': 'Broad money, Japan (OECD, JPY)', 'MABMM301GBM189S': 'Broad money, United Kingdom (OECD, GBP)',
+  'MABMM301CNM189S': 'Broad money, China (OECD, CNY)',
+  'DEXUSEU': 'USD per euro', 'DEXJPUS': 'Yen per USD', 'DEXUSUK': 'USD per pound', 'DEXCHUS': 'Yuan per USD'}
+liq = {}
+for sid, label in LIQ.items():
+    if not KEY: break
+    url = f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={KEY}&file_type=json&observation_start=2009-01-01'
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'blockworx-data/1.1'}), timeout=60) as r:
+                obs = json.load(r)['observations']
+            d, v = [], []
+            for o in obs:
+                if o['value'] in ('.', ''): continue
+                d.append(o['date']); v.append(float(f"{float(o['value']):.6g}"))
+            # daily exchange rates and repo: keep weekly (Friday or last day of week) to keep the file small
+            if sid.startswith('DEX') or sid in ('RRPONTSYD', 'DFII10'):
+                wk = {}
+                for a, b in zip(d, v): wk[dt.date.fromisoformat(a).isocalendar()[:2]] = (a, b)
+                d, v = [x[0] for x in wk.values()], [x[1] for x in wk.values()]
+            liq[sid] = {'label': label, 'd': d, 'v': v}
+            log('liquidity', sid, len(d), d[-1] if d else None); break
+        except Exception as e:
+            log('liquidity', sid, 'retry', attempt + 1, repr(e).replace(KEY, '***')[:200]); time.sleep(3)
+    time.sleep(0.6)
+# total stablecoin supply (USD-pegged), DefiLlama, free and keyless
+try:
+    with urllib.request.urlopen(urllib.request.Request('https://stablecoins.llama.fi/stablecoincharts/all', headers={'User-Agent': 'blockworx-data/1.1'}), timeout=60) as r:
+        rows = json.load(r)
+    wk = {}
+    for x in rows:
+        day = dt.datetime.fromtimestamp(int(x['date']), UTC).date(); usd = (x.get('totalCirculatingUSD') or x.get('totalCirculating') or {}).get('peggedUSD')
+        if usd: wk[day.isocalendar()[:2]] = (day.isoformat(), round(usd / 1e9, 3))
+    liq['STABLES'] = {'label': 'Stablecoin supply, USD-pegged (billions, DefiLlama)', 'd': [x[0] for x in wk.values()], 'v': [x[1] for x in wk.values()]}
+    log('liquidity STABLES', len(wk), liq['STABLES']['d'][-1])
+except Exception as e: log('liquidity STABLES failed', repr(e)[:160])
+if liq:
+    with open('data/liquidity.json', 'w') as f:
+        json.dump({'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': 'FRED (St. Louis Fed, OECD), DefiLlama', 's': liq}, f, separators=(',', ':'))
+    log('wrote liquidity.json with', len(liq), 'series')
+    with open('data/macro-log.txt', 'w') as f: f.write(dt.datetime.now(UTC).isoformat() + '\n' + '\n'.join(LOG) + '\n')
