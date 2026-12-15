@@ -1,14 +1,14 @@
-2026-12-14T13:48:50.892692+00:00
-coinmetrics CapMrktCurUSD 5993
-coinmetrics CapMVRVCur 5993
-coinmetrics SplyCur 6554
-coinmetrics HashRate 6548
-coinmetrics BlkCnt 6554
-coinmetrics TxCnt 6554
-coinmetrics AdrActCnt 6554
-coinmetrics FeeTotNtv 6554
-coinmetrics IssTotNtv 6548
-coinmetrics IssTotUSD 5993
+2026-12-15T08:52:24.845857+00:00
+coinmetrics CapMrktCurUSD 5994
+coinmetrics CapMVRVCur 5994
+coinmetrics SplyCur 6555
+coinmetrics HashRate 6549
+coinmetrics BlkCnt 6555
+coinmetrics TxCnt 6555
+coinmetrics AdrActCnt 6555
+coinmetrics FeeTotNtv 6555
+coinmetrics IssTotNtv 6549
+coinmetrics IssTotUSD 5994
 blockchain.com utxo-count 6535
 blockchain.com mvrv FAILED https://api.blockchain.info/charts/mvrv?timespan=all&sampled=false&format=json: <HTTPError 404: 'Not Found'>
 blockchain.com hash-rate 6546
@@ -18,4 +18,4 @@ blockchain.com n-transactions 6532
 blockchain.com estimated-transaction-volume-usd 5925
 using blockchain.com for DiffMean
 wrote onchain.json with 14 metrics
-wrote fng.json 3239 days
+wrote fng.json 3240 days
