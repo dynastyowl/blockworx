@@ -443,6 +443,35 @@ add('Mining', 'supply-schedule', 'Supply Schedule', 'Bitcoin’s fixed issuance 
     const now = supplyAt(heightAt(Date.now()));
     return {X, xType: 'num', xInt: true, xName: 'Year', xLabel: 'Year (end of)', left: {label: 'BTC', fmt: {}, min: 0, max: 21.5e6}, series: [{type: 'line', name: 'Total supply', y: Y, color: ORANGE, width: 2.2, fmt: {dec: 0, suffix: ' BTC'}}, {type: 'line', name: 'Left to mine', y: L, color: BLUE, width: 1.4, fmt: {dec: 0, suffix: ' BTC'}}], refs: [{v: 21e6, label: '21 million cap', color: WHITE}, {v: now, label: `Today ≈ ${(now / 1e6).toFixed(2)}M (${(now / 21e6 * 100).toFixed(1)}%)`, color: GREEN}], noRange: true}; });
 
+// ----- energy and the cost to mine (data/energy.json, built by scripts/energy.js) -----
+const EN = {needs: ['energy']};
+const EN_NOTE = ' An estimate: the difficulty and fees give the hashes needed per bitcoin, and a fleet model built from published Antminer specs gives the energy per hash (checked against Cambridge’s power estimates). Electricity only; machines, buildings and staff are extra. Method and caveats on the Energy page.';
+const ENX = Date.UTC(2016, 0, 1);
+const SHUT_COL = {'Antminer S9': GREY, 'Antminer S19 Pro': RED, 'Antminer S19 XP': YELLOW, 'Antminer S21': GREEN, 'Antminer S21 XP': BLUE, 'Antminer S23': PURPLE};
+add('Mining', 'cost-to-mine', 'Cost to Mine One Bitcoin', 'The network’s electricity bill per bitcoin, at 3, 5 and 7 cents per kWh.',
+  'What the average miner pays in electricity for each bitcoin it earns, at three power prices. Industrial miners mostly pay between 3 and 7 cents per kWh; the orange line is 5 cents. When price falls to the line, the average miner is working for nothing.' + EN_NOTE,
+  D => ({left: {log: true, label: 'USD per bitcoin', fmt: MONEY}, xMin: ENX,
+    series: [{type: 'band', name: 'Cost between 3¢ and 7¢', y0: D.en('cost3'), y1: D.en('cost7'), fill: 'rgba(247,147,26,.2)'}, {type: 'line', name: 'Cost at 5¢/kWh', y: D.en('cost5'), color: ORANGE, width: 2, fmt: MONEY},
+      {type: 'line', name: 'BTC price', y: D.c, color: WHITE, width: 1.4, fmt: MONEY}]}), EN);
+add('Mining', 'production-cost-multiple', 'Production Cost Multiple', 'Price divided by the 5-cent cost to mine a bitcoin.',
+  'Below 1, the average miner pays more for power than the bitcoin is worth; above 3, price is far ahead of what it costs to make. Since 2016, readings between 1 and 1.5 were followed by a higher price a year later almost every time, and readings above 3 mostly by a lower one, in both halves of the history. It rests on about three cycle bottoms, so treat it as a temperature, not a trigger.' + EN_NOTE,
+  D => { const m = D.en('pcm'); return {left: {log: true, label: 'Price ÷ cost to mine', fmt: {dec: 1, suffix: '×'}}, right: PRICE_AX, colorbar: true, xMin: ENX,
+    zones: [{from: 0.01, to: 1, color: 'rgba(77,163,255,.14)'}, {from: 3, to: 100, color: 'rgba(255,92,92,.10)'}],
+    series: [{type: 'line', name: 'Production Cost Multiple', y: m, color: ORANGE, width: 1.6, fmt: {dec: 2, suffix: '×'}}, priceRight(D, m)], refs: [{v: 1, label: 'Price = cost', color: WHITE}, {v: 3, label: '3×', color: RED}]}; }, EN);
+add('Mining', 'shutdown-prices', 'Miner Shutdown Prices', 'The price below which each Antminer generation loses money on power.',
+  'The bitcoin price at which a machine’s electricity bill at 5 cents per kWh eats everything it earns. Below its line, running it loses money, so older machines switch off first and hashrate stalls. The lines rise with the difficulty and double at each halving.' + EN_NOTE,
+  D => ({left: {log: true, label: 'USD per bitcoin', fmt: MONEY}, xMin: ENX,
+    series: Object.keys(SHUT_COL).map(k => ({type: 'line', name: k.replace('Antminer ', '') + ' shutdown', y: D.en('shut.' + k), color: SHUT_COL[k], width: 1.5, fmt: MONEY})).concat([{type: 'line', name: 'BTC price', y: D.c, color: WHITE, width: 1.5, fmt: MONEY}])}), EN);
+add('Mining', 'network-power', 'Network Power and Efficiency', 'How much electricity bitcoin mining draws, and how efficient the average machine is.',
+  'Our estimate of the network’s power draw in gigawatts (1 GW running for a year is about 8.8 TWh), with the average machine’s efficiency in joules per terahash on the right. Hashrate keeps growing faster than machines improve, so power use keeps rising.' + EN_NOTE,
+  D => ({left: {label: 'Gigawatts', fmt: {dec: 0, suffix: ' GW'}, min: 0}, right: {log: true, label: 'Joules per terahash', fmt: {}}, xMin: ENX,
+    series: [{type: 'line', name: 'Power draw', y: D.en('gw'), color: GREEN, width: 2, fmt: {dec: 1, suffix: ' GW'}}, {type: 'line', axis: 'right', name: 'Average machine (J/TH)', y: D.en('eff'), color: BLUE, width: 1.6, fmt: {dec: 1}},
+      {type: 'line', axis: 'right', name: 'Best machine shipping (J/TH)', y: D.en('front'), color: GREY, width: 1.2, dash: true, fmt: {dec: 1}}]}), EN);
+add('Mining', 'energy-per-bitcoin', 'Energy per Bitcoin', 'Kilowatt-hours of electricity spent to mine one bitcoin.',
+  'The electricity the network spends for each bitcoin it earns. It jumps at every halving, when the reward is cut but the work stays the same, and otherwise moves with hashrate and machine efficiency.' + EN_NOTE,
+  D => { const k = D.en('kwh'); return {left: {log: true, label: 'kWh per bitcoin', fmt: {}}, right: PRICE_AX, colorbar: true, xMin: ENX, vmarks: HALVINGS,
+    series: [{type: 'line', name: 'kWh per bitcoin', y: k, color: YELLOW, width: 1.8, fmt: {dec: 0}}, priceRight(D, k)]}; }, EN);
+
 // ===== On-chain =====
 add('On-chain', 'blocks-per-day', 'Blocks per Day', 'How many blocks were mined each day.',
   'The target is 144 blocks a day (one every 10 minutes). More blocks mean hashrate grew faster than the last difficulty adjustment expected; fewer mean it shrank.' + SRC_ON,

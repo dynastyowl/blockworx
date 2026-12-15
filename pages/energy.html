@@ -1,0 +1,88 @@
+title: What does a bitcoin cost to mine? Energy, production cost and miner shutdown prices | Blockworx
+description: The estimated electricity cost to mine one bitcoin at 3, 5 and 7 cents per kWh, the Production Cost Multiple tested against bitcoin's next year, shutdown prices for every Antminer generation, and how much power the network uses.
+h1: Energy and the cost to mine
+lede: How much electricity the network burns, what that power bill works out to per bitcoin, and whether price has respected it. Estimated from the mining difficulty and published machine specs, using only what was known on each day. Updated daily.
+og: og-energy.png
+crumb: <a href="charts.html#mining">Mining</a> / Energy and the cost to mine
+current: charts.html
+css: energy.css
+js: energy.js
+---
+<section class="pg"><div class="wrap">
+<div class="en-kpis" id="enKpis" aria-live="polite"><p class="src">Loading…</p></div>
+
+<div class="en-sec" id="cost">
+  <h2>What a bitcoin costs to mine</h2>
+  <p class="en-lede">The network’s power bill for one bitcoin, at three electricity prices. Industrial miners mostly pay between 3 and 7 cents per kWh; the orange line is 5 cents. This is electricity only: machines, buildings and staff come on top.</p>
+  <div class="en-panel"><div class="en-tools" id="enCRng"></div>
+    <div class="en-leg"><span><i class="ink"></i>Bitcoin price</span><span><i style="background:#f7931a"></i>Cost at 5¢/kWh</span><span><i class="box" style="background:rgba(247,147,26,.25)"></i>Cost between 3¢ and 7¢</span></div>
+    <div class="en-cw"><svg class="en-ch" id="enCost" role="img" aria-label="Bitcoin price against the estimated cost to mine"></svg><div class="en-tip" id="enCostTip" hidden></div></div>
+    <p class="src">Full chart, table and CSV: <a href="charts/cost-to-mine/">Cost to Mine One Bitcoin</a>.</p></div>
+  <div class="callout" id="enCostV"></div>
+</div>
+
+<div class="en-sec" id="multiple">
+  <h2>Production Cost Multiple</h2>
+  <p class="en-lede">Price divided by the 5-cent cost to mine. Below 1, the average miner is paying more for power than the bitcoin is worth. Above 3, price is far ahead of what it costs to make.</p>
+  <div class="en-panel"><div class="en-tools" id="enPRng"></div>
+    <div class="en-leg"><span><i style="background:#f7931a"></i>Production Cost Multiple</span><span><i class="box" style="background:rgba(77,163,255,.25)"></i>Below 1</span><span><i class="box" style="background:rgba(255,92,92,.2)"></i>Above 3</span></div>
+    <div class="en-cw"><svg class="en-ch" id="enPcm" role="img" aria-label="Production Cost Multiple over time"></svg><div class="en-tip" id="enPcmTip" hidden></div></div>
+    <p class="src">Full chart: <a href="charts/production-cost-multiple/">Production Cost Multiple</a>.</p></div>
+</div>
+
+<div class="en-sec" id="test">
+  <h2>Does it mean anything? The test</h2>
+  <p class="en-lede">For every day since 2016, we sorted the multiple into four buckets fixed in advance and looked at bitcoin’s price one year later. History is split in two, so a pattern has to show up in both halves to count.</p>
+  <div class="en-panel scroll"><table class="tbl"><thead><tr><th>Production Cost Multiple</th><th class="r">2016–2020</th><th class="r">2021–2026</th><th class="r">All days</th></tr></thead><tbody id="enTest"></tbody></table>
+  <p class="src">Each cell: median change in price one year later, then how often it was higher, with the number of days in brackets. A day needs a full year after it to be scored, so the latest year isn’t included yet.</p></div>
+  <div class="callout" id="enTestV"></div>
+</div>
+
+<div class="en-sec" id="below">
+  <h2>Every time price fell below the cost to mine</h2>
+  <p class="en-lede">Stretches when bitcoin closed under the estimated 5-cent cost, joined when they were less than a month apart.</p>
+  <div class="en-cards" id="enEps"></div>
+</div>
+
+<div class="en-sec" id="shutdown">
+  <h2>Shutdown prices: which machines still pay</h2>
+  <p class="en-lede">The bitcoin price at which each machine’s power bill at 5¢/kWh eats everything it earns. Below that line, running it loses money, so older fleets switch off first and hashrate stalls. Shutdown prices rise with the difficulty and double at every halving.</p>
+  <div class="en-cards" id="enShutCards"></div>
+  <div class="en-panel" style="margin-top:14px"><div class="en-leg" id="enShutLeg"></div>
+    <div class="en-cw"><svg class="en-ch" id="enShut" role="img" aria-label="Shutdown price of each machine against bitcoin's price"></svg><div class="en-tip" id="enShutTip" hidden></div></div>
+    <p class="src">Full chart: <a href="charts/shutdown-prices/">Miner Shutdown Prices</a>.</p></div>
+</div>
+
+<div class="en-sec" id="power">
+  <h2>How much power the network uses</h2>
+  <p class="en-lede">Our estimate of the network’s electricity draw, and how efficient the average machine is. These are the inputs behind every number above.</p>
+  <div class="en-two">
+    <div class="en-panel"><div class="en-leg"><span><i style="background:#3ddc84"></i>Power draw (gigawatts)</span></div><svg class="en-ch" id="enGw" role="img" aria-label="Network power draw"></svg></div>
+    <div class="en-panel"><div class="en-leg"><span><i style="background:#4da3ff"></i>Average machine (J/TH, log)</span><span><i class="dash"></i>Best machine shipping</span></div><svg class="en-ch" id="enEff" role="img" aria-label="Average machine efficiency"></svg></div>
+  </div>
+  <div class="callout" id="enNetV"></div>
+  <p class="src">Full charts: <a href="charts/network-power/">Network Power and Efficiency</a> and <a href="charts/energy-per-bitcoin/">Energy per Bitcoin</a>.</p>
+</div>
+
+<div class="en-sec prose" id="method">
+  <h2>How it’s worked out</h2>
+  <ol>
+    <li><b>Hashes per bitcoin.</b> The difficulty tells us how many hashes the network does for each block. Dividing by the reward (new coins plus the past 30 days’ average fees) gives the hashes behind each bitcoin earned.</li>
+    <li><b>Energy per hash.</b> We model the fleet of machines. New hashrate is the best Antminer that had been shipping for a year, since machines take time to arrive in volume. Machines retire after seven years, or earlier if their power bill runs more than double what they earn. When hashrate falls, every group of machines shrinks in proportion.</li>
+    <li><b>Cost.</b> Hashes per bitcoin × joules per hash ÷ 3.6 million gives kWh per bitcoin, then × the electricity price.</li>
+  </ol>
+  <h3>What we checked it against</h3>
+  <p>The fleet settings (one-year delay, seven-year life) were chosen because they land closest to Cambridge’s published power estimates. Our model gives about <span id="enChk1">—</span> TWh a year for mid-2024, against the 138 TWh in the <a href="https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/cambridge-digital-mining-industry-report/" rel="noopener">Cambridge Digital Mining Industry Report</a> (April 2025), and about <span id="enChk2">—</span> TWh for December 2025. That calibration uses figures published later, so the efficiency curve carries a little hindsight. The price side carries none.</p>
+  <h3>Machines in the model</h3>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Best Antminer shipping from</th><th>Machine</th><th class="r">Efficiency</th></tr></thead><tbody id="enFront"></tbody></table></div>
+  <h3>What it can’t tell you</h3>
+  <ul>
+    <li>It’s an estimate. Miners don’t report which machines they run, and the real fleet mixes brands. With other reasonable fleet settings, the multiple shifts by up to about a third in either direction.</li>
+    <li>Electricity only. Cambridge’s survey found power is about 80% of miners’ cash operating costs; machines and debt are extra.</li>
+    <li>It isn’t a hard floor. Miners with stranded or nearly free power keep going below the average cost, which is how price stayed under it for months in 2020.</li>
+    <li>As a cycle-bottom signal it scores poorly on the <a href="indicators.html">indicator report cards</a>: price never fell below the cost at the 2018 or 2022 bottoms, and the 2020 dips weren’t cycle bottoms, even though the following years were strong.</li>
+    <li>Before 2016 the machine list is too thin to trust, so everything here starts in 2016.</li>
+  </ul>
+  <p class="src">The method is public in <a href="https://github.com/dynastyowl/blockworx/blob/main/scripts/energy.js" rel="noopener">scripts/energy.js</a>. Machine specs from Bitmain’s published figures.</p>
+</div>
+</div></section>

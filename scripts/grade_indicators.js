@@ -48,6 +48,7 @@ const SIG = [
   ['puell-low', 'bottom', 'Puell Multiple below 0.5', 'puell-multiple', 'Miner revenue at most half its yearly average', below('Puell Multiple', 0.5)],
   ['below-200w', 'bottom', 'Price below the 200-week MA', 'ma-200w', 'Daily close below the 200-week moving average', s => { const p = ser(s, 'BTC price'), m = ser(s, '200W MA'); return p.map((x, i) => x != null && m[i] != null && x < m[i]); }],
   ['below-realized', 'bottom', 'Price below realized price', 'realized-price', 'Daily close below the average on-chain cost basis', s => { const p = ser(s, 'BTC price'), m = ser(s, 'Realized price'); return p.map((x, i) => x != null && m[i] != null && x < m[i]); }],
+  ['below-cost', 'bottom', 'Price below the cost to mine', 'cost-to-mine', 'Daily close below the estimated electricity cost to mine one bitcoin at 5¢/kWh (data from 2016)', s => { const p = ser(s, 'BTC price'), m = ser(s, 'Cost at 5¢/kWh'); return p.map((x, i) => x != null && m[i] != null && x < m[i]); }],
   ['hash-ribbons', 'bottom', 'Hash Ribbons buy signal', 'hash-ribbons', 'Hashrate recovers after a miner capitulation', s => evs(s, true)],
   ['rsi-low', 'bottom', 'Weekly RSI below 30', 'rsi-weekly', 'Weekly RSI at 30 or lower', below('Weekly RSI', 30)],
   ['gauge-cold', 'bottom', 'Blockworx Cycle Gauge 20 or less', 'cycle-gauge', 'Our own composite reading 20 or lower (thresholds locked before testing)', below('Cycle Gauge', 20)],

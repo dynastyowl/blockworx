@@ -35,6 +35,8 @@ const M = [
   {chart: 'net-liquidity', s: 'Net liquidity', name: 'Fed net liquidity', fmt: v => '$' + v.toFixed(2) + 'T', lines: []},
   {chart: 'stablecoin-supply', s: 'Stablecoin supply', name: 'Stablecoin supply', fmt: v => '$' + v.toFixed(0) + 'B', lines: []},
   {chart: 'global-m2', s: 'Global M2', name: 'Global M2', fmt: v => '$' + v.toFixed(1) + 'T', lines: []},
+  {chart: 'cost-to-mine', s: 'Cost at 5¢/kWh', name: 'The cost to mine one bitcoin (5¢/kWh)', fmt: v => '$' + Math.round(v).toLocaleString('en-US'), lines: []},
+  {chart: 'production-cost-multiple', s: 'Production Cost Multiple', name: 'The Production Cost Multiple', fmt: v => v.toFixed(2) + '×', lines: [[3, '3'], [1, '1, where price equals the cost to mine']]},
   {chart: 'ma-200w', pair: ['BTC price', '200W MA'], name: 'Price vs. the 200-week moving average'},
   {chart: 'realized-price', pair: ['BTC price', 'Realized price'], name: 'Price vs. the realized price'}
 ];
@@ -74,7 +76,7 @@ function week(e){
     const a = y[prev], b = y[e]; if (a == null || b == null) continue;
     for (const [lv, label] of m.lines){
       if ((a < lv) === (b < lv)) continue;
-      const down = b < lv, j = lastBefore(y, prev - 1, v => (v < lv) === down);
+      const down = b < lv, j0 = lastBefore(y, prev - 1, v => (v < lv) === down), j = j0 >= 0 && T[prev] - T[j0] > 60 * DAY ? j0 : -1;  // skip "last time" when it was only weeks ago
       const nm = m.name || m.s;
       cross.push({k: 'cross', chart: m.chart, h: `${nm.replace(/^The /, 'The ')} ${down ? 'falls below' : 'rises above'} ${String(lv)}${j >= 0 ? `, ${down ? 'lowest' : 'highest'} since ${monthYr(T[j])}` : ''}`, t: `${nm} ${down ? 'fell below' : 'rose above'} ${label}, now ${m.fmt(b)}${j >= 0 ? `. Last time it was ${down ? 'this low' : 'this high'}: ${monthYr(T[j])}` : ''}.`});
     }
@@ -109,6 +111,13 @@ function week(e){
       const up = tu.v[q] > tu.v[q - 1];
       regime.push({k: 'fed', h: `The Fed ${up ? 'raises' : 'cuts'} rates to ${(tu.v[q] - 0.25).toFixed(2)}–${tu.v[q].toFixed(2)}%`, t: `The Federal Reserve ${up ? 'raised' : 'cut'} its target rate by ${Math.abs(tu.v[q] - tu.v[q - 1]).toFixed(2)} points to ${(tu.v[q] - 0.25).toFixed(2)}–${tu.v[q].toFixed(2)}% on ${nice(Date.parse(tu.d[q]))}. How bitcoin did after past Fed moves is on the Money vs Bitcoin page.`});
     }
+  } catch(err){}
+  // miner shutdown prices crossed this week
+  try {
+    const c = CH.find(x => x.id === 'shutdown-prices'), sp = c.build(dataFor(c)), P = sp.series.find(x => x.name === 'BTC price').y;
+    sp.series.filter(x => x.name.endsWith(' shutdown')).forEach(x => { const m = x.name.replace(' shutdown', '');
+      for (let i = s; i <= e; i++){ if (x.y[i] == null || x.y[i - 1] == null || P[i] == null || P[i - 1] == null) continue; const was = P[i - 1] >= x.y[i - 1], is = P[i] >= x.y[i]; if (was === is) continue;
+        regime.push({k: 'energy', h: is ? `Bitcoin climbs back above the ${m}’s shutdown price` : `Bitcoin falls below the ${m}’s shutdown price`, t: `On ${nice(T[i])} bitcoin ${is ? 'rose above' : 'fell below'} ${usd(x.y[i])}, the price at which an Antminer ${m} paying 5¢/kWh ${is ? 'covers its power bill again' : 'stops covering its power bill'}. Shutdown prices for every generation are on the Energy page.`}); break; } });
   } catch(err){}
   // headline: the most notable thing
   const head = athI >= s ? `Bitcoin hits a new all-time high of ${usd(ath)}` :

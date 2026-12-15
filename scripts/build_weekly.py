@@ -32,7 +32,7 @@ def body_of(j, k):
     rd = ''.join(f'<tr><td><a href="/charts/{r["chart"]}/">{e(r["name"].replace("The ", ""))}</a></td><td><b>{e(r["now"])}</b></td><td>{e(r["prev"] or "—")}</td></tr>' for r in j['readings'])
     return f'''<div class="wk-price"><div><span>Close, {MON[D(j['week']).month - 1]} {D(j['week']).day}, {D(j['week']).year}</span><b>${j['price']:,.0f}</b></div><div><span>This week</span><b class="{'pos' if j['change'] >= 0 else 'neg'}">{'+' if j['change'] >= 0 else '−'}{abs(j['change']):.1f}%</b></div></div>
 {block('The price', j['facts'])}
-{block('Regime map', [dict(x, chart=None) for x in j.get('regime', [])], '<p class="src">See the full <a href="/regime.html">regime map, trap detector and strategy tester</a>.</p>')}
+{block('Regime, Fed and miners', [dict(x, chart=None) for x in j.get('regime', [])], '<p class="src">See the <a href="/regime.html">regime map</a>, <a href="/money.html">money vs bitcoin</a> and <a href="/energy.html">energy and the cost to mine</a>.</p>')}
 {block('Indicators that crossed a line', j['cross'])}
 {block('Report card signals', j['signals'], '<p class="src">How often each signal has been right is on the <a href="/indicators.html">indicator report cards</a>. A record of the past, not a forecast.</p>')}
 {block('Predictions graded this week', j['calls'])}
