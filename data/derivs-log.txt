@@ -5,8 +5,8 @@ okx: 34 days
 kraken PI_XBTUSD: 7780 rates
 kraken PF_XBTUSD: 8877 rates
 kraken: 371 days
-hyperliquid: 5 days
+hyperliquid: 1314 days
 open interest deribit failed: HTTPError
 open interest bitmex failed: HTTPError
 open interest binance failed: HTTPError
-saved funding for 370 days (2025-12-10 to 2026-12-14); open interest today $3.64B from ['hyperliquid', 'kraken', 'okx']
+saved funding for 2540 days (2020-01-01 to 2026-12-14); open interest today $3.66B from ['hyperliquid', 'kraken', 'okx']
