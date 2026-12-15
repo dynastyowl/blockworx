@@ -26,6 +26,10 @@ p = load('prices.json')
 for k, s in (p or {}).get('s', {}).items(): series(f'Prices: {k}', s)
 au = load('gold.json')
 checks.append(('Gold daily price', D(au['d'][-1]) if au else None, 6))
+tq = load('treasuries.json')
+if tq:
+    for s, q in tq.get('quotes', {}).items():
+        if q: checks.append((f'Treasury stock price {s}', D(q['t']), 5))
 dv = load('derivs.json')
 checks.append(('Funding rates', D(dv['funding']['d'][-1]) if dv else None, 4))
 lq = load('liquidity.json')

@@ -13,6 +13,7 @@ Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub
 - `money.html` (Money vs bitcoin) and the Macro charts global M2, net liquidity, stablecoin supply, real yield, financial conditions and bitcoin as a share of M2: `scripts/money.js` → `data/money.json`. Inputs in `data/liquidity.json`, written by `update_macro.py` from FRED, the ECB, the Bank of Japan, the Bank of England and DefiLlama.
 - `energy.html` (Energy and the cost to mine) and the Mining charts cost to mine, Production Cost Multiple, shutdown prices, network power and energy per bitcoin: `scripts/energy.js` → `data/energy.json`, `energy-page.json`, `energy-latest.json`. Built from difficulty, fees and price already collected, plus the Antminer list `FRONT` in the script (add each new generation with its shipping month).
 - `history.html` (Bitcoin history, block by block): events live in `js/history-data.js` as `[date, exact height or null, category, title, story]`; add new ones there in date order.
+- `treasuries.html` (Bitcoin treasury companies): hand-maintained figures in `data/treasuries-src.json` (holdings, shares, debt, preferred, cash, with as-of dates and sources); `scripts/update_treasuries.py` adds daily Yahoo prices and computes mNAV etc. into `data/treasuries.json`. Update the source file when companies publish new numbers.
 - `data/search.json`: the site search index (`scripts/build_search.py`)
 - `status.html` reads `data/health.json`; the footer shows the same freshness line on every page.
 

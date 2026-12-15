@@ -4,8 +4,8 @@ import glob, html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 strip = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
-TOOLS = {'energy.html', 'money.html', 'regime.html', 'originals.html', 'tsp-vs-bitcoin.html', 'sdp.html', 'fees.html', 'indicators.html'}
-FEAT = {'satoshi.html', 'history.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', '/weekly/', 'indicators.html', '/calls/', 'charts.html', 'service-members.html#pay', 'tsp-vs-bitcoin.html', 'fees.html', 'learn.html', '/#hodl', '/charts/mayer-multiple/', '/charts/power-law-rainbow/', 'custody.html', 'scams.html'}
+TOOLS = {'treasuries.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', 'tsp-vs-bitcoin.html', 'sdp.html', 'fees.html', 'indicators.html'}
+FEAT = {'treasuries.html', 'satoshi.html', 'history.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', '/weekly/', 'indicators.html', '/calls/', 'charts.html', 'service-members.html#pay', 'tsp-vs-bitcoin.html', 'fees.html', 'learn.html', '/#hodl', '/charts/mayer-multiple/', '/charts/power-law-rainbow/', 'custody.html', 'scams.html'}
 items, seen = [], set()
 def add(t, u, k, d='', s=''):
     if not t or u in seen: return

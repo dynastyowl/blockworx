@@ -1,0 +1,66 @@
+title: Bitcoin treasury companies: holdings, mNAV, dilution and debt compared | Blockworx
+description: Strategy, Strive, Twenty One, Metaplanet, Nakamoto and every other large public bitcoin holder: bitcoin held, diluted shares, mNAV, premium to net asset value, debt, preferred stock and the bitcoin price that covers it all. Updated daily.
+h1: Bitcoin treasury companies
+lede: Public companies whose main business is holding bitcoin, sometimes called bitcoin banks. Buying their stock is a way to get bitcoin exposure in an ordinary brokerage account, but each one adds its own leverage, dilution and premium. Here is how they compare, recalculated every day.
+og: og-treasuries.png
+crumb: <a href="charts.html">Tools</a> / Bitcoin treasury companies
+current: charts.html
+css: treasuries.css
+js: treasuries.js
+---
+<section class="pg"><div class="wrap">
+<div class="tr-kpis" id="trKpis" aria-live="polite"><p class="src">Loading…</p></div>
+
+<div class="tr-sec" id="read">
+  <h2>How to read these numbers</h2>
+  <div class="tr-defs">
+    <div><b>mNAV</b><p>Enterprise value (stock market value plus debt and preferred stock, minus cash) divided by the value of the bitcoin. Above 1, the market values the company at more than its bitcoin; below 1, at less. This is the measure the companies themselves report.</p></div>
+    <div><b>Premium to NAV</b><p>What you pay for the common stock compared with what would be left for common shareholders if the bitcoin were sold and every debt and preferred share paid off. Below 1 means the stock is cheaper than its share of the bitcoin.</p></div>
+    <div><b>Sats per share</b><p>Bitcoin behind each fully diluted share, in satoshis. Companies try to grow this; issuing stock below 1× mNAV shrinks it.</p></div>
+    <div><b>Cover price</b><p>The bitcoin price at which the bitcoin would only just cover the debt and preferred stock, net of cash. Below it, common shareholders’ share is worth nothing on paper.</p></div>
+  </div>
+</div>
+
+<div class="tr-sec" id="compare">
+  <h2>Side by side</h2>
+  <p class="tr-lede">Tap a column to sort. Prices are the latest close; holdings and balance sheets are from each company’s most recent filing (dates in each profile below).</p>
+  <div class="tr-panel scroll"><table class="tbl tr-tbl" id="trTbl"><thead><tr>
+    <th data-k="name">Company</th><th class="r" data-k="btc">Bitcoin</th><th class="r" data-k="nav">Bitcoin value</th><th class="r" data-k="mcap">Market cap</th>
+    <th class="r" data-k="mnav">mNAV</th><th class="r" data-k="premium">Premium to NAV</th><th class="r" data-k="satsPerShare">Sats per share</th>
+    <th class="r" data-k="leverage">Debt + preferred</th><th class="r" data-k="cover">Cover price</th><th class="r" data-k="unrealized">Bitcoin vs cost</th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="callout" id="trSay"></div>
+</div>
+
+<div class="tr-sec" id="profiles">
+  <h2>Company profiles</h2>
+  <p class="tr-lede">The bars compare what each company owns with who has a claim on it. Debt gets paid first, then preferred stock; common shareholders own what’s left.</p>
+  <div id="trCards"></div>
+</div>
+
+<div class="tr-sec" id="credit">
+  <h2>Digital credit: their preferred stocks</h2>
+  <p class="tr-lede">Strategy and Strive also sell perpetual preferred stock that pays a fixed or variable dividend backed by their bitcoin. It ranks ahead of the common stock but has no maturity date and isn’t a bank deposit or insured.</p>
+  <div class="tr-panel scroll"><table class="tbl"><thead><tr><th>Ticker</th><th>Issuer</th><th>Type</th><th class="r">Price</th><th class="r">Stated value</th><th class="r">Current yield</th></tr></thead><tbody id="trCredit"></tbody></table>
+  <p class="src">Current yield = annual dividend on the $100 stated amount ÷ today’s price, for fixed-rate issues. Variable-rate issues reset monthly; check the issuer for the current rate.</p></div>
+</div>
+
+<div class="tr-sec" id="others">
+  <h2>Other public companies holding bitcoin</h2>
+  <p class="tr-lede">Miners, exchanges and other businesses with large bitcoin holdings. Their stock moves with their main business as much as with bitcoin.</p>
+  <div class="tr-panel scroll"><table class="tbl"><thead><tr><th>Company</th><th>Ticker</th><th>Business</th><th class="r">Bitcoin</th><th class="r">Bitcoin value</th></tr></thead><tbody id="trOthers"></tbody></table><p class="src" id="trOthersSrc"></p></div>
+</div>
+
+<div class="tr-sec" id="news">
+  <div class="tr-two">
+    <div><h2>Waiting to list</h2><div id="trPending"></div></div>
+    <div><h2>Sold or left the strategy in 2026</h2><div id="trExits"></div></div>
+  </div>
+</div>
+
+<div class="tr-sec prose" id="method">
+  <h2>How it’s worked out</h2>
+  <p>Holdings, share counts, debt, preferred stock and cash come from each company’s own filings and are updated by hand when they publish new figures. Share prices and the yen exchange rate update every day from Yahoo Finance, and the bitcoin price is the site’s daily close. Preferred stock is counted at its stated amount and convertible notes at principal, which is how the companies report them. Market cap uses basic shares, as Strategy does; sats per share uses fully diluted shares where the company publishes them.</p>
+  <p>The figures are snapshots between filings and simplify each company’s capital structure. They are not investment advice; read each company’s filings before buying anything.</p>
+</div>
+</div></section>
