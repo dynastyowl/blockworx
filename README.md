@@ -28,7 +28,7 @@ New calls submitted through the "Submit a call" form arrive as GitHub issues lab
 - Heavy data loads only when its section scrolls near the screen.
 
 ## Daily data job (`.github/workflows/update-data.yml`, 00:17 UTC)
-1. `update_data.py` BTC daily prices · `update_onchain.py` on-chain metrics · `update_macro.py` FRED series (needs the `FRED_API_KEY` secret) and the slim `everyday.json` · `update_prices.py` gold and Big Mac · `update_tsp.py` TSP share prices
+1. `update_data.py` BTC daily prices · `update_onchain.py` on-chain metrics · `update_macro.py` FRED series (needs the `FRED_API_KEY` secret) and the slim `everyday.json` · `update_prices.py` gold and Big Mac · `update_tsp.py` TSP share prices · `update_gold.py` daily gold (Yahoo Finance GC=F, freegoldapi.com and monthly World Bank as fallbacks)
 2. `make_snapshot.py` redraws `assets/sats-weekly.png` on Mondays
 3. `check_stale.py` checks the newest data point in every feed and writes `data/health.json`. If anything stopped updating, the run fails (GitHub emails you) and an issue titled "Data feed stopped updating" opens. It closes itself when feeds recover.
 

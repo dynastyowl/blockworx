@@ -27,6 +27,8 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       - run: python scripts/update_prices.py
         continue-on-error: true
+      - run: python scripts/update_gold.py
+        continue-on-error: true
       - run: python scripts/update_tsp.py
         continue-on-error: true
       - name: Weekly sats snapshot image (Mondays)

@@ -31,6 +31,7 @@ const M = [
   {chart: 'paycheck-multiple', s: 'Months of pay', name: 'The Paycheck Multiple', fmt: v => v.toFixed(1) + ' months of E-4 pay', lines: [[12, 'one year of E-4 basic pay']]},
   {chart: 'work-hours', s: 'Work-hours', name: 'Work-hours per bitcoin', fmt: v => Math.round(v).toLocaleString('en-US') + ' hours', lines: [[2080, 'one year of full-time work']]},
   {chart: 'optimism-gap', s: 'Optimism Gap', name: 'The Crowd Optimism Gap', fmt: v => v.toFixed(1) + '×', lines: []},
+  {chart: 'btc-in-gold', s: 'Ounces per BTC', name: 'Bitcoin priced in gold', fmt: v => v.toFixed(1) + ' ounces', lines: [[10, '10 ounces of gold']]},
   {chart: 'ma-200w', pair: ['BTC price', '200W MA'], name: 'Price vs. the 200-week moving average'},
   {chart: 'realized-price', pair: ['BTC price', 'Realized price'], name: 'Price vs. the realized price'}
 ];

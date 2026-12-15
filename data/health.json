@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-15",
- "checked_at": "2026-12-15T09:14:29Z",
+ "checked_at": "2026-12-15T09:18:27Z",
  "ok": true,
  "stale": [],
  "feeds": [
@@ -303,6 +303,13 @@
    "newest": "2026-07-01",
    "age_days": 167,
    "allowed_days": 398,
+   "ok": true
+  },
+  {
+   "feed": "Gold daily price",
+   "newest": "2026-12-15",
+   "age_days": 0,
+   "allowed_days": 6,
    "ok": true
   },
   {

@@ -1,6 +1,6 @@
 // Batch 1 chart definitions. Each build(D) returns a spec for BWChart, or {table}/{catbars} for non-time charts.
 // D: {T: ms per day, c: close, h: high, l: low, n}
-window.BW_SECTIONS = ['Blockworx Originals', 'Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Macro', 'Priced in BTC', 'Cycles & Halvings', 'Calculators'];
+window.BW_SECTIONS = ['Blockworx Originals', 'Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Macro', 'Priced in BTC', 'Bitcoin vs Gold', 'Cycles & Halvings', 'Calculators'];
 (() => {
 const DAY = 864e5, GENESIS = Date.UTC(2009, 0, 3);
 const ORANGE = '#f7931a', WHITE = '#e9e9ee', BLUE = '#4da3ff', GREEN = '#3ddc84', RED = '#ff5c5c', PURPLE = '#b18cff', YELLOW = '#ffd23f', GREY = '#8a8a94';
@@ -494,6 +494,38 @@ add('Sentiment', 'fear-greed-returns', 'Returns After Fear & Greed Readings', 'A
     f.forEach((v, i) => { if (v == null || i + 90 >= D.n) return; const k = B.findIndex(b => v >= b[1] && v <= b[2]); if (k >= 0) out[k].push((D.c[i + 90] / D.c[i] - 1) * 100); });
     return {catbars: B.map((b, k) => [`${b[0]} · ${out[k].length} days`, out[k].reduce((a, x) => a + x, 0) / (out[k].length || 1)]), unit: '%'}; }, FNG);
 
+
+// ===== Bitcoin vs Gold (daily gold from data/gold.json via D.au()) =====
+const AU = {needs: ['gold']};
+const AU_NOTE = ' Gold: COMEX gold futures daily closes (front month) via Yahoo Finance, per troy ounce; futures usually sit a little above the spot price.';
+// above-ground gold stock in tonnes: World Gold Council end-2024 216,265t, end-2025 219,891t, Q3 2026 224,200t;
+// earlier years worked back from annual mine production (World Gold Council / Metals Focus estimates)
+const MINE = {2011: 2860, 2012: 2920, 2013: 3080, 2014: 3170, 2015: 3230, 2016: 3350, 2017: 3410, 2018: 3500, 2019: 3460, 2020: 3400, 2021: 3560, 2022: 3630, 2023: 3644, 2024: 3661};
+const STOCK = (() => { const pts = [[Date.UTC(2024, 11, 31), 216265], [Date.UTC(2025, 11, 31), 219891], [Date.UTC(2026, 8, 30), 224200]]; let s = 216265;
+  for (let y = 2024; y >= 2011; y--){ s -= MINE[y]; pts.unshift([Date.UTC(y - 1, 11, 31), s]); } return pts; })();
+const goldTonnes = t => { const P = STOCK; if (t <= P[0][0]) return P[0][1] - (P[0][0] - t) / (365.25 * DAY) * 2750;
+  for (let i = 1; i < P.length; i++) if (t <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (t - P[i - 1][0]) / (P[i][0] - P[i - 1][0]);
+  const [a, b] = [P[P.length - 2], P[P.length - 1]]; return b[1] + (b[1] - a[1]) * (t - b[0]) / (b[0] - a[0]); };
+const OZ_PER_TONNE = 32150.7466;
+add('Bitcoin vs Gold', 'btc-vs-gold', 'Bitcoin vs Gold Price', 'Bitcoin and gold in dollars, side by side, every trading day since 2010.',
+  'Both prices on one log scale, so equal percentage moves look the same size. Gold moves slowly; bitcoin moves in cycles of huge gains and deep drops. Drag across the chart to compare how each did over any stretch.' + AU_NOTE,
+  D => { const g = D.au(); return {left: {...PRICE_AX, label: 'Price per BTC / per ounce (USD)'}, xMin: Date.UTC(2010, 6, 18),
+    series: [{type: 'line', name: 'Bitcoin', y: D.c, color: ORANGE, width: 1.6, fmt: MONEY}, {type: 'line', name: 'Gold (per oz)', y: g, color: YELLOW, width: 1.6, fmt: MONEY}]}; }, AU);
+add('Bitcoin vs Gold', 'btc-in-gold', 'Bitcoin Priced in Gold', 'How many ounces of gold one bitcoin buys.',
+  'Bitcoin’s price divided by gold’s. It takes the dollar out of the picture and shows bitcoin’s progress against the oldest store of value. One bitcoin first became worth more than an ounce of gold in March 2017.' + AU_NOTE,
+  D => { const g = D.au(), r = map2(D.c, g, (b, a) => b / a); return {left: {label: 'Ounces of gold per BTC', log: true, fmt: {}}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2010, 6, 18),
+    series: [{type: 'line', name: 'Ounces per BTC', y: r, color: YELLOW, width: 1.6, fmt: {dec: 2}}, priceRight(D, r)], refs: [{v: 1, label: '1 ounce', color: WHITE}, {v: 10, label: '10 oz', color: GREY}]}; }, AU);
+add('Bitcoin vs Gold', 'btc-vs-gold-mcap', 'Bitcoin vs Gold Market Cap', 'Bitcoin’s total value as a share of all the gold above ground.',
+  'Bitcoin’s market cap (price × coins issued) divided by the value of all above-ground gold (price × World Gold Council stock estimate). The dashed line on the right is the bitcoin price that would match gold’s total value today, a figure often quoted as a long-run ceiling.' + AU_NOTE + ' Gold stock: World Gold Council, interpolated between yearly estimates.',
+  D => { const g = D.au(), sup = D.T.map(t => supplyAt(heightAt(t))), gcap = D.T.map((t, i) => g[i] == null ? null : g[i] * goldTonnes(t) * OZ_PER_TONNE);
+    const share = D.c.map((p, i) => gcap[i] == null ? null : p * sup[i] / gcap[i] * 100), parity = gcap.map((v, i) => v == null ? null : v / sup[i]);
+    return {left: {label: 'Share of gold’s market cap', log: true, fmt: {suffix: '%'}}, right: PRICE_AX, xMin: Date.UTC(2011, 0, 1),
+      series: [{type: 'line', name: 'BTC as % of gold', y: share, color: YELLOW, width: 1.8, fmt: {dec: 2, suffix: '%'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.2, fmt: MONEY}, {type: 'line', axis: 'right', name: 'Price to match gold', y: parity, color: WHITE, width: 1.2, dash: [5, 5], fmt: MONEY}],
+      refs: [{v: 100, label: 'Equal to gold', color: WHITE}, {v: 10, label: '10%', color: GREY}]}; }, AU);
+add('Bitcoin vs Gold', 'gold-in-sats', 'Gold Priced in Sats', 'How many sats one ounce of gold costs.',
+  'Gold’s price in satoshis (1 bitcoin = 100 million sats). Measured in bitcoin, gold has lost most of its value over the years, even while it set records in dollars.' + AU_NOTE,
+  D => { const g = D.au(), s = map2(g, D.c, (a, b) => a / b * 1e8); return {left: {label: 'Sats per ounce of gold', log: true, fmt: {}}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2010, 6, 18),
+    series: [{type: 'line', name: 'Sats per ounce', y: s, color: YELLOW, width: 1.6, fmt: {dec: 0}}, priceRight(D, s)], refs: [{v: 1e8, label: '1 BTC', color: WHITE}]}; }, AU);
 
 // ===== Batch 3: FRED macro data via D.x(seriesId) (forward-filled to daily) =====
 const MAC = {needs: ['macro']}, MAC_ON = {needs: ['macro', 'onchain']};

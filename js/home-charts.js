@@ -3,7 +3,7 @@
 const root = document.getElementById('chartShow'); if (!root) return;
 const V = (document.querySelector('script[src*="home-charts.js"]').src.match(/v=(\w+)/) || [])[1] || '';
 const FEAT = [['power-law-rainbow', 'Power law rainbow'], ['ma-200w', '200 week MA'], ['pi-cycle-top', 'Pi Cycle top'], ['halving-cycles', 'Halving cycles'], ['drawdown', 'Drawdown']];
-const COLORS = {'Blockworx Originals': '#ffb000', 'Moving Averages': '#f7931a', 'Price': '#ffb347', 'Indicators': '#5ac8fa', 'Price Models': '#b18cff', 'Stock to Flow': '#ff7eb6', 'Valuation': '#3ddc84', 'Mining': '#ffd84d', 'On-chain': '#4dd0c8', 'Sentiment': '#ff8a65', 'Macro': '#8fa8ff', 'Priced in BTC': '#e3c07a', 'Cycles & Halvings': '#c3e88d', 'Calculators': '#9ad0ff'};
+const COLORS = {'Blockworx Originals': '#ffb000', 'Moving Averages': '#f7931a', 'Price': '#ffb347', 'Indicators': '#5ac8fa', 'Price Models': '#b18cff', 'Stock to Flow': '#ff7eb6', 'Valuation': '#3ddc84', 'Mining': '#ffd84d', 'On-chain': '#4dd0c8', 'Sentiment': '#ff8a65', 'Macro': '#8fa8ff', 'Priced in BTC': '#e3c07a', 'Bitcoin vs Gold': '#ffd23f', 'Cycles & Halvings': '#c3e88d', 'Calculators': '#9ad0ff'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-');
 const $ = s => root.querySelector(s);
