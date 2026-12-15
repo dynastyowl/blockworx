@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-15",
- "checked_at": "2026-12-15T10:51:24Z",
+ "checked_at": "2026-12-15T19:39:48Z",
  "ok": true,
  "stale": [],
  "feeds": [
@@ -174,8 +174,8 @@
   },
   {
    "feed": "FRED: VIXCLS",
-   "newest": "2026-12-11",
-   "age_days": 4,
+   "newest": "2026-12-14",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true
   },
@@ -195,8 +195,8 @@
   },
   {
    "feed": "FRED: SP500",
-   "newest": "2026-12-11",
-   "age_days": 4,
+   "newest": "2026-12-14",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true
   },
@@ -216,8 +216,8 @@
   },
   {
    "feed": "FRED: GASREGW",
-   "newest": "2026-12-07",
-   "age_days": 8,
+   "newest": "2026-12-14",
+   "age_days": 1,
    "allowed_days": 44,
    "ok": true
   },
@@ -328,8 +328,8 @@
   },
   {
    "feed": "Treasury stock price ASST",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
@@ -342,64 +342,64 @@
   },
   {
    "feed": "Treasury stock price MSTR",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
   {
    "feed": "Treasury stock price NAKA",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
   {
    "feed": "Treasury stock price SATA",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
   {
    "feed": "Treasury stock price SATS",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
   {
    "feed": "Treasury stock price STRC",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
   {
    "feed": "Treasury stock price STRD",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
   {
    "feed": "Treasury stock price STRF",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
   {
    "feed": "Treasury stock price STRK",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
   {
    "feed": "Treasury stock price XXI",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
@@ -419,8 +419,8 @@
   },
   {
    "feed": "Liquidity: RRPONTSYD",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 44,
    "ok": true
   },
@@ -440,15 +440,15 @@
   },
   {
    "feed": "Liquidity: DFEDTARU",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 32,
    "ok": true
   },
   {
    "feed": "Liquidity: DFEDTARL",
-   "newest": "2026-12-14",
-   "age_days": 1,
+   "newest": "2026-12-15",
+   "age_days": 0,
    "allowed_days": 32,
    "ok": true
   },
