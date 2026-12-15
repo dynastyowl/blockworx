@@ -1,3 +1,3 @@
 yahoo (query1): 4264 days, 2010-01-04 to 2026-12-15
-freegoldapi failed: URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>
-saved 4140 points (daily), 2010-07-01 to 2026-12-15, latest $3,723.80
+freegoldapi: 286 recent days
+saved 4140 points (daily), 2010-07-01 to 2026-12-15, latest $3,724.90
