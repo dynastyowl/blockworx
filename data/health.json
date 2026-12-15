@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-15",
- "checked_at": "2026-12-15T19:39:48Z",
+ "checked_at": "2026-12-15T22:58:54Z",
  "ok": true,
  "stale": [],
  "feeds": [
@@ -146,22 +146,22 @@
   },
   {
    "feed": "FRED: DFF",
-   "newest": "2026-12-11",
-   "age_days": 4,
+   "newest": "2026-12-14",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true
   },
   {
    "feed": "FRED: DGS10",
-   "newest": "2026-12-11",
-   "age_days": 4,
+   "newest": "2026-12-14",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true
   },
   {
    "feed": "FRED: DGS2",
-   "newest": "2026-12-11",
-   "age_days": 4,
+   "newest": "2026-12-14",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true
   },
@@ -426,8 +426,8 @@
   },
   {
    "feed": "Liquidity: DFII10",
-   "newest": "2026-12-11",
-   "age_days": 4,
+   "newest": "2026-12-14",
+   "age_days": 1,
    "allowed_days": 44,
    "ok": true
   },
