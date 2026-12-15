@@ -1,0 +1,32 @@
+.va-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:8px}
+.va-kpis div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.va-kpis span{display:block;font-size:13px;font-weight:700;color:var(--mut)}.va-kpis b{display:block;font-size:26px;font-weight:800;line-height:1.2;margin:2px 0;font-variant-numeric:tabular-nums}.va-kpis small{font-size:13px;color:var(--mut);display:block;line-height:1.4}
+.va-sec{border-top:1px solid var(--line);padding:30px 0 8px}.va-sec h2{font-size:clamp(22px,2.8vw,28px);margin:0 0 6px}
+.va-lede{color:var(--mut);max-width:880px;margin:0 0 16px;line-height:1.6}
+.va-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;color:var(--ink)}
+.va-sb td{vertical-align:top}.va-sb td:first-child a{font-weight:700;color:var(--ink);text-decoration:none}.va-sb td:first-child a:hover{color:var(--or)}
+.va-kind{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.k-floor{background:rgba(229,72,77,.13);color:#d64545}.k-fair{background:rgba(47,191,113,.14);color:#1f9d55}.k-you{background:rgba(247,147,26,.16);color:var(--orD,#c26f05)}.k-sig{background:rgba(77,163,255,.15);color:#2f7fd6}
+.va-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.va-cards div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.va-cards b{font-size:16px;display:block}.va-cards span{font-size:12px;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.05em}.va-cards p{margin:6px 0 0;color:var(--mut);font-size:14.5px;line-height:1.55}
+.va-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 14px;margin-bottom:12px}
+.va-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mut)}
+.va-form input,.va-form select{font:600 15px Inter,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px;width:100%}
+.va-form input[type=range]{padding:0;min-height:32px;accent-color:var(--or)}
+.va-form output{font-weight:800;color:var(--ink)}
+.va-scen{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:14.5px}.va-scen th{font-size:12px;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.va-scen td{padding:6px 8px;border-bottom:1px solid var(--line)}.va-scen input{font:600 14.5px Inter,sans-serif;width:100%;max-width:120px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.va-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.va-out div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.va-out span{display:block;font-size:12px;font-weight:700;color:var(--mut)}.va-out b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.va-out small{display:block;color:var(--mut);font-size:12.5px;line-height:1.4}
+.va-out .va-hi{background:rgba(247,147,26,.1);border-color:rgba(247,147,26,.45)}
+.va-warn{grid-column:1/-1;font-size:13px;color:#d64545}
+.va-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.va-ch{display:block;width:100%;overflow:visible;color:var(--ink)}.va-ch text{fill:var(--mut);font:11.5px Inter,sans-serif}.va-ch .gl{stroke:var(--line)}
+.va-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:0 0 8px}.va-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}.va-leg i.ink{background:var(--ink)}.va-leg i.dash{background:none;border-top:2px dashed var(--mut);height:0}
+.va-pos{color:#1f9d55}.va-neg{color:#d64545}
+.va-range{position:relative;height:46px;margin:14px 6px 6px}
+.va-range .b95{position:absolute;top:14px;height:18px;background:rgba(77,163,255,.18);border-radius:9px}.va-range .b68{position:absolute;top:14px;height:18px;background:rgba(77,163,255,.45);border-radius:9px}
+.va-range .now{position:absolute;top:6px;width:3px;height:34px;background:var(--or);border-radius:2px}
+.va-rl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);flex-wrap:wrap;gap:6px}
+.va-sec.prose{max-width:920px}
+@media(max-width:760px){.va-two{grid-template-columns:1fr}.va-kpis b{font-size:23px}}

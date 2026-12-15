@@ -14,6 +14,7 @@ Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub
 - `energy.html` (Energy and the cost to mine) and the Mining charts cost to mine, Production Cost Multiple, shutdown prices, network power and energy per bitcoin: `scripts/energy.js` → `data/energy.json`, `energy-page.json`, `energy-latest.json`. Built from difficulty, fees and price already collected, plus the Antminer list `FRONT` in the script (add each new generation with its shipping month).
 - `history.html` (Bitcoin history, block by block): events live in `js/history-data.js` as `[date, exact height or null, category, title, story]`; add new ones there in date order.
 - `treasuries.html` (Bitcoin treasury companies): hand-maintained figures in `data/treasuries-src.json` (holdings, shares, debt, preferred, cash, with as-of dates and sources); `scripts/update_treasuries.py` adds daily Yahoo prices and computes mNAV etc. into `data/treasuries.json`. Update the source file when companies publish new numbers.
+- `valuation.html` (What is bitcoin worth?): `scripts/valuation.js` → `data/valuation.json` (realized price, network-value fit, velocity, gold share, miner margins, treasury mNAV); `scripts/update_options.py` → `data/options.json` (OKX implied volatility). Calculators run in the browser.
 - `data/search.json`: the site search index (`scripts/build_search.py`)
 - `status.html` reads `data/health.json`; the footer shows the same freshness line on every page.
 

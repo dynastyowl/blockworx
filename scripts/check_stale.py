@@ -26,6 +26,8 @@ p = load('prices.json')
 for k, s in (p or {}).get('s', {}).items(): series(f'Prices: {k}', s)
 au = load('gold.json')
 checks.append(('Gold daily price', D(au['d'][-1]) if au else None, 6))
+op = load('options.json')
+checks.append(('Options implied volatility (OKX)', D(op['asof']) if op else None, 4))
 tq = load('treasuries.json')
 if tq:
     for s, q in tq.get('quotes', {}).items():

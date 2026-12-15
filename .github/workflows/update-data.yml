@@ -31,6 +31,8 @@ jobs:
         continue-on-error: true
       - run: python scripts/update_treasuries.py
         continue-on-error: true
+      - run: python scripts/update_options.py
+        continue-on-error: true
       - run: python scripts/update_tsp.py
         continue-on-error: true
       - name: Weekly sats snapshot image (Mondays)
@@ -44,6 +46,7 @@ jobs:
           node scripts/regime.js
           node scripts/money.js
           node scripts/energy.js
+          node scripts/valuation.js
           node scripts/grade_indicators.js
           node scripts/weekly_facts.js
           python scripts/build_weekly.py
