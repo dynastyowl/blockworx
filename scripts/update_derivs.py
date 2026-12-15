@@ -117,12 +117,17 @@ old = {}
 try: old = json.load(open(OUT))
 except Exception: pass
 fund = dict(zip(old.get('funding', {}).get('d', []), old.get('funding', {}).get('v', [])))
+# 2020-2023 base from an open MIT-licensed dataset (data/funding-seed.json); live sources overwrite the days they cover
+try:
+    seed = json.load(open(os.path.join(ROOT, 'data', 'funding-seed.json')))
+    for d, v in zip(seed['d'], seed['v']): fund.setdefault(d, v)
+except Exception as e: log.append(f'seed not loaded: {e}')
 srcs = old.get('funding', {}).get('src', {})
 last = max(fund) if fund else '2016-05-01'
 since = (dt.date.fromisoformat(last) - dt.timedelta(days=3)).isoformat()
 since_ms = int(dt.datetime.fromisoformat(since).replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
 got = {}
-for name, data in [('bitmex', bitmex(since)), ('deribit', deribit(max(since_ms, 1556668800000))), ('binance', binance(max(since_ms, 1568102400000))), ('okx', okx()), ('kraken', kraken()), ('hyperliquid', hyperliquid(since_ms))]:
+for name, data in [('bitmex', bitmex(since)), ('deribit', deribit(max(since_ms, 1556668800000))), ('binance', binance(max(since_ms, 1568102400000))), ('okx', okx()), ('kraken', kraken()), ('hyperliquid', hyperliquid(since_ms if '2024-06-01' in fund and '2025-06-01' in fund else 0))]:
     for d, vals in data.items(): got.setdefault(d, {})[name] = sum(vals) / len(vals)
 today = dt.date.today().isoformat()
 for d, by in got.items():
