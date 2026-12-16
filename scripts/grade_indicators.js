@@ -85,7 +85,15 @@ for (const [id, kind, name, chart, rule, fn] of SIG){
     let status = hit != null ? 'hit' : 'miss';
     if (hit == null){
       if (kind === 'top' && t > LAST - aft * DAY) status = 'pending';
-      if (kind === 'bottom' && openTop != null && t >= T[openTop]) status = 'pending';
+      // The current cycle's bottom is the lowest close before the next record high, so it is not
+      // confirmed yet. Judge each bottom signal against the lowest close so far:
+      //   low so far inside the window   -> 'ontrack' (right if that low holds)
+      //   window over, low so far outside -> 'miss' (the bottom is at or below that low, so it can't be in the window)
+      //   window still open, low outside  -> 'pending' (a lower low could still land in the window)
+      if (kind === 'bottom' && openTop != null && t >= T[openTop] - bef * DAY){
+        const lo = T[lowSoFar], inWin = lo >= t - bef * DAY && lo <= t + aft * DAY;
+        status = inWin ? 'ontrack' : t + aft * DAY <= LAST ? 'miss' : 'pending';
+      }
     }
     const p0 = priceAt(t), p1 = priceAt(t + 365 * DAY), p6 = priceAt(t + 182 * DAY);
     return {date: iso(t), end: iso(ep.end), status, lead: hit != null ? Math.round((hit - t) / DAY) : null, price: p0 && +p0.toPrecision(5),
@@ -94,7 +102,7 @@ for (const [id, kind, name, chart, rule, fn] of SIG){
   // which cycle turns this indicator could have caught (data existed a while before them)
   const judged = events.filter(e => e - bef * DAY >= firstVal);
   const caught = judged.filter(e => eps.some(ep => e >= ep.start - bef * DAY && e <= ep.start + aft * DAY));
-  const graded = signals.filter(s => s.status !== 'pending'), hits = graded.filter(s => s.status === 'hit');
+  const graded = signals.filter(s => s.status === 'hit' || s.status === 'miss'), hits = graded.filter(s => s.status === 'hit');
   const coverage = judged.length ? caught.length / judged.length : null, precision = graded.length ? hits.length / graded.length : null;
   const score = coverage == null || precision == null ? null : 0.5 * coverage + 0.5 * precision;
   const grade = score == null ? 'N/A' : score >= 0.85 ? 'A' : score >= 0.7 ? 'B' : score >= 0.55 ? 'C' : score >= 0.4 ? 'D' : 'F';
@@ -102,7 +110,7 @@ for (const [id, kind, name, chart, rule, fn] of SIG){
   const med = a => a.length ? a[Math.floor((a.length - 1) / 2)] : null;
   const lastEp = eps[eps.length - 1], firing = !!lastEp && LAST - lastEp.end <= 2 * DAY;
   res.push({id, kind, name, chart, rule, grade, score: score == null ? null : +score.toFixed(3), caught: caught.length, turns: judged.length,
-    missedTurns: judged.filter(e => !caught.includes(e)).map(iso), hits: hits.length, graded: graded.length, pending: signals.length - graded.length,
+    missedTurns: judged.filter(e => !caught.includes(e)).map(iso), hits: hits.length, graded: graded.length, pending: signals.length - graded.length, ontrack: signals.filter(s => s.status === 'ontrack').length,
     medianLead: med(leads), median12m: med(r12), firing, since: iso(firstVal), signals});
 }
 res.sort((a, b) => (a.kind > b.kind ? -1 : a.kind < b.kind ? 1 : 0) || (b.score ?? -1) - (a.score ?? -1));
