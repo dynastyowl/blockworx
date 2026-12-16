@@ -88,6 +88,24 @@ if mr and iss:
         px = cap.get(day) / sup.get(day) if cap.get(day) and sup.get(day) else None
         if px and fee.get(day) is not None: mr[day] = sig(iss[day] + fee[day] * px); n += 1
     if n: log('miner revenue: filled', n, 'recent days from Coin Metrics')
+# On-chain dollar volume: when Blockchain.com is behind, extend it with Coin Metrics' adjusted transfer value,
+# scaled to Blockchain.com's level using the median ratio over the past 180 days both have.
+tv = series.get('bc_txvolusd') or {}
+if tv and last_day(tv) < yday:
+    try:
+        st = (dt.date.fromisoformat(last_day(tv)) - dt.timedelta(days=200)).isoformat()
+        j = get(f'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=TxTfrValAdjUSD&frequency=1d&start_time={st}&page_size=10000')
+        cm = {r['time'][:10]: float(r['TxTfrValAdjUSD']) for r in j.get('data', []) if r.get('TxTfrValAdjUSD') not in (None, '')}
+        both = sorted(tv[d] / cm[d] for d in cm if d in tv and tv[d] and cm[d])[-180:]
+        if len(both) >= 60:
+            ratio = both[len(both) // 2]; n = 0
+            for d in sorted(cm):
+                if d > last_day(tv): tv[d] = sig(cm[d] * ratio); n += 1
+            log('tx volume: filled', n, 'recent days from Coin Metrics, ratio', round(ratio, 3), 'over', len(both), 'days')
+        else:
+            log('tx volume: too little overlap with Coin Metrics', len(both))
+    except Exception as e:
+        log('tx volume: Coin Metrics FAILED', str(e)[:200])
 for k in ('UTXOCnt', 'bc_minerrev', 'bc_txvolusd', 'DiffMean'):
     log('newest', k, last_day(series.get(k) or {}))
 
