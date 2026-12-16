@@ -1,10 +1,8 @@
 {
  "checked": "2026-12-16",
- "checked_at": "2026-12-16T00:17:11Z",
- "ok": false,
- "stale": [
-  "On-chain: bc_txvolusd: newest data 2026-12-08 (8 days old, allowed 7)"
- ],
+ "checked_at": "2026-12-16T00:20:40Z",
+ "ok": true,
+ "stale": [],
  "feeds": [
   {
    "feed": "Bitcoin daily price",
@@ -106,10 +104,10 @@
   },
   {
    "feed": "On-chain: bc_txvolusd",
-   "newest": "2026-12-08",
-   "age_days": 8,
+   "newest": "2026-12-14",
+   "age_days": 2,
    "allowed_days": 7,
-   "ok": false
+   "ok": true
   },
   {
    "feed": "On-chain: DiffMean",
