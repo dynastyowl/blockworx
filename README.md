@@ -68,7 +68,17 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p29`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p30`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).
+
+## Phone version
+
+Phones get their own layer on top of the desktop site, so phone changes never touch the desktop look.
+
+- `css/mobile.css` is linked with `media="(max-width: 760px)"`. Desktop browsers never apply it.
+- `js/mobile.js` loads on every page but only runs when that same media query matches. It adds the folding ticker, footer sections, "Show all" on long chart lists, the HODL game dock and the pay calculator's result pill.
+- `scripts/mobile_layer.py` adds both files to every built page. It runs last in the daily workflow; run it after any local rebuild.
+
+Make phone-only edits in those two files. Leave the other stylesheets for the desktop design.

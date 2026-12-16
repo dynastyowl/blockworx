@@ -59,6 +59,7 @@ jobs:
           python scripts/make_chart_og.py
           node scripts/build_chart_pages.js
           python scripts/build_search.py
+          python scripts/mobile_layer.py
         continue-on-error: true
       - name: Check data freshness
         id: fresh

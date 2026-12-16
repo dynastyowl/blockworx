@@ -1,0 +1,145 @@
+/* Blockworx phone layer.
+   Linked with media="(max-width: 760px)", so nothing in this file ever reaches
+   a desktop or a wide tablet. Put every phone-only change here (and phone-only
+   behaviour in js/mobile.js); leave the other stylesheets for the desktop look.
+   Sections follow the site: global, header, home, hubs, depth pages, charts,
+   tools, service members, footer. */
+
+/* ---------- Global ---------- */
+/* iOS zooms the whole page when a field under 16px gets focus. */
+input,select,textarea{font-size:16px!important}
+/* Small tags and labels were 10.5 to 11px. */
+em.tag,em.pc-tag,span.clr-tag,.hs-ch .ax,em.ss-long,em.ss-nowt{font-size:12px!important}
+/* Chart range picker: presets fill one row; year and date share the next. */
+.rp{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.rp-seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr)}
+.rp .rp-seg button{min-width:0;padding-inline:0}
+.rp-y,.rp-d{display:block;min-width:0;font-size:0}
+.rp select,.rp input[type=date]{width:100%;height:42px}
+.ctools,.rp-wrap,.hc-rng{width:100%}
+/* Horizontal scrollers get a soft edge so people can tell there is more. */
+.m-scrollx{position:relative;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.m-scrollx.m-end{-webkit-mask-image:none;mask-image:none}
+
+/* ---------- Header and ticker ---------- */
+/* The sticky bar is logo row + ticker (about 105px). While reading down the
+   page the ticker folds away; it comes back when scrolling up. */
+.topbar header{position:relative;z-index:2}
+.topbar .ticker{transition:transform .2s ease}
+html.m-down .topbar{pointer-events:none;box-shadow:none}
+html.m-down .topbar header{pointer-events:auto;box-shadow:0 6px 18px #0000004d}
+html.m-down .topbar .ticker{transform:translateY(-100%)}
+/* Open menu: dim and lock the page behind it. */
+html:has(.mn-burger[aria-expanded=true]){overflow:hidden}
+html:has(.mn-burger[aria-expanded=true]) .topbar::after{content:"";position:fixed;inset:0;top:60px;background:#000a;z-index:-1}
+#mnLinks{max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+
+/* Jump-link chip rows: one swipeable row instead of a wall of pills. */
+.toc,.rh-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
+.toc::-webkit-scrollbar,.rh-chips::-webkit-scrollbar{display:none}
+.toc a,.rh-chips a{flex:none;white-space:nowrap}
+.rh-chips{margin-top:4px}
+
+/* Tap targets: inline link lists that sat at 20 to 25px tall. */
+.rh-c h3 a,.rh-go,.hm-ppl a:not(.cta),a.pl + a{display:inline-block;padding-block:8px}
+.hx-block a,[href*="mempool.space/block"]{display:inline-block;padding-block:9px}
+
+/* ---------- Home ---------- */
+.hm-lead .stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 22px;margin:18px 0 20px}
+.hm-lead .stats b{font-size:22px}
+.hm-lead .stats span{font-size:12px}
+.hm-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hm-cta a{display:flex;align-items:center;text-align:center;justify-content:center;padding:10px;min-height:50px;font-size:14.5px;line-height:1.25}
+/* Six readings: two per row instead of six full-width cards. */
+.hm-grid{grid-template-columns:1fr 1fr;gap:8px}
+.hm-r{padding:12px;border-radius:12px;gap:3px}
+.hm-r span{font-size:12px;line-height:1.3}
+.hm-r b{font-size:20px}
+.hm-r b.hm-long{font-size:15px;line-height:1.3;white-space:normal}
+.hm-r small{font-size:12px;line-height:1.35}
+.hm-r em{font-size:11.5px}
+/* Path picker: 2x2 instead of a stack of four. */
+.hm-pick{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.hm-pick button{padding:12px!important;min-height:0}
+.hm-pick button span{font-size:12.5px;line-height:1.35}
+.hm-path h2,.hm-read h2{font-size:24px}
+
+/* ---------- Hubs (research, tools) ---------- */
+.rh-c{padding:18px!important}
+.rh-g h2{font-size:22px}
+
+/* ---------- Depth pages (quick take / full / data) ---------- */
+.lv-tabs{margin-top:10px}
+.lv-tabs button{min-height:46px;padding:0 12px}
+.lv-tabs button small{display:none}
+.lv-kpis{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.lv-k{padding:12px!important}
+.lv-k b{font-size:21px!important}
+.lv-ans p{font-size:20px!important}
+
+/* ---------- Charts ---------- */
+/* Library and "more in" lists: compact rows, one-line descriptions. */
+.cards,.fcards{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+.ccard{padding:11px 34px 11px 16px;gap:2px;border-radius:11px}
+.ccard::after{opacity:.8;transform:none;top:50%;margin-top:-10px}
+.ccard b{font-size:15px;padding-right:0}
+.ccard span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcards{grid-template-columns:1fr 1fr!important}
+.fcards .ccard{padding:12px 12px}
+.fcards .ccard::after{display:none}
+.m-clip > :nth-child(n+7){display:none}
+html.m-filtering .m-clip > *{display:revert}
+.m-more{display:block;width:100%;margin-top:8px;padding:12px;border-radius:11px;border:1px dashed #33333a;background:none;color:#e9e9ee;font:600 14px Inter,sans-serif}
+/* Single chart pages: give the plot the full width. */
+.cbox{padding:10px 6px 4px;border-radius:12px}
+.chead h1{font-size:28px}
+.cmore{margin-top:28px}
+.cmore h2{font-size:18px}
+
+/* ---------- HODL simulator ---------- */
+.hs-keys{display:none}
+.hs-how{gap:8px}
+.hs-how > div{padding:12px 14px}
+.hs-how p{font-size:13.5px}
+.hs-setup .hs-chk{grid-column:1/-1}
+.hs-setup button{grid-column:1/-1}
+/* Bottom dock while a game is running (built by js/mobile.js). */
+.m-dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .2s ease}
+.m-dock.on{transform:none}
+.m-dock p{grid-column:1/-1;margin:0;display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.m-dock p b{color:var(--ink);font-variant-numeric:tabular-nums}
+.m-dock p b.pos{color:#1f9d55}.m-dock p b.neg{color:#d9363e}
+.m-dock button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif}
+.m-dock button:disabled{opacity:.4}
+.m-dock .b{background:#2fbf71;border-color:#2fbf71;color:#fff}
+.m-dock .s{background:#ff5c5c;border-color:#ff5c5c;color:#fff}
+.m-dock .n{background:var(--or);border-color:var(--or);color:#111}
+body.m-docked{padding-bottom:110px}
+
+/* ---------- Service members and calculators ---------- */
+/* Short fields side by side. */
+.pc-row{grid-template-columns:1fr 1fr!important;gap:10px}
+.pc-row > *{min-width:0}
+#scen table,div#scen{font-size:12px}
+#scen th,#scen td{padding-inline:4px}
+/* Floating result pill (built by js/mobile.js). */
+button.m-pill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;transform:translate(-50%,160%);transition:transform .2s ease;display:flex;align-items:center;gap:10px;padding:11px 18px;border:0;border-radius:999px;background:#111!important;color:#fff!important;font:600 14px Inter,sans-serif;min-height:0;width:auto;box-shadow:0 8px 24px #0006;white-space:nowrap}
+button.m-pill.on{transform:translate(-50%,0)}
+button.m-pill b{color:var(--or);font-size:16px}
+
+/* ---------- Footer ---------- */
+/* Six link columns (about 1,400px tall) become tap-to-open sections. */
+footer .ft-cols,footer .ft-cols5{display:block;margin:14px 0 6px}
+footer .ft-cols > div{border-top:1px solid #26262c}
+footer .ft-cols > div:last-child{border-bottom:1px solid #26262c}
+footer .ft-cols h4{display:flex;justify-content:space-between;align-items:center;margin:0;padding:15px 0;cursor:pointer;font-size:13px;color:#c9c9d1}
+footer .ft-cols h4::after{content:"";width:8px;height:8px;border:solid #7d7d88;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
+footer .ft-cols > div.m-open h4::after{transform:rotate(-135deg);margin-top:4px}
+footer .ft-cols > div > a{display:none;padding:10px 0;font-size:15px}
+footer .ft-cols > div.m-open > a{display:block}
+footer .ft-cols > div.m-open{padding-bottom:8px}
+
+/* ---------- Data status ---------- */
+.st-tbl{font-size:12.5px}
+.st-tbl th,.st-tbl td{padding-inline:5px}
+.st-tbl td{overflow-wrap:anywhere}
