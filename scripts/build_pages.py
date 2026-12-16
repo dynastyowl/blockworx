@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p21'  # cache-busting version for shared assets on built pages
+V = 'p22'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -239,7 +239,7 @@ def home_inject(s):
     cards = ''
     for r in t['readings']:
         bar = f'<i class="hm-bar"><i style="left:{r["bar"]}%"></i></i>' if r.get('bar') is not None else ''
-        cards += (f'<a class="hm-r hm-{e(r["tone"])}" href="/{r["href"]}"><span>{e(r["label"])}</span><b>{e(r["value"])}</b>'
+        cards += (f'<a class="hm-r hm-{e(r["tone"])}" href="/{r["href"]}"><span>{e(r["label"])}</span><b{' class="hm-long"' if len(r["value"]) > 8 else ''}>{e(r["value"])}</b>'
                   f'{bar}<small>{e(r["note"])}</small>' + (f'<em>{e(r["word"])}</em>' if r.get('word') else '') + '</a>')
     put('read', cards)
     w = t.get('weekly') or {}

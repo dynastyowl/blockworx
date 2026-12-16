@@ -101,8 +101,7 @@ def build():
     sub = ''
     if stats.get('up365') is not None:
         sub = (f'After past {rg.get("regime", "").lower()} days, bitcoin was higher a year later '
-               f'{stats["up365"]:.0f}% of the time. No model on this site has called turns reliably, '
-               'so read these as ranges, not targets.')
+               f'{stats["up365"]:.0f}% of the time.')
 
     def tone_of(x, cheap, rich):
         if x is None: return 'neutral'

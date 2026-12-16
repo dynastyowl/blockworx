@@ -34,7 +34,7 @@
     if (!p || !p.answer){ q.innerHTML = `<p class="lv-more">${esc(document.querySelector('.ghero p:not(.crumb)') ? document.querySelector('.ghero p:not(.crumb)').textContent : '')}</p><button type="button" class="pri" data-go="full">Read the full analysis</button>`; return; }
     q.innerHTML = `<div class="lv-ans lv-${esc(p.tone)}"><span>${esc(TONE[p.tone] || 'Today')} · as of ${esc(nice(t.asof))}</span><p>${esc(p.answer)}</p></div>
       <div class="lv-kpis">${p.metrics.map(m => `<div class="lv-k"><span>${esc(m.l)}</span><b>${esc(m.v)}</b><small class="lv-${esc(m.t)}">${esc(m.s)}</small></div>`).join('')}</div>
-      <p class="lv-more">${esc(p.more)} These are ranges and records, not predictions.</p>
+      <p class="lv-more">${esc(p.more)}</p>
       <div class="lv-go"><button type="button" class="pri" data-go="full">Read the full analysis</button><button type="button" data-go="data">Data and method</button></div>`;
   });
 
