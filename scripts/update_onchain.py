@@ -37,20 +37,59 @@ for m in CM:
         log('coinmetrics', m, 'FAILED', str(e)[:300])
     time.sleep(0.8)
 
-BC = {'utxo-count': 'UTXOCnt', 'mvrv': 'bc_mvrv', 'hash-rate': 'bc_hashrate', 'difficulty': 'bc_difficulty', 'miners-revenue': 'bc_minerrev', 'n-transactions': 'bc_txcnt', 'estimated-transaction-volume-usd': 'bc_txvolusd'}
+BC = {'utxo-count': 'UTXOCnt', 'hash-rate': 'bc_hashrate', 'difficulty': 'bc_difficulty', 'miners-revenue': 'bc_minerrev', 'n-transactions': 'bc_txcnt', 'estimated-transaction-volume-usd': 'bc_txvolusd'}
+# Blockchain.com's full-history files can lag a week or more behind its short windows, so fetch both and let the recent window win.
 for chart, name in BC.items():
-    try:
-        j = get(f'https://api.blockchain.info/charts/{chart}?timespan=all&sampled=false&format=json')
-        out = {}
-        for p in j.get('values', []):
-            out[dt.datetime.fromtimestamp(p['x'], UTC).date().isoformat()] = sig(p['y'])
-        series[name] = out; log('blockchain.com', chart, len(out))
-    except Exception as e:
-        log('blockchain.com', chart, 'FAILED', str(e)[:300])
+    out = {}
+    for span in ('all', '60days'):
+        try:
+            j = get(f'https://api.blockchain.info/charts/{chart}?timespan={span}&sampled=false&format=json')
+            for p in j.get('values', []):
+                out[dt.datetime.fromtimestamp(p['x'], UTC).date().isoformat()] = sig(p['y'])
+        except Exception as e:
+            log('blockchain.com', chart, span, 'FAILED', str(e)[:200])
+        time.sleep(0.5)
+    if out: series[name] = out; log('blockchain.com', chart, len(out), 'newest', max(out))
 
 # Fill gaps in Coin Metrics series from Blockchain.com where the meaning matches
 for cm, bc in (('HashRate', 'bc_hashrate'), ('DiffMean', 'bc_difficulty'), ('TxCnt', 'bc_txcnt')):
     if not series.get(cm) and series.get(bc): series[cm] = series[bc]; log('using blockchain.com for', cm)
+
+
+def last_day(d): return max(d) if d else None
+yday = (dt.datetime.now(UTC).date() - dt.timedelta(days=1)).isoformat()
+
+# Difficulty only changes every 2,016 blocks. Add retarget points from mempool.space, then carry the
+# value forward day by day, which is exact between retargets.
+dif = series.get('DiffMean') or {}
+try:
+    for a in get('https://mempool.space/api/v1/mining/difficulty-adjustments'):
+        # [timestamp, height, difficulty, change]
+        day = dt.datetime.fromtimestamp(a[0], UTC).date().isoformat()
+        if not dif or day > last_day(dif): dif[day] = sig(a[2])
+    log('mempool.space difficulty newest retarget', max(dif) if dif else None)
+except Exception as e:
+    log('mempool.space difficulty FAILED', str(e)[:200])
+if dif:
+    cur, v = dt.date.fromisoformat(min(dif)), None
+    while cur.isoformat() <= yday:
+        k = cur.isoformat(); v = dif.get(k, v)
+        if v is not None: dif[k] = v
+        cur += dt.timedelta(days=1)
+    series['DiffMean'] = dif
+
+# Miner revenue (block subsidy + fees, in dollars): extend Blockchain.com's series with the same sum from
+# Coin Metrics when Blockchain.com is behind.
+mr, iss, fee, cap, sup = (series.get(k) or {} for k in ('bc_minerrev', 'IssTotUSD', 'FeeTotNtv', 'CapMrktCurUSD', 'SplyCur'))
+if mr and iss:
+    n = 0
+    for day in sorted(iss):
+        if day <= last_day(mr): continue
+        px = cap.get(day) / sup.get(day) if cap.get(day) and sup.get(day) else None
+        if px and fee.get(day) is not None: mr[day] = sig(iss[day] + fee[day] * px); n += 1
+    if n: log('miner revenue: filled', n, 'recent days from Coin Metrics')
+for k in ('UTXOCnt', 'bc_minerrev', 'bc_txvolusd', 'DiffMean'):
+    log('newest', k, last_day(series.get(k) or {}))
 
 today = dt.datetime.now(UTC).date()
 packed = {}
