@@ -6,9 +6,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const usd = v => (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-US', {maximumFractionDigits: Math.abs(v) < 100 ? 2 : 0});
 const pctS = x => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toLocaleString('en-US', {maximumFractionDigits: Math.abs(x) < 10 ? 1 : 0}) + '%';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const KEY = 'bw-hodl-v2';
+const KEY = 'bw-hodl-v3';
 const STEPS = {week: [7, 'week'], month: [30, 'month'], quarter: [91, 'quarter']};
-let cfg = {amount: 10000, step: 'month', years: 4, start: 'random', fee: 0.5, hide: true};
+let cfg = {amount: 10000, step: 'month', years: 4, start: 'random', fee: 0.5, hide: true, begin: 'btc'};
 let rec = {played: 0, wins: 0, best: null};
 try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); Object.assign(cfg, s.cfg || {}); Object.assign(rec, s.rec || {}); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({cfg, rec})); } catch(e){} };
@@ -22,25 +22,26 @@ root.innerHTML = `
   <label><span>Starting amount</span><div class="hs-money"><b>$</b><input id="hsAmt" type="number" min="10" max="100000000" step="100" inputmode="decimal" value="${esc(cfg.amount)}"></div></label>
   <label><span>Each turn</span><select id="hsStep">${Object.keys(STEPS).map(k => `<option value="${k}"${cfg.step === k ? ' selected' : ''}>One ${STEPS[k][1]}</option>`).join('')}</select></label>
   <label><span>Game length</span><select id="hsYears">${[1, 2, 4, 8].map(y => `<option value="${y}"${+cfg.years === y ? ' selected' : ''}>${y} year${y > 1 ? 's' : ''}</option>`).join('')}</select></label>
-  <label><span>Start</span><select id="hsStart"><option value="random"${cfg.start === 'random' ? ' selected' : ''}>Random, hidden</option>${[2012, 2013, 2015, 2017, 2019, 2021, 2023].map(y => `<option value="${y}"${String(cfg.start) === String(y) ? ' selected' : ''}>January ${y}</option>`).join('')}</select></label>
+  <label><span>Start</span><select id="hsStart"><option value="random"${cfg.start === 'random' ? ' selected' : ''}>Random</option>${[2012, 2013, 2015, 2017, 2019, 2021, 2023].map(y => `<option value="${y}"${String(cfg.start) === String(y) ? ' selected' : ''}>January ${y}</option>`).join('')}</select></label>
   <label><span>Trading fee</span><select id="hsFee">${[0, 0.1, 0.5, 1].map(f => `<option value="${f}"${+cfg.fee === f ? ' selected' : ''}>${f}% per trade</option>`).join('')}</select></label>
-  <label class="hs-chk"><input id="hsHide" type="checkbox"${cfg.hide ? ' checked' : ''}><span>Hide dates and real prices</span></label>
+  <label><span>You start</span><select id="hsBegin"><option value="btc"${cfg.begin === 'btc' ? ' selected' : ''}>In bitcoin</option><option value="cash"${cfg.begin === 'cash' ? ' selected' : ''}>In cash</option></select></label>
+  <label class="hs-chk"><input id="hsHide" type="checkbox"${cfg.hide ? ' checked' : ''}><span>Hide dates and prices <small>(so you can’t look up what happened; price starts at 100)</small></span></label>
   <button type="button" class="pri" id="hsNew">Start new game</button>
 </form>
 <div class="hs-main">
   <div class="hs-charts">
     <figure class="hs-fig"><figcaption><span id="hsPriceCap">Bitcoin price</span><small id="hsScale"></small></figcaption><div class="hs-ch" id="hsPrice"></div><div class="hs-leg"><span><i class="buy"></i>Your buys</span><span><i class="sell"></i>Your sells</span></div></figure>
-    <figure class="hs-fig"><figcaption><span>You vs. just holding</span><small>portfolio value</small></figcaption><div class="hs-ch" id="hsVs"></div><div class="hs-leg"><span><i class="you"></i>You</span><span><i class="hodl"></i>Bought on day one and held</span></div></figure>
+    <figure class="hs-fig"><figcaption><span>You vs. the holder</span><small>portfolio value</small></figcaption><div class="hs-ch" id="hsVs"></div><div class="hs-leg"><span><i class="you"></i>You</span><span><i class="hodl"></i>The holder (never trades)</span></div></figure>
   </div>
   <aside class="hs-panel">
     <div class="hs-round"><span id="hsRoundTxt"></span><div class="hs-prog"><i id="hsProg"></i></div></div>
     <div class="hs-stats" id="hsStats"></div>
     <div class="hs-alloc"><div class="hs-alloc-h"><span>Your mix</span><span id="hsAllocTxt"></span></div><div class="hs-alloc-bar"><i id="hsAllocBar"></i></div></div>
     <div class="hs-acts" id="hsActs">
-      <div class="hs-grp"><span>Buy with cash</span><button type="button" data-a="buy" data-f=".25">25%</button><button type="button" data-a="buy" data-f=".5">50%</button><button type="button" class="buy" data-a="buy" data-f="1">All</button></div>
-      <div class="hs-grp"><span>Sell bitcoin</span><button type="button" data-a="sell" data-f=".25">25%</button><button type="button" data-a="sell" data-f=".5">50%</button><button type="button" class="sell" data-a="sell" data-f="1">All</button></div>
-      <div class="hs-grp hs-go"><button type="button" class="pri" data-a="hold">Hold, next <span id="hsStepName">month</span> →</button><button type="button" data-a="skip">Hold to the end</button></div>
-      <p class="hs-keys">Keys: <kbd>B</kbd> buy all, <kbd>S</kbd> sell all, <kbd>→</kbd> hold</p>
+      <div class="hs-grp"><span>Buy bitcoin with your cash</span><button type="button" data-a="buy" data-f=".25">25%</button><button type="button" data-a="buy" data-f=".5">50%</button><button type="button" class="buy" data-a="buy" data-f="1">All</button></div>
+      <div class="hs-grp"><span>Sell bitcoin to cash</span><button type="button" data-a="sell" data-f=".25">25%</button><button type="button" data-a="sell" data-f=".5">50%</button><button type="button" class="sell" data-a="sell" data-f="1">All</button></div>
+      <div class="hs-grp hs-go"><button type="button" class="pri" data-a="hold">Change nothing, next <span id="hsStepName">month</span> →</button><button type="button" data-a="skip">Change nothing to the end</button></div>
+      <p class="hs-keys">Keys: <kbd>B</kbd> buy with all cash, <kbd>S</kbd> sell all bitcoin, <kbd>→</kbd> next turn</p>
     </div>
     <p class="hs-msg" id="hsMsg" aria-live="polite"></p>
   </aside>
@@ -60,20 +61,25 @@ whenNear(root, load);
 
 function readCfg(){
   cfg.amount = Math.min(1e8, Math.max(10, +$('#hsAmt').value || 10000)); $('#hsAmt').value = cfg.amount;
-  cfg.step = $('#hsStep').value; cfg.years = +$('#hsYears').value; cfg.start = $('#hsStart').value; cfg.fee = +$('#hsFee').value; cfg.hide = $('#hsHide').checked;
+  cfg.step = $('#hsStep').value; cfg.years = +$('#hsYears').value; cfg.start = $('#hsStart').value; cfg.fee = +$('#hsFee').value; cfg.hide = $('#hsHide').checked; cfg.begin = $('#hsBegin').value;
   save();
 }
-function newGame(){
+function newGame(fixed){
   if (!P) return;
   const sd = STEPS[cfg.step][0], L = Math.round(cfg.years * 365.25 / sd) * sd, last = P.length - 1;
   let s0, note = '';
-  if (cfg.start === 'random'){ s0 = FIRST + Math.floor(Math.random() * Math.max(1, last - L - FIRST)); }
+  if (fixed != null) s0 = fixed;
+  else if (cfg.start === 'random'){ s0 = FIRST + Math.floor(Math.random() * Math.max(1, last - L - FIRST)); }
   else { s0 = Math.round((Date.UTC(+cfg.start, 0, 1) - T0) / 864e5); if (s0 + L > last){ s0 = Math.max(FIRST, last - L); note = ' Not enough history after that date, so the game starts earlier.'; } }
   const fee = cfg.fee / 100, p0 = P[s0];
-  g = {s0, L, sd, pre: Math.min(cfg.step === 'week' ? 182 : 365, s0), t: 0, cash: cfg.amount, btc: 0, fees: 0, trades: [], hist: [[0, cfg.amount, cfg.amount]], hodlBtc: cfg.amount * (1 - fee) / p0, done: false};
+  const hodlBtc = cfg.amount * (1 - fee) / p0, inBtc = cfg.begin !== 'cash';
+  g = {s0, L, sd, pre: Math.min(cfg.step === 'week' ? 182 : 365, s0), t: 0, cash: inBtc ? 0 : cfg.amount, btc: inBtc ? hodlBtc : 0, fees: inBtc ? cfg.amount * fee : 0, trades: [], hist: [[0, inBtc ? hodlBtc * p0 : cfg.amount, hodlBtc * p0]], hodlBtc, done: false};
   $('#hsEnd').hidden = true; $('#hsActs').hidden = false;
   $('#hsStepName').textContent = STEPS[cfg.step][1];
-  msg(`${cfg.hide ? 'The start date is hidden. ' : 'Starting ' + dLabel(s0) + '. '}You have ${usd(cfg.amount)} in cash. Buy, sell or hold, then move forward one ${STEPS[cfg.step][1]}.${note}`);
+  const unit = STEPS[cfg.step][1];
+  msg((cfg.begin !== 'cash'
+    ? `${cfg.hide ? 'The date is hidden. ' : 'Starting ' + dLabel(s0) + '. '}You and the holder both put ${usd(cfg.amount)} into bitcoin today. The holder will never trade. Each ${unit}, sell to cash if you think the price will fall, buy back if you think it will rise, or change nothing. If you never trade, you tie.`
+    : `${cfg.hide ? 'The date is hidden. ' : 'Starting ' + dLabel(s0) + '. '}The holder put ${usd(cfg.amount)} into bitcoin today and will never trade. You start with ${usd(cfg.amount)} in cash: buy when you think the time is right. Cash earns nothing while you wait.`) + note);
   draw();
 }
 const priceNow = () => P[g.s0 + g.t];
@@ -96,7 +102,7 @@ function advance(n){
   for (let k = 0; k < n && g.t < g.L; k++){ g.t = Math.min(g.L, g.t + g.sd); g.hist.push([g.t, value(), hodlVal()]); }
   const ch = priceNow() / prev - 1;
   if (g.t >= g.L) return finish();
-  msg(`${n > 1 ? 'Skipped ahead.' : `Price ${ch >= 0 ? 'rose' : 'fell'} ${pctS(ch).replace(/^[+−]/, '')} over the last ${STEPS[cfg.step][1]}.`} ${value() >= hodlVal() ? 'You’re ahead of the holder.' : 'The holder is ahead.'}`);
+  msg(`${n > 1 ? 'Skipped ahead.' : `Price ${ch >= 0 ? 'rose' : 'fell'} ${pctS(ch).replace(/^[+−]/, '')} over the last ${STEPS[cfg.step][1]}.`} ${Math.abs(value() / hodlVal() - 1) < 0.0005 ? 'You and the holder are tied.' : value() > hodlVal() ? 'You’re ahead of the holder.' : 'The holder is ahead.'}`);
   draw();
 }
 // "Share my result": draws a 1200x630 image card and shares or downloads it.
@@ -107,7 +113,7 @@ function shareCard(r){
   const gr = x.createRadialGradient(W, 0, 0, W, 0, 700); gr.addColorStop(0, 'rgba(247,147,26,.28)'); gr.addColorStop(1, 'rgba(247,147,26,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
   x.fillStyle = '#f7931a'; x.font = F(900, 34); x.fillText('Blockworx', 60, 78);
   x.fillStyle = '#9a9aa3'; x.font = F(500, 24); x.fillText('Can you beat just holding?', 270, 76);
-  x.fillStyle = r.win ? '#1f9d55' : '#d64545'; const badge = r.win ? 'I BEAT HOLDING' : 'HOLDING WON'; x.font = F(800, 22);
+  x.fillStyle = r.win ? '#1f9d55' : r.tie ? '#6b6b75' : '#d64545'; const badge = r.win ? 'I BEAT HOLDING' : r.tie ? 'TIED THE HOLDER' : 'HOLDING WON'; x.font = F(800, 22);
   const bw = x.measureText(badge).width + 36; x.beginPath(); x.roundRect(60, 112, bw, 44, 22); x.fill(); x.fillStyle = '#fff'; x.fillText(badge, 78, 142);
   x.fillStyle = '#fff'; x.font = F(800, 46); x.fillText(`${r.from} to ${r.to}`, 60, 222);
   const box = (bx, label, v, sub, hi) => { x.fillStyle = hi ? 'rgba(247,147,26,.14)' : 'rgba(255,255,255,.06)'; x.beginPath(); x.roundRect(bx, 262, 330, 150, 18); x.fill(); if (hi){ x.strokeStyle = '#f7931a'; x.lineWidth = 2; x.stroke(); }
@@ -133,10 +139,13 @@ function shareCard(r){
 function finish(){
   g.done = true;
   const you = value(), hold = hodlVal(), a = cfg.amount, yrs = g.L / 365.25;
-  const cagr = v => Math.pow(v / a, 1 / yrs) - 1, win = you >= hold;
+  const cagr = v => Math.pow(v / a, 1 / yrs) - 1, tie = Math.abs(you / hold - 1) < 0.0005, win = !tie && you > hold;
   rec.played++; if (win) rec.wins++;
   const edge = you / hold - 1; if (rec.best == null || edge > rec.best) rec.best = edge; save();
   const end = P[g.s0 + g.L];
+  // reference only: the same money spread evenly over every turn (dollar-cost averaging)
+  const nT = Math.round(g.L / g.sd); let dcaBtc = 0; for (let k = 0; k < nT; k++) dcaBtc += cfg.amount / nT * (1 - cfg.fee / 100) / P[g.s0 + k * g.sd];
+  const dca = dcaBtc * end;
   const rated = g.trades.map(tr => ({...tr, r: tr.a === 'buy' ? end / tr.p - 1 : tr.p / end - 1}));
   rated.sort((x, y) => y.r - x.r);
   const tlabel = tr => `${tr.a === 'buy' ? 'Buying' : 'Selling'} ${usd(tr.usd)} on ${dLabel(g.s0 + tr.t)}`;
@@ -145,19 +154,20 @@ function finish(){
   $('#hsActs').hidden = true;
   $('#hsEnd').hidden = false;
   $('#hsEnd').innerHTML = `
-    <div class="hs-end-h"><span class="hs-badge ${win ? 'win' : 'lose'}">${win ? 'You beat holding' : 'Holding wins'}</span><h3>${esc(dLabel(g.s0))} to ${esc(dLabel(g.s0 + g.L))}</h3>
+    <div class="hs-end-h"><span class="hs-badge ${win ? 'win' : tie ? 'tie' : 'lose'}">${win ? 'You beat the holder' : tie ? 'A tie: you never traded' : 'The holder wins'}</span><h3>${esc(dLabel(g.s0))} to ${esc(dLabel(g.s0 + g.L))}</h3>
     <p>Bitcoin went from ${usd(P[g.s0])} to ${usd(end)} (${pctS(end / P[g.s0] - 1)}) over ${cfg.years} year${cfg.years > 1 ? 's' : ''}.</p></div>
     <div class="hs-end-grid">
       <div class="${win ? 'lead' : ''}"><span>You</span><b>${usd(you)}</b><small>${pctS(you / a - 1)} total · ${pctS(cagr(you))} a year</small></div>
-      <div class="${win ? '' : 'lead'}"><span>Bought on day one and held</span><b>${usd(hold)}</b><small>${pctS(hold / a - 1)} total · ${pctS(cagr(hold))} a year</small></div>
+      <div class="${win ? '' : 'lead'}"><span>The holder: bought on day one, never traded</span><b>${usd(hold)}</b><small>${pctS(hold / a - 1)} total · ${pctS(cagr(hold))} a year</small></div>
       <div><span>Difference</span><b class="${win ? 'pos' : 'neg'}">${usd(you - hold)}</b><small>${g.trades.length} trades · ${usd(g.fees)} in fees</small></div>
     </div>
+    <p class="hs-dca"><b>For reference:</b> spreading the same ${usd(a)} evenly over every ${STEPS[cfg.step][1]} instead (dollar-cost averaging) would have ended at <b>${usd(dca)}</b>, ${dca >= hold ? 'more' : 'less'} than putting it all in on day one. That isn’t part of the game; it shows what a steady, no-timing plan would have done over the same stretch.</p>
     ${g.trades.length > 1 ? `<div class="hs-moves"><p><b>Best move:</b> ${esc(tlabel(best))}. ${esc(after(best))}</p><p><b>Costliest move:</b> ${esc(tlabel(worst))}. ${esc(after(worst))}</p></div>` : ''}
     <div class="hs-end-act"><button type="button" class="pri" id="hsAgain">Play again</button><button type="button" id="hsSame">Replay this period</button><button type="button" id="hsShare">Share my result</button></div>`;
   $('#hsAgain').onclick = () => newGame();
-  $('#hsShare').onclick = () => shareCard({you, hold, a, win, from: dLabel(g.s0), to: dLabel(g.s0 + g.L), trades: g.trades.length, hist: g.hist.slice()});
-  $('#hsSame').onclick = () => { const s = g.s0; newGame(); g.s0 = s; g.pre = Math.min(cfg.step === 'week' ? 182 : 365, s); g.hodlBtc = cfg.amount * (1 - cfg.fee / 100) / P[s]; g.hist = [[0, cfg.amount, cfg.amount]]; msg('Same period, second try. The dates are hidden again.'); draw(); };
-  msg(win ? 'Nicely done. Most people who trade end up behind the holder.' : 'The holder wins this one, as they usually do.');
+  $('#hsShare').onclick = () => shareCard({you, hold, a, win, tie, from: dLabel(g.s0), to: dLabel(g.s0 + g.L), trades: g.trades.length, hist: g.hist.slice()});
+  $('#hsSame').onclick = () => { newGame(g.s0); msg('Same period, second try.' + (cfg.hide ? ' The dates are hidden again.' : '')); };
+  msg(win ? 'Nicely done: your timing beat sitting still. Most people who trade end up behind the holder.' : tie ? 'You matched the holder by not trading. Try selling before a drop or buying back after one.' : 'The holder wins this one, as they usually do: every sale risks missing a rally, and fees add up.');
   draw();
 }
 
@@ -216,8 +226,8 @@ function draw(){
     <div><span>Cash</span><b>${usd(g.cash)}</b></div>
     <div><span>Bitcoin</span><b>${g.btc.toLocaleString('en-US', {maximumFractionDigits: g.btc >= 10 ? 2 : 4})} BTC</b></div>
     <div class="big"><span>Your portfolio</span><b>${usd(v)}</b><small class="${v >= cfg.amount ? 'pos' : 'neg'}">${pctS(v / cfg.amount - 1)}</small></div>
-    <div class="big"><span>Just holding</span><b>${usd(h)}</b><small class="${h >= cfg.amount ? 'pos' : 'neg'}">${pctS(h / cfg.amount - 1)}</small></div>
-    <div class="gap ${gap >= 0 ? 'pos' : 'neg'}"><span>${gap >= 0 ? 'You’re ahead by' : 'You’re behind by'}</span><b>${usd(Math.abs(v - h))}</b></div>`;
+    <div class="big"><span>The holder</span><b>${usd(h)}</b><small class="${h >= cfg.amount ? 'pos' : 'neg'}">${pctS(h / cfg.amount - 1)}</small></div>
+    ${Math.abs(gap) < 0.0005 ? `<div class="gap"><span>You and the holder are tied</span><b>${usd(0)}</b></div>` : `<div class="gap ${gap >= 0 ? 'pos' : 'neg'}"><span>${gap >= 0 ? 'You’re ahead by' : 'You’re behind by'}</span><b>${usd(Math.abs(v - h))}</b></div>`}`;
   const inBtc = v > 0 ? g.btc * priceNow() / v : 0;
   $('#hsAllocBar').style.width = (inBtc * 100) + '%';
   $('#hsAllocTxt').textContent = `${Math.round(inBtc * 100)}% bitcoin · ${Math.round((1 - inBtc) * 100)}% cash`;
