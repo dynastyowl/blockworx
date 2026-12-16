@@ -1,4 +1,4 @@
-2026-12-16T00:01:03.802518+00:00
+2026-12-16T00:06:41.343911+00:00
 coinmetrics CapMrktCurUSD 5994
 coinmetrics CapMVRVCur 5994
 coinmetrics SplyCur 6555
@@ -9,13 +9,19 @@ coinmetrics AdrActCnt 6555
 coinmetrics FeeTotNtv 6555
 coinmetrics IssTotNtv 6549
 coinmetrics IssTotUSD 5994
-blockchain.com utxo-count 6535
-blockchain.com mvrv FAILED https://api.blockchain.info/charts/mvrv?timespan=all&sampled=false&format=json: <HTTPError 404: 'Not Found'>
-blockchain.com hash-rate 6546
-blockchain.com difficulty 6546
-blockchain.com miners-revenue 6535
-blockchain.com n-transactions 6532
-blockchain.com estimated-transaction-volume-usd 5925
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
+blockchain.com utxo-count 6535 newest 2026-12-09
+blockchain.com hash-rate 6546 newest 2026-12-08
+blockchain.com difficulty 6546 newest 2026-12-08
+blockchain.com miners-revenue 6535 newest 2026-12-08
+blockchain.com n-transactions 6532 newest 2026-12-08
+blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
+mempool.space difficulty newest retarget 2026-12-12
+miner revenue: filled 6 recent days from Coin Metrics
+newest UTXOCnt 2026-12-09
+newest bc_minerrev 2026-12-14
+newest bc_txvolusd 2026-12-08
+newest DiffMean 2026-12-15
 wrote onchain.json with 14 metrics
 wrote fng.json 3241 days

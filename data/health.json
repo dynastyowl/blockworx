@@ -1,11 +1,9 @@
 {
  "checked": "2026-12-16",
- "checked_at": "2026-12-16T00:02:48Z",
+ "checked_at": "2026-12-16T00:07:34Z",
  "ok": false,
  "stale": [
-  "On-chain: bc_minerrev: newest data 2026-12-08 (8 days old, allowed 7)",
-  "On-chain: bc_txvolusd: newest data 2026-12-08 (8 days old, allowed 7)",
-  "On-chain: DiffMean: newest data 2026-12-08 (8 days old, allowed 7)"
+  "On-chain: bc_txvolusd: newest data 2026-12-08 (8 days old, allowed 7)"
  ],
  "feeds": [
   {
@@ -101,10 +99,10 @@
   },
   {
    "feed": "On-chain: bc_minerrev",
-   "newest": "2026-12-08",
-   "age_days": 8,
+   "newest": "2026-12-14",
+   "age_days": 2,
    "allowed_days": 7,
-   "ok": false
+   "ok": true
   },
   {
    "feed": "On-chain: bc_txvolusd",
@@ -115,10 +113,10 @@
   },
   {
    "feed": "On-chain: DiffMean",
-   "newest": "2026-12-08",
-   "age_days": 8,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
-   "ok": false
+   "ok": true
   },
   {
    "feed": "FRED: CPIAUCSL",
