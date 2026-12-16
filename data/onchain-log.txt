@@ -1,4 +1,4 @@
-2026-12-15T23:59:16.516408+00:00
+2026-12-16T00:01:03.802518+00:00
 coinmetrics CapMrktCurUSD 5994
 coinmetrics CapMVRVCur 5994
 coinmetrics SplyCur 6555
@@ -18,4 +18,4 @@ blockchain.com n-transactions 6532
 blockchain.com estimated-transaction-volume-usd 5925
 using blockchain.com for DiffMean
 wrote onchain.json with 14 metrics
-wrote fng.json 3240 days
+wrote fng.json 3241 days

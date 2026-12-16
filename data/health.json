@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-16",
- "checked_at": "2026-12-16T00:00:02Z",
+ "checked_at": "2026-12-16T00:02:48Z",
  "ok": false,
  "stale": [
   "On-chain: bc_minerrev: newest data 2026-12-08 (8 days old, allowed 7)",
@@ -10,15 +10,15 @@
  "feeds": [
   {
    "feed": "Bitcoin daily price",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 3,
    "ok": true
   },
   {
    "feed": "Fear & Greed index",
-   "newest": "2026-12-15",
-   "age_days": 1,
+   "newest": "2026-12-16",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
@@ -318,8 +318,8 @@
   },
   {
    "feed": "Options implied volatility (OKX)",
-   "newest": "2026-12-15",
-   "age_days": 1,
+   "newest": "2026-12-16",
+   "age_days": 0,
    "allowed_days": 4,
    "ok": true
   },
@@ -339,8 +339,8 @@
   },
   {
    "feed": "Treasury stock price JPY=X",
-   "newest": "2026-12-15",
-   "age_days": 1,
+   "newest": "2026-12-16",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true
   },
