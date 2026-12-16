@@ -69,6 +69,7 @@ def build():
 
     g = o.get('gauge', {})
     gnow = g.get('now', 50)
+    gi = int(gnow + 0.5)   # round half up, the same as Math.round in the browser (Python's round() goes to even: 10.5 -> 10)
     tword, ttone = temp(gnow)
     mvrv = va.get('mvrv', {}).get('v')
     realized = va.get('realized', {}).get('v')
@@ -109,7 +110,7 @@ def build():
 
     word = {'cheap': 'Cheap', 'rich': 'Expensive', 'neutral': 'Neutral'}
     readings = [
-        {'id': 'gauge', 'label': 'Cycle Gauge', 'value': f'{gnow:.0f}/100', 'note': f'Colder than {g.get("colderThan", 0)}% of days since 2012',
+        {'id': 'gauge', 'label': 'Cycle Gauge', 'value': f'{gi}/100', 'note': f'Colder than {g.get("colderThan", 0)}% of days since 2012',
          'tone': ttone, 'word': tword, 'href': 'originals.html#gauge', 'bar': round(gnow, 1)},
         {'id': 'realized', 'label': 'Price vs book value', 'value': mult(mvrv) if mvrv else '—',
          'note': f'What the average holder paid: {usd(realized)}' if realized else '', 'tone': tone_of(mvrv, 1, 2.4),
@@ -189,9 +190,9 @@ def build():
     parts = ', '.join(f'{n.lower()} {v}' for n, v in g.get('parts', []))
     pages['originals'] = {
         'tone': ttone,
-        'answer': f'The Cycle Gauge reads {gnow:.0f} of 100: {tword.lower()}, colder than {g.get("colderThan", 0)}% of days since 2012.' + (f' Its parts: {parts}.' if parts else ''),
+        'answer': f'The Cycle Gauge reads {gi} of 100: {tword.lower()}, colder than {g.get("colderThan", 0)}% of days since 2012.' + (f' Its parts: {parts}.' if parts else ''),
         'metrics': [
-            {'l': 'Cycle Gauge', 'v': f'{gnow:.0f}/100', 's': tword, 't': ttone},
+            {'l': 'Cycle Gauge', 'v': f'{gi}/100', 's': tword, 't': ttone},
             {'l': 'Paycheck Multiple', 'v': f'{pay.get("now", 0):.1f} mo', 's': 'Of E-4 basic pay per bitcoin', 't': 'neutral'},
             {'l': 'Work-hours per bitcoin', 'v': f'{hours.get("now", 0):,}', 's': f'About {hours.get("weeks", 0)} weeks of average pay', 't': 'neutral'},
             {'l': 'Crowd Optimism Gap', 'v': f'{o["gap"]["now"]:.1f}×' if o.get('gap', {}).get('now') else '—', 's': 'Pro targets vs price', 't': 'neutral'},
@@ -272,7 +273,7 @@ def build():
     menu = {
         'valuation': f'Price {mult(mvrv)} book value' if mvrv else '',
         'energy': f'Price {mult(pcm)} cost to mine' if pcm else '',
-        'originals': f'{gnow:.0f} of 100: {tword.lower()}',
+        'originals': f'{gi} of 100: {tword.lower()}',
         'regime': f'{rg.get("regime", "")} since {nice_date(rg["since"])[:-6]}' if rg.get('since') else '',
         'money': f'Fed at {fed_hi - 0.25:.2f}–{fed_hi:.2f}%' if fed_hi else '',
         'treasuries': f'{t.get("below")} of {t.get("n")} below 1× mNAV' if t.get('n') else '',
@@ -287,7 +288,7 @@ def build():
         'headline': headline, 'sub': sub, 'temp': tword, 'tone': ttone, 'gauge': gnow,
         'readings': readings, 'pages': pages, 'menu': menu,
         'weekly': {'week': wk.get('week'), 'start': wk.get('start'), 'title': wk.get('title'), 'change': wk.get('change')},
-        'strip': {'gauge': round(gnow), 'regime': rg.get('regime'), 'pcm': pcm},
+        'strip': {'gauge': gi, 'regime': rg.get('regime'), 'pcm': pcm},
     }
     with open(os.path.join(D, 'today.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

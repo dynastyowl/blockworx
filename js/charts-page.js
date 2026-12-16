@@ -156,9 +156,10 @@ function drawTable(t){
   $('csv').onclick = () => download(cur.id + '.csv', ['year,' + t.cols.join(','), ...t.rows.map(([y, r]) => [y, ...r.map(v => v == null ? '' : v.toFixed(2))].join(','))].join('\n'));
 }
 function drawBars(b){
-  const vals = b.catbars.map(r => r[1]), mx = Math.max(...vals.map(v => b.log ? Math.log10(Math.max(v, 1)) : Math.abs(v))) || 1;
+  const mag = v => b.log ? Math.log10(Math.max(v, 1)) : b.growth ? Math.abs(Math.log10(Math.max(1 + v / 100, 1e-3))) : Math.abs(v);   // growth: bar length by multiple, so -50% and +100% are equal
+  const vals = b.catbars.map(r => r[1]), mx = Math.max(...vals.map(mag)) || 1;
   const fv = v => b.unit === '$' ? '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)) : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(b.dec || 1) + '%';
-  $('cbox').innerHTML = `<div class="cbars">${b.catbars.map(([k, v]) => { const w = (b.log ? Math.log10(Math.max(v, 1)) : Math.abs(v)) / mx * 100; return `<div class="cbar"><span>${esc(k)}</span><div class="trk${b.unit === '%' ? ' mid' : ''}"><i class="${v >= 0 ? 'up' : 'dn'}" style="width:${b.unit === '%' ? w / 2 : w}%"></i></div><b class="${b.unit === '%' ? (v >= 0 ? 'pos' : 'neg') : ''}">${fv(v)}</b></div>`; }).join('')}</div>`;
+  $('cbox').innerHTML = `<div class="cbars">${b.catbars.map(([k, v]) => { const w = mag(v) / mx * 100; return `<div class="cbar"><span>${esc(k)}</span><div class="trk${b.unit === '%' ? ' mid' : ''}"><i class="${v >= 0 ? 'up' : 'dn'}" style="width:${b.unit === '%' ? w / 2 : w}%"></i></div><b class="${b.unit === '%' ? (v >= 0 ? 'pos' : 'neg') : ''}">${fv(v)}</b></div>`; }).join('')}</div>`;
   $('rng').innerHTML = '';
   $('csv').onclick = () => download(cur.id + '.csv', ['label,value', ...b.catbars.map(([k, v]) => `${k},${v.toFixed(4)}`)].join('\n'));
 }

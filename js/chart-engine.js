@@ -24,7 +24,9 @@ window.BWChart = (() => {
     const pre = o.money ? '$' : '', suf = o.pct ? '%' : (o.suffix || '');
     const a = Math.abs(v);
     let s;
-    if (o.dec != null) s = v.toFixed(o.dec);
+    if (o.si){ const x = a * (o.mult || 1), P = ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y']; let k = 0, m = x; while (m >= 1000 && k < P.length - 1){ m /= 1000; k++; } return (v < 0 ? '−' : '') + (m >= 100 ? m.toFixed(0) : m >= 10 ? m.toFixed(0) : +m.toPrecision(2)) + ' ' + P[k] + o.si; }
+    if (o.dec != null) s = a > 0 && a < 0.5 * 10 ** -o.dec ? String(+v.toPrecision(1)) : v.toFixed(o.dec);   // tiny values keep one significant digit instead of rounding to 0
+    else if (a >= 1e12) s = (v / 1e12).toFixed(a >= 1e13 ? 0 : 1) + 'T';
     else if (a >= 1e9) s = (v / 1e9).toFixed(a >= 1e10 ? 0 : 1) + 'B';
     else if (a >= 1e6) s = (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M';
     else if (a >= 1e4) s = (v / 1e3).toFixed(0) + 'K';
@@ -136,7 +138,7 @@ window.BWChart = (() => {
       // x labels
       ctx.fillStyle = '#8a8a94'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (spec.xType === 'num'){
-        niceTicks(x0, x1, small ? 5 : 9).filter(v => !spec.xInt || Number.isInteger(v)).forEach(v => { const x = sx(v); ctx.fillText(fmt(v), x, H - 12); ctx.strokeStyle = '#1c1c22'; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); });
+        niceTicks(x0, x1, small ? 5 : 9).filter(v => !spec.xInt || Number.isInteger(v)).forEach(v => { const x = sx(v); ctx.fillText(spec.xName === 'Year' ? String(v) : fmt(v), x, H - 12); ctx.strokeStyle = '#1c1c22'; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); });
         if (spec.xLabel){ ctx.fillText('', 0, 0); }
       } else {
         const d0 = new Date(x0), d1 = new Date(x1), yrs = d1.getUTCFullYear() - d0.getUTCFullYear();
@@ -195,7 +197,14 @@ window.BWChart = (() => {
         }
       }
       // reference lines
-      (spec.refs || []).forEach(r => { const A = ax[r.axis || 'left']; if (!A || r.v < A.lo || r.v > A.hi) return; const y = A.y(r.v); ctx.strokeStyle = r.color || '#e6e6ea'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(pl + pw, y); ctx.stroke(); ctx.setLineDash([]); if (r.label){ ctx.fillStyle = r.color || '#e6e6ea'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(r.label, pl + 6, y - 3); } });
+      const refBoxes = [];
+      (spec.refs || []).forEach(r => { const A = ax[r.axis || 'left']; if (!A || r.v < A.lo || r.v > A.hi) return; const y = A.y(r.v); ctx.strokeStyle = r.color || '#e6e6ea'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(pl + pw, y); ctx.stroke(); ctx.setLineDash([]); if (r.label){ ctx.fillStyle = r.color || '#e6e6ea'; ctx.textAlign = 'left';
+        // label sits above its line unless that clips the top of the plot or collides with a label already drawn
+        const clash = ty => refBoxes.some(b => Math.abs(b - ty) < 14);
+        let ty = y - 3, base = 'bottom';
+        if (y - 15 < pt || clash(ty - 6)){ ty = y + 3; base = 'top'; if (clash(ty + 6)){ ty = y - 3; base = 'bottom'; } }
+        refBoxes.push(base === 'bottom' ? ty - 6 : ty + 6);
+        ctx.textBaseline = base; ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(14,14,18,.8)'; ctx.lineWidth = 3.5; ctx.strokeText(r.label, pl + 6, ty); ctx.restore(); ctx.fillText(r.label, pl + 6, ty); } });
       // hover
       if (S.hover != null){ const x = sx(S.hover); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); }
       ctx.restore();
@@ -229,8 +238,8 @@ window.BWChart = (() => {
       if (!spec.noCredit){
         let cx = pl + 8, cy = pt + 10;
         // step down past any reference-line label drawn at the left edge (text spans y-15..y-3)
-        const refY = (spec.refs || []).filter(r => r.label).map(r => { const A = ax[r.axis || 'left']; return A && r.v >= A.lo && r.v <= A.hi ? A.y(r.v) : null; }).filter(y => y != null);
-        for (let k = 0; k < 4 && refY.some(y => cy + 8 > y - 16 && cy - 8 < y - 2); k++) cy = Math.max(...refY.filter(y => cy + 8 > y - 16 && cy - 8 < y - 2)) + 10;
+        // refBoxes holds the vertical centre of each reference label (about 12px tall)
+        for (let k = 0; k < 6 && refBoxes.some(m => Math.abs(cy - m) < 14); k++) cy = Math.max(...refBoxes.filter(m => Math.abs(cy - m) < 14)) + 15;
         if (lanes.length){ ctx.font = '600 12.5px Inter, system-ui, sans-serif'; cx = pl + 4 + ctx.measureText(lanes[0].name).width + 72; cy = lanes[0].t + 11; }
         ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `600 ${small ? 10.5 : 11.5}px Inter, system-ui, sans-serif`; ctx.lineJoin = 'round';
         const a = 'Charts by ', b = 'Blockworx', aw = ctx.measureText(a).width;
@@ -254,7 +263,7 @@ window.BWChart = (() => {
       if (mx < g.pl || mx > g.pl + g.pw){ hide(); return; }
       const xv = g.x0 + (mx - g.pl) / g.pw * (g.x1 - g.x0);
       const i = nearest(X, xv); S.hover = X[i]; draw();
-      const head = spec.xType === 'num' ? `${spec.xName || 'Day'} ${fmt(X[i])}` : (() => { const d = new Date(X[i]); return spec.xFmt ? spec.xFmt(d) : `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; })();
+      const head = spec.xType === 'num' ? `${spec.xName || 'Day'} ${spec.xName === 'Year' ? X[i] : fmt(X[i])}` : (() => { const d = new Date(X[i]); return spec.xFmt ? spec.xFmt(d) : `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; })();
       const rows = spec.series.filter(s => s.name && s.type !== 'events' && s.type !== 'band' && !s.noTip).map(s => {
         const j = s.x === X ? i : nearest(s.x, X[i]); if (s.x !== X && Math.abs(s.x[j] - X[i]) > (spec.xType === 'num' ? 1 : 3 * DAY)) return '';
         const v = s.type === 'candles' ? s.c[j] : s.y[j]; if (v == null || !isFinite(v)) return '';

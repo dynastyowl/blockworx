@@ -237,10 +237,10 @@ add('Price', 'quarterly-returns', 'Quarterly Returns', 'Return for every quarter
   'Each cell is the quarter’s percentage change. Q4 has historically been the strongest quarter, but with wide variation.',
   D => ({table: periodTable(D, 'q')}));
 add('Price', 'yearly-roi', 'Yearly Returns', 'Percentage change for each calendar year.',
-  'Each bar is one calendar year’s return, from the last close of the prior year to the last close of that year (the current year is year to date).',
+  'Each bar is one calendar year’s return, from the last close of the prior year to the last close of that year (the current year is year to date). Bar length is on a growth scale, so a year that halved your money is as long as one that doubled it.',
   D => { const out = []; let prev = null, py = null; D.T.forEach((t, i) => { const y = new Date(t).getUTCFullYear(); if (y !== py && py != null){ out.push([py, prev]); } py = y; prev = D.c[i]; }); out.push([py, D.c[D.n - 1]]);
     const rows = []; for (let k = 1; k < out.length; k++) rows.push([String(out[k][0]) + (k === out.length - 1 ? ' (YTD)' : ''), (out[k][1] / out[k - 1][1] - 1) * 100]);
-    return {catbars: rows.reverse(), unit: '%'}; });
+    return {catbars: rows.reverse(), unit: '%', growth: true}; });
 add('Price', 'price-on-this-date', 'Price On This Date', 'Bitcoin’s price on today’s date in every year.',
   'A simple way to see the long-term trend: the closing price on this calendar day in each year since 2010.',
   D => { const now = new Date(D.T[D.n - 1]), m = now.getUTCMonth(), d = now.getUTCDate(), rows = [];
@@ -467,7 +467,7 @@ add('Valuation', 'price-models-combo', 'S2F, Realized Price & 200 Week MA', 'Thr
 // ===== Mining =====
 add('Mining', 'hashrate', 'Hashrate', 'Total computing power securing Bitcoin.',
   'Estimated network hashrate in exahashes per second, with its 30-day average. Hashrate tends to follow price with a lag as miners add or switch off machines.' + SRC_ON,
-  D => { const h = D.m('HashRate').map(v => v == null ? null : v / 1e6); return {left: {log: true, label: 'Hashrate (EH/s)', fmt: {}}, right: PRICE_AX,
+  D => { const h = D.m('HashRate').map(v => v == null ? null : v / 1e6); return {left: {log: true, label: 'Hashrate', fmt: {si: 'H/s', mult: 1e18}}, right: PRICE_AX,
     series: [{type: 'line', name: 'Hashrate', y: h, color: '#ffffff55', width: 1, fmt: EH}, {type: 'line', name: '30D average', y: avgN(h, 30), color: ORANGE, width: 1.8, fmt: EH}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1.1, fmt: MONEY}]}; }, ON);
 add('Mining', 'difficulty', 'Mining Difficulty', 'How hard it is to find a block.',
   'Difficulty adjusts every 2,016 blocks (about two weeks) so that blocks keep arriving about every 10 minutes no matter how much hashrate joins or leaves.' + SRC_ON,
@@ -480,7 +480,7 @@ add('Mining', 'difficulty-adjustments', 'Difficulty Adjustments', 'Every difficu
 add('Mining', 'hash-ribbons', 'Hash Ribbons', 'Miner capitulation and recovery signals from hashrate.',
   'When the 30-day average hashrate falls below the 60-day average, miners are switching off (capitulation, shaded red). A green marker is the classic buy signal: after at least 14 days of capitulation, the 30-day crosses back above the 60-day and price momentum turns up (10-day average above 20-day). It has often come near the end of bear markets.' + SRC_ON,
   D => { const h = D.m('HashRate').map(v => v == null ? null : v / 1e6), a = avgN(h, 30), b = avgN(h, 60);
-    return {left: {log: true, label: 'Hashrate (EH/s)', fmt: {}}, right: PRICE_AX, series: [{type: 'band', y0: a, y1: b, fill: 'rgba(61,220,132,.0)', neg: 'rgba(255,92,92,.35)'}, {type: 'line', name: '30D hashrate', y: a, color: ORANGE, width: 1.4, fmt: EH}, {type: 'line', name: '60D hashrate', y: b, color: BLUE, width: 1.4, fmt: EH}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: WHITE, width: 1, fmt: MONEY}, {type: 'events', axis: 'right', events: ribbonBuys(D, a, b)}]}; }, ON);
+    return {left: {log: true, label: 'Hashrate', fmt: {si: 'H/s', mult: 1e18}}, right: PRICE_AX, series: [{type: 'band', y0: a, y1: b, fill: 'rgba(61,220,132,.0)', neg: 'rgba(255,92,92,.35)'}, {type: 'line', name: '30D hashrate', y: a, color: ORANGE, width: 1.4, fmt: EH}, {type: 'line', name: '60D hashrate', y: b, color: BLUE, width: 1.4, fmt: EH}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: WHITE, width: 1, fmt: MONEY}, {type: 'events', axis: 'right', events: ribbonBuys(D, a, b)}]}; }, ON);
 add('Mining', 'puell-multiple', 'Puell Multiple', 'Daily miner issuance value versus its yearly average.',
   'The dollar value of newly issued coins each day divided by its 365-day average. Above about 4 has marked tops, when miners earn far more than usual; below 0.5 has marked bottoms, when mining is barely profitable.' + SRC_ON,
   D => { const v = val2(D), pm = map2(v.issUSD, avgN(v.issUSD, 365), (a, b) => b ? a / b : null); return {left: {log: true, label: 'Puell Multiple', fmt: {dec: 1}}, right: PRICE_AX, colorbar: true, zones: [{from: 4, to: 100, color: 'rgba(255,92,92,.08)'}, {from: 0.01, to: 0.5, color: 'rgba(61,220,132,.08)'}],
