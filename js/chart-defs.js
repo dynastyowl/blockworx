@@ -63,7 +63,7 @@ add('Blockworx Originals', 'work-hours', 'Work-Hours per Bitcoin', 'Bitcoin pric
   D => { const h = D.o('hours'); return {left: {label: 'Hours of work per BTC', log: true, fmt: {dec: 0}}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2012, 0, 1),
     series: [{type: 'line', name: 'Work-hours', y: h, color: BLUE, width: 1.8, fmt: {dec: 0}}, priceRight(D, h)], refs: [{v: 2080, label: '1 year full-time', color: WHITE}, {v: 40, label: '1 week', color: GREY}]}; }, ORIG);
 add('Blockworx Originals', 'optimism-gap', 'Crowd Optimism Gap', 'How far above the price the pros’ open targets sit. Experimental.',
-  'The median target of all bullish price calls in the Blockworx scorecard that were still open that day, divided by the price. Shown when at least three calls were open. When price catches up to the targets (a narrow gap), the following year has tended to be weak; when targets sit far above price, it has tended to be strong. Experimental: it rests on a few dozen calls chosen for the archive after the fact, over about two cycles, and it will be graded once it has a full cycle of its own.' + ORIG_NOTE,
+  'The median target of all bullish price calls in the Blockworx scorecard that were still open that day, divided by the price. Shown when at least three calls were open; the breaks in the line are stretches with fewer than three. When price catches up to the targets (a narrow gap), the following year has tended to be weak; when targets sit far above price, it has tended to be strong. Experimental: it rests on a few dozen calls chosen for the archive after the fact, over about two cycles, and it will be graded once it has a full cycle of its own.' + ORIG_NOTE,
   D => { const g = D.o('gap'), n = D.o('openCalls'); return {left: {label: 'Median target ÷ price', log: true, fmt: {dec: 1}}, right: {label: 'Open calls', fmt: {dec: 0}}, xMin: Date.UTC(2018, 0, 1),
     series: [{type: 'line', name: 'Optimism Gap', y: g, color: '#ff7eb6', width: 2, fmt: {dec: 2}}, {type: 'line', axis: 'right', name: 'Open calls', y: n.map((v, i) => g[i] == null ? null : v), color: '#ffffff44', width: 1, fmt: {dec: 0}}],
     refs: [{v: 1, label: 'Targets reached', color: WHITE}]}; }, ORIG);
@@ -643,7 +643,7 @@ add('Macro', 'm2-money-supply', 'US M2 Money Supply', 'Cash, deposits and money-
   D => { const m = D.x('M2SL').map(T2); return {left: {label: 'M2 (USD trillions)', fmt: TRIL}, right: PRICE_AX, series: [{type: 'line', name: 'M2', y: m, color: ORANGE, width: 2, fmt: TRIL}, {type: 'line', axis: 'none', noLegend: true, name: 'M2 change, 1 year', y: yoy(m, D), color: GREY, fmt: PCT}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff99', width: 1, fmt: MONEY}]}; }, MAC);
 add('Macro', 'm1-money-supply', 'US M1 Money Supply', 'Currency plus checking and savings deposits.',
   'M1 jumped in May 2020 when the Fed reclassified savings deposits into M1, so the step that month is a definition change, not new money.' + FRED,
-  D => macroVsPrice(D, D.x('M1SL').map(T2), 'M1 (USD trillions)', TRIL), MAC);
+  D => { const sp = macroVsPrice(D, D.x('M1SL').map(T2), 'M1 (USD trillions)', TRIL); sp.vmarks = (sp.vmarks || []).concat([{x: Date.UTC(2020, 4, 1), label: 'Savings counted in M1'}]); return sp; }, MAC);
 add('Macro', 'dollar-devaluation', 'US Dollar Devaluation', 'What one 2010 dollar buys today, against Bitcoin.',
   'The white line is the purchasing power of a dollar held in cash since July 2010, from CPI. The orange line is what that same dollar became if it had bought bitcoin on the same day, on a log scale. Both start at $1.00.' + FRED,
   D => { const c = D.x('CPIAUCSL'), i0 = c.findIndex(v => v != null), pp = c.map(v => v == null ? null : c[i0] / v), btc = D.c.map(p => p / D.c[i0]);
@@ -742,7 +742,11 @@ function periodTable(D, kind){
   const years = Object.keys(closes).map(Number).sort(), cols = kind === 'm' ? 12 : 4, rows = [];
   let prev = null;
   years.forEach(y => { const r = []; for (let p = 0; p < cols; p++){ const c = closes[y][p]; r.push(c != null && prev != null ? (c / prev - 1) * 100 : null); if (c != null) prev = c; } rows.push([y, r]); });
-  return {cols: kind === 'm' ? D.MON || ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['Q1', 'Q2', 'Q3', 'Q4'], rows: rows.reverse()};
+  // the newest period is unfinished unless the last close falls on its final day
+  const lt = new Date(D.T[D.n - 1]), ly = lt.getUTCFullYear(), lm = lt.getUTCMonth(), lp = kind === 'm' ? lm : Math.floor(lm / 3);
+  const endM = kind === 'm' ? lm : lp * 3 + 2, lastDay = new Date(Date.UTC(ly, endM + 1, 0)).getUTCDate();
+  const partial = !(lm === endM && lt.getUTCDate() === lastDay) ? {year: ly, idx: lp, through: lt.toISOString().slice(0, 10)} : null;
+  return {cols: kind === 'm' ? D.MON || ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['Q1', 'Q2', 'Q3', 'Q4'], rows: rows.reverse(), partial};
 }
 window.BW_CHARTS = C;
 })();

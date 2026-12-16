@@ -1,6 +1,7 @@
 """Builds "This week in bitcoin" pages and the RSS feed from data/weekly/*.json (node scripts/weekly_facts.js).
 Writes weekly/index.html (latest issue + archive), weekly/<date>/index.html and weekly/feed.xml.
 Run: python scripts/build_weekly.py (before build_pages.py so the sitemap includes the issues)."""
+from datetime import timedelta
 import html, json, os, re, shutil, sys, datetime as dt
 from email.utils import format_datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,6 +24,12 @@ def link(it):
     if it.get('chart'): return f'{t} <a href="/charts/{it["chart"]}/">Chart →</a>'
     if it.get('slug'): return f'{t} <a href="/calls/{it["slug"]}/">Record →</a>'
     return t
+def short_desc(t, n=158):
+    """Search results cut descriptions near 160 characters: end on a whole sentence or word."""
+    if len(t) <= n: return t
+    cut = t[:n]
+    k = cut.rfind('. ')
+    return cut[:k + 1] if k > 80 else cut[:cut.rfind(' ')].rstrip(',;:') + '…'
 def block(title, items, note=''):
     if not items: return ''
     return f'<div class="wk-sec"><h2>{title}</h2><ul>{"".join(f"<li>{link(i)}</li>" for i in items)}</ul>{note}</div>'
@@ -31,6 +38,7 @@ def body_of(j, k):
     nxt = issues[k - 1] if k > 0 else None
     rd = ''.join(f'<tr><td><a href="/charts/{r["chart"]}/">{e(r["name"].replace("The ", ""))}</a></td><td><b>{e(r["now"])}</b></td><td>{e(r["prev"] or "—")}</td></tr>' for r in j['readings'])
     return f'''<div class="wk-price"><div><span>Close, {MON[D(j['week']).month - 1]} {D(j['week']).day}, {D(j['week']).year}</span><b>${j['price']:,.0f}</b></div><div><span>This week</span><b class="{'pos' if j['change'] >= 0 else 'neg'}">{'+' if j['change'] >= 0 else '−'}{abs(j['change']):.1f}%</b></div></div>
+<p class="wk-snap">A snapshot: every figure in this issue is as it stood when it was published on {MON[(D(j['week']) + timedelta(days=1)).month - 1]} {(D(j['week']) + timedelta(days=1)).day}, {(D(j['week']) + timedelta(days=1)).year}. Grades, regimes and readings update daily, so the latest are on the <a href="/indicators.html">report cards</a>, <a href="/research.html">research pages</a> and <a href="/charts.html">charts</a>.</p>
 {block('The price', j['facts'])}
 {block('Regime, Fed and miners', [dict(x, chart=None) for x in j.get('regime', [])], '<p class="src">See the <a href="/regime.html">regime map</a>, <a href="/money.html">money vs bitcoin</a> and <a href="/energy.html">energy and the cost to mine</a>.</p>')}
 {block('Indicators that crossed a line', j['cross'])}
@@ -41,7 +49,7 @@ def body_of(j, k):
 <nav class="wk-nav">{f'<a href="/weekly/{prev["week"]}/"><small>← Previous week</small><b>{e(prev["title"])}</b></a>' if prev else '<span></span>'}{f'<a class="nx" href="/weekly/{nxt["week"]}/"><small>Next week →</small><b>{e(nxt["title"])}</b></a>' if nxt else ''}</nav>
 <p class="src">Written automatically from the data every Monday. Prices are daily closes (UTC) from Bitstamp; indicators match the charts. Educational only, not financial advice. {RSS_LINK}</p>'''
 for k, j in enumerate(issues):
-    meta = {'title': f"{j['title']} | This week in bitcoin, {span(j['start'], j['week'])} | Blockworx", 'description': ' '.join(f['t'] for f in j['facts'][:2])[:300],
+    meta = {'title': f"{j['title']} | This week in bitcoin, {span(j['start'], j['week'])} | Blockworx", 'description': short_desc(' '.join(f['t'] for f in j['facts'][:2])),
             'h1': e(j['title']), 'lede': f"This week in bitcoin: {span(j['start'], j['week'])}.", 'crumb': '<a href="/weekly/">This week in bitcoin</a> / ' + span(j['start'], j['week']),
             'og': 'og-weekly.png', 'css': 'weekly.css', 'current': ''}
     os.makedirs(f"weekly/{j['week']}")
@@ -52,7 +60,7 @@ if issues:
     body = f'''<section class="pg"><div class="wrap wk"><p class="wk-sub">Latest: <b>{span(j['start'], j['week'])}</b> · <a href="/weekly/{j['week']}/">Permalink</a> · {RSS_LINK}</p>
 <h2 class="wk-h">{e(j['title'])}</h2>{body_of(j, 0)}
 {f'<div class="wk-sec"><h2>Earlier weeks</h2><ul class="wk-arch">{arch}</ul></div>' if arch else ''}</div></section>'''
-    meta = {'title': 'This week in bitcoin: price, indicators and predictions | Blockworx', 'description': 'A weekly summary written from the data: how bitcoin moved, which indicators crossed key levels, new report card signals and which price predictions hit or expired.',
+    meta = {'title': 'This week in bitcoin: price, indicators and predictions | Blockworx', 'description': 'A weekly summary written from the data: how bitcoin moved, which indicators crossed key levels, new report card signals and which predictions hit.',
             'h1': 'This week in bitcoin', 'lede': 'What changed this week, written straight from the data every Monday: the price, indicators that crossed key levels, new signals and graded predictions. No opinions.', 'og': 'og-weekly.png', 'css': 'weekly.css', 'current': ''}
     open('weekly/index.html', 'w').write(absl(page(meta, body, 'weekly/')))
     items = ''.join(f'''<item><title>{e(x['title'])}</title><link>https://blockworx.org/weekly/{x['week']}/</link><guid isPermaLink="true">https://blockworx.org/weekly/{x['week']}/</guid><pubDate>{format_datetime(dt.datetime.combine(D(x['week']) + dt.timedelta(days=1), dt.time(6), dt.timezone.utc))}</pubDate><description>{e(' '.join(f['t'] for f in x['facts'] + x.get('regime', []) + x['cross'] + x['signals'] + x['calls']))}</description></item>''' for x in issues[:30])

@@ -35,8 +35,7 @@ const XL = [[0, '2013'], [16, '2017'], [32, '2021'], [48, '2025']];
 function setText(id, t){ const el = $(id); if (el && el.textContent !== t){ el.textContent = t; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
 function renderPrice(){
   const p = price();
-  setText('sPrice', usd(p)); setText('sSats', fmt(sats(1, p)));
-  $('sPriceLbl').textContent = isLive() ? 'BTC price, live' : 'BTC price, last saved';
+  setText('sSats', fmt(sats(1, p)));
 }
 function renderBlock(b){
   setText('sHeight', fmt(b.height)); $('sHeightLbl').textContent = 'Latest block, live';

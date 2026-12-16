@@ -37,6 +37,7 @@ const tpl = read('charts.html')
   .replace('<div id="main"></div>', '<div id="main">__MAIN__</div>')
   .replace('<script src="/js/charts-page.js', '<script>window.BW_CHART_ID="__ID__"</script>\n<script src="/js/charts-page.js');
 const meta = {}, ids = [];
+let GRADES = []; try { GRADES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/indicator-grades.json'), 'utf8')).indicators; } catch(e){ console.warn('no indicator grades'); }
 const O = SECS.flatMap(s => CH.filter(c => c.section === s));
 for (const c of CH){
   let sum = null;
@@ -47,6 +48,12 @@ for (const c of CH){
 <p style="margin-top:14px"><a href="/seasonality.html"><b>Open the full seasonality page, with every year behind each number →</b></a></p>
 <link rel="stylesheet" href="/css/seasonality.css?v=${VV}"><script src="/js/seasonality.js?v=${VV}" defer></script></section>`;
   const SEASON = {'monthly-returns': ssBlock('m'), 'quarterly-returns': ssBlock('q')};
+  // report-card grades for any signal built on this chart
+  const RC = GRADES.filter(x => x.chart === c.id);
+  const GC = {A: '#1f9d55', B: '#3fa86b', C: '#d9a400', D: '#e07b24', F: '#d64545', 'N/A': '#8a8a94'};
+  const rcBlock = RC.length ? `<section class="cabout crc ckeep"><h2>Report card</h2><p>How the ${RC.length === 1 ? 'signal' : 'signals'} on this chart did against every real cycle ${RC.every(x => x.kind === 'top') ? 'top' : RC.every(x => x.kind === 'bottom') ? 'bottom' : 'turn'} since ${RC[0].since.slice(0, 4)}, graded daily.</p>
+<div class="crc-g">${RC.map(x => `<a class="crc-c" href="/indicators.html#full"><i style="--g:${GC[x.grade]}">${x.grade}</i><span><b>${esc(x.name)}</b><small>${x.kind === 'top' ? 'Top' : 'Bottom'} signal · caught ${x.caught} of ${x.turns} cycle ${x.kind === 'top' ? 'tops' : 'bottoms'} · ${x.hits} of ${x.graded} signals right${x.firing ? ' · <em>firing now</em>' : ''}</small></span></a>`).join('')}</div>
+<p style="margin-top:12px"><a href="/indicators.html"><b>See every indicator’s report card →</b></a></p></section>` : '';
   const og = fs.existsSync(path.join(ROOT, `assets/og/${c.id}.png`)) ? `https://blockworx.org/assets/og/${c.id}.png` : 'https://blockworx.org/assets/og-charts.png';
   const lat = sum && sum.latest.length ? sum.latest : null;
   const desc = c.desc.replace(/\.?$/, '.') + (lat ? ` Latest: ${lat[0].name} ${lat[0].text}${(c.needs || []).includes('macro') ? '' : ` (${day(lat[0].date)})`}.` : '') + ' Free, updated daily.';
@@ -56,6 +63,7 @@ ${lat ? `<div class="kpis">${lat.map(l => `<div><span>${esc(l.name)}</span><b>${
 <div class="cbox" id="cbox"><p class="loading">Loading the interactive chart…</p></div>
 <div class="cabout"><h2>How to read it</h2><p>${esc(c.about)}</p></div>
 ${SEASON[c.id] || ''}
+${rcBlock}
 ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</summary><div class="tscroll"><table><thead><tr><th>Year</th>${sum.cols.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${sum.rows.map(([y, v]) => `<tr><td>${y}</td>${v.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Last daily value of each year. The current year shows the latest value.</p></details>` : ''}
 <nav class="cnext" aria-label="Previous and next chart"><a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a></nav>`;
   const title = `${c.title} Chart | Blockworx`;

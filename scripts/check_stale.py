@@ -42,7 +42,17 @@ t = load('tsp.json')
 checks.append(('TSP share prices', D(max(t['m'])) if t else None, 45))
 for n in ('macro.json', 'prices.json', 'everyday.json', 'tsp.json', 'btc-daily.json'):
     if load(n) is None: checks.append((f'File {n}', None, 0))
-if b: json.dump({'c': b['c'][-1], 'date': b['end']}, open(os.path.join(ROOT, 'data', 'last.json'), 'w'))
+if b:
+    last = {'c': b['c'][-1], 'date': b['end']}
+    # block height at the end of the last full day of on-chain data, so the ticker can estimate the
+    # current height and halving countdown when the live mempool feed can't be reached
+    try:
+        bc = load('onchain.json')['m']['BlkCnt']
+        last['height'] = int(sum(x or 0 for x in bc['v']))
+        last['heightAt'] = (dt.date.fromisoformat(bc['start']) + dt.timedelta(days=len(bc['v']))).isoformat()
+    except Exception:
+        pass
+    json.dump(last, open(os.path.join(ROOT, 'data', 'last.json'), 'w'))
 rows, stale = [], []
 for name, newest, allowed in checks:
     age = (today - newest).days if newest else None

@@ -18,3 +18,4 @@
 .wk-arch a{display:flex;flex-direction:column;color:var(--ink);text-decoration:none;font-weight:400!important;white-space:normal!important;margin:0!important}
 .wk-arch span{font-size:13px;color:var(--mut)}.wk-arch b{font-size:16px}.wk-arch a:hover b{color:var(--orD)}
 @media(max-width:640px){.wk-nav{grid-template-columns:1fr}.wk-nav a.nx{grid-column:1}.wk-h{font-size:24px}}
+.wk-snap{font-size:13.5px;color:var(--mut);background:var(--card);border-radius:10px;padding:10px 14px;margin:14px 0 4px}

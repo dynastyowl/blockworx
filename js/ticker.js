@@ -16,18 +16,33 @@
     else ch.textContent = '';
   }
   function block(b){
+    gotBlock = true;
     setText('tHeight', fmt(b.height));
     const left = D.nextHalving - b.height;
     setText('tHalving', left > 0 ? `${fmt(left)} blocks (~${Math.round(left * 10 / 1440)} days)` : 'Reached');
   }
-  const fees = f => setText('tFee', `${f.fastestFee} sat/vB`);
+  const fees = f => { gotFees = true; setText('tFee', `${f.fastestFee} sat/vB`); };
+  let gotBlock = false, gotFees = false;
+  // If the live feed hasn't answered after a few seconds, estimate the height from the last daily
+  // block count (one block about every ten minutes) and mark it with ≈.
+  function estimate(j){
+    setTimeout(() => {
+      if (!gotBlock){
+        const h = Math.round(j.height + (Date.now() - Date.parse(j.heightAt + 'T00:00:00Z')) / 6e5), left = D.nextHalving - h;
+        setText('tHeight', '≈' + fmt(h));
+        setText('tHalving', left > 0 ? `≈${fmt(left)} blocks (~${Math.round(left * 10 / 1440)} days)` : 'Reached');
+        const el = $('tHeight'); if (el) el.title = 'Estimated: the live block feed is unavailable';
+      }
+      if (!gotFees){ setText('tFee', 'n/a'); const el = $('tFee'); if (el) el.title = 'Live fees are unavailable right now'; }
+    }, 4000);
+  }
   if ($('tPrice')){
     price();
     if (L.block) block(L.block);
     if (L.fees) fees(L.fees);
     window.addEventListener('bw:price', price);
     // latest daily close, used whenever the live feed can't be reached (written by the daily data job)
-    fetch('/data/last.json?d=' + new Date().toISOString().slice(0, 13)).then(r => r.ok ? r.json() : null).then(j => { if (j && j.c){ D.lastClose = j.c; if (!(window.BWLive && window.BWLive.price)) window.dispatchEvent(new Event('bw:price')); } }).catch(() => {});
+    fetch('/data/last.json?d=' + new Date().toISOString().slice(0, 13)).then(r => r.ok ? r.json() : null).then(j => { if (j && j.height && j.heightAt) estimate(j); if (j && j.c){ D.lastClose = j.c; if (!(window.BWLive && window.BWLive.price)) window.dispatchEvent(new Event('bw:price')); } }).catch(() => {});
     window.addEventListener('bw:block', e => block(e.detail));
     window.addEventListener('bw:fees', e => fees(e.detail));
   }

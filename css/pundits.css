@@ -19,3 +19,6 @@
 .pd-embed input{font:12px ui-monospace,Menlo,monospace;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
 .pd-board td,.pd-board th{vertical-align:top}.pd-board a{color:var(--ink);text-decoration:none}.pd-board a:hover b{color:var(--orD)}
 @media(max-width:800px){.pd-embed{grid-template-columns:1fr}}
+.pd-h{font-size:20px;margin:30px 0 4px}
+.pd-sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.pd-n{width:32px;color:var(--mut);font-variant-numeric:tabular-nums}

@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p32'  # cache-busting version for shared assets on built pages
+V = 'p33'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -251,9 +251,33 @@ def home_inject(s):
         put('wkdate', f'This week in bitcoin &middot; {span}')
         s = re.sub(r'(id="wkCard" href=")[^"]*"', rf'\g<1>/weekly/{w["week"]}/"', s)
         s = re.sub(r'(id="wkLink" href=")[^"]*"', rf'\g<1>/weekly/{w["week"]}/"', s)
-    n = len([x for x in os.listdir('charts') if os.path.isfile(f'charts/{x}/index.html')]) if os.path.isdir('charts') else 0
+    n, _ = chart_counts()
     if n: put('charts', str(n))
+    # record close, for the hero stat (the price itself is already in the ticker and the chart)
+    try:
+        b = json.load(open('data/btc-daily.json'))
+        i = max(range(len(b['c'])), key=lambda k: b['c'][k] or 0)
+        d = _dt.date.fromisoformat(b['start']) + _dt.timedelta(days=i)
+        put('ath', f"${b['c'][i]:,.0f}")
+        put('athd', f'Record close, {d.strftime("%b")} {d.day}, {d.year}')
+    except Exception:
+        pass
     return s
+
+
+def chart_counts():
+    """(charts, calculators) from the built chart pages; calculators are the same set the chart library counts as tools."""
+    if not os.path.isdir('charts'): return 0, 0
+    ids = [x for x in os.listdir('charts') if os.path.isfile(f'charts/{x}/index.html')]
+    tools = sum(1 for x in ids if x == 'stocks-vs-btc' or 'charts.html#calculators"' in open(f'charts/{x}/index.html', encoding='utf-8').read())
+    return len(ids) - tools, tools
+
+
+def fill_counts(s):
+    n, k = chart_counts()
+    if not n: return s
+    s = re.sub(r'<!--n:charts-->.*?<!--/n:charts-->', f'<!--n:charts-->{n}<!--/n:charts-->', s)
+    return re.sub(r'<!--n:calcs-->.*?<!--/n:calcs-->', f'<!--n:calcs-->{k}<!--/n:calcs-->', s)
 
 
 def build():
@@ -264,7 +288,7 @@ def build():
         meta = dict(l.split(':', 1) for l in head.strip().splitlines() if ':' in l)
         meta = {k.strip(): v.strip() for k, v in meta.items()}
         slug = os.path.basename(f)
-        open(slug, 'w', encoding='utf-8').write(page(meta, body.strip(), slug))
+        open(slug, 'w', encoding='utf-8').write(fill_counts(page(meta, body.strip(), slug)))
         built.append(slug)
     # keep nav + footer in sync on hand-written pages
     for f in ['index.html', 'charts.html', 'service-members.html']:

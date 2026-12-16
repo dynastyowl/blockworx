@@ -149,9 +149,11 @@ function ss0(b){ return (b.series || []).filter(s => s.name && Array.isArray(s.y
 function download(name, text){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/csv'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function cell(v){ if (v == null) return '<td></td>'; const a = Math.min(Math.abs(v) / 60, 1), bg = v >= 0 ? `rgba(61,220,132,${0.12 + a * 0.6})` : `rgba(255,92,92,${0.12 + a * 0.6})`; return `<td style="background:${bg}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%</td>`; }
 function drawTable(t){
-  const stat = f => t.cols.map((_, k) => { const v = t.rows.map(r => r[1][k]).filter(x => x != null); return v.length ? f(v) : null; });
+  const P = t.partial, isP = (y, k) => P && y === P.year && k === P.idx;
+  // the unfinished period is shown but left out of the averages
+  const stat = f => t.cols.map((_, k) => { const v = t.rows.filter(r => !isP(r[0], k)).map(r => r[1][k]).filter(x => x != null); return v.length ? f(v) : null; });
   const avg = stat(v => v.reduce((a, b) => a + b, 0) / v.length), med = stat(v => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; });
-  $('cbox').innerHTML = `<div class="scroll"><table class="heat"><thead><tr><th>Year</th>${t.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(([y, r]) => `<tr><th>${y}</th>${r.map(cell).join('')}</tr>`).join('')}</tbody><tfoot><tr><th>Average</th>${avg.map(cell).join('')}</tr><tr><th>Median</th>${med.map(cell).join('')}</tr></tfoot></table></div>`;
+  $('cbox').innerHTML = `<div class="scroll"><table class="heat"><thead><tr><th>Year</th>${t.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(([y, r]) => `<tr><th>${y}</th>${r.map((v, k) => isP(y, k) && v != null ? cell(v).replace('<td', `<td data-part title="So far, through ${P.through}"`).replace('</td>', '*</td>') : cell(v)).join('')}</tr>`).join('')}</tbody><tfoot><tr><th>Average</th>${avg.map(cell).join('')}</tr><tr><th>Median</th>${med.map(cell).join('')}</tr></tfoot></table></div>${P ? `<p class="heat-note">* ${t.cols[P.idx]} ${P.year} is still in progress: the figure is so far, through ${new Date(P.through + 'T00:00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'})}, and isn’t counted in the average or median.</p>` : ''}`;
   $('rng').innerHTML = '';
   $('csv').onclick = () => download(cur.id + '.csv', ['year,' + t.cols.join(','), ...t.rows.map(([y, r]) => [y, ...r.map(v => v == null ? '' : v.toFixed(2))].join(','))].join('\n'));
 }

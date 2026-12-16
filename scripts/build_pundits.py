@@ -105,12 +105,27 @@ for sl, cs in by.items():
             'crumb': '<a href="/scorecard.html">Scorecard</a> / <a href="/calls/">Callers</a> / ' + e(name), 'og': 'og-calls.png', 'css': 'pundits.css', 'current': ''}
     os.makedirs(f'calls/{sl}'); open(f'calls/{sl}/index.html', 'w').write(absl(page(meta, body, f'calls/{sl}/')))
 # leaderboard
-rows = ''.join(f'''<tr><td><a href="/calls/{sl}/"><b>{e(cs[0]['by'])}</b></a><br><span class="src">{e(G['cats'][cs[0]['cat']])}</span></td><td>{record(cs)['h']} of {record(cs)['t']}</td><td>{str(round(record(cs)['h'] / record(cs)['t'] * 100)) + '%' if record(cs)['t'] else '—'}</td><td>{str(record(cs)['reach']) + '%' if record(cs)['reach'] is not None else '—'}</td><td>{record(cs)['open']}</td></tr>''' for sl, cs in board)
+MIN_RANK = 3   # callers need this many graded calls before a hit rate means much
+def row(sl, cs, n=None):
+    r = record(cs)
+    num = f'<td class="pd-n">{n}</td>' if n else ''
+    rate = str(round(r['h'] / r['t'] * 100)) + '%' if r['t'] else '—'
+    reach = str(r['reach']) + '%' if r['reach'] is not None else '—'
+    return (f'<tr>{num}<td><a href="/calls/{sl}/"><b>{e(cs[0]["by"])}</b></a><br><span class="src">{e(G["cats"][cs[0]["cat"]])}</span></td>'
+            f'<td>{r["h"]} of {r["t"]}</td><td>{rate}</td><td>{reach}</td><td>{r["open"]}</td></tr>')
+ranked = sorted([kv for kv in by.items() if record(kv[1])['t'] >= MIN_RANK], key=lambda kv: (-record(kv[1])['h'] / record(kv[1])['t'], -(record(kv[1])['reach'] or 0), -record(kv[1])['t'], kv[1][0]['by']))
+unranked = sorted([kv for kv in by.items() if record(kv[1])['t'] < MIN_RANK], key=lambda kv: (-record(kv[1])['t'], -(record(kv[1])['reach'] or 0), kv[1][0]['by']))
+rows = ''.join(row(sl, cs, k + 1) for k, (sl, cs) in enumerate(ranked))
+rows2 = ''.join(row(sl, cs) for sl, cs in unranked)
 tot = record(calls)
 body = f'''<section class="pg"><div class="wrap">
 <div class="pd-stats"><div><span>Calls tracked</span><b>{len(calls)}</b><small>from {len(by)} callers</small></div><div><span>Hit their target</span><b>{tot['h']} of {tot['t']}</b><small>{round(tot['h'] / tot['t'] * 100)}% of graded calls</small></div><div><span>Average reach</span><b>{tot['reach']}%</b><small>of the target</small></div><div><span>Still open</span><b>{tot['open']}</b><small>deadline ahead</small></div></div>
-<table class="tbl pd-board"><thead><tr><th>Caller</th><th>Hits</th><th>Hit rate</th><th>Avg reach</th><th>Open</th></tr></thead><tbody>{rows}</tbody></table>
-<div class="prose"><p>Ranked by hit rate, then by number of graded calls. "Reach" is how close the best price got to the target. All calls are graded automatically every day; see the full list with filters on the <a href="/scorecard.html">scorecard</a>. Missing someone? <a href="{SUBMIT}" rel="noopener">Submit a call</a>.</p>
+<h2 class="pd-h">Ranked: {MIN_RANK} or more graded calls</h2>
+<table class="tbl pd-board"><thead><tr><th>#</th><th>Caller</th><th>Hits</th><th>Hit rate</th><th>Avg reach</th><th>Open</th></tr></thead><tbody>{rows}</tbody></table>
+<h2 class="pd-h">Not ranked yet: fewer than {MIN_RANK} graded calls</h2>
+<p class="pd-sub">One or two calls can’t tell skill from luck, so these callers are listed by how much of a record they have.</p>
+<table class="tbl pd-board"><thead><tr><th>Caller</th><th>Hits</th><th>Hit rate</th><th>Avg reach</th><th>Open</th></tr></thead><tbody>{rows2}</tbody></table>
+<div class="prose"><p>Callers with at least {MIN_RANK} graded calls are ranked by hit rate, then by average reach. "Reach" is how close the best price got to the target. All calls are graded automatically every day; see the full list with filters on the <a href="/scorecard.html">scorecard</a>. Missing someone? <a href="{SUBMIT}" rel="noopener">Submit a call</a>.</p>
 <p>Want a badge? Every caller's page has an embeddable record badge, and every indicator on the <a href="/indicators.html">report cards</a> has one too.</p></div>
 </div></section>'''
 meta = {'title': 'Bitcoin price prediction track records: every caller, graded | Blockworx', 'description': f"Track records for {len(by)} banks, funds, executives and media personalities who made public bitcoin price calls. {tot['h']} of {tot['t']} graded calls hit their target.",
