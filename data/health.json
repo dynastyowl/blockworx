@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-16",
- "checked_at": "2026-12-16T00:10:04Z",
+ "checked_at": "2026-12-16T00:14:10Z",
  "ok": false,
  "stale": [
   "On-chain: bc_txvolusd: newest data 2026-12-08 (8 days old, allowed 7)"
@@ -309,8 +309,8 @@
   },
   {
    "feed": "Gold daily price",
-   "newest": "2026-12-15",
-   "age_days": 1,
+   "newest": "2026-12-16",
+   "age_days": 0,
    "allowed_days": 6,
    "ok": true
   },

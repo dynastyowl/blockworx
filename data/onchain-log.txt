@@ -1,4 +1,4 @@
-2026-12-16T00:09:11.386866+00:00
+2026-12-16T00:13:18.493029+00:00
 coinmetrics CapMrktCurUSD 5994
 coinmetrics CapMVRVCur 5994
 coinmetrics SplyCur 6555
@@ -9,16 +9,18 @@ coinmetrics AdrActCnt 6555
 coinmetrics FeeTotNtv 6555
 coinmetrics IssTotNtv 6549
 coinmetrics IssTotUSD 5994
-blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
+blockchain.com estimated-transaction-volume-usd 60days FAILED https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-12
 miner revenue: filled 6 recent days from Coin Metrics
+tx volume: Coin Metrics FAILED https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=TxTfrValAdjUSD&frequency=1d&start_ti: <HTTPError 403: 'Forbidden'>
 newest UTXOCnt 2026-12-09
 newest bc_minerrev 2026-12-14
 newest bc_txvolusd 2026-12-08
