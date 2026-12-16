@@ -83,7 +83,7 @@ Promise.all([fetch('/data/originals-latest.json').then(r => r.json()), fetch('/d
   if (FR && $('orFroth')){
     const last = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return [a[i], i]; return [null, -1]; };
     const [m] = last(FR.mstr), [c] = last(FR.combined), mx = Math.max(...FR.mstr.filter(v => v != null));
-    $('orFroth').innerHTML = `<div class="or-cs"><div><b>${c != null ? c.toFixed(2) + '×' : '—'}</b><span>five companies combined (enterprise value)</span></div><div><b>${m != null ? m.toFixed(2) + '×' : '—'}</b><span>Strategy, share value only</span></div></div>
+    $('orFroth').innerHTML = `<div class="or-cs"><div><b>${c != null ? c.toFixed(2) + '×' : '—'}</b><span>five companies combined</span></div><div><b>${m != null ? m.toFixed(2) + '×' : '—'}</b><span>Strategy (MSTR)</span></div></div>
       <p class="src">${c != null && c < 1.2 ? 'Treasury stocks carry little or no premium today: nobody is paying extra for bitcoin exposure.' : c != null && c > 2 ? 'Treasury stocks trade at a big premium: buyers are paying up for bitcoin exposure.' : ''} Strategy’s highest reading since late 2020: ${mx.toFixed(1)}×.</p>`;
   }
   // ---- Leverage Heat ----
