@@ -39,16 +39,15 @@ function legend(){
 }
 // ---------- master chart ----------
 function master(){
-  $('rgRng').innerHTML = [['all', 'All'], ['8y', '8Y'], ['4y', '4Y'], ['1y', '1Y']].map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === range}">${l}</button>`).join('');
-  $('rgRng').onclick = e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.r; $('rgRng').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawMaster(); };
+  BWRange.mount($('rgRng'), {first: T[0], last: T[T.length - 1], value: range, onChange: (f, k) => { range = k; drawMaster(); }});
   draws.push(drawMaster); drawMaster();
 }
 function drawMaster(){
   const svg = $('rgSvg'), W = svg.clientWidth || 900, small = W < 600, H = small ? 470 : 600, pl = small ? 44 : 58, pr = 10, pt = 10, pb = 22, gap = 22;
   const gH = small ? 70 : 90, fH = small ? 54 : 70, pH = H - pt - pb - gH - fH - 2 * gap;
   svg.setAttribute('height', H);
-  const tEnd = T[T.length - 1], tS = range === 'all' ? T[0] : tEnd - {'8y': 8, '4y': 4, '1y': 1}[range] * 365.25 * DAY;
-  const step = range === '1y' ? 1 : range === '4y' ? 2 : 3, idx = []; for (let i = 0; i < T.length; i++) if (T[i] >= tS && (i % step === 0 || i === T.length - 1)) idx.push(i);
+  const tEnd = T[T.length - 1], tS = BWRange.from(range, T[0], tEnd), spanD = (tEnd - tS) / DAY;
+  const step = spanD <= 800 ? 1 : spanD <= 1600 ? 2 : 3, idx = []; for (let i = 0; i < T.length; i++) if (T[i] >= tS && (i % step === 0 || i === T.length - 1)) idx.push(i);
   const vals = idx.flatMap(i => [R.c[i], R.m200[i]]).filter(v => v > 0), lo = Math.log10(Math.min(...vals)) - .03, hi = Math.log10(Math.max(...vals)) + .03;
   const X = t => pl + (t - tS) / (tEnd - tS) * (W - pl - pr), Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * pH;
   const gy = pt + pH + gap, GY = g => gy + (1 - g / 100) * gH, fy = gy + gH + gap;
@@ -60,7 +59,7 @@ function drawMaster(){
     a = b + 1; }
   for (let e = Math.ceil(lo); e <= hi; e++) [1, 3].forEach(m => { const v = m * 10 ** e; if (Math.log10(v) > lo && Math.log10(v) < hi) s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v >= 1e3 ? '$' + v / 1e3 + 'K' : '$' + v}</text>`; });
   const y0 = new Date(tS).getUTCFullYear(), y1 = new Date(tEnd).getUTCFullYear();
-  if (range === '1y'){ for (let m = 0; m < 12; m += small ? 3 : 2){ const t = Date.UTC(y1, new Date(tEnd).getUTCMonth() - 11 + m, 1); if (t > tS) s += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${MON[new Date(t).getUTCMonth()]}</text>`; } }
+  if (spanD < 1100) BWRange.ticks(tS, tEnd, small).forEach(([t, l]) => s += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${l}</text>`);
   else { const st = small ? (y1 - y0 > 6 ? 3 : 1) : (y1 - y0 > 9 ? 2 : 1); for (let y = y0 + 1; y <= y1; y += st) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`; }
   const path = (arr, f) => { let d = '', pen = false; idx.forEach(i => { const v = arr[i]; if (v == null){ pen = false; return; } d += (pen ? 'L' : 'M') + X(T[i]).toFixed(1) + ' ' + f(v).toFixed(1); pen = true; }); return d; };
   s += `<path d="${path(R.m200, Y)}" class="rg-ma"/><path d="${path(R.c, Y)}" class="rg-px"/>`;

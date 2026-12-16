@@ -91,7 +91,7 @@ if (!cur){
   const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', cur.desc);
   const keep = [...$('main').querySelectorAll('.ckeep')];   // server-rendered extras (e.g. seasonality) survive the redraw
   $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="/charts.html">Charts</a> / <a href="/charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
-    <div class="ctools"><div class="seg" id="rng" role="group" aria-label="Time range"></div><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button></div></div>
+    <div class="ctools"><div id="rng"></div><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button></div></div>
     <div class="cbox" id="cbox"><p class="loading">Loading price history…</p></div>
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>
     <div class="cmore" style="--c:${meta(cur.section)[0]}"><h2>${icon(cur.section)}More in ${esc(cur.section)}</h2><div class="cards">${inSec(cur.section).filter(c => c.id !== cur.id).map(c => card(c)).join('')}</div></div>
@@ -115,11 +115,13 @@ if (!cur){
     $('cbox').innerHTML = '';
     const ch = BWChart.create($('cbox'), built);
     const last = built.X[built.X.length - 1];
-    const ranges = built.noRange ? [] : [['all', 'All', -Infinity], ['4y', '4Y', last - 4 * 365.25 * 864e5], ['1y', '1Y', last - 365.25 * 864e5], ['3m', '3M', last - 91 * 864e5]];
-    $('rng').innerHTML = ranges.map(([k, l]) => `<button data-k="${k}">${l}</button>`).join('');
-    const set = k => { const r = ranges.find(x => x[0] === k); if (!r) return; ch.setRange(r[2], null); [...$('rng').children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
-    $('rng').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.k); });
-    if (ranges.length) set(built.defaultRange || 'all'); else ch.draw();
+    // every dated chart gets the shared range picker: 1M, 3M, 6M, 1Y, 4Y, All, since a year, since a date
+    if (built.noRange || built.xType === 'num'){ $('rng').innerHTML = ''; ch.draw(); }
+    else {
+      const first = Math.max(built.X[0], built.xMin != null ? built.xMin : -Infinity);
+      const rp = BWRange.mount($('rng'), {first, last, value: built.defaultRange || 'all', onChange: f => ch.setRange(f, null)});
+      ch.setRange(rp.from(), null);
+    }
     // accessible data table: the month-end value of each series, newest first
     $('tblBtn').onclick = () => {
       let t = $('dtable');

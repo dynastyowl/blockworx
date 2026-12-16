@@ -150,3 +150,10 @@ body.cindex .side,body.cindex .pickwrap{display:none}
 .tscroll thead th{position:sticky;top:0;background:#18181d;color:#fff;font-weight:600}
 .stable{margin:18px 0}.stable summary{cursor:pointer;font-weight:600}
 .rc-promo{display:flex;flex-direction:column;gap:2px;margin-top:14px;padding:12px 16px;border-radius:12px;border:1px solid #3a2a14;background:rgba(247,147,26,.08);color:#f1f1f3;text-decoration:none;max-width:560px}.rc-promo b{color:#f7931a}.rc-promo span{font-size:14px;color:#b9b9c3}.rc-promo:hover{border-color:#f7931a}
+/* range picker on the dark chart pages */
+.ctools .rp .rp-seg{background:#0e0e10;border-color:#2a2a30}
+.ctools .rp .rp-seg button{color:#a3a3ad}
+.ctools .rp .rp-seg button:hover{color:#fff}
+.ctools .rp .rp-seg button.on{color:#141416}
+.ctools .rp select,.ctools .rp input[type=date]{background:#0e0e10;color:#f1f1f3;border-color:#2a2a30;color-scheme:dark}
+.ctools .rp-d{color:#a3a3ad}

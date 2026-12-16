@@ -58,14 +58,20 @@ $('hxJump').onchange = () => { const y = $('hxJump').value; if (!y) return; if (
 // prices and overview
 let P = null;
 const priceOn = d => { if (!P) return null; const i = Math.round((ms(d) - P.t0) / DAY); return i >= 0 && i < P.c.length ? P.c[i] : null; };
+let hxRange = 'all', hxRp = null;
 function drawOv(){
   const svg = $('hxOv'); if (!P) return; const W = svg.clientWidth || 900, H = W < 600 ? 260 : 340, pl = W < 600 ? 46 : 56, pr = 12, pt = 12, pb = 26;
-  const t0 = P.t0, t1 = P.t0 + (P.c.length - 1) * DAY, X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr);
-  const lo = Math.log10(0.05), hi = Math.log10(200000), Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - pt - pb);
+  const tEnd = P.t0 + (P.c.length - 1) * DAY;
+  if (!hxRp){ const host = document.createElement('div'); host.className = 'rp-wrap'; svg.before(host); hxRp = BWRange.mount(host, {first: P.t0, last: tEnd, value: hxRange, onChange: (f, k) => { hxRange = k; drawOv(); }}); }
+  const t0 = BWRange.from(hxRange, P.t0, tEnd), t1 = tEnd, i0 = Math.max(0, Math.round((t0 - P.t0) / DAY)), X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr);
+  const vis = P.c.slice(i0).filter(v => v > 0), lo = Math.log10(Math.min(...vis)) - 0.05, hi = Math.log10(Math.max(...vis)) + 0.05, Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - pt - pb);
   let s = '';
-  [0.1, 1, 10, 100, 1000, 10000, 100000].forEach(v => s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v >= 1000 ? '$' + v / 1000 + 'K' : '$' + v}</text>`);
-  for (let y = 2011; y <= new Date(t1).getUTCFullYear(); y += W < 600 ? 3 : 1) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${W < 600 ? y : "'" + String(y).slice(2)}</text>`;
-  let p = ''; for (let i = 0; i < P.c.length; i += 2){ const v = P.c[i]; if (v > 0) p += (p ? 'L' : 'M') + X(t0 + i * DAY).toFixed(1) + ' ' + Y(v).toFixed(1); }
+  const yt = []; for (let e = Math.floor(lo); e <= hi; e++) for (const m of (hi - lo < 1.2 ? [1, 2, 5] : [1])){ const v = m * 10 ** e; if (Math.log10(v) >= lo && Math.log10(v) <= hi) yt.push(v); }
+  yt.forEach(v => s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v >= 1000 ? '$' + v / 1000 + 'K' : '$' + v}</text>`);
+  if ((t1 - t0) / DAY < 1100) BWRange.ticks(t0, t1, W < 600).forEach(([t, l]) => s += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${l}</text>`);
+  else for (let y = new Date(t0).getUTCFullYear() + 1; y <= new Date(t1).getUTCFullYear(); y += W < 600 ? 3 : 1) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${W < 600 ? y : "'" + String(y).slice(2)}</text>`;
+  const stp = (t1 - t0) / DAY > 1500 ? 2 : 1;
+  let p = ''; for (let i = i0; i < P.c.length; i += stp){ const v = P.c[i]; if (v > 0) p += (p ? 'L' : 'M') + X(P.t0 + i * DAY).toFixed(1) + ' ' + Y(v).toFixed(1); }
   s += `<path d="${p}" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.3"/>`;
   EV.forEach((e, k) => { if (sel !== 'all' && e.c !== sel) return; const t = ms(e.d); if (t < t0) return; const v = priceOn(e.d); if (!v) return;
     s += `<circle tabindex="0" data-k="${k}" cx="${X(t).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${W < 600 ? 4.5 : 5.5}" fill="${CAT[e.c][1]}"><title>${e.title}</title></circle>`; });

@@ -94,3 +94,59 @@ window.BWToday.then(t => {
   const g = document.getElementById('tGauge'); if (g) g.textContent = Math.round(t.gauge) + '/100 · ' + t.temp.toLowerCase();
   const r = document.getElementById('tRegime'); if (r && t.strip) r.textContent = t.strip.regime || '—';
 });
+
+// ---- time range picker shared by every dated chart: 1M, 3M, 6M, 1Y, 4Y, All, since a year, since a date ----
+window.BWRange = (function(){
+  const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const PRESETS = [['1m', '1M', 30.4], ['3m', '3M', 91.3], ['6m', '6M', 182.6], ['1y', '1Y', 365.25], ['4y', '4Y', 1461], ['all', 'All', null]];
+  const iso = t => new Date(t).toISOString().slice(0, 10);
+  function from(key, first, last){
+    if (!key || key === 'all') return first;
+    const p = PRESETS.find(x => x[0] === key); if (p) return Math.max(first, last - p[2] * DAY);
+    if (/^y\d{4}$/.test(key)) return Math.max(first, Date.UTC(+key.slice(1), 0, 1));
+    if (/^d\d{4}-\d\d-\d\d$/.test(key)) return Math.min(last - 7 * DAY, Math.max(first, Date.parse(key.slice(1) + 'T00:00:00Z')));
+    if (/^\d+y$/.test(key)) return Math.max(first, last - parseInt(key) * 365.25 * DAY);   // older presets like 5y, 8y
+    return first;
+  }
+  // x-axis labels that suit the span: years, months or days
+  function ticks(t0, t1, small){
+    const span = (t1 - t0) / DAY, out = [], d0 = new Date(t0);
+    if (span > 1100){ const y0 = d0.getUTCFullYear() + 1, y1 = new Date(t1).getUTCFullYear(), n = y1 - y0 + 1, st = Math.max(1, Math.ceil(n / (small ? 5 : 12))); for (let y = y0; y <= y1; y++) if ((y - y0) % st === 0) out.push([Date.UTC(y, 0, 1), String(y)]); return out; }
+    if (span > 75){ const st = span > 700 ? (small ? 6 : 3) : span > 300 ? (small ? 3 : 2) : 1; for (let m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); m.getTime() <= t1; m.setUTCMonth(m.getUTCMonth() + st)) out.push([m.getTime(), m.getUTCMonth() === 0 ? String(m.getUTCFullYear()) : MON[m.getUTCMonth()]]); return out; }
+    const st = span > 40 ? 14 : span > 20 ? 7 : span > 8 ? 2 : 1;
+    for (let t = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() + 1); t <= t1; t += st * DAY){ const d = new Date(t); out.push([t, `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`]); }
+    return small ? out.filter((_, i) => i % 2 === 0) : out;
+  }
+  function label(key, t0){
+    const p = PRESETS.find(x => x[0] === key);
+    if (!key || key === 'all') return 'all history';
+    if (p) return {'1m': 'the last month', '3m': 'the last 3 months', '6m': 'the last 6 months', '1y': 'the last year', '4y': 'the last 4 years'}[key];
+    const d = new Date(t0); return `since ${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  }
+  let uid = 0;
+  function mount(el, o){
+    // o: {first, last (ms), value, onChange(fromMs, key)}
+    const id = 'rp' + (++uid), y0 = new Date(o.first).getUTCFullYear(), y1 = new Date(o.last).getUTCFullYear();
+    let key = o.value || 'all';
+    if (/^\d+y$/.test(key) && !PRESETS.find(x => x[0] === key)) key = '4y';
+    const span = (o.last - o.first) / DAY, years = []; for (let y = y1; y >= y0; y--) years.push(y);
+    el.classList.add('rp'); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Time range');
+    el.innerHTML = `<div class="rp-seg">${PRESETS.filter(p => !p[2] || p[2] < span * 0.95).map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('')}</div>
+      <label class="rp-y"><span class="sr-only">Since year</span><select><option value="">Since year</option>${years.map(y => `<option value="y${y}">Since ${y}</option>`).join('')}</select></label>
+      <label class="rp-d"><span>Since</span><input type="date" min="${iso(o.first)}" max="${iso(o.last - 7 * DAY)}" aria-label="Since date"></label>`;
+    const sel = el.querySelector('select'), inp = el.querySelector('input');
+    function paint(){
+      el.querySelectorAll('.rp-seg button').forEach(b => { const on = b.dataset.k === key; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      sel.value = /^y/.test(key) ? key : ''; sel.parentElement.classList.toggle('on', /^y/.test(key));
+      if (/^d/.test(key)) inp.value = key.slice(1); else inp.value = '';
+      inp.parentElement.classList.toggle('on', /^d/.test(key));
+    }
+    function set(k, quiet){ key = k; paint(); if (!quiet) o.onChange(from(key, o.first, o.last), key); }
+    el.addEventListener('click', e => { const b = e.target.closest('.rp-seg button'); if (b) set(b.dataset.k); });
+    sel.addEventListener('change', () => { if (sel.value) set(sel.value); });
+    inp.addEventListener('change', () => { if (inp.value) set('d' + inp.value); });
+    paint();
+    return {set, get key(){ return key; }, from: () => from(key, o.first, o.last)};
+  }
+  return {mount, from, ticks, label, PRESETS};
+})();

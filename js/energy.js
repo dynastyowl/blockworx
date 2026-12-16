@@ -21,11 +21,11 @@ fetch('/data/energy-page.json?d=' + new Date().toISOString().slice(0, 10)).then(
 
   function chart(id, o){
     let range = o.range || 'all', G = null;
-    if (o.btns){ $(o.btns).innerHTML = [['all', 'All'], ['4y', '4Y'], ['1y', '1Y']].map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === range}">${l}</button>`).join('');
-      $(o.btns).onclick = e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.r; $(o.btns).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; }
+    const host = o.btns ? $(o.btns) : (() => { const d = document.createElement('div'); d.className = 'rp-wrap'; $(id).before(d); return d; })();
+    BWRange.mount(host, {first: o.from ? ms(o.from) : T[0], last: T[L], value: range, onChange: (f, k) => { range = k; draw(); }});
     const draw = () => {
       const svg = $(id), W = svg.clientWidth || 900, H = o.h ? o.h(W) : (W < 600 ? 300 : 400), pl = W < 600 ? 50 : 60, pr = 12, pt = 10, pb = 26;
-      const t1 = T[L], t0 = Math.max(o.from ? ms(o.from) : T[0], range === '4y' ? t1 - 4 * 365.25 * 864e5 : range === '1y' ? t1 - 365.25 * 864e5 : -Infinity);
+      const t1 = T[L], t0 = BWRange.from(range, o.from ? ms(o.from) : T[0], t1);
       const i0 = T.findIndex(t => t >= t0);
       let lo = Infinity, hi = -Infinity;
       o.series.map(x => x.y).concat(o.band || []).forEach(a => a.forEach((v, i) => { if (i < i0 || v == null || (o.log && v <= 0)) return; lo = Math.min(lo, v); hi = Math.max(hi, v); }));
@@ -39,7 +39,8 @@ fetch('/data/energy-page.json?d=' + new Date().toISOString().slice(0, 10)).then(
       else { const sp = fhi - flo, st = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 50].find(x => sp / x <= 6) || 100; for (let v = Math.ceil(flo / st) * st; v <= fhi; v += st) ticks.push(+v.toFixed(6)); }
       ticks.forEach(v => s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${o.yf(v)}</text>`);
       const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear(), span = (t1 - t0) / 864e5;
-      if (span > 800){ const st = Math.max(1, Math.ceil((y1 - y0) / (W < 600 ? 4 : 10))); for (let y = y0 + 1; y <= y1; y++) if (y % st === 0) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`; }
+      if (span < 1100) BWRange.ticks(t0, t1, W < 600).forEach(([t, l]) => s += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${l}</text>`);
+      else if (span > 800){ const st = Math.max(1, Math.ceil((y1 - y0) / (W < 600 ? 4 : 10))); for (let y = y0 + 1; y <= y1; y++) if (y % st === 0) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`; }
       else { const d = new Date(t0); for (let m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)); m.getTime() <= t1; m.setUTCMonth(m.getUTCMonth() + (span > 400 || W < 600 ? 3 : 2))) s += `<text x="${X(m.getTime())}" y="${H - 6}" text-anchor="middle">${m.getUTCMonth() === 0 ? m.getUTCFullYear() : MON[m.getUTCMonth()]}</text>`; }
       (o.refs || []).forEach(r => { if (f(r.v) < flo || f(r.v) > fhi) return; s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="4 4"/><text x="${pl + 6}" y="${Y(r.v) - 5}">${r.l}</text>`; });
       if (o.band){ const [a, b] = o.band; let p = ''; for (let i = i0; i <= L; i++) if (a[i] != null) p += (p ? 'L' : 'M') + X(T[i]).toFixed(1) + ' ' + Y(b[i]).toFixed(1); for (let i = L; i >= i0; i--) if (a[i] != null) p += 'L' + X(T[i]).toFixed(1) + ' ' + Y(a[i]).toFixed(1); s += `<path d="${p}Z" fill="rgba(247,147,26,.22)"/>`; }

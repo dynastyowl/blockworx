@@ -42,6 +42,7 @@ The menu has six sections: **Today** (home), **Research**, **Charts**, **Tools**
   - *Cycle Rhyme Score*: computed in the chart definitions (`rhyme()` in `chart-defs.js`); today's scores go into `originals-latest.json`.
   - *Miner Stress Index* and *Leverage Heat*: in `originals.json` (`stress`, `heat`).
   - *Treasury Froth*: `scripts/update_froth.py` builds Strategy's enterprise-value mNAV from Yahoo prices, SEC XBRL share counts, debt, preferred and cash, and the bitcoin totals parsed from its 8-K filings (new filings are read each day; `HELD_FILINGS` covers quarter ends and 2020). It also records the five-company combined mNAV daily; the chart shows that line once it has 14 readings. Raw inputs are cached in `data/froth-src.json`.
+- **Time ranges:** every dated chart uses the shared picker `BWRange` in `js/site.js` (1M, 3M, 6M, 1Y, 4Y, All, since a year, since a date). `BWRange.mount(el, {first, last, value, onChange})` draws it; `BWRange.from(key, first, last)` turns a choice into a start time; `BWRange.ticks(t0, t1, small)` gives day, month or year axis labels for short spans. Charts counted in days from an event (halving, cycle high) and calculators with their own start control don't use it.
 - **Homepage paths:** the "What brings you here?" picker is plain HTML in `index.html`; it remembers the visitor's pick in their browser.
 
 ## Main files
@@ -67,7 +68,7 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p27`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p28`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).

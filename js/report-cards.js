@@ -45,23 +45,26 @@ function render(){
     <details><summary>All ${x.signals.length} signals</summary><div class="tscroll2"><table class="tbl"><thead><tr><th>Signal</th><th>Price</th><th>Result</th><th>1 year later</th></tr></thead><tbody>${x.signals.slice().reverse().map(s => `<tr><td>${dl(s.date)}</td><td>${usd(s.price)}</td><td class="st-${s.status}">${s.status === 'hit' ? (s.lead === 0 ? 'Right, same day' : `Right, ${Math.abs(s.lead)}d ${s.lead > 0 ? 'early' : 'late'}`) : s.status === 'miss' ? 'Wrong' : 'Pending'}</td><td>${pct(s.r12)}</td></tr>`).join('')}</tbody></table></div></details>
   </article>`).join('');
 }
+let rcRange = 'all', rcRp = null;
 function draw(ind){
   const el = root.querySelector('#rcSvg'), W = Math.max(320, el.clientWidth || 900), H = W < 600 ? 260 : 340, pl = W < 600 ? 44 : 58, pr = 10, pt = 14, pb = 24;
-  const x0 = P[0][0], x1 = P[P.length - 1][0], lo = Math.log10(Math.min(...P.map(p => p[1]))), hi = Math.log10(Math.max(...P.map(p => p[1])));
+  if (!rcRp || !rcRp.host.isConnected){ const host = document.createElement('div'); host.className = 'rp-wrap'; el.before(host); rcRp = BWRange.mount(host, {first: P[0][0], last: P[P.length - 1][0], value: rcRange, onChange: (f, k) => { rcRange = k; draw(G.indicators.find(x => x.id === sel)); }}); rcRp.host = host; }
+  const PA = P, x1 = PA[PA.length - 1][0], x0 = BWRange.from(rcRange, PA[0][0], x1), PV = PA.filter(p => p[0] >= x0);
+  const lo = Math.log10(Math.min(...PV.map(p => p[1]))) - 0.03, hi = Math.log10(Math.max(...PV.map(p => p[1]))) + 0.03;
   const X = t => pl + (t - x0) / (x1 - x0) * (W - pl - pr), Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - pt - pb);
-  const at = d => { const t = Date.parse(d + 'T00:00:00Z'); let k = Math.round((t - x0) / (3 * 864e5)); k = Math.max(0, Math.min(P.length - 1, k)); return [t, P[k][1]]; };
-  const ticks = []; for (let e = Math.ceil(lo); e <= hi; e++) ticks.push(10 ** e);
-  const yrs = []; for (let y = new Date(x0).getUTCFullYear() + 1; y <= new Date(x1).getUTCFullYear(); y += W < 600 ? 3 : 2) yrs.push(Date.UTC(y, 0, 1));
+  const at = d => { const t = Date.parse(d + 'T00:00:00Z'); let k = Math.round((t - PA[0][0]) / (3 * 864e5)); k = Math.max(0, Math.min(P.length - 1, k)); return [t, P[k][1]]; };
+  const ticks = []; for (let e = Math.floor(lo); e <= hi; e++) for (const m of (hi - lo < 1.2 ? [1, 2, 5] : [1])){ const v = m * 10 ** e; if (Math.log10(v) >= lo && Math.log10(v) <= hi) ticks.push(v); }
+  const yrs = (x1 - x0) / 864e5 < 1100 ? BWRange.ticks(x0, x1, W < 600) : (() => { const o = []; for (let y = new Date(x0).getUTCFullYear() + 1; y <= new Date(x1).getUTCFullYear(); y += W < 600 ? 3 : 2) o.push([Date.UTC(y, 0, 1), String(y)]); return o; })();
   const fmt = v => v >= 1e3 ? '$' + (v / 1e3) + 'K' : '$' + v;
   const col = {hit: '#1f9d55', miss: '#d64545', pending: '#8a8a94'};
   const tri = (x, y, up, c) => up ? `<path d="M${x} ${y - 13}l-6 -10h12z" fill="${c}"/>` : `<path d="M${x} ${y + 13}l-6 10h12z" fill="${c}"/>`;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(ind.name)} signals on the bitcoin price history">
     ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${fmt(v)}</text>`).join('')}
-    ${yrs.map(t => `<text x="${X(t)}" y="${H - 6}" text-anchor="middle" class="ax">${new Date(t).getUTCFullYear()}</text>`).join('')}
-    <polyline fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.3" points="${P.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>
-    ${G.tops.map(t => { const [x, v] = at(t.date); return `<path d="M${X(x)} ${Y(v) - 4}l-5 -8h10z" fill="var(--ink)" opacity=".7"><title>Cycle top ${dl(t.date)}</title></path>`; }).join('')}
-    ${G.bottoms.map(t => { const [x, v] = at(t.date); return `<path d="M${X(x)} ${Y(v) + 4}l-5 8h10z" fill="var(--ink)" opacity=".7"><title>Cycle bottom ${dl(t.date)}</title></path>`; }).join('')}
-    ${ind.signals.map(s => { const [x, v] = at(s.date); return `<circle cx="${X(x)}" cy="${Y(v)}" r="${W < 600 ? 4.5 : 6}" fill="${col[s.status]}" stroke="var(--bg)" stroke-width="2"><title>${dl(s.date)}: ${s.status === 'hit' ? 'right' : s.status === 'miss' ? 'wrong' : 'too early to judge'}</title></circle>`; }).join('')}
+    ${yrs.map(([t, l]) => `<text x="${X(t)}" y="${H - 6}" text-anchor="middle" class="ax">${l}</text>`).join('')}
+    <polyline fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.3" points="${PV.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>
+    ${G.tops.filter(t => Date.parse(t.date) >= x0).map(t => { const [x, v] = at(t.date); return `<path d="M${X(x)} ${Y(v) - 4}l-5 -8h10z" fill="var(--ink)" opacity=".7"><title>Cycle top ${dl(t.date)}</title></path>`; }).join('')}
+    ${G.bottoms.filter(t => Date.parse(t.date) >= x0).map(t => { const [x, v] = at(t.date); return `<path d="M${X(x)} ${Y(v) + 4}l-5 8h10z" fill="var(--ink)" opacity=".7"><title>Cycle bottom ${dl(t.date)}</title></path>`; }).join('')}
+    ${ind.signals.filter(s => Date.parse(s.date) >= x0).map(s => { const [x, v] = at(s.date); return `<circle cx="${X(x)}" cy="${Y(v)}" r="${W < 600 ? 4.5 : 6}" fill="${col[s.status]}" stroke="var(--bg)" stroke-width="2"><title>${dl(s.date)}: ${s.status === 'hit' ? 'right' : s.status === 'miss' ? 'wrong' : 'too early to judge'}</title></circle>`; }).join('')}
   ${`<text class="bw-credit" x="${pl + 8}" y="${pt + 18}">Charts by <tspan>Blockworx</tspan></text>`}</svg>`;
 }
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => G && draw(G.indicators.find(x => x.id === sel)), 150); });

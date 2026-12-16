@@ -65,3 +65,10 @@
 .hm-more a{display:block;padding:5px 0;text-decoration:none;font-weight:500}
 .hm-more a:hover{text-decoration:underline}
 @media(max-width:800px){.hm-pp{grid-template-columns:1fr;padding:20px}}
+.hc-rng{margin:4px 0 6px}
+.hchart .rp-seg{background:#0e0e10;border-color:#2a2a30}
+.hchart .rp .rp-seg button{color:#a3a3ad}
+.hchart .rp .rp-seg button:hover{color:#fff}
+.hchart .rp .rp-seg button.on{color:#141416}
+.hchart .rp select,.hchart .rp input[type=date]{background:#0e0e10;color:#f1f1f3;border-color:#2a2a30;color-scheme:dark}
+.hchart .rp-d{color:#a3a3ad}

@@ -214,3 +214,15 @@ header nav .mn-p .mn-foot a:hover{text-decoration:underline;background:none}
 @media(max-width:1000px){.mn-p a span{display:none}}
 footer .ft-cols5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 footer .ft-cols h4 a{display:inline;padding:0;font:inherit;color:inherit}
+
+/* time range picker */
+.rp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.rp-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.rp .rp-seg button{height:auto;min-height:36px;min-width:40px;padding:6px 10px;border:0;border-radius:9px;background:none;color:var(--mut);font:700 13.5px Inter,sans-serif;cursor:pointer}
+.rp .rp-seg button:hover{color:var(--ink)}
+.rp .rp-seg button.on{background:var(--or);color:#141416}
+.rp select,.rp input[type=date]{height:38px;min-height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px Inter,sans-serif;width:auto}
+.rp-d{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.rp-y.on select,.rp-d.on input{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rp-wrap{display:flex;justify-content:flex-end;margin:0 0 8px}

@@ -41,6 +41,10 @@ fetch('/data/money.json').then(r => r.json()).then(d => {
     $('mnLlNote').textContent = `${t.name}: ${t.v.toLowerCase()}. Best head start ${t.lag ? t.lag + ' weeks' : 'none'} (correlation ${t.r}); 2012–2019 ${t.sp[0]}, 2020–2026 ${t.sp[1]}. Data from ${nice(t.first)}.`;
   };
   draws.push(drawLL); drawLL();
+  const mkRange = (svgId, redraw) => { const host = document.createElement('div'); host.className = 'rp-wrap'; $(svgId).before(host); const F = ms(d.wt[0]), L1 = ms(d.wt[d.wt.length - 1]); let key = 'all';
+    BWRange.mount(host, {first: F, last: L1, value: key, onChange: (f, k) => { key = k; redraw(); }}); return () => BWRange.from(key, F, L1); };
+  const xTicks = (t0, t1, X, W, H) => { const span = (t1 - t0) / 864e5; if (span < 1100) return BWRange.ticks(t0, t1, W < 600).map(([t, l]) => `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${l}</text>`).join('');
+    let o = ''; const y0 = new Date(t0).getUTCFullYear() + 1, y1 = new Date(t1).getUTCFullYear(), st = Math.max(1, Math.ceil((y1 - y0 + 1) / (W < 600 ? 5 : 8))); for (let y = y0; y <= y1; y += st) o += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`; return o; };
   // overlay
   const OV = [['global-m2', 'Global M2', 'gm2', v => tr(v), true], ['us-m2', 'US M2', 'usM2', v => tr(v), true], ['net-liquidity', 'Net liquidity', 'netliq', v => tr(v), false], ['stablecoins', 'Stablecoins', 'stables', v => tr(v), true], ['real-yield', 'Real yield', 'real', v => v.toFixed(1) + '%', false], ['nfci', 'Financial conditions', 'nfci', v => v.toFixed(2), false]];
   let ov = 'global-m2';
@@ -48,12 +52,13 @@ fetch('/data/money.json').then(r => r.json()).then(d => {
   $('mnOvBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; ov = b.dataset.o; $('mnOvBtns').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawOv(); };
   const drawOv = () => {
     const [id, lab, key, f, log] = OV.find(o => o[0] === ov), svg = $('mnOv'), W = svg.clientWidth || 900, H = W < 600 ? 300 : 360, pl = 52, pr = 62, pt = 10, pb = 24;
-    const t0 = ms(d.wt[0]), t1 = ms(d.wt[d.wt.length - 1]), X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr);
-    const b = d.btc, lo = Math.log10(Math.min(...b)), hi = Math.log10(Math.max(...b)), Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - pt - pb);
-    const m = d[key], mv = m.filter(v => v != null), tf = v => log ? Math.log10(v) : v, mlo = tf(Math.min(...mv)), mhi = tf(Math.max(...mv)), Y2 = v => pt + (1 - (tf(v) - mlo) / (mhi - mlo || 1)) * (H - pt - pb);
-    let s = ''; for (let e = Math.ceil(lo); e <= hi; e++) s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}"/><text x="${pl - 6}" y="${Y(10 ** e) + 4}" text-anchor="end">${10 ** e >= 1000 ? '$' + 10 ** e / 1000 + 'K' : '$' + 10 ** e}</text>`;
+    const t0 = ovFrom(), t1 = ms(d.wt[d.wt.length - 1]), k0 = Math.max(0, d.wt.findIndex(w => ms(w) >= t0)), X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr);
+    const b = d.btc.map((v, k) => k < k0 ? null : v), bv = b.filter(v => v > 0), lo = Math.log10(Math.min(...bv)) - .02, hi = Math.log10(Math.max(...bv)) + .02, Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - pt - pb);
+    const m = d[key].map((v, k) => k < k0 ? null : v), mv = m.filter(v => v != null), tf = v => log ? Math.log10(v) : v, mlo = tf(Math.min(...mv)), mhi = tf(Math.max(...mv)), Y2 = v => pt + (1 - (tf(v) - mlo) / (mhi - mlo || 1)) * (H - pt - pb);
+    const lt = []; for (let e = Math.floor(lo); e <= hi; e++) for (const k of (hi - lo < 1.2 ? [1, 2, 5] : [1])){ const v = k * 10 ** e; if (Math.log10(v) >= lo && Math.log10(v) <= hi) lt.push(v); }
+    let s = ''; lt.forEach(v => s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v >= 1000 ? '$' + v / 1000 + 'K' : '$' + v}</text>`);
     [Math.min(...mv), Math.max(...mv)].forEach(v => s += `<text x="${W - pr + 6}" y="${Y2(v) + 4}" style="fill:${COL[id]}">${f(v)}</text>`);
-    for (let y = 2013; y <= 2026; y += W < 600 ? 3 : 2) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`;
+    s += xTicks(t0, t1, X, W, H);
     const path = (a, yf) => { let p = '', on = false; a.forEach((v, k) => { if (v == null){ on = false; return; } p += (on ? 'L' : 'M') + X(ms(d.wt[k])).toFixed(1) + ' ' + yf(v).toFixed(1); on = true; }); return p; };
     s += `<path d="${path(m, Y2)}" fill="none" stroke="${COL[id]}" stroke-width="2"/><path d="${path(b, Y)}" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".8"/>`;
     s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
@@ -61,6 +66,7 @@ fetch('/data/money.json').then(r => r.json()).then(d => {
     svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
     $('mnOvLeg').innerHTML = `<span><i style="background:currentColor"></i>Bitcoin (left, log)</span><span><i style="background:${COL[id]}"></i>${lab} (right${log ? ', log' : ''})</span>`;
   };
+  const ovFrom = mkRange('mnOv', () => drawOv());
   draws.push(drawOv); drawOv();
   // share of M2
   const pk = a => { let m = 0, k = 0; a.forEach((v, i) => { if (v != null && v > m){ m = v; k = i; } }); return [m, d.wt[k]]; };
@@ -68,15 +74,18 @@ fetch('/data/money.json').then(r => r.json()).then(d => {
   $('mnShare').innerHTML = `<div class="card"><span>Bitcoin vs US M2</span><b>${n.pctM2.toFixed(1)}%</b><p>Peak ${pm.toFixed(1)}% in ${MON[+pmd.slice(5, 7) - 1]} ${pmd.slice(0, 4)}</p></div><div class="card"><span>Bitcoin vs global M2</span><b>${n.pctG.toFixed(1)}%</b><p>Peak ${pg.toFixed(1)}% in ${MON[+pgd.slice(5, 7) - 1]} ${pgd.slice(0, 4)}</p></div>`;
   const drawSh = () => {
     const svg = $('mnSh'), W = svg.clientWidth || 900, H = 320, pl = 52, pr = 10, pt = 10, pb = 24;
-    const all = d.capPctM2.concat(d.capPctG).filter(v => v > 0), lo = Math.log10(Math.min(...all)), hi = Math.log10(Math.max(...all));
-    const t0 = ms(d.wt[0]), t1 = ms(d.wt[d.wt.length - 1]), X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr), Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - pt - pb);
-    let s = ''; for (let e = Math.floor(lo); e <= hi; e++) if (e >= lo) s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}"/><text x="${pl - 6}" y="${Y(10 ** e) + 4}" text-anchor="end">${10 ** e}%</text>`;
-    for (let y = 2013; y <= 2026; y += W < 600 ? 3 : 2) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`;
-    [[d.capPctM2, '#f7931a'], [d.capPctG, '#4da3ff']].forEach(([a, c]) => { let p = '', on = false; a.forEach((v, k) => { if (!(v > 0)){ on = false; return; } p += (on ? 'L' : 'M') + X(ms(d.wt[k])).toFixed(1) + ' ' + Y(v).toFixed(1); on = true; }); s += `<path d="${p}" fill="none" stroke="${c}" stroke-width="2"/>`; });
+    const t0 = shFrom(), t1 = ms(d.wt[d.wt.length - 1]), k0 = Math.max(0, d.wt.findIndex(w => ms(w) >= t0));
+    const all = d.capPctM2.slice(k0).concat(d.capPctG.slice(k0)).filter(v => v > 0), lo = Math.log10(Math.min(...all)) - .02, hi = Math.log10(Math.max(...all)) + .02;
+    const X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr), Y = v => pt + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - pt - pb);
+    const lt = []; for (let e = Math.floor(lo); e <= hi; e++) for (const k of (hi - lo < 1.2 ? [1, 2, 5] : [1])){ const v = k * 10 ** e; if (Math.log10(v) >= lo && Math.log10(v) <= hi) lt.push(+v.toPrecision(2)); }
+    let s = ''; lt.forEach(v => s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`);
+    s += xTicks(t0, t1, X, W, H);
+    [[d.capPctM2, '#f7931a'], [d.capPctG, '#4da3ff']].forEach(([a, c]) => { let p = '', on = false; a.forEach((v, k) => { if (k < k0 || !(v > 0)){ on = false; return; } p += (on ? 'L' : 'M') + X(ms(d.wt[k])).toFixed(1) + ' ' + Y(v).toFixed(1); on = true; }); s += `<path d="${p}" fill="none" stroke="${c}" stroke-width="2"/>`; });
     s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
 
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
   };
+  const shFrom = mkRange('mnSh', () => drawSh());
   draws.push(drawSh); drawSh();
   // Fed
   const fs = Object.fromEntries(d.fedSum.map(x => [x.dir, x]));

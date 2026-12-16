@@ -124,7 +124,7 @@ window.BWChart = (() => {
       // y grid + labels
       for (const a of ['left', 'right']){
         const A = ax[a]; if (!A || spec.lanes) continue;
-        let ticks = A.sp.ticks ? A.sp.ticks.filter(v => v >= A.lo && v <= A.hi) : A.sp.log ? logTicks(A.lo, A.hi, small ? 6 : 9) : niceTicks(A.lo, A.hi, small ? 5 : 7);
+        let ticks = A.sp.ticks ? A.sp.ticks.filter(v => v >= A.lo && v <= A.hi) : A.sp.log ? (A.hi / A.lo < 4 ? niceTicks(A.lo, A.hi, small ? 4 : 6).filter(v => v > 0) : logTicks(A.lo, A.hi, small ? 6 : 9)) : niceTicks(A.lo, A.hi, small ? 5 : 7);
         if (A.sp.ticks && small && ticks.length > 6) ticks = ticks.filter((v, i) => v === 0 || i % 2 === 0);
         ctx.fillStyle = '#8a8a94'; ctx.textAlign = a === 'left' ? 'right' : 'left';
         ticks.forEach(v => {
@@ -140,8 +140,9 @@ window.BWChart = (() => {
         if (spec.xLabel){ ctx.fillText('', 0, 0); }
       } else {
         const d0 = new Date(x0), d1 = new Date(x1), yrs = d1.getUTCFullYear() - d0.getUTCFullYear();
-        const ticks = [];
-        if (x1 - x0 < 800 * DAY){ const stepM = (x1 - x0) < 200 * DAY ? 1 : small ? 3 : 2; for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d <= d1; d.setUTCMonth(d.getUTCMonth() + stepM)) ticks.push([d.getTime(), d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : MON[d.getUTCMonth()]]); }
+        let ticks = [];
+        if (x1 - x0 < 800 * DAY && typeof window !== 'undefined' && window.BWRange){ ticks = window.BWRange.ticks(x0, x1, small); }
+        else if (x1 - x0 < 800 * DAY){ const stepM = (x1 - x0) < 200 * DAY ? 1 : small ? 3 : 2; for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d <= d1; d.setUTCMonth(d.getUTCMonth() + stepM)) ticks.push([d.getTime(), d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : MON[d.getUTCMonth()]]); }
         else { const every = Math.max(1, Math.ceil(yrs / (small ? 5 : 14))); for (let y = d0.getUTCFullYear() + 1; y <= d1.getUTCFullYear(); y++) if (y % every === 0) ticks.push([Date.UTC(y, 0, 1), String(y)]); }
         ticks.forEach(([t, l]) => { const x = sx(t); ctx.strokeStyle = '#1c1c22'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); ctx.fillText(l, x, H - 12); });
       }

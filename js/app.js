@@ -60,12 +60,12 @@ const hDate = t => { const d = new Date(t); return `${MON[d.getUTCMonth()]} ${d.
 function hSeries(){
   let pts = HIST.slice();
   if (CANDLES && CANDLES.length){
-    const cStart = Date.parse(CANDLES[0][0]), step = hRange === '1y' ? 1 : 7;
+    const cStart = Date.parse(CANDLES[0][0]), step = (Date.now() - hFrom()) / 864e5 <= 400 ? 1 : 7;
     pts = pts.filter(p => p[0] < cStart);
     CANDLES.forEach((r, i, a) => { if (i % step === 0 || i === a.length - 1) pts.push([Date.parse(r[0]), r[3]]); });
   }
   if (isLive()) pts.push([Date.now(), price()]);
-  const from = {all: 0, '5y': Date.now() - 5 * 365.25 * 864e5, '1y': Date.now() - 365.25 * 864e5}[hRange];
+  const from = hFrom();
   const inR = pts.filter(p => p[0] >= from);
   const prev = pts.filter(p => p[0] < from).pop();
   return prev ? [prev, ...inR] : inR;
@@ -74,7 +74,7 @@ function niceStep(span){ const m = Math.pow(10, Math.floor(Math.log10(span / 4))
 function drawHero(){
   const w = hero.clientWidth, h = hero.clientHeight; if (!w) return;
   const pts = hPts = hSeries(); if (pts.length < 2) return;
-  const log = hRange !== '1y';
+  const log = (Date.now() - hFrom()) / 864e5 > 730;
   const pl = 52, pr = 16, pt = 18, pb = 30;
   const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
   let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
@@ -89,7 +89,7 @@ function drawHero(){
   ticks.forEach(v => g += `<line x1="${pl}" x2="${w - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#26262d"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#8a8a94">${short(v)}</text>`);
   // x ticks
   const yrs = [], d0 = new Date(t0), d1 = new Date(t1);
-  if (hRange === '1y'){ for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d <= d1; d.setUTCMonth(d.getUTCMonth() + (w < 520 ? 3 : 2))) yrs.push([d.getTime(), MON[d.getUTCMonth()] + (d.getUTCMonth() === 0 ? ' ' + d.getUTCFullYear() : '')]); }
+  if (t1 - t0 < 1100 * 864e5) yrs.push(...BWRange.ticks(t0, t1, w < 520));
   else { const every = hRange === 'all' ? (w < 520 ? 4 : 2) : 1; for (let yy = d0.getUTCFullYear() + 1; yy <= d1.getUTCFullYear(); yy++) if ((yy - 2010) % every === 0) yrs.push([Date.UTC(yy, 0, 1), String(yy)]); }
   yrs.forEach(([t, l]) => g += `<text x="${x(t)}" y="${h - 8}" text-anchor="middle" font-size="12" fill="#8a8a94">${l}</text>`);
   // halvings
@@ -110,11 +110,11 @@ function drawHero(){
   if (hSel) clearSel();
   const now = last[1], first = pts[0][1];
   $('hcNow').textContent = usd(now);
-  const lbl = {all: 'since its first trade in July 2010', '5y': 'over 5 years', '1y': 'over 1 year'}[hRange];
+  const rl = BWRange.label(hRange, t0), lbl = hRange === 'all' ? 'since its first trade in July 2010' : rl.startsWith('since') ? rl : 'over ' + rl;
   const ch = (now / first - 1) * 100;
   $('hcMult').className = 'hc-mult' + (now < first ? ' dn' : '');
   $('hcMult').textContent = hRange === 'all' ? `Up ${fmt(now / first)}× ${lbl}` : `${ch >= 0 ? 'Up' : 'Down'} ${Math.abs(ch).toFixed(0)}% ${lbl}`;
-  $('hcNote').textContent = 'Press and drag across the chart to measure the change between any two dates. ' + (hRange === '1y' ? 'Daily closes, regular scale.' : 'Log scale, so equal percentage moves look the same size. Dashed lines mark halvings.') + ' ' + (HDAILY ? 'Daily closing prices since July 2010 (Bitstamp, Coin Metrics), plus Coinbase and the live price.' : 'Through 2025: approximate quarter-end prices plus each cycle\'s peak and low. Recent prices: Coinbase daily closes and the live price.') + '';
+  $('hcNote').textContent = 'Press and drag across the chart to measure the change between any two dates. ' + (!log ? 'Daily closes, regular scale.' : 'Log scale, so equal percentage moves look the same size. Dashed lines mark halvings.') + ' ' + (HDAILY ? 'Daily closing prices since July 2010 (Bitstamp, Coin Metrics), plus Coinbase and the live price.' : 'Through 2025: approximate quarter-end prices plus each cycle\'s peak and low. Recent prices: Coinbase daily closes and the live price.') + '';
 }
 let hDrag = null, hSel = null;
 function hNear(e){
@@ -164,7 +164,9 @@ const endDrag = () => { if (!hDrag) return; const moved = hDrag.moved; hDrag = n
 hero.addEventListener('pointerup', endDrag); hero.addEventListener('pointercancel', () => { hDrag = null; });
 hero.addEventListener('pointerleave', hLeave);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hSel){ clearSel(); hLeave(); } });
-$('hcRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hRange = b.dataset.r; [...$('hcRange').children].forEach(x => x.classList.toggle('on', x === b)); hSel = null; hDrag = null; tip.hidden = true; drawHero(); });
+const H_FIRST = Date.UTC(2010, 6, 18);
+function hFrom(){ return BWRange.from(hRange, H_FIRST, Date.now()); }
+BWRange.mount($('hcRange'), {first: H_FIRST, last: Date.now(), value: 'all', onChange: (f, k) => { hRange = k; hSel = null; hDrag = null; tip.hidden = true; drawHero(); }});
 const heroRO = new ResizeObserver(drawHero); heroRO.observe(hero);
 fetch('data/btc-daily.json?d=' + isoDay(new Date())).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.c || !j.c.length) return;

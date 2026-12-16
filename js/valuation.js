@@ -15,18 +15,23 @@ const supplyAt = h => { let s = 0, e = 0; while (h > 210000 * (e + 1) && e < 33)
 const supplyIn = yrs => supplyAt(heightAt(Date.now() + yrs * 365.25 * DAY));
 const draws = [];
 function chart(id, o){
+  const TT = o.t.map(ms), F0 = Math.max(TT[0], ms(o.from || '2011-01-01')), L1 = TT[TT.length - 1];
+  let rk = 'all'; const host = document.createElement('div'); host.className = 'rp-wrap'; $(id).before(host);
+  BWRange.mount(host, {first: F0, last: L1, value: rk, onChange: (f, k) => { rk = k; draw(); }});
   const draw = () => {
     const svg = $(id), W = svg.clientWidth || 800, H = o.h || (W < 600 ? 260 : 320), pl = W < 600 ? 48 : 58, pr = 10, pt = 10, pb = 24;
-    const T = o.t.map(ms), i0 = T.findIndex(t => t >= ms(o.from || '2011-01-01')), t0 = T[i0], t1 = T[T.length - 1];
+    const T = TT, i0 = Math.max(0, T.findIndex(t => t >= BWRange.from(rk, F0, L1))), t0 = T[i0], t1 = T[T.length - 1];
     let lo = Infinity, hi = -Infinity; o.series.forEach(s => s.y.forEach((v, i) => { if (i < i0 || v == null || (o.log && v <= 0)) return; lo = Math.min(lo, v); hi = Math.max(hi, v); }));
     (o.refs || []).forEach(r => { lo = Math.min(lo, r.v); hi = Math.max(hi, r.v); });
     const f = o.log ? Math.log10 : v => v, flo = o.log ? f(lo) - 0.05 : Math.min(0, lo), fhi = o.log ? f(hi) + 0.05 : hi * 1.05;
+    const tk1 = o.log && fhi - flo < 0.9;
     const X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr), Y = v => pt + (1 - (f(v) - flo) / (fhi - flo)) * (H - pt - pb);
     let s = '', ticks = [];
-    if (o.log){ for (let e = Math.floor(flo); e <= fhi; e++) for (const m of (fhi - flo > 2.5 ? [1] : [1, 3])){ const v = m * 10 ** e; if (f(v) >= flo && f(v) <= fhi) ticks.push(v); } }
+    if (o.log){ for (let e = Math.floor(flo); e <= fhi; e++) for (const m of (fhi - flo > 2.5 ? [1] : tk1 ? [1, 1.5, 2, 3, 5, 7] : [1, 3])){ const v = m * 10 ** e; if (f(v) >= flo && f(v) <= fhi) ticks.push(v); } }
     else { const sp = fhi - flo, st = [0.5, 1, 2, 5, 10, 20, 50, 100].find(x => sp / x <= 5) || 200; for (let v = Math.ceil(flo / st) * st; v <= fhi; v += st) ticks.push(v); }
     ticks.forEach(v => s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${o.yf(v)}</text>`);
-    for (let y = new Date(t0).getUTCFullYear() + 1; y <= new Date(t1).getUTCFullYear(); y += W < 600 ? 3 : 2) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`;
+    if ((t1 - t0) / 864e5 < 1100) BWRange.ticks(t0, t1, W < 600).forEach(([t, l]) => s += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${l}</text>`);
+    else for (let y = new Date(t0).getUTCFullYear() + 1; y <= new Date(t1).getUTCFullYear(); y += W < 600 ? 3 : 2) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`;
     (o.refs || []).forEach(r => s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="5 4"/>`);
     o.series.forEach(se => { let p = '', on = false; for (let i = i0; i < T.length; i++){ const v = se.y[i]; if (v == null || (o.log && v <= 0)){ on = false; continue; } p += (on ? 'L' : 'M') + X(T[i]).toFixed(1) + ' ' + Y(v).toFixed(1); on = true; } s += `<path d="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w || 1.8}" stroke-linejoin="round"/>`; });
     if (!o.noCredit) s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
