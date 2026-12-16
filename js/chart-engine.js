@@ -20,6 +20,7 @@ window.BWChart = (() => {
   }
   function fmt(v, o = {}){
     if (v == null || !isFinite(v)) return '–';
+    if (o.signed && o.pct){ const a = Math.abs(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + (a >= 1000 && o.compact ? Math.round(a / 1000) + 'K' : a >= 1000 ? Math.round(a).toLocaleString('en-US') : a >= 10 ? a.toFixed(0) : a.toFixed(1).replace(/\.0$/, '')) + '%'; }
     const pre = o.money ? '$' : '', suf = o.pct ? '%' : (o.suffix || '');
     const a = Math.abs(v);
     let s;
@@ -88,6 +89,7 @@ window.BWChart = (() => {
       if (sp.min != null) lo = sp.min; if (sp.max != null) hi = sp.max;
       if (!isFinite(lo)) { lo = sp.log ? 1 : 0; hi = sp.log ? 10 : 1; }
       if (sp.log){ lo = Math.max(lo, 1e-9); return [lo / 1.15, hi * 1.15]; }
+      if (sp.growth){ const g = v => (1 + v / 100); lo = Math.max(lo, -99); return [(g(lo) / 1.15 - 1) * 100, (g(hi) * 1.15 - 1) * 100]; }
       const pad = (hi - lo) * 0.05 || Math.abs(hi) * 0.1 || 1;
       return [sp.min != null ? lo : lo - pad, sp.max != null ? hi : hi + pad];
     }
@@ -96,7 +98,7 @@ window.BWChart = (() => {
       const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       const small = W < 560;
-      const pl = small ? 46 : 64, pr = spec.right ? (small ? 50 : 70) + (spec.colorbar ? 34 : 0) : 16 + (spec.colorbar ? 34 : 0), pt = (spec.vmarks || []).some(m => m.label) ? 32 : 14, pb = 34;   // labelled marks get their own strip above the plot
+      const pl = (small ? 46 : 64) + (spec.left && spec.left.growth ? (small ? 6 : 8) : 0), pr = spec.right ? (small ? 50 : 70) + (spec.colorbar ? 34 : 0) : 16 + (spec.colorbar ? 34 : 0), pt = (spec.vmarks || []).some(m => m.label) ? 32 : 14, pb = 34;   // labelled marks get their own strip above the plot
       const pw = W - pl - pr, ph = H - pt - pb;
       const xs = X.filter(x => x >= S.from && x <= S.to);
       const x0 = Math.max(spec.xMin != null ? spec.xMin : -Infinity, xs.length ? xs[0] : X[0]), x1 = xs.length ? xs[xs.length - 1] : X[X.length - 1];
@@ -105,7 +107,7 @@ window.BWChart = (() => {
       for (const a of ['left', 'right']){
         const sp = spec[a]; if (!sp) continue;
         const [lo, hi] = extent(a);
-        const f = sp.log ? Math.log10 : v => v, flo = f(lo), fhi = f(hi);
+        const f = sp.log ? Math.log10 : sp.growth ? v => Math.log10(Math.max(1 + v / 100, 1e-4)) : v => v, flo = f(lo), fhi = f(hi);
         ax[a] = {sp, lo, hi, y: v => pt + (1 - (f(Math.max(v, sp.log ? 1e-12 : -Infinity)) - flo) / (fhi - flo || 1)) * ph};
       }
       // lanes: each series with lane:k gets its own 0-100 strip stacked top to bottom
@@ -122,12 +124,13 @@ window.BWChart = (() => {
       // y grid + labels
       for (const a of ['left', 'right']){
         const A = ax[a]; if (!A || spec.lanes) continue;
-        const ticks = A.sp.log ? logTicks(A.lo, A.hi, small ? 6 : 9) : niceTicks(A.lo, A.hi, small ? 5 : 7);
+        let ticks = A.sp.ticks ? A.sp.ticks.filter(v => v >= A.lo && v <= A.hi) : A.sp.log ? logTicks(A.lo, A.hi, small ? 6 : 9) : niceTicks(A.lo, A.hi, small ? 5 : 7);
+        if (A.sp.ticks && small && ticks.length > 6) ticks = ticks.filter((v, i) => v === 0 || i % 2 === 0);
         ctx.fillStyle = '#8a8a94'; ctx.textAlign = a === 'left' ? 'right' : 'left';
         ticks.forEach(v => {
           const y = A.y(v); if (y < pt - 1 || y > pt + ph + 1) return;
           if (a === 'left' || !ax.left){ ctx.strokeStyle = '#24242b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(pl + pw, y); ctx.stroke(); }
-          ctx.fillText(fmt(v, A.sp.fmt), a === 'left' ? pl - 8 : pl + pw + 8, y);
+          ctx.fillText(fmt(v, small && A.sp.growth ? Object.assign({}, A.sp.fmt, {compact: true}) : A.sp.fmt), a === 'left' ? pl - 8 : pl + pw + 8, y);
         });
       }
       // x labels

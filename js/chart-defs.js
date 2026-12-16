@@ -151,8 +151,8 @@ add('Price', 'four-year-multiple', '4 Year Multiple', 'Price divided by the pric
   D => { const m = map2(D.c, lag(D.c, 1461), (a, b) => a / b); return {left: {log: true, label: '4Y multiple', fmt: {}}, right: PRICE_AX, colorbar: true,
     series: [{type: 'line', name: '4Y multiple', y: m, color: ORANGE, width: 1.3, fmt: {dec: 2, suffix: '×'}}, priceRight(D, m)], refs: [{v: 1, label: '1× (break even)', color: WHITE}]}; });
 add('Price', 'yoy-change', 'Year-over-Year Change', 'Percentage change versus the same day a year earlier.',
-  'Positive readings mean price is higher than a year ago. The swings shrink over time as Bitcoin matures.',
-  D => { const y = map2(D.c, lag(D.c, 365), (a, b) => (a / b - 1) * 100); return {left: {label: 'YoY change', fmt: PCT}, right: PRICE_AX, colorbar: true,
+  'Green bars mean price is higher than a year ago, red bars lower. The scale is logarithmic in the growth multiple, so a gain that doubles your money (+100%) stands as tall as a loss that halves it (−50%), and both the early thousand-percent years and today’s smaller moves stay readable. The swings shrink as bitcoin matures.',
+  D => { const y = map2(D.c, lag(D.c, 365), (a, b) => (a / b - 1) * 100); return {left: {label: 'YoY change (log scale)', fmt: {pct: true, signed: true}, growth: true, ticks: [-90, -75, -50, 0, 100, 300, 1000, 3000, 10000]}, right: PRICE_AX, colorbar: true,
     series: [{type: 'bars', name: 'YoY change', y, base: 0, up: 'rgba(61,220,132,.8)', down: 'rgba(255,92,92,.85)', fmt: PCT}, priceRight(D, y)], refs: [{v: 0, color: WHITE}]}; });
 add('Price', 'daily-returns', 'Daily Price Performance', 'Each day’s percentage move.',
   'Green bars are up days, red bars are down days. Clusters of tall bars show volatile periods.',
