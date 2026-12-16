@@ -96,7 +96,7 @@ window.BWChart = (() => {
       const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       const small = W < 560;
-      const pl = small ? 46 : 64, pr = spec.right ? (small ? 50 : 70) + (spec.colorbar ? 34 : 0) : 16 + (spec.colorbar ? 34 : 0), pt = 14, pb = 34;
+      const pl = small ? 46 : 64, pr = spec.right ? (small ? 50 : 70) + (spec.colorbar ? 34 : 0) : 16 + (spec.colorbar ? 34 : 0), pt = (spec.vmarks || []).some(m => m.label) ? 32 : 14, pb = 34;   // labelled marks get their own strip above the plot
       const pw = W - pl - pr, ph = H - pt - pb;
       const xs = X.filter(x => x >= S.from && x <= S.to);
       const x0 = Math.max(spec.xMin != null ? spec.xMin : -Infinity, xs.length ? xs[0] : X[0]), x1 = xs.length ? xs[xs.length - 1] : X[X.length - 1];
@@ -146,7 +146,7 @@ window.BWChart = (() => {
       // shaded x spans
       (spec.shadeX || []).forEach(([a, b]) => { if (b < x0 || a > x1) return; const xa = sx(Math.max(a, x0)), xb = sx(Math.min(b, x1)); ctx.fillStyle = 'rgba(247,147,26,.07)'; ctx.fillRect(xa, pt, xb - xa, ph); });
       // vertical markers
-      (spec.vmarks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; const x = sx(m.x); ctx.strokeStyle = m.color || '#55555f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); ctx.setLineDash([]); if (m.label){ ctx.fillStyle = '#9a9aa5'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(small ? m.label.replace(/^(\d)\w\w halving$/, 'H$1') : m.label, x + 4, pt + 4); } });
+      (spec.vmarks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; const x = sx(m.x); ctx.strokeStyle = m.color || '#55555f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); ctx.setLineDash([]); });
       // lane frames
       lanes.forEach(L => {
         const y0 = L.y(100), y1 = L.y(0);
@@ -195,6 +195,19 @@ window.BWChart = (() => {
       // hover
       if (S.hover != null){ const x = sx(S.hover); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); }
       ctx.restore();
+      // labels for vertical marks sit in the strip above the plot, so no line can run through them
+      let lastR = -Infinity;
+      (spec.vmarks || []).forEach(m => {
+        if (!m.label || m.x < x0 || m.x > x1) return;
+        const x = sx(m.x), t = small ? m.label.replace(/^(\d)\w\w halving$/, 'H$1') : m.label;
+        ctx.font = (small ? '11px' : '12px') + ' Inter, system-ui, sans-serif';
+        const w = ctx.measureText(t).width;
+        let lx = x + 4; if (lx + w > pl + pw) lx = x - 4 - w;
+        if (lx < lastR + 6) return;
+        ctx.fillStyle = '#9a9aa5'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, lx, pt - 9);
+        ctx.strokeStyle = m.color || '#55555f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, pt - 6); ctx.lineTo(x, pt); ctx.stroke(); ctx.setLineDash([]);
+        lastR = lx + w;
+      });
       // lane labels
       lanes.forEach((L, k) => {
         const s = spec.series.find(q => q.lane === k); if (!s) return;
@@ -211,7 +224,6 @@ window.BWChart = (() => {
       // credit, top left of the plot area (beside the first lane label on lane charts)
       if (!spec.noCredit){
         let cx = pl + 8, cy = pt + 10;
-        if ((spec.vmarks || []).some(m => m.label && m.x >= x0 && m.x <= x1)) cy = pt + 28;   // below the halving labels
         // step down past any reference-line label drawn at the left edge (text spans y-15..y-3)
         const refY = (spec.refs || []).filter(r => r.label).map(r => { const A = ax[r.axis || 'left']; return A && r.v >= A.lo && r.v <= A.hi ? A.y(r.v) : null; }).filter(y => y != null);
         for (let k = 0; k < 4 && refY.some(y => cy + 8 > y - 16 && cy - 8 < y - 2); k++) cy = Math.max(...refY.filter(y => cy + 8 > y - 16 && cy - 8 < y - 2)) + 10;
