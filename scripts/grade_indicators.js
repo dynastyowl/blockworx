@@ -39,7 +39,8 @@ const SIG = [
   ['nupl-high', 'top', 'NUPL euphoria', 'nupl', 'Unrealized profit at least 75% of market cap', above('NUPL', 0.75)],
   ['puell-high', 'top', 'Puell Multiple above 4', 'puell-multiple', 'Miner revenue at least 4× its yearly average', above('Puell Multiple', 4)],
   ['rsi-high', 'top', 'Weekly RSI above 90', 'rsi-weekly', 'Weekly RSI at 90 or higher', above('Weekly RSI', 90)],
-  ['gauge-hot', 'top', 'Blockworx Cycle Gauge 80+', 'cycle-gauge', 'Our own composite reading 80 or higher (thresholds locked before testing)', above('Cycle Gauge', 80)],
+  ['gauge-hot', 'top', 'Blockworx Cycle Gauge 80+', 'cycle-gauge', 'Our own composite reading 80 or higher (version 2; same thresholds as version 1, locked before testing)', above('Cycle Gauge', 80)],
+  ['gauge1-hot', 'top', 'Cycle Gauge version 1, 80+', 'cycle-gauge', 'The original five-part gauge ranked against all history, kept for comparison', above('Cycle Gauge v1', 80)],
   ['fg-high', 'top', 'Extreme greed (90+)', 'fear-greed', 'Fear & Greed Index at 90 or higher', above('Fear & Greed', 90)],
   ['pi-cycle-bottom', 'bottom', 'Pi Cycle Bottom', 'pi-cycle-bottom', 'The 150-day EMA crosses below 0.745× the 471-day average', s => evs(s)],
   ['mayer-low', 'bottom', 'Mayer Multiple below 0.6', 'mayer-multiple', 'Price at most 0.6× its 200-day average', below('Mayer Multiple', 0.6)],
@@ -51,7 +52,8 @@ const SIG = [
   ['below-cost', 'bottom', 'Price below the cost to mine', 'cost-to-mine', 'Daily close below the estimated electricity cost to mine one bitcoin at 5¢/kWh (data from 2016)', s => { const p = ser(s, 'BTC price'), m = ser(s, 'Cost at 5¢/kWh'); return p.map((x, i) => x != null && m[i] != null && x < m[i]); }],
   ['hash-ribbons', 'bottom', 'Hash Ribbons buy signal', 'hash-ribbons', 'Hashrate recovers after a miner capitulation', s => evs(s, true)],
   ['rsi-low', 'bottom', 'Weekly RSI below 30', 'rsi-weekly', 'Weekly RSI at 30 or lower', below('Weekly RSI', 30)],
-  ['gauge-cold', 'bottom', 'Blockworx Cycle Gauge 20 or less', 'cycle-gauge', 'Our own composite reading 20 or lower (thresholds locked before testing)', below('Cycle Gauge', 20)],
+  ['gauge-cold', 'bottom', 'Blockworx Cycle Gauge 20 or less', 'cycle-gauge', 'Our own composite reading 20 or lower (version 2; same thresholds as version 1, locked before testing)', below('Cycle Gauge', 20)],
+  ['gauge1-cold', 'bottom', 'Cycle Gauge version 1, 20 or less', 'cycle-gauge', 'The original five-part gauge ranked against all history, kept for comparison', below('Cycle Gauge v1', 20)],
   ['fg-low', 'bottom', 'Extreme fear (10 or less)', 'fear-greed', 'Fear & Greed Index at 10 or lower', below('Fear & Greed', 10)]
 ];
 
@@ -63,12 +65,15 @@ function episodes(out, X){
     lastOn = t; });
   return ep;
 }
-const res = [];
+const res = [], ACTIVE = {};   // ACTIVE: id -> daily on/off, for Signal Consensus
 for (const [id, kind, name, chart, rule, fn] of SIG){
   const c = CH.find(x => x.id === chart); if (!c) continue;
   let spec, out;
   try { const D = dataFor(c); spec = c.build(D); spec.X = spec.X || D.T; out = fn(spec, D); } catch(e){ console.warn('skip', id, e.message); continue; }
   const X = spec.X, eps = episodes(out, X);
+  { const on = new Uint8Array(N), ix = t => Math.round((t - T[0]) / DAY), isEvent = out.length && typeof out[0] === 'number';
+    eps.forEach(ep => { const a = Math.max(0, ix(ep.start)), b = Math.min(N - 1, isEvent ? ix(ep.start) + 30 : ix(ep.end)); for (let i = a; i <= b; i++) on[i] = 1; });
+    ACTIVE[id] = on; }
   // where the indicator has data at all (for which cycle turns it can be judged on)
   // the latest start among the indicator's own lines (moving averages need time to warm up)
   const firstVal = (() => { const ls = spec.series.filter(x => x.type === 'line' && x.name && x.name !== 'BTC price' && Array.isArray(x.y)); if (!ls.length) return X[400] || X[0]; return Math.max(...ls.map(s => { const i = s.y.findIndex(v => v != null); return i >= 0 ? X[i] : X[0]; })); })();
@@ -107,5 +112,19 @@ const out = {updated: iso(LAST), rules: RULES,
   openCycle: openTop != null ? {top: iso(T[openTop]), lowSoFar: iso(T[lowSoFar]), lowPrice: +C[lowSoFar].toPrecision(5)} : null,
   indicators: res};
 fs.writeFileSync(path.join(ROOT, 'data/indicator-grades.json'), JSON.stringify(out));
+
+// ---- Signal Consensus: share of the graded signals firing each day, weighted by today's grade ----
+// The Cycle Gauge rows are left out (the gauge is built from several of these signals already).
+const W = {A: 4, B: 3, C: 2, D: 1, F: 0}, cons = {};
+for (const kind of ['top', 'bottom']){
+  const rows = res.filter(r => r.kind === kind && !r.id.startsWith('gauge') && W[r.grade] > 0 && ACTIVE[r.id]);
+  const tot = rows.reduce((a, r) => a + W[r.grade], 0);
+  const firstDay = Math.max(...rows.map(r => Math.round((Date.parse(r.since) - T[0]) / DAY)).filter(x => isFinite(x)).sort((a, b) => a - b).slice(0, 3));
+  cons[kind] = T.map((_, i) => i < firstDay ? null : +(rows.reduce((a, r) => a + (ACTIVE[r.id][i] ? W[r.grade] : 0), 0) / tot * 100).toFixed(1));
+  cons[kind + 'Rows'] = rows.map(r => ({id: r.id, name: r.name, grade: r.grade, weight: W[r.grade], on: !!ACTIVE[r.id][N - 1]}));
+}
+fs.writeFileSync(path.join(ROOT, 'data/consensus.json'), JSON.stringify({start: iso(T[0]), updated: iso(LAST), weights: W, top: cons.top, bottom: cons.bottom,
+  net: T.map((_, i) => cons.top[i] == null || cons.bottom[i] == null ? null : +(cons.bottom[i] - cons.top[i]).toFixed(1)), topRows: cons.topRows, bottomRows: cons.bottomRows}));
+console.log('consensus now: bottom', cons.bottom[N - 1], 'top', cons.top[N - 1]);
 console.log('tops', out.tops.map(t => t.date).join(' '), '| bottoms', out.bottoms.map(t => t.date).join(' '));
 res.forEach(r => console.log(r.kind.padEnd(6), r.grade.padEnd(3), r.name.padEnd(30), `caught ${r.caught}/${r.turns}`, `signals ${r.hits}/${r.graded} (+${r.pending} pending)`, `lead ${r.medianLead}`, `12m ${r.median12m}%`, r.firing ? 'FIRING' : ''));

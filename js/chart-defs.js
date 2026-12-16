@@ -41,15 +41,17 @@ const add = (section, id, title, desc, about, build, opts = {}) => C.push({secti
 const ORIG = {needs: ['originals']};
 const ORIG_NOTE = ' A Blockworx original: the method is public in scripts/originals.js on GitHub, and nothing in it looks at the future.';
 const GAUGE_ZONES = [{from: 85, to: 100, color: 'rgba(255,92,92,.10)'}, {from: 0, to: 15, color: 'rgba(77,163,255,.12)'}];
-add('Blockworx Originals', 'cycle-gauge', 'Blockworx Cycle Gauge', 'One reading from 0 to 100 for where bitcoin sits against its own history.',
-  'The gauge averages five different kinds of evidence: valuation (NUPL), trend (Mayer Multiple), miner revenue (Puell Multiple), sentiment (Fear & Greed) and momentum (weekly RSI). Each is ranked against every earlier day, from 0 (lowest ever so far) to 100 (highest), using only data that existed that day. Low readings mean bitcoin is cold against its own history; high readings mean it is hot. We tested it as a buy and sell signal and it failed, so read it as a temperature, not a trigger. The full test is on the Blockworx Originals page.' + ORIG_NOTE,
+add('Blockworx Originals', 'cycle-gauge', 'Blockworx Cycle Gauge', 'One reading from 0 to 100 for where bitcoin sits in its cycle.',
+  'Version 2 of the gauge averages six kinds of evidence: valuation (NUPL), trend (Mayer Multiple and weekly RSI), miners (Puell Multiple and price against the cost to mine), sentiment (Fear & Greed), leverage (futures funding) and liquidity (global M2 growth). Each is ranked from 0 to 100 against only the last four years, one halving cycle, using only data that existed that day. Ranking within a cycle matters because each cycle’s extremes have been smaller than the last, so a gauge ranked against all history could no longer reach “hot”. The shaded band runs from the lowest to the highest part: a narrow band means the parts agree. The thin purple line is version 1 (five parts ranked against all history), kept for comparison. Both versions are graded on the indicator report cards.' + ORIG_NOTE,
   D => { const g = D.o('gauge'); return {left: {label: 'Cycle Gauge (0–100)', fmt: {dec: 0}, min: 0, max: 100}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2011, 9, 1), zones: GAUGE_ZONES,
-    series: [{type: 'line', name: 'Cycle Gauge', y: g, color: '#ffffffaa', width: 1.2, fmt: {dec: 1}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => g[i] == null ? null : p), colorBy: g, fmt: MONEY}],
+    series: [{type: 'band', name: 'Range of the parts', y0: D.o('gaugeLo'), y1: D.o('gaugeHi'), fill: 'rgba(255,255,255,.045)', fmt: {dec: 0}},
+      {type: 'line', name: 'Cycle Gauge v1', y: D.o('gauge1'), color: 'rgba(177,140,255,.55)', width: 1, fmt: {dec: 1}},
+      {type: 'line', name: 'Cycle Gauge', y: g, color: '#ffffffcc', width: 1.4, fmt: {dec: 1}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => g[i] == null ? null : p), colorBy: g, fmt: MONEY}],
     refs: [{v: 85, label: 'Hot', color: RED}, {v: 50, color: GREY}, {v: 15, label: 'Cold', color: BLUE}]}; }, ORIG);
-add('Blockworx Originals', 'cycle-gauge-parts', 'Cycle Gauge: The Five Parts', 'Each piece of the gauge, ranked from 0 to 100 against its own history.',
-  'The five readings the Cycle Gauge averages, so you can see what is pushing it up or down. The gauge sits in the top strip and each part gets its own strip below it. Every strip runs from 0 (the lowest reading so far) to 100 (the highest so far); the red band marks the top 15 and the blue band the bottom 15, and the number beside each name is the latest reading, or the reading on the day you hover. Fear & Greed starts in 2018, so before then the gauge averages the other four.' + ORIG_NOTE,
-  D => { const P = [['Cycle Gauge (average of the five)', 'gauge', GREEN, 1.6], ['Valuation (NUPL)', 'parts.Valuation', ORANGE], ['Trend (Mayer Multiple)', 'parts.Trend', '#d9d9e0'], ['Miners (Puell Multiple)', 'parts.Miners', YELLOW], ['Sentiment (Fear & Greed)', 'parts.Sentiment', PURPLE], ['Momentum (RSI)', 'parts.Momentum', BLUE]];
-    return {left: {label: 'Percentile (0–100)', fmt: {dec: 0}, min: 0, max: 100}, xMin: Date.UTC(2011, 9, 1), defaultRange: '4y', zones: GAUGE_ZONES, height: [820, 640],
+add('Blockworx Originals', 'cycle-gauge-parts', 'Cycle Gauge: The Six Parts', 'Each piece of the gauge, ranked from 0 to 100 within the last four years.',
+  'The six readings the Cycle Gauge averages, so you can see what is pushing it up or down. The gauge sits in the top strip and each part gets its own strip below it. Every strip runs from 0 (the lowest reading in the past four years) to 100 (the highest); the red band marks the top 15 and the blue band the bottom 15, and the number beside each name is the latest reading, or the reading on the day you hover. Sentiment starts in 2018 and leverage in 2020; before then the gauge averages the parts that exist.' + ORIG_NOTE,
+  D => { const P = [['Cycle Gauge (average of the six)', 'gauge', GREEN, 1.6], ['Valuation (NUPL)', 'parts.Valuation', ORANGE], ['Trend (Mayer Multiple + RSI)', 'parts.Trend', '#d9d9e0'], ['Miners (Puell + cost to mine)', 'parts.Miners', YELLOW], ['Sentiment (Fear & Greed)', 'parts.Sentiment', PURPLE], ['Leverage (funding rate)', 'parts.Leverage', '#ff7eb6'], ['Liquidity (global M2 growth)', 'parts.Liquidity', BLUE]];
+    return {left: {label: 'Percentile (0–100)', fmt: {dec: 0}, min: 0, max: 100}, xMin: Date.UTC(2011, 9, 1), defaultRange: '4y', zones: GAUGE_ZONES, height: [900, 700],
       lanes: P.map(([n, , , w]) => ({name: n, weight: w || 1})),
       series: P.map(([n, k, c, w], i) => ({type: 'line', lane: i, name: n.replace(/ \(.*/, ''), y: D.o(k), color: c, width: w ? 2 : 1.4, fmt: {dec: 0}}))}; }, ORIG);
 add('Blockworx Originals', 'paycheck-multiple', 'Paycheck Multiple', 'How many months of junior enlisted basic pay one bitcoin costs.',
@@ -65,6 +67,63 @@ add('Blockworx Originals', 'optimism-gap', 'Crowd Optimism Gap', 'How far above 
   D => { const g = D.o('gap'), n = D.o('openCalls'); return {left: {label: 'Median target ÷ price', log: true, fmt: {dec: 1}}, right: {label: 'Open calls', fmt: {dec: 0}}, xMin: Date.UTC(2018, 0, 1),
     series: [{type: 'line', name: 'Optimism Gap', y: g, color: '#ff7eb6', width: 2, fmt: {dec: 2}}, {type: 'line', axis: 'right', name: 'Open calls', y: n.map((v, i) => g[i] == null ? null : v), color: '#ffffff44', width: 1, fmt: {dec: 0}}],
     refs: [{v: 1, label: 'Targets reached', color: WHITE}]}; }, ORIG);
+add('Blockworx Originals', 'signal-consensus', 'Signal Consensus', 'How many of the proven cycle signals agree right now, weighted by their grades.',
+  'Every top and bottom signal on the indicator report cards is graded A to F on how well it has called real cycle turns. This chart counts which of them are firing each day and weights each by its grade (A = 4, B = 3, C = 2, D = 1, F = 0), so an A-grade signal counts four times a D. The green line is the share of the bottom-signal weight firing; the red line is the share of the top-signal weight. A high green line means most of the signals that have worked before are calling a bottom zone. The weights use today’s grades, which were earned on this same history, so the past readings flatter the method a little; it is graded only on turns going forward from here. The Cycle Gauge is left out because it is built from several of these signals already.' + ORIG_NOTE,
+  D => { const b = D.cs('bottom'), t = D.cs('top'); return {left: {label: 'Share of signal weight firing (%)', fmt: {dec: 0, suffix: '%'}, min: 0, max: 100}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1),
+    series: [{type: 'line', name: 'Bottom signals firing', y: b, color: GREEN, width: 1.8, fmt: {dec: 0, suffix: '%'}}, {type: 'line', name: 'Top signals firing', y: t, color: RED, width: 1.8, fmt: {dec: 0, suffix: '%'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff88', width: 1, fmt: MONEY}],
+    refs: [{v: 50, label: 'Half the weight', color: GREY}]}; }, {needs: ['consensus']});
+const rhyme = (D, anchors, mode) => {
+  // anchors: [label, from, to]; the last one is the current cycle. mode 'peak' starts at each cycle's high, 'halving' at the halving day.
+  const cols = [BLUE, GREEN, PURPLE, YELLOW], paths = anchors.map(([label, from, to]) => {
+    let a = D.T.findIndex(t => t >= Date.parse(from)), b = to ? D.T.findIndex(t => t >= Date.parse(to)) : a; if (a < 0) return null; if (b < 0) b = D.n - 1;
+    let i0 = a; if (mode === 'peak') for (let i = a; i <= b; i++) if (D.c[i] > D.c[i0]) i0 = i;
+    const y = []; for (let i = i0; i < D.n && i - i0 <= 1460; i++) y.push(D.c[i] / D.c[i0]);
+    return {label, i0, y};
+  }).filter(Boolean);
+  const cur = paths[paths.length - 1], dc = cur.y.length - 1, scores = [], sizes = [];
+  paths.slice(0, -1).forEach(p => {
+    const n = Math.min(dc, p.y.length - 1); if (n < 60){ scores.push(null); return; }
+    const A = [], B = []; for (let d = 0; d <= n; d++){ A.push(Math.log10(p.y[d])); B.push(Math.log10(cur.y[d])); }
+    const ma = A.reduce((x, v) => x + v, 0) / A.length, mb = B.reduce((x, v) => x + v, 0) / B.length;
+    let sab = 0, saa = 0, sbb = 0, mad = 0; A.forEach((v, k) => { sab += (v - ma) * (B[k] - mb); saa += (v - ma) ** 2; sbb += (B[k] - mb) ** 2; mad += Math.abs(v - B[k]); });
+    const corr = sab / Math.sqrt(saa * sbb || 1);
+    scores.push(Math.round(100 * Math.max(0, corr))); sizes.push(Math.sqrt(sbb / (saa || 1)));
+  });
+  const best = scores.reduce((bi, v, k) => v != null && (bi < 0 || v > scores[bi]) ? k : bi, -1);
+  const toY = v => mode === 'peak' ? v * 100 : v;
+  const fm = mode === 'peak' ? {dec: 0, suffix: '% of high'} : {dec: 2, suffix: '×'};
+  const series = paths.map((p, k) => {
+    const last = k === paths.length - 1, len = last ? p.y.length : Math.min(p.y.length, dc + 366), xs = [], ys = [];
+    for (let d = 0; d < len; d++){ xs.push(d); ys.push(toY(p.y[d])); }
+    return {type: 'line', name: last ? `${p.label} (now)` : `${p.label} · rhyme ${scores[k] ?? '–'}`, x: xs, y: ys, color: last ? ORANGE : k === best ? cols[k % 4] : cols[k % 4] + '77', width: last ? 2.6 : k === best ? 2 : 1.1, fmt: fm};
+  });
+  return {series, scores, sizes, best, dc, names: paths.map(p => p.label)};
+};
+const RHYME_PEAKS = [['2013 top', '2013-10-01', '2014-03-01'], ['2017 top', '2017-10-01', '2018-03-01'], ['2021 top', '2021-03-01', '2022-01-01'], ['2025 top', '2025-01-01', '2026-01-01']];
+const RHYME_HALVINGS = [['2012 halving', '2012-11-28'], ['2016 halving', '2016-07-09'], ['2020 halving', '2020-05-11'], ['2024 halving', '2024-04-20']];
+add('Blockworx Originals', 'cycle-rhyme', 'Cycle Rhyme Score', 'Which past cycle today’s market most resembles, counted from the cycle high.',
+  'Each line starts at a cycle’s highest close (100%) and tracks price as a share of that high. The current cycle is orange. For every past cycle, the rhyme score (0–100) measures how closely the shape of its path over the same number of days matches this one: 100 means the two rose and fell in step, 0 means no resemblance. It compares shape, not size; each cycle’s swings have been smaller than the last. The best match is drawn bold and its line continues a year past today, showing what that cycle did next. It is a comparison with history, not a forecast: no two cycles have repeated exactly.' + ORIG_NOTE,
+  D => { const r = rhyme(D, RHYME_PEAKS, 'peak'); return {xType: 'num', xInt: true, xName: 'Day', xLabel: 'Days since the cycle high', X: longest(r.series), left: {log: true, label: 'Price as % of the cycle high', fmt: {dec: 0, suffix: '%'}}, series: r.series, vmarks: [{x: r.dc, label: 'Today'}], refs: [{v: 100, color: WHITE}], noRange: true, rhyme: r}; });
+add('Blockworx Originals', 'cycle-rhyme-halving', 'Cycle Rhyme Score: From the Halving', 'The same comparison, with every cycle lined up on its halving day.',
+  'Each line starts at 1× on a halving day and tracks the price multiple after it. The current cycle is orange. The rhyme score (0–100) measures how closely the shape of each past cycle’s path over the same number of days matches this one (shape, not size), and the best match is drawn bold, continuing a year past today. Read it next to the version counted from the cycle high: when both point to the same past cycle, the comparison is stronger.' + ORIG_NOTE,
+  D => { const r = rhyme(D, RHYME_HALVINGS, 'halving'); return {xType: 'num', xInt: true, xName: 'Day', xLabel: 'Days since the halving', X: longest(r.series), left: {log: true, label: 'Multiple of halving-day price', fmt: {suffix: '×'}}, series: r.series, vmarks: [{x: r.dc, label: 'Today'}], refs: [{v: 1, color: WHITE}], noRange: true, rhyme: r}; });
+add('Blockworx Originals', 'miner-stress', 'Miner Stress Index', 'How squeezed bitcoin miners are, from 0 (comfortable) to 100 (under heavy stress).',
+  'The average of three readings, each ranked within the last four years: hash price (what a unit of hashrate earns, low = stress), price against the electricity cost to mine (low = stress), and difficulty rising faster than price over 60 days (high = stress). Stressed miners have to sell coins and switch off machines, which has tended to happen near cycle bottoms and rarely near tops. Price-against-cost data starts in 2016; before then the index uses the other two.' + ORIG_NOTE,
+  D => { const m = D.o('stress'); return {left: {label: 'Miner Stress (0–100)', fmt: {dec: 0}, min: 0, max: 100}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2012, 0, 1),
+    zones: [{from: 80, to: 100, color: 'rgba(255,92,92,.10)'}],
+    series: [{type: 'line', name: 'Miner Stress', y: m, color: '#ffffffaa', width: 1.3, fmt: {dec: 0}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => m[i] == null ? null : p), colorBy: m, fmt: MONEY}],
+    refs: [{v: 80, label: 'Heavy stress', color: RED}, {v: 50, color: GREY}]}; }, ORIG);
+add('Blockworx Originals', 'treasury-froth', 'Treasury Froth', 'How much the bitcoin treasury companies trade above the bitcoin they hold.',
+  'mNAV is a company’s market value divided by the value of its bitcoin: 2× means investors pay $2 for every $1 of bitcoin inside. When treasury stocks trade at big premiums, buyers are paying up for bitcoin exposure, which has happened late in rallies; at or below 1×, nobody is paying extra. The orange line is Strategy (MSTR), the only company with a long history, from late 2020 when bitcoin became most of its value: its market value from daily share prices and its share count from SEC filings, against its bitcoin holdings from company filings. It counts only the value of Strategy’s shares, so it reads lower than the treasury page’s mNAV, which adds the company’s debt and preferred stock. The white line is the combined mNAV of the five companies on our treasury page, recorded every day from December 2026.' + ORIG_NOTE,
+  D => { const m = D.fr('mstr'), c = D.fr('combined'); return {left: {log: true, label: 'mNAV (market value ÷ bitcoin held)', fmt: {dec: 2, suffix: '×'}}, right: PRICE_AX, xMin: Date.UTC(2020, 11, 21),
+    zones: [{from: 2, to: 100, color: 'rgba(255,92,92,.10)'}, {from: 0.01, to: 1, color: 'rgba(77,163,255,.12)'}],
+    series: [{type: 'line', name: 'Strategy (MSTR) mNAV', y: m, color: ORANGE, width: 1.8, fmt: {dec: 2, suffix: '×'}}, {type: 'line', name: 'Five companies combined', y: c, color: WHITE, width: 2.2, fmt: {dec: 2, suffix: '×'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff55', width: 1, fmt: MONEY}],
+    refs: [{v: 1, label: 'No premium', color: WHITE}, {v: 2, label: '2× premium', color: RED}]}; }, {needs: ['froth']});
+add('Blockworx Originals', 'leverage-heat', 'Leverage Heat', 'How crowded leveraged traders are, from 0 (shorts crowded) to 100 (longs crowded).',
+  'Perpetual futures traders pay a funding rate to hold their positions: positive when longs are crowded, negative when shorts are. Leverage Heat ranks the 14-day average funding rate within the last four years. Readings near 100 mean longs are paying the most they have in a cycle, which sets up long squeezes; readings near 0 mean shorts are crowded and a short squeeze gets easier. It is the Leverage part of the Cycle Gauge, shown on its own with the raw funding rate below it. Funding data starts in 2020.' + ORIG_NOTE,
+  D => { const h = D.o('heat'), f = D.o('funding14'); return {left: {label: 'Leverage Heat (0–100)', fmt: {dec: 0}, min: 0, max: 100}, right: PRICE_AX, colorbar: true, xMin: Date.UTC(2020, 5, 1), zones: GAUGE_ZONES,
+    series: [{type: 'line', name: 'Leverage Heat', y: h, color: '#ffffffaa', width: 1.3, fmt: {dec: 0}}, {type: 'line', axis: 'none', noLegend: true, name: 'Funding, 14-day avg (% per 8h)', y: f, color: GREY, fmt: {dec: 4, suffix: '%'}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => h[i] == null ? null : p), colorBy: h, fmt: MONEY}],
+    refs: [{v: 85, label: 'Longs crowded', color: RED}, {v: 15, label: 'Shorts crowded', color: BLUE}]}; }, ORIG);
 
 // ===== Moving Averages =====
 add('Moving Averages', 'mayer-multiple', 'Mayer Multiple', 'Price divided by its 200-day moving average.',

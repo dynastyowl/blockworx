@@ -49,3 +49,12 @@
 .or-rule-grid b{font-size:16px}.or-rule-grid p{margin:4px 0 0;font-size:14px;color:var(--mut)}
 .or-rules h2{font-size:clamp(22px,2.6vw,26px);margin:0}
 .or-regime{display:block;padding:18px 20px;border-radius:16px;background:linear-gradient(120deg,rgba(61,139,255,.12),rgba(31,174,91,.1) 40%,rgba(229,72,77,.1));border:1px solid var(--line);color:var(--ink);text-decoration:none}.or-regime:hover{border-color:var(--or)}.or-regime span{font-size:12px;font-weight:800;color:var(--orD)}.or-regime b{display:block;font-size:20px;margin:2px 0 4px}.or-regime p{margin:0 0 8px;color:var(--mut)}.or-regime em{font-style:normal;font-weight:700;color:var(--orD)}
+.or-agree{margin:6px 0 10px;font-size:14px;color:var(--mut)}
+.or-agree b{color:var(--ink)}
+.or-cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.or-cs>div{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.or-cs b{font:800 28px/1.1 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.or-cs span{font-size:13px;color:var(--mut)}
+.or-list{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#orConsensus h4,#orRhyme h4{margin:14px 0 4px;font-size:14px}
+#orHeat svg{width:100%;height:70px}

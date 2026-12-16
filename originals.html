@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blockworx Originals: the Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap | Blockworx</title>
-<meta name="description" content="Four bitcoin indicators made at Blockworx and tested in the open: a 0–100 Cycle Gauge, bitcoin priced in months of junior enlisted pay and in hours of work, and the Crowd Optimism Gap.">
+<title>Blockworx Originals: Cycle Gauge, Signal Consensus, Cycle Rhyme, Miner Stress and more | Blockworx</title>
+<meta name="description" content="Bitcoin indicators made at Blockworx and tested in the open: the six-part Cycle Gauge, Signal Consensus, the Cycle Rhyme Score, Miner Stress, Treasury Froth, Leverage Heat, the Paycheck Multiple and more.">
 <link rel="canonical" href="https://blockworx.org/originals.html">
-<meta property="og:title" content="Blockworx Originals: the Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap | Blockworx">
-<meta property="og:description" content="Four bitcoin indicators made at Blockworx and tested in the open: a 0–100 Cycle Gauge, bitcoin priced in months of junior enlisted pay and in hours of work, and the Crowd Optimism Gap.">
+<meta property="og:title" content="Blockworx Originals: Cycle Gauge, Signal Consensus, Cycle Rhyme, Miner Stress and more | Blockworx">
+<meta property="og:description" content="Bitcoin indicators made at Blockworx and tested in the open: the six-part Cycle Gauge, Signal Consensus, the Cycle Rhyme Score, Miner Stress, Treasury Froth, Leverage Heat, the Paycheck Multiple and more.">
 <meta property="og:image" content="https://blockworx.org/assets/og-originals.png">
 <meta property="og:url" content="https://blockworx.org/originals.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,10 +18,10 @@
 <link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=p25">
-<link rel="stylesheet" href="css/page.css?v=p25">
-<link rel="stylesheet" href="css/depth.css?v=p25">
-<link rel="stylesheet" href="css/originals.css?v=p25">
+<link rel="stylesheet" href="css/site.css?v=p26">
+<link rel="stylesheet" href="css/page.css?v=p26">
+<link rel="stylesheet" href="css/depth.css?v=p26">
+<link rel="stylesheet" href="css/originals.css?v=p26">
 </head>
 <body>
 
@@ -45,7 +45,7 @@
 <section class="ghero"><div class="wrap">
 <p class="crumb"><a href="/research.html">Research</a> / Cycle Gauge and Originals</p>
 <h1>Blockworx Originals</h1>
-<p>Four indicators made here, built only from data that existed on each day and tested in the open, including the one that failed. Updated every day.</p>
+<p>Indicators made here, built only from data that existed on each day and tested in the open, including what failed. Updated every day.</p>
 </div></section>
 <div class="lv" data-depth="originals"><div class="wrap"><div class="lv-tabs" role="tablist" aria-label="How deep to go" hidden><button type="button" role="tab" id="dpt-quick" aria-controls="lv-quick" aria-selected="false" data-t="quick"><span>Quick take</span><small>1 min</small></button><button type="button" role="tab" id="dpt-full" aria-controls="lv-full" aria-selected="false" data-t="full"><span>Full analysis</span><small>Everything</small></button><button type="button" role="tab" id="dpt-data" aria-controls="lv-data" aria-selected="false" data-t="data"><span>Data<span class="lv-x"> and method</span></span><small>Reference</small></button></div></div></div>
 <section class="lv-quick" id="lv-quick" role="tabpanel" aria-labelledby="dpt-quick" hidden><div class="wrap" id="dpQuick"></div></section>
@@ -54,18 +54,20 @@
 <div id="orToday" class="or-today" aria-live="polite"><p class="src">Loading today’s readings…</p></div>
 
 <div class="or-sec" id="gauge">
-  <div class="or-head"><span class="or-n">1</span><div><h2>Cycle Gauge</h2><p>Where bitcoin sits against its own history, from 0 (coldest) to 100 (hottest).</p></div><a class="or-open" href="charts/cycle-gauge/">Open chart →</a></div>
+  <div class="or-head"><span class="or-n">1</span><div><h2>Cycle Gauge</h2><p>Where bitcoin sits in its cycle, from 0 (coldest) to 100 (hottest). Version 2.</p></div><a class="or-open" href="charts/cycle-gauge/">Open chart →</a></div>
   <div class="or-cols">
     <div>
       <h3>What it is</h3>
-      <p>Five different kinds of evidence, each scored from 0 to 100 by how today compares with every earlier day, then averaged. When valuation, trend, miner income, sentiment and momentum all sit near their historical lows, the gauge reads cold. When they all run hot, it reads hot.</p>
+      <p>Six different kinds of evidence, each scored from 0 to 100 by how today compares with the last four years, then averaged. When valuation, trend, miners, sentiment, leverage and liquidity all sit near their lows for the cycle, the gauge reads cold. When they all run hot, it reads hot. The agreement line shows whether the parts are telling the same story.</p>
       <h3>How it’s made</h3>
-      <ol class="or-steps"><li><b>Five readings:</b> NUPL (valuation), Mayer Multiple (trend), Puell Multiple (miners), Fear &amp; Greed (sentiment), weekly RSI (momentum).</li><li><b>Rank each one</b> against all of its own values up to that day, never later ones. At least one year of history is required.</li><li><b>Average</b> the available ranks. At least three are needed, so the gauge starts in late 2011.</li></ol>
-      <p class="or-more"><a href="charts/cycle-gauge-parts/">See all five parts over time →</a></p>
+      <ol class="or-steps"><li><b>Six readings:</b> NUPL (valuation); Mayer Multiple and weekly RSI, averaged (trend); Puell Multiple and price ÷ cost to mine, averaged (miners); Fear &amp; Greed (sentiment); futures funding (leverage); global M2 growth (liquidity).</li><li><b>Rank each one</b> against its own values over the previous four years, never later ones. At least one year of history is required (180 days for funding).</li><li><b>Average</b> the available ranks. At least three are needed, so the gauge starts in late 2011.</li></ol>
+      <h3>What changed in version 2</h3>
+      <p>Version 1 ranked five parts against all history. Each cycle’s peaks have been smaller than the last, so the 2013 and 2017 extremes kept today’s readings from ever looking hot: at the October 2025 top, version 1 read 61 and version 2 reads 69. Trend and momentum measured nearly the same thing, so they are now one part, and leverage, miner margins and liquidity add evidence the old gauge never saw. Version 1 is still drawn on the chart and graded below, so you can compare.</p>
+      <p class="or-more"><a href="charts/cycle-gauge-parts/">See all six parts over time →</a></p>
     </div>
     <div>
       <h3>The honest test</h3>
-      <p>We graded the gauge as a buy and sell signal with the same rules as the <a href="indicators.html">indicator report cards</a>. It failed, and we’re showing it anyway.</p>
+      <p>We grade the gauge as a buy and sell signal with the same rules as the <a href="indicators.html">indicator report cards</a>, version 1 and version 2 side by side, with the same thresholds locked before testing. Neither is a reliable trigger, and we’re showing that anyway.</p>
       <div class="or-tests" id="orTests"></div>
       <div class="callout"><b>What this means:</b> a recipe tuned to past cycles looked perfect on them, then caught none of the cycle turns it hadn’t seen. That’s overfitting, and plenty of famous indicators fall into it. Use the gauge as a temperature reading, not as a buy or sell button.</div>
     </div>
@@ -117,6 +119,73 @@
   </div>
 </div>
 
+<div class="or-sec" id="consensus">
+  <div class="or-head"><span class="or-n">5</span><div><h2>Signal Consensus</h2><p>How many of the proven cycle signals agree right now, weighted by their grades.</p></div><a class="or-open" href="charts/signal-consensus/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>The <a href="indicators.html">report cards</a> grade every popular top and bottom signal on how well it has called real cycle turns. Signal Consensus counts which of them are firing today and weights each by its grade, so an A counts four times a D and an F counts for nothing.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Daily on/off</b> for every graded signal, using the report card rules. One-day events, like the Pi Cycle cross, count for 30 days.</li><li><b>Weight</b> by today’s grade: A 4, B 3, C 2, D 1, F 0.</li><li><b>Share of weight firing</b>, separately for bottom signals and top signals. The Cycle Gauge rows are left out, since the gauge is built from several of these signals.</li></ol>
+      <p class="or-more">The weights come from grades earned on this same history, so past readings flatter it a little. From here on it is judged only on turns it hasn’t seen.</p>
+    </div>
+    <div><h3>Firing today</h3><div id="orConsensus"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="rhyme">
+  <div class="or-head"><span class="or-n">6</span><div><h2>Cycle Rhyme Score</h2><p>Which past cycle today’s market most resembles, and what that cycle did next.</p></div><a class="or-open" href="charts/cycle-rhyme/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Every past cycle lined up two ways: from its all-time high, and from its halving day. For each, the rhyme score (0–100) measures how closely the shape of its path over the same number of days matches this cycle’s. The best match is extended a year past today on the chart, as a reference for what happened last time, not a forecast.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Line up</b> each cycle at its high (or halving) and take price as a multiple of that day.</li><li><b>Compare</b> the log path of each past cycle with the current one over the days both have.</li><li><b>Score</b> the correlation of the two shapes: 100 means they rose and fell in step. Size is reported separately, because each cycle’s swings have shrunk.</li></ol>
+      <p class="or-more"><a href="charts/cycle-rhyme-halving/">The halving-aligned version →</a></p>
+    </div>
+    <div><h3>Closest matches today</h3><div id="orRhyme"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="stress">
+  <div class="or-head"><span class="or-n">7</span><div><h2>Miner Stress Index</h2><p>How squeezed miners are, from 0 (comfortable) to 100 (heavy stress).</p></div><a class="or-open" href="charts/miner-stress/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Miners pay for power in dollars and earn in bitcoin. When revenue per machine collapses, margins vanish and difficulty keeps rising anyway, they have to sell coins and switch off hardware. That pain has clustered near cycle bottoms and almost never shown up near tops.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Hash price</b>, what a unit of hashrate earns per day: low is stress.</li><li><b>Price ÷ cost to mine</b> at 5¢/kWh, from the <a href="energy.html">energy page</a>: low is stress (from 2016).</li><li><b>Difficulty against price</b> over 60 days: difficulty rising while price falls is stress.</li><li><b>Rank</b> each within the last four years and average them.</li></ol>
+    </div>
+    <div><h3>At every cycle turn</h3><div id="orStress"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="froth">
+  <div class="or-head"><span class="or-n">8</span><div><h2>Treasury Froth</h2><p>How far bitcoin treasury stocks trade above the bitcoin they hold.</p></div><a class="or-open" href="charts/treasury-froth/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>When investors pay $3 of stock for every $1 of bitcoin a company holds, they are paying up for bitcoin exposure, which has happened late in rallies: Strategy traded above 3× its bitcoin in February 2021 and again in November 2024. At or below 1×, nobody is paying extra.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Strategy since late 2020</b> (when bitcoin became most of its value): share price from Yahoo Finance, shares outstanding and bitcoin held from its SEC filings, drawn as a straight line between filings, then updated weekly from its 8-K reports.</li><li><b>All five companies</b> on the <a href="treasuries.html">treasury page</a>, combined, recorded every day from December 2026.</li></ol>
+    </div>
+    <div><h3>Today</h3><div id="orFroth"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="leverage">
+  <div class="or-head"><span class="or-n">9</span><div><h2>Leverage Heat</h2><p>How crowded leveraged traders are, from 0 (shorts crowded) to 100 (longs crowded).</p></div><a class="or-open" href="charts/leverage-heat/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Futures traders pay each other a funding rate to hold positions. When longs pay the most they have in a cycle, a drop can turn into a cascade of forced selling; when shorts are paying, a rally can squeeze them. Leverage Heat puts today’s funding on a 0–100 scale against the last four years. It is also the Leverage part of the Cycle Gauge.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Funding rate</b>, averaged across Kraken, OKX and Hyperliquid (earlier years from an open dataset), then over 14 days.</li><li><b>Rank</b> within the last four years. Data starts in 2020.</li></ol>
+    </div>
+    <div><h3>Today</h3><div id="orHeat"></div></div>
+  </div>
+</div>
+
 <div class="or-sec"><a class="or-regime" href="regime.html"><span>New</span><b>Regime map, trap detector and strategy tester</b><p>The Cycle Gauge combined with trend, momentum and funding into six market regimes, plus a tester for your own trading rules on real history.</p><em>Open the regime map →</em></a></div>
 
 <div class="or-sec or-rules">
@@ -143,12 +212,12 @@
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
 
-<script src="js/data.js?v=p25"></script>
-<script src="js/live.js?v=p25"></script>
-<script src="js/ticker.js?v=p25"></script>
-<script src="js/site.js?v=p25"></script>
-<script src="js/originals.js?v=p25"></script>
-<script src="js/depth.js?v=p25"></script>
+<script src="js/data.js?v=p26"></script>
+<script src="js/live.js?v=p26"></script>
+<script src="js/ticker.js?v=p26"></script>
+<script src="js/site.js?v=p26"></script>
+<script src="js/originals.js?v=p26"></script>
+<script src="js/depth.js?v=p26"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

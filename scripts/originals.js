@@ -13,19 +13,72 @@ const P = base(), T = P.T, C = P.c, N = P.n;
 const r = (v, d) => v == null || !isFinite(v) ? null : +v.toFixed(d);
 
 // ---- 1. Cycle Gauge ----
-const PARTS = [['Valuation', 'nupl', 'NUPL'], ['Trend', 'mayer-multiple', 'Mayer Multiple'], ['Miners', 'puell-multiple', 'Puell Multiple'], ['Sentiment', 'fear-greed', 'Fear & Greed'], ['Momentum', 'rsi-weekly', 'Weekly RSI']];
-const MIN_HISTORY = 365, parts = {};
-for (const [lab, id, name] of PARTS){
-  const c = CH.find(x => x.id === id), y = c.build(dataFor(c)).series.find(s => s.name === name).y, o = new Array(N).fill(null), seen = [];
+// Version 1 (kept for comparison): five parts, each ranked against ALL of its own history.
+// Version 2 (the live gauge): six parts, each ranked against only the last four years (one halving cycle),
+// because each cycle's extremes have been smaller than the last and an all-history rank can no longer reach "hot".
+// Both use only data that existed on each day.
+const series = (id, name) => { const c = CH.find(x => x.id === id), y = c.build(dataFor(c)).series.find(s => s.name === name).y; return T.map((_, i) => y[i] == null || !isFinite(y[i]) ? null : y[i]); };
+function rankAll(y, min = 365){
+  const o = new Array(N).fill(null), seen = [];
   for (let i = 0; i < N; i++){
-    const v = y[i]; if (v == null || !isFinite(v)) continue;
+    const v = y[i]; if (v == null) continue;
     let lo = 0, hi = seen.length; while (lo < hi){ const m = (lo + hi) >> 1; if (seen[m] < v) lo = m + 1; else hi = m; }
     seen.splice(lo, 0, v);                                   // only values up to today are ranked
-    if (seen.length >= MIN_HISTORY) o[i] = lo / (seen.length - 1) * 100;
+    if (seen.length >= min) o[i] = lo / (seen.length - 1) * 100;
   }
-  parts[lab] = o;
+  return o;
 }
+const WIN = 1461;                                            // four years
+function rankWin(y, min = 365, W = WIN){
+  const o = new Array(N).fill(null), win = [], q = [];       // win: sorted values in the window; q: [index, value] in arrival order
+  const pos = v => { let lo = 0, hi = win.length; while (lo < hi){ const m = (lo + hi) >> 1; if (win[m] < v) lo = m + 1; else hi = m; } return lo; };
+  for (let i = 0; i < N; i++){
+    while (q.length && q[0][0] <= i - W){ const [, ov] = q.shift(); win.splice(pos(ov), 1); }
+    const v = y[i]; if (v == null) continue;
+    const at = pos(v); win.splice(at, 0, v); q.push([i, v]);
+    if (q.length >= min) o[i] = at / (win.length - 1) * 100;
+  }
+  return o;
+}
+const avgOf = arrs => T.map((_, i) => { const v = arrs.map(a => a[i]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+const yoyPct = y => { let last = null; const ff = y.map(v => v != null ? (last = v) : last); return ff.map((v, i) => i >= 365 && v != null && ff[i - 365] ? (v / ff[i - 365] - 1) * 100 : null); };
+
+const RAW = {nupl: series('nupl', 'NUPL'), mayer: series('mayer-multiple', 'Mayer Multiple'), rsi: series('rsi-weekly', 'Weekly RSI'), puell: series('puell-multiple', 'Puell Multiple'),
+  pcm: series('production-cost-multiple', 'Production Cost Multiple'), fg: series('fear-greed', 'Fear & Greed'), fund: series('funding-rate', 'Funding (7-day avg)'), m2: yoyPct(series('global-m2', 'Global M2'))};
+const fund14 = T.map((_, i) => { let s = 0, n = 0; for (let k = 0; k < 14; k++){ const v = RAW.fund[i - k]; if (v != null){ s += v; n++; } } return n >= 7 ? s / n : null; });
+
+// version 1
+const PARTS1 = [['Valuation', RAW.nupl], ['Trend', RAW.mayer], ['Miners', RAW.puell], ['Sentiment', RAW.fg], ['Momentum', RAW.rsi]];
+const parts1 = Object.fromEntries(PARTS1.map(([l, y]) => [l, rankAll(y)]));
+const gauge1 = T.map((_, i) => { const v = PARTS1.map(([l]) => parts1[l][i]).filter(x => x != null); return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+
+// version 2
+const PARTS = [
+  ['Valuation', 'NUPL: holders’ unrealized profit', rankWin(RAW.nupl)],
+  ['Trend', 'Mayer Multiple and weekly RSI, averaged', avgOf([rankWin(RAW.mayer), rankWin(RAW.rsi)])],
+  ['Miners', 'Puell Multiple and price ÷ cost to mine, averaged', avgOf([rankWin(RAW.puell), rankWin(RAW.pcm)])],
+  ['Sentiment', 'Fear & Greed Index', rankWin(RAW.fg)],
+  ['Leverage', 'Futures funding rate, 14-day average', rankWin(fund14, 180)],
+  ['Liquidity', 'Global M2, change over a year', rankWin(RAW.m2)]];
+const parts = Object.fromEntries(PARTS.map(([l, , y]) => [l, y]));
 const gauge = T.map((_, i) => { const v = PARTS.map(([l]) => parts[l][i]).filter(x => x != null); return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+// how much the parts agree: lowest and highest part, and how many sit on the gauge's side
+const zone = v => v <= 35 ? 'cold' : v >= 65 ? 'hot' : 'neutral';
+const gLo = T.map((_, i) => gauge[i] == null ? null : Math.min(...PARTS.map(([l]) => parts[l][i]).filter(x => x != null)));
+const gHi = T.map((_, i) => gauge[i] == null ? null : Math.max(...PARTS.map(([l]) => parts[l][i]).filter(x => x != null)));
+const agree = T.map((_, i) => { if (gauge[i] == null) return null; const v = PARTS.map(([l]) => parts[l][i]).filter(x => x != null), z = zone(gauge[i]); return Math.round(v.filter(x => zone(x) === z).length / v.length * 100); });
+
+// ---- 1b. Miner Stress Index: 0 = miners comfortable, 100 = miners squeezed ----
+const hp = series('hash-price', '7D average'), dif = series('difficulty', 'Difficulty');
+const chg60 = y => y.map((v, i) => i >= 60 && v != null && y[i - 60] ? (v / y[i - 60] - 1) * 100 : null);
+const dc = chg60(dif), pc60 = chg60(C);
+const squeeze = T.map((_, i) => dc[i] != null && pc60[i] != null ? dc[i] - pc60[i] : null);   // difficulty rising while price falls
+const inv = a => a.map(v => v == null ? null : 100 - v);
+const stressParts = {hashprice: inv(rankWin(hp)), margin: inv(rankWin(RAW.pcm)), squeeze: rankWin(squeeze)};
+const stress = T.map((_, i) => { const v = Object.values(stressParts).map(a => a[i]).filter(x => x != null); return v.length >= 2 ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+
+// ---- 1c. Leverage Heat: funding rank over four years (0 = shorts crowded, 100 = longs crowded) ----
+const heat = rankWin(fund14, 180);
 
 // ---- 2. Paycheck Multiple ----
 // E-4, over 2 years of service, monthly basic pay. Checked against published tables: 2010 $1,986, 2014 $2,102,
@@ -56,6 +109,10 @@ for (let i = 0; i < N; i++){
 const firstOf = a => a.findIndex(v => v != null);
 fs.writeFileSync(path.join(ROOT, 'data/originals.json'), JSON.stringify({start: iso(T[0]), updated: iso(T[N - 1]),
   gauge: gauge.map(v => r(v, 1)), parts: Object.fromEntries(Object.entries(parts).map(([l, a]) => [l, a.map(v => r(v, 0))])),
+  gaugeLo: gLo.map(v => r(v, 0)), gaugeHi: gHi.map(v => r(v, 0)), agree: agree,
+  gauge1: gauge1.map(v => r(v, 1)), parts1: Object.fromEntries(Object.entries(parts1).map(([l, a]) => [l, a.map(v => r(v, 0))])),
+  stress: stress.map(v => r(v, 1)), stressParts: Object.fromEntries(Object.entries(stressParts).map(([l, a]) => [l, a.map(v => r(v, 0))])),
+  heat: heat.map(v => r(v, 1)), funding14: fund14.map(v => r(v, 4)),
   paycheck: paycheck.map(v => r(v, v < 1 ? 4 : 2)), hours: hours.map(v => r(v, v < 10 ? 2 : 0)), gap: gap.map(v => r(v, 2)), openCalls: openN}));
 // latest + sparklines (weekly, last 4 years) for the homepage and hub
 const L = N - 1, wk = (a, d) => { const o = []; for (let i = Math.max(0, L - 4 * 365); i <= L; i += 7) o.push(r(a[i], d)); o.push(r(a[L], d)); return o; };
@@ -63,8 +120,16 @@ const pct = a => { const v = a.filter(x => x != null); const now = a[L]; return 
 const openNow = calls.filter(c => c.made <= iso(T[L]) && c.deadline >= iso(T[L]));
 const G = JSON.parse(read('data/indicator-grades.json'));
 const turnsAt = a => [...G.tops.map(t => ({k: 'top', d: t.date, v: a[Math.round((Date.parse(t.date) - T[0]) / DAY)]})), ...G.bottoms.map(t => ({k: 'bottom', d: t.date, v: a[Math.round((Date.parse(t.date) - T[0]) / DAY)]}))].filter(t => t.d >= '2013-01-01').sort((x, y) => x.d < y.d ? -1 : 1).map(t => ({...t, v: r(t.v, t.v < 1 ? 2 : 1)}));
-const latest = {asof: iso(T[L]), price: C[L],
-  gauge: {now: r(gauge[L], 1), weekAgo: r(gauge[L - 7], 1), colderThan: 100 - pct(gauge), parts: PARTS.map(([l]) => [l, r(parts[l][L], 0)]), spark: wk(gauge, 1)},
+const rh = id => { const c = CH.find(x => x.id === id), sp = c.build(dataFor(c)), R = sp.rhyme;
+  const nx = R.best >= 0 ? sp.series[R.best] : null, d = R.dc, after = nx && nx.y[Math.min(nx.y.length - 1, d + 365)] != null ? nx.y[Math.min(nx.y.length - 1, d + 365)] / nx.y[d] : null;
+  return {day: d, scores: R.names.slice(0, -1).map((n, k) => [n, R.scores[k], R.sizes[k] == null ? null : +R.sizes[k].toFixed(2)]), best: R.best >= 0 ? R.names[R.best] : null, bestScore: R.best >= 0 ? R.scores[R.best] : null, nextYear: after == null ? null : r(after * 100 - 100, 0)}; };
+const rhymeNow = {peak: rh('cycle-rhyme'), halving: rh('cycle-rhyme-halving')};
+const latest = {asof: iso(T[L]), price: C[L], rhyme: rhymeNow,
+  gauge: {now: r(gauge[L], 1), weekAgo: r(gauge[L - 7], 1), colderThan: 100 - pct(gauge), parts: PARTS.map(([l]) => [l, r(parts[l][L], 0)]), partNotes: Object.fromEntries(PARTS.map(([l, n]) => [l, n])), spark: wk(gauge, 1),
+    lo: r(gLo[L], 0), hi: r(gHi[L], 0), agree: agree[L], zone: zone(gauge[L]), agreeN: PARTS.filter(([l]) => parts[l][L] != null && zone(parts[l][L]) === zone(gauge[L])).length, partsN: PARTS.filter(([l]) => parts[l][L] != null).length,
+    v1: r(gauge1[L], 1), v1parts: PARTS1.map(([l]) => [l, r(parts1[l][L], 0)])},
+  stress: {now: r(stress[L], 1), weekAgo: r(stress[L - 7], 1), parts: Object.fromEntries(Object.entries(stressParts).map(([l, a]) => [l, r(a[L], 0)])), spark: wk(stress, 1), turns: turnsAt(stress).map(t => ({...t, v: r(t.v, 0)}))},
+  heat: {now: r(heat[L], 1), funding: r(fund14[L], 4), spark: wk(heat, 1)},
   paycheck: {now: r(paycheck[L], 1), pay: r(payOn(T[L]), 2), weekAgo: r(paycheck[L - 7], 1), turns: turnsAt(paycheck), spark: wk(paycheck, 2)},
   hours: {now: Math.round(hours[L]), wage: wage[L], weeks: Math.round(hours[L] / 40), turns: turnsAt(hours).map(t => ({...t, v: Math.round(t.v)})), spark: wk(hours, 0)},
   gap: {now: r(gap[L], 2), open: openNow.length, median: openNow.length ? openNow.map(c => c.target).sort((a, b) => a - b)[(openNow.length - 1) >> 1] : null, spark: wk(gap, 2)}};

@@ -27,14 +27,15 @@ function dial(g){
     <text x="22" y="${cy + 20}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="Inter">0</text><text x="218" y="${cy + 20}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="Inter">100</text></svg>
     <div class="lab" style="text-align:center;margin-top:-4px;color:${c};font-size:15px">${w}</div>`;
 }
-Promise.all([fetch('/data/originals-latest.json').then(r => r.json()), fetch('/data/indicator-grades.json').then(r => r.json()).catch(() => null)]).then(([l, G]) => {
+Promise.all([fetch('/data/originals-latest.json').then(r => r.json()), fetch('/data/indicator-grades.json').then(r => r.json()).catch(() => null), fetch('/data/consensus.json').then(r => r.json()).catch(() => null), fetch('/data/froth.json').then(r => r.json()).catch(() => null)]).then(([l, G, CS, FR]) => {
   L = l; const g = l.gauge, p = l.paycheck, h = l.hours, x = l.gap;
   const pc = v => v < 15 ? '#4da3ff' : v < 35 ? '#8cc4ff' : v < 65 ? '#8a8a94' : v < 85 ? '#f7a64a' : '#ff5c5c';
   $('orToday').innerHTML = `
   <div class="or-dial"><div>${dial(g.now)}</div>
     <div><h3>Cycle Gauge: ${g.now.toFixed(0)} / 100</h3><p>Colder than ${g.colderThan}% of days since 2011. A week ago: ${g.weekAgo.toFixed(0)}.</p>
-      <div class="or-parts">${g.parts.map(([n, v]) => `<div class="or-part"><span>${n}</span><div><i style="width:${Math.max(3, v ?? 0)}%;background:${pc(v ?? 0)}"></i></div><b>${v ?? '—'}</b></div>`).join('')}</div>
-      <p style="margin:10px 0 0;font-size:13px">Each part: today ranked against its own history (0 = lowest yet).</p></div></div>
+      <p class="or-agree"><b>${g.agreeN} of ${g.partsN} parts ${g.zone === 'neutral' ? 'in the neutral middle' : 'read ' + g.zone}</b> · parts range ${g.lo}–${g.hi}${g.agreeN / g.partsN >= 0.8 ? ' · strong agreement' : g.agreeN / g.partsN <= 0.5 ? ' · the parts disagree, so read the gauge with care' : ''}</p>
+      <div class="or-parts">${g.parts.map(([n, v]) => `<div class="or-part" title="${esc((g.partNotes || {})[n] || '')}"><span>${n}</span><div><i style="width:${Math.max(3, v ?? 0)}%;background:${pc(v ?? 0)}"></i></div><b>${v ?? '—'}</b></div>`).join('')}</div>
+      <p style="margin:10px 0 0;font-size:13px">Each part: today ranked against its last four years (0 = lowest in the cycle). Version 1, ranked against all history, reads ${g.v1 != null ? g.v1.toFixed(0) : '—'}.</p></div></div>
   <div class="or-cards">
     <a class="or-card" href="#paycheck"><span>Paycheck Multiple</span><b>${p.now.toFixed(1)} months</b><small>of E-4 basic pay buys 1 bitcoin</small>${spark(p.spark, '#f7931a', true)}</a>
     <a class="or-card" href="#hours"><span>Work-hours per bitcoin</span><b>${fmt(h.now)} hours</b><small>about ${h.weeks} weeks of full-time work at $${h.wage.toFixed(2)}/hr</small>${spark(h.spark, '#4da3ff', true)}</a>
@@ -42,18 +43,54 @@ Promise.all([fetch('/data/originals-latest.json').then(r => r.json()), fetch('/d
   </div>`;
   $('orToday').insertAdjacentHTML('afterend', `<p class="or-asof">As of the ${nice(l.asof)} close, bitcoin at ${usd(l.price)}. Updated every day.</p>`);
   // honest test: the locked row is live from the report cards; the tuned rows are the dated research result
-  const gi = id => G && G.indicators.find(i => i.id === id), hot = gi('gauge-hot'), cold = gi('gauge-cold');
+  const gi = id => G && G.indicators.find(i => i.id === id), hot = gi('gauge-hot'), cold = gi('gauge-cold'), hot1 = gi('gauge1-hot'), cold1 = gi('gauge1-cold');
   const chip = (lab, gr, s) => `<span class="or-g"><i style="background:${GC[gr]}">${gr}</i>${lab}${s ? ': ' + s : ''}</span>`;
   const row = (t, a, b, note) => `<div class="or-test"><b>${t}</b>${a}${b}<small>${note}</small></div>`;
   $('orTests').innerHTML =
-    (hot && cold ? row('Locked recipe: hot at 80+, cold at 20 or less', chip('Tops', hot.grade, `${hot.caught}/${hot.turns} caught`), chip('Bottoms', cold.grade, `${cold.caught}/${cold.turns} caught`), `Graded daily on the <a href="indicators.html">report cards</a>. ${hot.hits} of ${hot.graded} hot signals and ${cold.hits} of ${cold.graded} cold signals were right${cold.pending ? `; ${cold.pending} recent cold signals are still pending` : ''}.`) : '') +
-    row('Best of 30 designs, tuned on 2011–2018', chip('Tops', 'A', '3/3 caught'), chip('Bottoms', 'C', '2/3 caught'), 'Hot at 90+, cold at 15 or less. Looks excellent on the years it was tuned on.') +
-    row('Same design on 2019–2026, years it never saw', chip('Tops', 'F', '0/2 caught'), chip('Bottoms', 'F', '0/1 caught'), 'It caught none of the turns it hadn’t seen. Its 2019+ cold signals came in early 2019, the March 2020 crash and May 2022, all outside the window around a real bottom. Tested December 15, 2026.');
+    (hot1 && cold1 ? row('Version 1, same thresholds', chip('Tops', hot1.grade, `${hot1.caught}/${hot1.turns} caught`), chip('Bottoms', cold1.grade, `${cold1.caught}/${cold1.turns} caught`), `${hot1.hits} of ${hot1.graded} hot signals and ${cold1.hits} of ${cold1.graded} cold signals were right.`) : '') +
+    '' ;
+  $('orTests').innerHTML = (hot && cold ? row('Version 2: hot at 80+, cold at 20 or less', chip('Tops', hot.grade, `${hot.caught}/${hot.turns} caught`), chip('Bottoms', cold.grade, `${cold.caught}/${cold.turns} caught`), `Graded daily on the <a href="indicators.html">report cards</a>. ${hot.hits} of ${hot.graded} hot signals and ${cold.hits} of ${cold.graded} cold signals were right${cold.pending ? `; ${cold.pending} recent cold signals are still pending` : ''}.`) : '') +
+    $('orTests').innerHTML +
+    row('Version 1 research: best of 30 designs, tuned on 2011–2018', chip('Tops', 'A', '3/3 caught'), chip('Bottoms', 'C', '2/3 caught'), 'Hot at 90+, cold at 15 or less. Looks excellent on the years it was tuned on.') +
+    row('Version 1 research: same design on 2019–2026, years it never saw', chip('Tops', 'F', '0/2 caught'), chip('Bottoms', 'F', '0/1 caught'), 'It caught none of the turns it hadn’t seen. Its 2019+ cold signals came in early 2019, the March 2020 crash and May 2022, all outside the window around a real bottom. Tested December 15, 2026.');
   // paycheck turns
   $('orPayTurns').innerHTML = `<table class="or-turns"><tbody>${p.turns.map(t => `<tr><td>${t.k === 'top' ? '<span class="neg">Top</span>' : '<span class="pos">Bottom</span>'}</td><td>${nice(t.d)}</td><td>${t.v} mo</td></tr>`).join('')}<tr class="now"><td>Today</td><td>${nice(l.asof)}</td><td>${p.now.toFixed(1)} mo</td></tr></tbody></table><p class="src">E-4 over 2 years earns ${usd(p.pay)} a month in basic pay today.</p>`;
   // hour bars (since 2017)
   const ht = h.turns.filter(t => t.d >= '2017-01-01'), mx = Math.max(...ht.map(t => t.v), h.now);
   $('orHourBars').innerHTML = [...ht.map(t => [`${t.k === 'top' ? 'Top' : 'Bottom'} ${t.d.slice(0, 4)}`, t.v, t.k === 'top' ? '#ff5c5c' : '#3ddc84']), ['Today', h.now, '#f7931a']].map(([lab, v, c]) => `<div class="or-hb"><span>${lab}</span><div><i style="width:${Math.max(2, v / mx * 100)}%;background:${c}"></i></div><b>${fmt(v)}</b></div>`).join('') + `<p class="src">One year of full-time work is 2,080 hours.</p>`;
+
+  // ---- Signal Consensus ----
+  if (CS && $('orConsensus')){
+    const last = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
+    const list = rows => rows.filter(r => r.on).map(r => `<li><span class="or-g"><i style="background:${GC[r.grade]}">${r.grade}</i>${esc(r.name)}</span></li>`).join('') || '<li class="src">None</li>';
+    $('orConsensus').innerHTML = `<div class="or-cs"><div><b class="pos">${Math.round(last(CS.bottom))}%</b><span>of bottom-signal weight firing</span></div><div><b class="neg">${Math.round(last(CS.top))}%</b><span>of top-signal weight firing</span></div></div>
+      <h4>Bottom signals on</h4><ul class="or-list">${list(CS.bottomRows)}</ul><h4>Top signals on</h4><ul class="or-list">${list(CS.topRows)}</ul>`;
+  }
+  // ---- Cycle Rhyme ----
+  if (l.rhyme && $('orRhyme')){
+    const tb = (r, unit) => `<table class="or-turns"><tbody>${r.scores.map(([n, sc, sz]) => `<tr${n === r.best ? ' class="now"' : ''}><td>${esc(n)}</td><td><b>${sc ?? '—'}</b> / 100</td><td>${sz != null ? `this cycle swings ${sz.toFixed(1)}× as much` : ''}</td></tr>`).join('')}</tbody></table>
+      <p class="src">Day ${fmt(r.day)} since the ${unit}. ${r.best ? `A year on from this point, the ${esc(r.best.replace(/ (top|halving)$/, ''))} cycle was ${r.nextYear >= 0 ? 'up' : 'down'} ${Math.abs(r.nextYear)}%.` : ''}</p>`;
+    $('orRhyme').innerHTML = `<h4>Counted from the cycle high</h4>${tb(l.rhyme.peak, 'cycle high')}<h4>Counted from the halving</h4>${tb(l.rhyme.halving, 'halving')}`;
+  }
+  // ---- Miner Stress ----
+  if (l.stress && $('orStress')){
+    const st = l.stress, wd = v => v >= 80 ? 'heavy stress' : v >= 60 ? 'strained' : v >= 40 ? 'normal' : 'comfortable';
+    $('orStress').innerHTML = `<div class="or-cs"><div><b>${st.now.toFixed(0)}</b><span>today: miners ${wd(st.now)}</span></div><div><b>${st.weekAgo.toFixed(0)}</b><span>a week ago</span></div></div>
+      <table class="or-turns"><tbody>${st.turns.map(t => `<tr><td>${t.k === 'top' ? '<span class="neg">Top</span>' : '<span class="pos">Bottom</span>'}</td><td>${nice(t.d)}</td><td>${t.v ?? '—'}</td></tr>`).join('')}<tr class="now"><td>Today</td><td>${nice(l.asof)}</td><td>${st.now.toFixed(0)}</td></tr></tbody></table>
+      <p class="src">Parts today: hash price ${st.parts.hashprice}, margin ${st.parts.margin}, difficulty squeeze ${st.parts.squeeze}.</p>`;
+  }
+  // ---- Treasury Froth ----
+  if (FR && $('orFroth')){
+    const last = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return [a[i], i]; return [null, -1]; };
+    const [m] = last(FR.mstr), [c] = last(FR.combined), mx = Math.max(...FR.mstr.filter(v => v != null));
+    $('orFroth').innerHTML = `<div class="or-cs"><div><b>${c != null ? c.toFixed(2) + '×' : '—'}</b><span>five companies combined (enterprise value)</span></div><div><b>${m != null ? m.toFixed(2) + '×' : '—'}</b><span>Strategy, share value only</span></div></div>
+      <p class="src">${c != null && c < 1.2 ? 'Treasury stocks carry little or no premium today: nobody is paying extra for bitcoin exposure.' : c != null && c > 2 ? 'Treasury stocks trade at a big premium: buyers are paying up for bitcoin exposure.' : ''} Strategy’s highest reading since late 2020: ${mx.toFixed(1)}×.</p>`;
+  }
+  // ---- Leverage Heat ----
+  if (l.heat && $('orHeat')){
+    const h = l.heat, wd = v => v >= 85 ? 'longs crowded' : v <= 15 ? 'shorts crowded' : v >= 65 ? 'leaning long' : v <= 35 ? 'leaning short' : 'balanced';
+    $('orHeat').innerHTML = `<div class="or-cs"><div><b>${h.now.toFixed(0)}</b><span>${wd(h.now)}</span></div><div><b>${h.funding.toFixed(4)}%</b><span>funding per 8 hours, 14-day average</span></div></div>${spark(h.spark, '#ff7eb6')}<p class="src">Weekly readings over the last four years.</p>`;
+  }
 }).catch(e => { console.error(e); $('orToday').innerHTML = '<p>Today’s readings are unavailable right now.</p>'; });
 
 // share card for the Paycheck Multiple
