@@ -88,24 +88,20 @@ if mr and iss:
         px = cap.get(day) / sup.get(day) if cap.get(day) and sup.get(day) else None
         if px and fee.get(day) is not None: mr[day] = sig(iss[day] + fee[day] * px); n += 1
     if n: log('miner revenue: filled', n, 'recent days from Coin Metrics')
-# On-chain dollar volume: when Blockchain.com is behind, extend it with Coin Metrics' adjusted transfer value,
-# scaled to Blockchain.com's level using the median ratio over the past 180 days both have.
-tv = series.get('bc_txvolusd') or {}
-if tv and last_day(tv) < yday:
-    try:
-        st = (dt.date.fromisoformat(last_day(tv)) - dt.timedelta(days=200)).isoformat()
-        j = get(f'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=TxTfrValAdjUSD&frequency=1d&start_time={st}&page_size=10000')
-        cm = {r['time'][:10]: float(r['TxTfrValAdjUSD']) for r in j.get('data', []) if r.get('TxTfrValAdjUSD') not in (None, '')}
-        both = sorted(tv[d] / cm[d] for d in cm if d in tv and tv[d] and cm[d])[-180:]
-        if len(both) >= 60:
-            ratio = both[len(both) // 2]; n = 0
-            for d in sorted(cm):
-                if d > last_day(tv): tv[d] = sig(cm[d] * ratio); n += 1
-            log('tx volume: filled', n, 'recent days from Coin Metrics, ratio', round(ratio, 3), 'over', len(both), 'days')
-        else:
-            log('tx volume: too little overlap with Coin Metrics', len(both))
-    except Exception as e:
-        log('tx volume: Coin Metrics FAILED', str(e)[:200])
+# On-chain dollar volume: when Blockchain.com is behind, estimate the missing days from Coin Metrics'
+# transaction count and price, using the median bitcoin moved per transaction over Blockchain.com's last 30 days.
+# Capped at 30 days, so a long outage still shows up as stale instead of being papered over.
+tv, tx = series.get('bc_txvolusd') or {}, series.get('TxCnt') or {}
+px = lambda d: cap[d] / sup[d] if cap.get(d) and sup.get(d) else None
+if tv and tx and last_day(tv) < yday:
+    recent = [d for d in sorted(tv)[-30:] if tx.get(d) and px(d)]
+    per = sorted(tv[d] / px(d) / tx[d] for d in recent)
+    if len(per) >= 20:
+        btc_per_tx, n, lim = per[len(per) // 2], 0, (dt.date.fromisoformat(last_day(tv)) + dt.timedelta(days=30)).isoformat()
+        for d in sorted(tx):
+            if last_day(tv) < d <= lim and px(d): tv[d] = sig(tx[d] * btc_per_tx * px(d)); n += 1
+        log('tx volume: estimated', n, 'recent days from transaction count,', round(btc_per_tx, 3), 'BTC per transaction')
+
 for k in ('UTXOCnt', 'bc_minerrev', 'bc_txvolusd', 'DiffMean'):
     log('newest', k, last_day(series.get(k) or {}))
 
