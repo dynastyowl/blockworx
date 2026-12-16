@@ -34,36 +34,75 @@ depth: originals
   <p class="note" style="margin-top:14px"><b>Timing within the cycle:</b> <a href="seasonality.html"><b>Seasonality for traders</b></a> splits every month and quarter by year of the halving cycle and marks the windows that have most often paid longs and shorts.</p>
 </div>
 
-<div class="or-sec" id="paycheck">
-  <div class="or-head"><span class="or-n">2</span><div><h2>Paycheck Multiple</h2><p>How many months of junior enlisted basic pay one bitcoin costs.</p></div><a class="or-open" href="charts/paycheck-multiple/">Open chart →</a></div>
+<div class="or-sec" id="consensus">
+  <div class="or-head"><span class="or-n">2</span><div><h2>Signal Consensus</h2><p>How many of the proven cycle signals agree right now, weighted by their grades.</p></div><a class="or-open" href="charts/signal-consensus/">Open chart →</a></div>
   <div class="or-cols">
     <div>
       <h3>What it is</h3>
-      <p>Bitcoin’s price divided by one month of basic pay for an E-4 with over two years of service, using the pay table in effect that day. It turns a price nobody can picture into something every service member already knows: how long it takes to earn.</p>
+      <p>The <a href="indicators.html">report cards</a> grade every popular top and bottom signal on how well it has called real cycle turns. Signal Consensus counts which of them are firing today and weights each by its grade, so an A counts four times a D and an F counts for nothing.</p>
       <h3>How it’s made</h3>
-      <ol class="or-steps"><li><b>Price:</b> the daily bitcoin close.</li><li><b>Pay:</b> E-4 over 2 years, monthly basic pay, checked against published DoD tables (2010: $1,986 · 2018: $2,248.50 · 2026: $3,303). April 2025 includes the extra 10% raise for E-1 to E-4.</li><li><b>Divide.</b> No allowances, no taxes: basic pay only.</li></ol>
-      <div class="or-share"><button type="button" id="orShare">Share today’s card</button><span class="src">Saves an image you can post anywhere.</span></div>
+      <ol class="or-steps"><li><b>Daily on/off</b> for every graded signal, using the report card rules. One-day events, like the Pi Cycle cross, count for 30 days.</li><li><b>Weight</b> by today’s grade: A 4, B 3, C 2, D 1, F 0.</li><li><b>Share of weight firing</b>, separately for bottom signals and top signals. The Cycle Gauge rows are left out, since the gauge is built from several of these signals.</li></ol>
+      <p class="or-more">The weights come from grades earned on this same history, so past readings flatter it a little. From here on it is judged only on turns it hasn’t seen.</p>
     </div>
-    <div><h3>At every cycle turn</h3><div id="orPayTurns"></div></div>
+    <div><h3>Firing today</h3><div id="orConsensus"></div></div>
   </div>
 </div>
 
-<div class="or-sec" id="hours">
-  <div class="or-head"><span class="or-n">3</span><div><h2>Work-hours per bitcoin</h2><p>Bitcoin priced in hours of the average U.S. wage.</p></div><a class="or-open" href="charts/work-hours/">Open chart →</a></div>
+<div class="or-sec" id="rhyme">
+  <div class="or-head"><span class="or-n">3</span><div><h2>Cycle Rhyme Score</h2><p>Which past cycle today’s market most resembles, and what that cycle did next.</p></div><a class="or-open" href="charts/cycle-rhyme/">Open chart →</a></div>
   <div class="or-cols">
     <div>
       <h3>What it is</h3>
-      <p>The same idea for everyone: how many hours someone earning the average private-sector wage would have to work to buy one bitcoin. Wages rise every year, so this compares one cycle with another without inflation muddying it.</p>
+      <p>Every past cycle lined up two ways: from its all-time high, and from its halving day. For each, the rhyme score (0–100) measures how closely the shape of its path over the same number of days matches this cycle’s. The best match is extended a year past today on the chart, as a reference for what happened last time, not a forecast.</p>
       <h3>How it’s made</h3>
-      <ol class="or-steps"><li><b>Price:</b> the daily bitcoin close.</li><li><b>Wage:</b> average hourly earnings of all U.S. private employees, from the Bureau of Labor Statistics (series CES0500000003, monthly, via FRED).</li><li><b>Divide.</b> 2,080 hours is a year of full-time work.</li></ol>
-      <p class="or-more">For the reverse view, how much an hour of work buys in sats, see the <a href="/sats-index.html">sats index</a>.</p>
+      <ol class="or-steps"><li><b>Line up</b> each cycle at its high (or halving) and take price as a multiple of that day.</li><li><b>Compare</b> the log path of each past cycle with the current one over the days both have.</li><li><b>Score</b> the correlation of the two shapes: 100 means they rose and fell in step. Size is reported separately, because each cycle’s swings have shrunk.</li></ol>
+      <p class="or-more"><a href="charts/cycle-rhyme-halving/">The halving-aligned version →</a></p>
     </div>
-    <div><h3>Peaks and floors, in hours</h3><div id="orHourBars"></div></div>
+    <div><h3>Closest matches today</h3><div id="orRhyme"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="stress">
+  <div class="or-head"><span class="or-n">4</span><div><h2>Miner Stress Index</h2><p>How squeezed miners are, from 0 (comfortable) to 100 (heavy stress).</p></div><a class="or-open" href="charts/miner-stress/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Miners pay for power in dollars and earn in bitcoin. When revenue per machine collapses, margins vanish and difficulty keeps rising anyway, they have to sell coins and switch off hardware. That pain has clustered near cycle bottoms and almost never shown up near tops.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Hash price</b>, what a unit of hashrate earns per day: low is stress.</li><li><b>Price ÷ cost to mine</b> at 5¢/kWh, from the <a href="energy.html">energy page</a>: low is stress (from 2016).</li><li><b>Difficulty against price</b> over 60 days: difficulty rising while price falls is stress.</li><li><b>Rank</b> each within the last four years and average them.</li></ol>
+    </div>
+    <div><h3>At every cycle turn</h3><div id="orStress"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="froth">
+  <div class="or-head"><span class="or-n">5</span><div><h2>Treasury Froth</h2><p>How far bitcoin treasury stocks trade above the bitcoin they hold.</p></div><a class="or-open" href="charts/treasury-froth/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>When investors pay $3 of stock for every $1 of bitcoin a company holds, they are paying up for bitcoin exposure, which has happened late in rallies: Strategy traded above 3× its bitcoin in February 2021 and again in November 2024. At or below 1×, nobody is paying extra.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Strategy since late 2020</b> (when bitcoin became most of its value): share price from Yahoo Finance, shares outstanding and bitcoin held from its SEC filings, drawn as a straight line between filings, then updated weekly from its 8-K reports.</li><li><b>All five companies</b> on the <a href="treasuries.html">treasury page</a>, combined, recorded every day from December 2026.</li></ol>
+    </div>
+    <div><h3>Today</h3><div id="orFroth"></div></div>
+  </div>
+</div>
+
+<div class="or-sec" id="leverage">
+  <div class="or-head"><span class="or-n">6</span><div><h2>Leverage Heat</h2><p>How crowded leveraged traders are, from 0 (shorts crowded) to 100 (longs crowded).</p></div><a class="or-open" href="charts/leverage-heat/">Open chart →</a></div>
+  <div class="or-cols">
+    <div>
+      <h3>What it is</h3>
+      <p>Futures traders pay each other a funding rate to hold positions. When longs pay the most they have in a cycle, a drop can turn into a cascade of forced selling; when shorts are paying, a rally can squeeze them. Leverage Heat puts today’s funding on a 0–100 scale against the last four years. It is also the Leverage part of the Cycle Gauge.</p>
+      <h3>How it’s made</h3>
+      <ol class="or-steps"><li><b>Funding rate</b>, averaged across Kraken, OKX and Hyperliquid (earlier years from an open dataset), then over 14 days.</li><li><b>Rank</b> within the last four years. Data starts in 2020.</li></ol>
+    </div>
+    <div><h3>Today</h3><div id="orHeat"></div></div>
   </div>
 </div>
 
 <div class="or-sec" id="gap">
-  <div class="or-head"><span class="or-n">4</span><div><h2>Crowd Optimism Gap <em class="or-exp">Experimental</em></h2><p>How far above the price the pros’ open targets sit.</p></div><a class="or-open" href="charts/optimism-gap/">Open chart →</a></div>
+  <div class="or-head"><span class="or-n">7</span><div><h2>Crowd Optimism Gap <em class="or-exp">Experimental</em></h2><p>How far above the price the pros’ open targets sit.</p></div><a class="or-open" href="charts/optimism-gap/">Open chart →</a></div>
   <div class="or-cols">
     <div>
       <h3>What it is</h3>
@@ -78,70 +117,31 @@ depth: originals
   </div>
 </div>
 
-<div class="or-sec" id="consensus">
-  <div class="or-head"><span class="or-n">5</span><div><h2>Signal Consensus</h2><p>How many of the proven cycle signals agree right now, weighted by their grades.</p></div><a class="or-open" href="charts/signal-consensus/">Open chart →</a></div>
+<div class="or-sec" id="paycheck">
+  <div class="or-head"><span class="or-n">8</span><div><h2>Paycheck Multiple</h2><p>How many months of junior enlisted basic pay one bitcoin costs.</p></div><a class="or-open" href="charts/paycheck-multiple/">Open chart →</a></div>
   <div class="or-cols">
     <div>
       <h3>What it is</h3>
-      <p>The <a href="indicators.html">report cards</a> grade every popular top and bottom signal on how well it has called real cycle turns. Signal Consensus counts which of them are firing today and weights each by its grade, so an A counts four times a D and an F counts for nothing.</p>
+      <p>Bitcoin’s price divided by one month of basic pay for an E-4 with over two years of service, using the pay table in effect that day. It turns a price nobody can picture into something every service member already knows: how long it takes to earn.</p>
       <h3>How it’s made</h3>
-      <ol class="or-steps"><li><b>Daily on/off</b> for every graded signal, using the report card rules. One-day events, like the Pi Cycle cross, count for 30 days.</li><li><b>Weight</b> by today’s grade: A 4, B 3, C 2, D 1, F 0.</li><li><b>Share of weight firing</b>, separately for bottom signals and top signals. The Cycle Gauge rows are left out, since the gauge is built from several of these signals.</li></ol>
-      <p class="or-more">The weights come from grades earned on this same history, so past readings flatter it a little. From here on it is judged only on turns it hasn’t seen.</p>
+      <ol class="or-steps"><li><b>Price:</b> the daily bitcoin close.</li><li><b>Pay:</b> E-4 over 2 years, monthly basic pay, checked against published DoD tables (2010: $1,986 · 2018: $2,248.50 · 2026: $3,303). April 2025 includes the extra 10% raise for E-1 to E-4.</li><li><b>Divide.</b> No allowances, no taxes: basic pay only.</li></ol>
+      <div class="or-share"><button type="button" id="orShare">Share today’s card</button><span class="src">Saves an image you can post anywhere.</span></div>
     </div>
-    <div><h3>Firing today</h3><div id="orConsensus"></div></div>
+    <div><h3>At every cycle turn</h3><div id="orPayTurns"></div></div>
   </div>
 </div>
 
-<div class="or-sec" id="rhyme">
-  <div class="or-head"><span class="or-n">6</span><div><h2>Cycle Rhyme Score</h2><p>Which past cycle today’s market most resembles, and what that cycle did next.</p></div><a class="or-open" href="charts/cycle-rhyme/">Open chart →</a></div>
+<div class="or-sec" id="hours">
+  <div class="or-head"><span class="or-n">9</span><div><h2>Work-hours per bitcoin</h2><p>Bitcoin priced in hours of the average U.S. wage.</p></div><a class="or-open" href="charts/work-hours/">Open chart →</a></div>
   <div class="or-cols">
     <div>
       <h3>What it is</h3>
-      <p>Every past cycle lined up two ways: from its all-time high, and from its halving day. For each, the rhyme score (0–100) measures how closely the shape of its path over the same number of days matches this cycle’s. The best match is extended a year past today on the chart, as a reference for what happened last time, not a forecast.</p>
+      <p>The same idea for everyone: how many hours someone earning the average private-sector wage would have to work to buy one bitcoin. Wages rise every year, so this compares one cycle with another without inflation muddying it.</p>
       <h3>How it’s made</h3>
-      <ol class="or-steps"><li><b>Line up</b> each cycle at its high (or halving) and take price as a multiple of that day.</li><li><b>Compare</b> the log path of each past cycle with the current one over the days both have.</li><li><b>Score</b> the correlation of the two shapes: 100 means they rose and fell in step. Size is reported separately, because each cycle’s swings have shrunk.</li></ol>
-      <p class="or-more"><a href="charts/cycle-rhyme-halving/">The halving-aligned version →</a></p>
+      <ol class="or-steps"><li><b>Price:</b> the daily bitcoin close.</li><li><b>Wage:</b> average hourly earnings of all U.S. private employees, from the Bureau of Labor Statistics (series CES0500000003, monthly, via FRED).</li><li><b>Divide.</b> 2,080 hours is a year of full-time work.</li></ol>
+      <p class="or-more">For the reverse view, how much an hour of work buys in sats, see the <a href="/sats-index.html">sats index</a>.</p>
     </div>
-    <div><h3>Closest matches today</h3><div id="orRhyme"></div></div>
-  </div>
-</div>
-
-<div class="or-sec" id="stress">
-  <div class="or-head"><span class="or-n">7</span><div><h2>Miner Stress Index</h2><p>How squeezed miners are, from 0 (comfortable) to 100 (heavy stress).</p></div><a class="or-open" href="charts/miner-stress/">Open chart →</a></div>
-  <div class="or-cols">
-    <div>
-      <h3>What it is</h3>
-      <p>Miners pay for power in dollars and earn in bitcoin. When revenue per machine collapses, margins vanish and difficulty keeps rising anyway, they have to sell coins and switch off hardware. That pain has clustered near cycle bottoms and almost never shown up near tops.</p>
-      <h3>How it’s made</h3>
-      <ol class="or-steps"><li><b>Hash price</b>, what a unit of hashrate earns per day: low is stress.</li><li><b>Price ÷ cost to mine</b> at 5¢/kWh, from the <a href="energy.html">energy page</a>: low is stress (from 2016).</li><li><b>Difficulty against price</b> over 60 days: difficulty rising while price falls is stress.</li><li><b>Rank</b> each within the last four years and average them.</li></ol>
-    </div>
-    <div><h3>At every cycle turn</h3><div id="orStress"></div></div>
-  </div>
-</div>
-
-<div class="or-sec" id="froth">
-  <div class="or-head"><span class="or-n">8</span><div><h2>Treasury Froth</h2><p>How far bitcoin treasury stocks trade above the bitcoin they hold.</p></div><a class="or-open" href="charts/treasury-froth/">Open chart →</a></div>
-  <div class="or-cols">
-    <div>
-      <h3>What it is</h3>
-      <p>When investors pay $3 of stock for every $1 of bitcoin a company holds, they are paying up for bitcoin exposure, which has happened late in rallies: Strategy traded above 3× its bitcoin in February 2021 and again in November 2024. At or below 1×, nobody is paying extra.</p>
-      <h3>How it’s made</h3>
-      <ol class="or-steps"><li><b>Strategy since late 2020</b> (when bitcoin became most of its value): share price from Yahoo Finance, shares outstanding and bitcoin held from its SEC filings, drawn as a straight line between filings, then updated weekly from its 8-K reports.</li><li><b>All five companies</b> on the <a href="treasuries.html">treasury page</a>, combined, recorded every day from December 2026.</li></ol>
-    </div>
-    <div><h3>Today</h3><div id="orFroth"></div></div>
-  </div>
-</div>
-
-<div class="or-sec" id="leverage">
-  <div class="or-head"><span class="or-n">9</span><div><h2>Leverage Heat</h2><p>How crowded leveraged traders are, from 0 (shorts crowded) to 100 (longs crowded).</p></div><a class="or-open" href="charts/leverage-heat/">Open chart →</a></div>
-  <div class="or-cols">
-    <div>
-      <h3>What it is</h3>
-      <p>Futures traders pay each other a funding rate to hold positions. When longs pay the most they have in a cycle, a drop can turn into a cascade of forced selling; when shorts are paying, a rally can squeeze them. Leverage Heat puts today’s funding on a 0–100 scale against the last four years. It is also the Leverage part of the Cycle Gauge.</p>
-      <h3>How it’s made</h3>
-      <ol class="or-steps"><li><b>Funding rate</b>, averaged across Kraken, OKX and Hyperliquid (earlier years from an open dataset), then over 14 days.</li><li><b>Rank</b> within the last four years. Data starts in 2020.</li></ol>
-    </div>
-    <div><h3>Today</h3><div id="orHeat"></div></div>
+    <div><h3>Peaks and floors, in hours</h3><div id="orHourBars"></div></div>
   </div>
 </div>
 
