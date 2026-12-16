@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-16",
- "checked_at": "2026-12-16T00:07:34Z",
+ "checked_at": "2026-12-16T00:10:04Z",
  "ok": false,
  "stale": [
   "On-chain: bc_txvolusd: newest data 2026-12-08 (8 days old, allowed 7)"
