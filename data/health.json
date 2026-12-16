@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-16",
- "checked_at": "2026-12-16T02:24:45Z",
+ "checked_at": "2026-12-16T03:11:24Z",
  "ok": true,
  "stale": [],
  "feeds": [
@@ -20,22 +20,22 @@
   },
   {
    "feed": "On-chain: CapMrktCurUSD",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: CapMVRVCur",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: SplyCur",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
@@ -97,15 +97,15 @@
   },
   {
    "feed": "On-chain: bc_minerrev",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: bc_txvolusd",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },

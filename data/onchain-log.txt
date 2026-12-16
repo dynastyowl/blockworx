@@ -1,7 +1,7 @@
-2026-12-16T02:23:57.043580+00:00
-coinmetrics CapMrktCurUSD 5994
-coinmetrics CapMVRVCur 5994
-coinmetrics SplyCur 6555
+2026-12-16T03:10:29.749972+00:00
+coinmetrics CapMrktCurUSD 5995
+coinmetrics CapMVRVCur 5995
+coinmetrics SplyCur 6556
 coinmetrics HashRate 6550
 coinmetrics BlkCnt 6556
 coinmetrics TxCnt 6556
@@ -15,14 +15,15 @@ blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
+blockchain.com estimated-transaction-volume-usd 60days FAILED https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-12
-miner revenue: filled 6 recent days from Coin Metrics
-tx volume: estimated 6 recent days from transaction count, 0.326 BTC per transaction
+miner revenue: filled 7 recent days from Coin Metrics
+tx volume: estimated 7 recent days from transaction count, 0.326 BTC per transaction
 newest UTXOCnt 2026-12-09
-newest bc_minerrev 2026-12-14
-newest bc_txvolusd 2026-12-14
+newest bc_minerrev 2026-12-15
+newest bc_txvolusd 2026-12-15
 newest DiffMean 2026-12-15
 wrote onchain.json with 14 metrics
 wrote fng.json 3241 days
