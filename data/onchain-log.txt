@@ -1,15 +1,15 @@
-2026-12-16T00:26:31.789223+00:00
+2026-12-16T02:23:57.043580+00:00
 coinmetrics CapMrktCurUSD 5994
 coinmetrics CapMVRVCur 5994
 coinmetrics SplyCur 6555
-coinmetrics HashRate 6549
-coinmetrics BlkCnt 6555
-coinmetrics TxCnt 6555
-coinmetrics AdrActCnt 6555
-coinmetrics FeeTotNtv 6555
-coinmetrics IssTotNtv 6549
-coinmetrics IssTotUSD 5994
-blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
+coinmetrics HashRate 6550
+coinmetrics BlkCnt 6556
+coinmetrics TxCnt 6556
+coinmetrics AdrActCnt 6556
+coinmetrics FeeTotNtv 6556
+coinmetrics IssTotNtv 6550
+coinmetrics IssTotUSD 5995
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08

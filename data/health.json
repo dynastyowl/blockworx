@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-16",
- "checked_at": "2026-12-16T00:27:20Z",
+ "checked_at": "2026-12-16T02:24:45Z",
  "ok": true,
  "stale": [],
  "feeds": [
@@ -41,50 +41,50 @@
   },
   {
    "feed": "On-chain: HashRate",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: BlkCnt",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: TxCnt",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: AdrActCnt",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: FeeTotNtv",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: IssTotNtv",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: IssTotUSD",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
@@ -195,8 +195,8 @@
   },
   {
    "feed": "FRED: SP500",
-   "newest": "2026-12-14",
-   "age_days": 2,
+   "newest": "2026-12-15",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true
   },
@@ -482,8 +482,8 @@
   },
   {
    "feed": "Liquidity: STABLES",
-   "newest": "2026-12-15",
-   "age_days": 1,
+   "newest": "2026-12-16",
+   "age_days": 0,
    "allowed_days": 44,
    "ok": true
   },
