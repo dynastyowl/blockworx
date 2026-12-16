@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p24'  # cache-busting version for shared assets on built pages
+V = 'p25'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -13,7 +13,8 @@ MENU = {
         ('Is bitcoin cheap?', [('/valuation.html', 'Valuation models', 'Ten ways to value it, run daily', 'valuation'),
                                ('/energy.html', 'Energy and cost to mine', 'What a coin costs in electricity', 'energy')]),
         ('Where in the cycle?', [('/originals.html', 'Cycle Gauge and Originals', 'Our own indicators, tested', 'originals'),
-                                 ('/regime.html', 'Regime map', 'Trend, traps and a strategy tester', 'regime')]),
+                                 ('/regime.html', 'Regime map', 'Trend, traps and a strategy tester', 'regime'),
+                                 ('/seasonality.html', 'Seasonality for traders', 'Best months for longs and shorts', 'seasonality')]),
         ('What moves it?', [('/money.html', 'Money vs bitcoin', 'M2, liquidity and the Fed, tested', 'money'),
                             ('/treasuries.html', 'Treasury companies', 'Strategy, Strive, Metaplanet and more', 'treasuries')]),
         ('Who got it right?', [('/indicators.html', 'Indicator report cards', 'Every signal graded A to F', 'indicators'),
@@ -53,7 +54,7 @@ ORDER = [('today', 'Today', '/'), ('research', None, None), ('charts', 'Charts',
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
     'valuation.html': ('research', 'Valuation models'), 'energy.html': ('research', 'Energy and cost to mine'),
-    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'),
+    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'seasonality.html': ('research', 'Seasonality for traders'),
     'money.html': ('research', 'Money vs bitcoin'), 'treasuries.html': ('research', 'Treasury companies'),
     'indicators.html': ('research', 'Indicator report cards'), 'scorecard.html': ('research', 'Prediction scorecard'),
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),

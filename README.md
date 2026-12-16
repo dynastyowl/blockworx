@@ -35,6 +35,7 @@ The menu has six sections: **Today** (home), **Research**, **Charts**, **Tools**
 - **Tools that used to live on the homepage** now have their own pages: `sats-index.html`, `hodl.html`, `scorecard.html`, `blocks.html`. Old links like `/#hodl` redirect from the homepage.
 - **Today's readings:** `scripts/build_today.py` gathers the headline numbers from the other data files into `data/today.json`. That one file feeds the homepage verdict and readings (written into `index.html` at build time between `<!--today:…-->` markers), the live numbers in the Research menu, the ticker's Cycle Gauge and Regime cells, the research hub cards and every Quick take. Change verdict wording there.
 - **Depth tabs:** a page fragment with `depth: <key>` in its header gets the Quick take / Full analysis / Data and method tabs (`js/depth.js`, `css/depth.css`). The full page is always in the document; without JavaScript it shows as before. The Data tab takes the page's own method section (`id="method"`, or the heading that starts "How it…", "How the…", "How we…" or "What this can…") and adds the download list from `FILES` in `depth.js`. Links to an anchor inside the full analysis open that tab.
+- **Seasonality for traders** (`seasonality.html`): `scripts/seasonality.py` turns the daily closes into month and quarter returns, labels each year by its place in the halving cycle (halving year, year after, bear year, recovery year) and writes `data/seasonality.json`. `js/seasonality.js` renders it on the page and, in a shorter form, under the Monthly and Quarterly Returns charts (`SEASON` in `build_chart_pages.js`; blocks marked `ckeep` survive the chart page's redraw). A month is a long window when it rose in at least three of four years with a median gain of 5% or more, and a short window for the mirror case.
 - **Homepage paths:** the "What brings you here?" picker is plain HTML in `index.html`; it remembers the visitor's pick in their browser.
 
 ## Main files
@@ -60,7 +61,7 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p24`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p25`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).

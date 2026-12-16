@@ -41,6 +41,12 @@ const O = SECS.flatMap(s => CH.filter(c => c.section === s));
 for (const c of CH){
   let sum = null;
   try { const D = dataFor(c), spec = c.build(D); spec.X = spec.X || D.T; sum = summarize(spec, (c.needs || []).includes('macro')); } catch(e){ console.warn('skip values for', c.id, e.message); }
+  const VV = (tpl.match(/\?v=(p\d+)/) || [, 'p1'])[1];
+  const ssBlock = unit => `<section class="cabout ssx ckeep"><h2>Seasonality for traders</h2><p>The same ${unit === 'q' ? 'quarters' : 'months'}, split by year of the halving cycle: which have most often paid longs, which have paid shorts, and what usually comes next.</p>
+<div data-seasonality-now></div><div data-seasonality data-unit="${unit}"><p class="note">Loading…</p></div>
+<p style="margin-top:14px"><a href="/seasonality.html"><b>Open the full seasonality page, with every year behind each number →</b></a></p>
+<link rel="stylesheet" href="/css/seasonality.css?v=${VV}"><script src="/js/seasonality.js?v=${VV}" defer></script></section>`;
+  const SEASON = {'monthly-returns': ssBlock('m'), 'quarterly-returns': ssBlock('q')};
   const og = fs.existsSync(path.join(ROOT, `assets/og/${c.id}.png`)) ? `https://blockworx.org/assets/og/${c.id}.png` : 'https://blockworx.org/assets/og-charts.png';
   const lat = sum && sum.latest.length ? sum.latest : null;
   const desc = c.desc.replace(/\.?$/, '.') + (lat ? ` Latest: ${lat[0].name} ${lat[0].text}${(c.needs || []).includes('macro') ? '' : ` (${day(lat[0].date)})`}.` : '') + ' Free, updated daily.';
@@ -49,6 +55,7 @@ for (const c of CH){
 ${lat ? `<div class="kpis">${lat.map(l => `<div><span>${esc(l.name)}</span><b>${esc(l.text)}</b></div>`).join('')}</div><p class="note">${(c.needs || []).includes('macro') ? 'Latest published values.' : `As of ${day(lat[0].date)} close.`}</p>` : ''}
 <div class="cbox" id="cbox"><p class="loading">Loading the interactive chart…</p></div>
 <div class="cabout"><h2>How to read it</h2><p>${esc(c.about)}</p></div>
+${SEASON[c.id] || ''}
 ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</summary><div class="tscroll"><table><thead><tr><th>Year</th>${sum.cols.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${sum.rows.map(([y, v]) => `<tr><td>${y}</td>${v.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Last daily value of each year. The current year shows the latest value.</p></details>` : ''}
 <nav class="cnext" aria-label="Previous and next chart"><a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a></nav>`;
   const title = `${c.title} Chart | Blockworx`;

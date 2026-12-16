@@ -242,6 +242,33 @@ def build():
         'more': 'The full scorecard lists every call with its source, deadline and how close price came.',
     }
 
+    se = load('seasonality.json') or {}
+    if se.get('now'):
+        MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+        sn, S = se['now'], se['stats']['since2015']
+        pname = {p['key']: p['name'] for p in se['phases']}
+        plural = lambda k: pname[k].replace('year', 'years').replace('Year', 'Years').lower()
+        here = S[sn['phase']]['m'][sn['month'] - 1]
+        nx = sn['next'][0]; nxs = S[nx['phase']]['m'][nx['m'] - 1]
+        ranked = [(i, x) for i, x in enumerate(S[sn['phase']]['m']) if x and x['n'] >= 2]
+        best = max(ranked, key=lambda t: t[1]['up'] / t[1]['n'] * 100 + t[1]['med'])
+        worst = min(ranked, key=lambda t: t[1]['up'] / t[1]['n'] * 100 + t[1]['med'])
+        updown = lambda x: f'up {x["up"]} of {x["n"]} times' if x['up'] * 2 >= x['n'] else f'down {x["n"] - x["up"]} of {x["n"]} times'
+        sg = lambda v: ('+' if v > 0 else '−' if v < 0 else '') + f'{abs(v):.0f}%'
+        pages['seasonality'] = {
+            'tone': 'neutral',
+            'answer': (f'{MONL[sn["month"] - 1]} {sn["year"]} falls in a {pname[sn["phase"]].lower()}. ' +
+                       (f'In past {plural(sn["phase"])}, {MONL[sn["month"] - 1]} was {updown(here)} (median {sg(here["med"])}). ' if here else '') +
+                       (f'Next up, {MONL[nx["m"] - 1]} {nx["y"]} opens a {pname[nx["phase"]].lower()}: in past ones it was {updown(nxs)}, median {sg(nxs["med"])}.' if nxs else '')).strip(),
+            'metrics': [
+                {'l': 'This month so far', 'v': sg(sn['mtd']) if sn.get('mtd') is not None else '—', 's': f'{MONL[sn["month"] - 1]} {sn["year"]}', 't': 'neutral'},
+                {'l': f'{MONL[sn["month"] - 1]} in {plural(sn["phase"])}', 'v': sg(here['med']) if here else '—', 's': ('Median · ' + updown(here)) if here else '', 't': 'neutral'},
+                {'l': 'Best month for longs', 'v': MONL[best[0]], 's': f'{pname[sn["phase"]]}s: {sg(best[1]["med"])}, up {best[1]["up"]} of {best[1]["n"]}', 't': 'cheap'},
+                {'l': 'Best month for shorts', 'v': MONL[worst[0]], 's': f'{pname[sn["phase"]]}s: {sg(worst[1]["med"])}, down {worst[1]["n"] - worst[1]["up"]} of {worst[1]["n"]}', 't': 'rich'},
+            ],
+            'more': 'The full analysis splits every month and quarter by year of the halving cycle, marks the long and short windows, and lists every year behind each number.',
+        }
+
     menu = {
         'valuation': f'Price {mult(mvrv)} book value' if mvrv else '',
         'energy': f'Price {mult(pcm)} cost to mine' if pcm else '',
@@ -251,6 +278,7 @@ def build():
         'treasuries': f'{t.get("below")} of {t.get("n")} below 1× mNAV' if t.get('n') else '',
         'indicators': f'{len(firing)} signals firing' if inds else '',
         'scorecard': f'{cc.get("hit", 0)} of {graded} calls hit' if graded else '',
+        'seasonality': (lambda p: f'{p["metrics"][2]["s"].split(":")[0][:-1]}: {p["metrics"][2]["v"]} best for longs' if p else '')(pages.get('seasonality')),
     }
 
     out = {
