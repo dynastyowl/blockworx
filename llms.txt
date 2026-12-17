@@ -57,6 +57,8 @@
 - [ETF Net Flows by Quarter](https://blockworx.org/charts/etf-flows/): Bitcoin added to or taken out of the US spot ETFs each quarter.
 - [ETF Trading Volume](https://blockworx.org/charts/etf-volume/): Dollar value of US spot bitcoin ETF shares traded each day.
 - [GBTC Premium and Discount](https://blockworx.org/charts/gbtc-premium/): How far Grayscale’s trust traded above or below the bitcoin it held, before it became an ETF.
+- [Leveraged ETF Decay](https://blockworx.org/charts/leveraged-etf-decay/): What 2x bitcoin funds actually returned, against twice bitcoin’s move.
+- [Leveraged ETFs: Bull vs Bear](https://blockworx.org/charts/leveraged-etf-volume/): Trading in 2x long bitcoin funds against short funds.
 ### Indicators
 - [Daily RSI (14)](https://blockworx.org/charts/rsi-daily/): Relative Strength Index on daily closes.
 - [MACD](https://blockworx.org/charts/macd/): Trend momentum from the 12- and 26-day EMAs.

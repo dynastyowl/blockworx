@@ -102,13 +102,14 @@ json.dump(cache, open(SRC, 'w'), separators=(',', ':'))
 def yahoo(t):
     for sym in YAHOO_ALIAS.get(t, [t]):
         try:
-            j = get(f'https://query1.finance.yahoo.com/v8/finance/chart/{sym}?period1=1420070400&period2={int(time.time()) + 86400}&interval=1d&events=split', YUA)
+            j = get(f'https://query1.finance.yahoo.com/v8/finance/chart/{sym}?period1=1420070400&period2={int(time.time()) + 86400}&interval=1d&events=split,div', YUA)
             r = j['chart']['result'][0]; q = r['indicators']['quote'][0]
             for ev in (r.get('events') or {}).get('splits', {}).values():
                 CUTS.setdefault(t, set()).add(datetime.fromtimestamp(ev['date'], timezone.utc).date().isoformat())
             out = {}
-            for ts, c, v in zip(r['timestamp'], q['close'], q['volume']):
-                if c: out[datetime.fromtimestamp(ts, timezone.utc).date().isoformat()] = (c, v or 0)
+            adj = (r['indicators'].get('adjclose') or [{}])[0].get('adjclose') or [None] * len(r['timestamp'])
+            for ts, c, v, a in zip(r['timestamp'], q['close'], q['volume'], adj):
+                if c: out[datetime.fromtimestamp(ts, timezone.utc).date().isoformat()] = (c, v or 0, a or c)
             if out: return out
         except Exception as e:
             print('yahoo', sym, 'FAILED', str(e)[:120])
@@ -266,6 +267,29 @@ for d in sorted(gp):
     k0 = k_at('GBTC', CONVERTED)          # Yahoo's rescaling of GBTC's old closes (the 2024 spin-off)
     prem.append([d, round((gp[d][0] * k0 / (b * BTC[d]) - 1) * 100, 2)])
 
+# ---- leveraged and inverse funds (kept apart: they hold futures and swaps, not bitcoin) -----------------------
+LEV = [  # ticker, name, sponsor, daily leverage
+    ('BITX', '2x Bitcoin Strategy ETF', 'Volatility Shares', 2), ('BITU', 'ProShares Ultra Bitcoin ETF', 'ProShares', 2),
+    ('BTCL', 'T-Rex 2X Long Bitcoin Daily Target ETF', 'T-Rex / REX', 2),
+    ('SBIT', 'ProShares UltraShort Bitcoin ETF', 'ProShares', -2), ('BTCZ', 'T-Rex 2X Inverse Bitcoin Daily Target ETF', 'T-Rex / REX', -2),
+    ('BITI', 'ProShares Short Bitcoin ETF', 'ProShares', -1),
+    ('BITO', 'ProShares Bitcoin ETF (futures, no leverage)', 'ProShares', 1),
+]
+lev_out, lv = [], {}
+for t, name, sponsor, k in LEV:
+    px = yahoo(t); time.sleep(0.3)
+    if not px: continue
+    days = sorted(px); lv[t] = (k, px)
+    v30 = [px[d][0] * px[d][1] for d in days[-30:]]
+    lev_out.append({'t': t, 'name': name, 'sponsor': sponsor, 'lev': k, 'first': days[0], 'start': days[0],
+                    'c': [float(f'{px[d][2]:.6g}') for d in days], 'd': days,   # closes adjusted for distributions (BITO pays large ones) 'close': px[days[-1]][0], 'closeAt': days[-1],
+                    'vol30': round(sum(v30) / len(v30)) if v30 else None})
+    print('leveraged', t, len(days), 'days')
+# daily dollar volume, long (bull) vs short (bear) leveraged funds; BITO (1x futures) is left out of both
+lev_days = sorted({d for t, (k, px) in lv.items() if k != 1 for d in px})
+lev_vol = [[d, round(sum(px[d][0] * px[d][1] for t, (k, px) in lv.items() if k > 1 and d in px)),
+            round(sum(px[d][0] * px[d][1] for t, (k, px) in lv.items() if k < 0 and d in px))] for d in lev_days]
+
 supply = None
 try:
     oc = load('data/onchain.json')['m']['SplyCur']; supply = oc['v'][-1]
@@ -280,6 +304,7 @@ out = {
     'quarters': total_q,
     'volume': vol_daily,
     'gbtcPremium': prem,
+    'leveraged': {'funds': lev_out, 'volume': lev_vol, 'note': 'Leveraged and inverse funds hold futures and swaps, not bitcoin. volume: [date, long funds USD, short funds USD].'},
 }
 json.dump(out, open('data/etfs.json', 'w'), separators=(',', ':'))
 tot = sum(f['held'] or 0 for f in funds_out)

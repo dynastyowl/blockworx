@@ -6,7 +6,7 @@ og: og-etfs.png
 crumb: <a href="research.html">Research</a> / Spot ETFs
 current: research.html
 css: etfs.css
-js: etfs.js
+js: chart-data.js, etfs.js
 ---
 <section class="pg"><div class="wrap">
 <div class="et-kpis" id="etKpis" aria-live="polite"><p class="note">Loading…</p></div>
@@ -23,6 +23,17 @@ js: etfs.js
 <a href="/charts/etf-volume/"><b>ETF trading volume</b><span>Dollars of ETF shares traded each day, against the price.</span></a>
 <a href="/charts/gbtc-premium/"><b>GBTC premium and discount</b><span>From a 40% premium to a 49% discount, before it became an ETF.</span></a>
 </div>
+<section class="lv-sec" id="leveraged">
+<h2 class="et-h">Leveraged and inverse funds</h2>
+<p class="lv-warn"><b>Kept separate on purpose.</b> These funds don’t hold bitcoin. They hold futures contracts and swaps and reset their leverage every day, so none of them is counted in the bitcoin held above or on the <a href="/who-owns.html">Who owns bitcoin</a> page.</p>
+<div class="et-kpis" id="lvKpis"><p class="note">Loading…</p></div>
+<div class="scroll"><table class="tbl et-tbl" id="lvTbl"><thead><tr><th>Fund</th><th>Bet</th><th class="r">Launched</th><th class="r">$1 at launch is now</th><th class="r">Same bet on bitcoin, held</th><th class="r">Avg daily volume, 30 days</th></tr></thead><tbody></tbody></table></div>
+<p class="note">“Same bet on bitcoin, held” is the fund’s leverage times bitcoin’s move from the fund’s launch to today, without the daily reset. A held leveraged bet is wiped out if bitcoin moves far enough against it (50% for 2x, 100% for 1x short), so it shows $0.00 from then on. The gap between the two columns is what the daily reset, fees and financing cost or saved over that stretch. Returns include the funds’ cash distributions. Free data doesn’t give these funds’ share counts, so we track their trading, not their assets.</p>
+<div class="cards3">
+<a href="/charts/leveraged-etf-volume/"><b>Leveraged ETFs: bull vs bear</b><span>Trading in 2x long funds against short funds, and the long share.</span></a>
+<a href="/charts/leveraged-etf-decay/"><b>Leveraged ETF decay</b><span>What $1 in BITX and SBIT became, against twice bitcoin’s move.</span></a>
+</div>
+</section>
 <div class="prose">
 <h2>How we count it</h2>
 <p>Each fund is a trust that files with the SEC. Every quarterly report states how many shares it had outstanding, and the cover of each report gives a more recent count. A spot ETF’s share price stays within a fraction of a percent of the bitcoin behind it, so its closing price divided by bitcoin’s close gives its bitcoin per share. We take the median over 21 trading days to smooth out the four-hour gap between the fund’s 4pm New York close and bitcoin’s midnight UTC close, then check it against the net asset value per share each fund reports every quarter. Shares outstanding times bitcoin per share is the bitcoin it holds; IBIT’s end-of-2024 figure comes out at 551,973 BTC against the 551,918 it reported.</p>

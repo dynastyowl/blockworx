@@ -143,3 +143,9 @@ footer .ft-cols > div.m-open{padding-bottom:8px}
 .st-tbl{font-size:12.5px}
 .st-tbl th,.st-tbl td{padding-inline:5px}
 .st-tbl td{overflow-wrap:anywhere}
+
+/* ---------- ETF page ---------- */
+/* fund tables scroll sideways instead of squeezing every column */
+.et-tbl{min-width:620px}
+.et-tbl td:first-child .note{display:none}
+.lv-warn{font-size:13.5px}

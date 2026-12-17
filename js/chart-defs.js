@@ -784,6 +784,26 @@ add('ETFs', 'gbtc-premium', 'GBTC Premium and Discount', 'How far Grayscale’s 
     const end = Date.UTC(2024, 1, 15), k = D.T.findIndex(t => t > end), cut = k < 0 ? D.n : k, sl = a => a.slice(0, cut);
     return {X: sl(D.T), left: {label: 'Premium (+) or discount (−)', fmt: PCT}, right: PRICE_AX, xMin: Date.parse(J.gbtcPremium[0][0] + 'T00:00:00Z'), series: [{type: 'line', name: 'GBTC premium', y: sl(byDate(D, J.gbtcPremium, false)), color: PURPLE, width: 1.5, fmt: {dec: 1, suffix: '%'}}, {type: 'line', axis: 'right', name: 'BTC price', y: sl(D.c), color: BLUE, width: 1, fmt: MONEY}], refs: [{v: 0, label: 'Trading at its bitcoin value', color: WHITE}]}; }, ETF);
 
+const LEV_SRC = ' Leveraged and inverse funds hold futures and swaps, not bitcoin, so they are kept apart from the spot ETFs. Source: Yahoo Finance daily closes and volume.';
+add('ETFs', 'leveraged-etf-volume', 'Leveraged ETFs: Bull vs Bear', 'Trading in 2x long bitcoin funds against short funds.',
+  'Daily dollar volume in the 2x long funds (BITX, BITU, BTCL) and the short funds (SBIT, BTCZ, BITI), as 30-day averages, with the long funds’ share of the total. These funds are mostly traded day to day, so volume shows where short-term traders are leaning. A long share near or below 50% means traders are paying up to bet against bitcoin. Volume isn’t money held: free data doesn’t give these funds’ share counts, so this is a measure of activity, not of assets.' + LEV_SRC,
+  D => { const J = D.J && D.J.etfs, L = J && J.leveraged; if (!L || !L.volume.length) return NODATA('Leveraged ETF data hasn’t loaded.');
+    const lo = avgN(byDate(D, L.volume.map(r => [r[0], r[1]]), false), 30), sh = avgN(byDate(D, L.volume.map(r => [r[0], r[2]]), false), 30);
+    return {left: {log: true, label: 'USD per day, 30-day average', fmt: MONEY}, right: {label: 'Long share of volume', fmt: PCT, min: 0, max: 100}, xMin: Date.parse(L.volume[0][0] + 'T00:00:00Z'),
+      series: [{type: 'line', name: '2x long funds', y: lo, color: GREEN, width: 1.6, fmt: MONEY}, {type: 'line', name: 'Short funds', y: sh, color: RED, width: 1.6, fmt: MONEY},
+        {type: 'line', axis: 'right', name: 'Long share', y: map2(lo, sh, (a, b) => a + b ? a / (a + b) * 100 : null), color: WHITE, width: 1.2, fmt: {dec: 0, suffix: '%'}}],
+      refs: [{v: 50, axis: 'right', label: 'Even', color: GREY}]}; }, ETF);
+add('ETFs', 'leveraged-etf-decay', 'Leveraged ETF Decay', 'What 2x bitcoin funds actually returned, against twice bitcoin’s move.',
+  'Growth of $1 in BITX, the oldest 2x long fund, and SBIT, a 2x short fund, from their launch, next to what “twice bitcoin’s move” over the same stretch would have given. The funds reset their leverage every day, so in choppy markets they lose ground even when bitcoin ends up where it started. The gap between each pair of lines is that cost, plus fees and financing. Over a single day these funds do track 2x closely; over months they usually don’t. The reset cuts both ways: a 2x short simply held would have been wiped out once bitcoin rose 50% (where its pale line ends), while the daily reset kept SBIT alive.' + LEV_SRC,
+  D => { const J = D.J && D.J.etfs, L = J && J.leveraged; if (!L) return NODATA('Leveraged ETF data hasn’t loaded.');
+    const pair = (t, k) => { const f = L.funds.find(x => x.t === t); if (!f) return null; const y = byDate(D, f.d.map((d, i) => [d, f.c[i]]), false), i0 = y.findIndex(v => v != null); if (i0 < 0) return null;
+      // a leveraged bet simply held is gone for good once bitcoin moves 1/k against it; it stays at zero after that
+      const b0 = D.c[i0]; let dead = false; return {i0, fund: y.map(v => v == null ? null : v / y[i0]), naive: D.c.map((c, i) => { if (i < i0 || dead) return null; const v = 1 + k * (c / b0 - 1); if (v <= 0.01){ dead = true; return 0.01; } return v; })}; };
+    const L2 = pair('BITX', 2), S2 = pair('SBIT', -2); if (!L2) return NODATA('No BITX history yet.');
+    const series = [{type: 'line', name: 'BITX (2x long)', y: L2.fund, color: GREEN, width: 1.8, fmt: {money: true}}, {type: 'line', name: '2x bitcoin’s move since BITX launched', y: L2.naive, color: '#3ddc8466', width: 1.4, fmt: {money: true}}];
+    if (S2) series.push({type: 'line', name: 'SBIT (2x short)', y: S2.fund, color: RED, width: 1.8, fmt: {money: true}}, {type: 'line', name: '−2x bitcoin’s move since SBIT launched', y: S2.naive, color: '#ff5c5c66', width: 1.4, fmt: {money: true}});
+    return {left: {log: true, label: 'Value of $1 invested at launch', fmt: {money: true}}, xMin: D.T[L2.i0], series, refs: [{v: 1, label: '$1 invested', color: GREY}]}; }, ETF);
+
 // ===== Exchange balances (Coin Metrics, via update_onchain.py) =====
 const SRC_EX = ' Source: Coin Metrics community data. Exchange wallets are identified by Coin Metrics’ own address tagging, so totals are estimates and jump when an exchange’s wallets are newly identified. Coin Metrics’ free data files end in May 2026; newer days are added when its free API serves them.';
 add('On-chain', 'exchange-balance', 'Bitcoin on Exchanges', 'Bitcoin held in wallets that belong to exchanges.',
