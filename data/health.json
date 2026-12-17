@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-17",
- "checked_at": "2026-12-17T05:42:59Z",
+ "checked_at": "2026-12-17T06:02:20Z",
  "ok": false,
  "stale": [
   "On-chain: UTXOCnt: newest data 2026-12-09 (8 days old, allowed 7)"
@@ -522,13 +522,6 @@
    "newest": "2026-12-17",
    "age_days": 0,
    "allowed_days": 44,
-   "ok": true
-  },
-  {
-   "feed": "Liquidity: EZ_M2",
-   "newest": "2026-10-01",
-   "age_days": 77,
-   "allowed_days": 92,
    "ok": true
   },
   {

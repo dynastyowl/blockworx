@@ -1,4 +1,4 @@
-2026-12-17T05:42:37.772981+00:00
+2026-12-17T06:02:01.544563+00:00
 CPIAUCSL 214 2026-11-01
 M2SL 214 2026-10-01
 M1SL 214 2026-10-01
@@ -9,6 +9,7 @@ DGS2 4490 2026-12-15
 MORTGAGE30US 936 2026-12-10
 VIXCLS 4550 2026-12-15
 GDP 71 2026-07-01
+DTWEXBGS retry 1 <HTTPError 502: 'Bad Gateway'>
 DTWEXBGS 4468 2026-12-11
 SP500 2512 2026-12-16
 NASDAQCOM 4518 2026-12-16
@@ -38,7 +39,7 @@ liquidity DEXUSUK 937 2026-12-11
 liquidity DEXCHUS 937 2026-12-11
 liquidity STABLES 473 2026-12-17
 wrote liquidity.json with 11 series
-global EZ_M2 214 2026-10
+global EZ_M2 failed <HTTPError 504: 'Gateway Time-out'>
 global JP_M2 215 2026-11-01
 global UK_M4 214 2026-10-01
-added 3 central-bank money series to liquidity.json
+added 2 central-bank money series to liquidity.json
