@@ -1,6 +1,6 @@
 // Batch 1 chart definitions. Each build(D) returns a spec for BWChart, or {table}/{catbars} for non-time charts.
 // D: {T: ms per day, c: close, h: high, l: low, n}
-window.BW_SECTIONS = ['Blockworx Originals', 'Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Macro', 'Priced in BTC', 'Bitcoin vs Gold', 'Cycles & Halvings', 'Calculators'];
+window.BW_SECTIONS = ['Blockworx Originals', 'Moving Averages', 'Price', 'Indicators', 'Price Models', 'Stock to Flow', 'Valuation', 'Mining', 'On-chain', 'Sentiment', 'Macro', 'Priced in BTC', 'Bitcoin vs Gold', 'Cycles & Halvings', 'ETFs', 'Derivatives', 'Calculators'];
 (() => {
 const DAY = 864e5, GENESIS = Date.UTC(2009, 0, 3);
 const ORANGE = '#f7931a', WHITE = '#e9e9ee', BLUE = '#4da3ff', GREEN = '#3ddc84', RED = '#ff5c5c', PURPLE = '#b18cff', YELLOW = '#ffd23f', GREY = '#8a8a94';
@@ -748,5 +748,73 @@ function periodTable(D, kind){
   const partial = !(lm === endM && lt.getUTCDate() === lastDay) ? {year: ly, idx: lp, through: lt.toISOString().slice(0, 10)} : null;
   return {cols: kind === 'm' ? D.MON || ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['Q1', 'Q2', 'Q3', 'Q4'], rows: rows.reverse(), partial};
 }
+
+// ===== Raw-data helpers for the newer datasets (D.J holds each loaded JSON file as-is) =====
+// align [[date, value], ...] to the daily price index; ff carries the last value forward
+const byDate = (D, pairs, ff, until) => { const o = new Array(D.n).fill(null), m = new Map(pairs); let last = null; const first = pairs.length ? Date.parse(pairs[0][0] + 'T00:00:00Z') : Infinity, stop = until ? Date.parse(until + 'T00:00:00Z') : Infinity;
+  for (let i = 0; i < D.n; i++){ const d = new Date(D.T[i]).toISOString().slice(0, 10), v = m.get(d); if (v != null) last = v; o[i] = v != null ? v : (ff && D.T[i] >= first && D.T[i] <= stop ? last : null); } return o; };
+const NODATA = msg => ({empty: msg});
+
+// ===== ETFs (scripts/update_etfs.py -> data/etfs.json) =====
+const ETF = {needs: ['etfs']};
+const ETF_SRC = ' Source: share counts from each fund’s SEC filings, closing prices and volume from Yahoo Finance. Bitcoin per share is the fund’s close divided by bitcoin’s close (a 21-day median), so holdings can be off by about 1%.';
+const FUND_COL = {IBIT: '#f7931a', FBTC: '#4da3ff', GBTC: '#b18cff', BTC: '#c9a7ff', TBIT: '#3ddc84', BITB: '#ffd23f', HODL: '#ff7eb6', MSBT: '#5ac8fa', BRRR: '#ff8a65', EZBC: '#9ad0ff', BTCO: '#c3e88d', BTCW: '#e3c07a'};
+add('ETFs', 'etf-holdings', 'Bitcoin Held by US Spot ETFs', 'How much bitcoin the US spot ETFs hold, fund by fund, from their SEC filings.',
+  'Each fund files its shares outstanding with the SEC every quarter and on the cover of each report. Shares times bitcoin per share gives the bitcoin it holds. The total line is the sum at each quarter end; fund lines step from one filing to the next. Daily share counts aren’t published in a free form, so this updates when the funds file, not daily.' + ETF_SRC,
+  D => { const J = D.J && D.J.etfs; if (!J) return NODATA('ETF data hasn’t loaded.');
+    const sup = J.supply || 2e7, tot = J.quarters.map(q => [q[0], q[1]]);
+    const series = [{type: 'line', name: 'All US spot ETFs', y: byDate(D, tot, true, tot.length ? tot[tot.length - 1][0] : null), color: WHITE, width: 2.2, fmt: {dec: 0, suffix: ' BTC'}}];
+    J.funds.slice(0, 6).forEach(f => series.push({type: 'line', name: f.t, y: byDate(D, f.pts.map(p => [p[0], p[3]]), true, f.heldAt), color: FUND_COL[f.t] || GREY, width: 1.4, fmt: {dec: 0, suffix: ' BTC'}}));
+    return {left: {label: 'Bitcoin held', fmt: {suffix: ''}}, right: {label: 'Share of all bitcoin', fmt: PCT}, xMin: Date.UTC(2024, 0, 1), series: series.concat([{type: 'line', axis: 'right', name: '% of supply', y: byDate(D, tot.map(([d, v]) => [d, v / sup * 100]), true, tot.length ? tot[tot.length - 1][0] : null), color: '#ffffff00', width: 0, noLegend: true, fmt: {dec: 2, suffix: '%'}}])}; }, ETF);
+add('ETFs', 'etf-flows', 'ETF Net Flows by Quarter', 'Bitcoin added to or taken out of the US spot ETFs each quarter.',
+  'The change in total ETF holdings from one quarter end to the next, in bitcoin. Positive quarters mean investors bought more fund shares than they sold, so the funds bought bitcoin.' + ETF_SRC,
+  D => { const J = D.J && D.J.etfs; if (!J || J.quarters.length < 2) return NODATA('Not enough quarters yet.');
+    const q = J.quarters, rows = [];
+    for (let i = 1; i < q.length; i++){ const d = new Date(q[i][0] + 'T00:00:00Z'); rows.push([`Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`, q[i][1] - q[i - 1][1]]); }
+    rows.unshift([`Q1 2024 (launch)`, q[0][1] - 619000]);   // GBTC held about 619,000 BTC when the funds launched on Jan 11, 2024
+    return {catbars: rows.reverse(), unit: 'BTC'}; }, ETF);
+add('ETFs', 'etf-volume', 'ETF Trading Volume', 'Dollar value of US spot bitcoin ETF shares traded each day.',
+  'Every fund’s daily volume times its closing price, added up, with a 30-day average. Volume is trading between investors on the exchange, not money going into or out of the funds.' + ETF_SRC,
+  D => { const J = D.J && D.J.etfs; if (!J) return NODATA('ETF data hasn’t loaded.'); const v = byDate(D, J.volume, false);
+    return {left: {log: true, label: 'USD per day', fmt: MONEY}, right: PRICE_AX, xMin: Date.UTC(2024, 0, 1), series: [{type: 'bars', name: 'Daily volume', y: v, color: '#f7931a66', fmt: MONEY}, {type: 'line', name: '30D average', y: avgN(v, 30), color: ORANGE, width: 1.8, fmt: MONEY}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}]}; }, ETF);
+add('ETFs', 'gbtc-premium', 'GBTC Premium and Discount', 'How far Grayscale’s trust traded above or below the bitcoin it held, before it became an ETF.',
+  'Before January 2024, GBTC shares couldn’t be redeemed for bitcoin, so the price drifted away from the bitcoin behind each share: a premium of up to about 30% in the 2019-2020 rally, then a discount near 50% in late 2022, when it was a sign of forced selling. Conversion to an ETF closed the gap. Bitcoin per share comes from the net asset value GBTC reported each quarter, so day-to-day readings are approximate.' + ETF_SRC,
+  D => { const J = D.J && D.J.etfs; if (!J || !J.gbtcPremium.length) return NODATA('No GBTC history yet.');
+    // the story ends at conversion: cut the chart's own axis at Feb 2024
+    const end = Date.UTC(2024, 1, 15), k = D.T.findIndex(t => t > end), cut = k < 0 ? D.n : k, sl = a => a.slice(0, cut);
+    return {X: sl(D.T), left: {label: 'Premium (+) or discount (−)', fmt: PCT}, right: PRICE_AX, xMin: Date.parse(J.gbtcPremium[0][0] + 'T00:00:00Z'), series: [{type: 'line', name: 'GBTC premium', y: sl(byDate(D, J.gbtcPremium, false)), color: PURPLE, width: 1.5, fmt: {dec: 1, suffix: '%'}}, {type: 'line', axis: 'right', name: 'BTC price', y: sl(D.c), color: BLUE, width: 1, fmt: MONEY}], refs: [{v: 0, label: 'Trading at its bitcoin value', color: WHITE}]}; }, ETF);
+
+// ===== Exchange balances (Coin Metrics, via update_onchain.py) =====
+const SRC_EX = ' Source: Coin Metrics community data. Exchange wallets are identified by Coin Metrics’ own address tagging, so totals are estimates and jump when an exchange’s wallets are newly identified. Coin Metrics’ free data files end in May 2026; newer days are added when its free API serves them.';
+add('On-chain', 'exchange-balance', 'Bitcoin on Exchanges', 'Bitcoin held in wallets that belong to exchanges.',
+  'Coins on exchanges are the ones most easily sold. A falling balance has generally meant holders moving coins into their own custody (or to ETF custodians); a rising balance can mean coins getting ready to sell.' + SRC_EX,
+  D => { const b = D.m('SplyExNtv'), s = D.m('SplyCur', true); return {left: {label: 'BTC on exchanges', fmt: {}}, right: PRICE_AX, xMin: Date.UTC(2013, 0, 1), series: [{type: 'line', name: 'On exchanges', y: b, color: ORANGE, width: 1.8, fmt: {dec: 0, suffix: ' BTC'}}, {type: 'line', axis: 'none', name: '% of supply', y: map2(b, s, (x, y) => x && y ? x / y * 100 : null), color: GREY, noLegend: true, fmt: {dec: 1, suffix: '% of supply'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}]}; }, ON);
+add('On-chain', 'exchange-netflow', 'Exchange Net Flow', 'Bitcoin moving onto exchanges minus bitcoin moving off, 30-day total.',
+  'Above zero, more coins went onto exchanges than left them over the past 30 days, which tends to come before selling. Below zero, coins were withdrawn on net.' + SRC_EX,
+  D => { const i = D.m('FlowInExNtv'), o = D.m('FlowOutExNtv'), n = map2(i, o, (a, b) => a != null && b != null ? a - b : null), s30 = n.map((_, k) => { if (k < 29) return null; let t = 0; for (let j = k - 29; j <= k; j++){ if (n[j] == null) return null; t += n[j]; } return t; });
+    return {left: {label: 'BTC, 30-day net', fmt: {}}, right: PRICE_AX, xMin: Date.UTC(2013, 0, 1), series: [{type: 'bars', name: '30D net flow', y: s30, color: '#f7931a88', base: 0, fmt: {dec: 0, suffix: ' BTC'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}], refs: [{v: 0, color: WHITE}]}; }, ON);
+add('On-chain', 'addresses-with-balance', 'Addresses with a Balance', 'How many bitcoin addresses hold any bitcoin.',
+  'A slow-moving measure of how widely bitcoin is held. One person can have many addresses and exchanges hold coins for millions of users in a few, so it is a trend, not a count of owners.' + SRC_ON,
+  D => ({left: {log: true, label: 'Addresses', fmt: COUNT}, right: PRICE_AX, xMin: Date.UTC(2011, 0, 1), series: [{type: 'line', name: 'Addresses with a balance', y: D.m('AdrBalCnt'), color: ORANGE, width: 1.8, fmt: {dec: 0}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}]}), ON);
+
+// ===== Derivatives (scripts/update_derivs.py -> data/derivs.json) =====
+const DER = {needs: ['derivs']};
+add('Derivatives', 'open-interest', 'Futures Open Interest', 'The dollar value of open bitcoin futures positions.',
+  'Open interest is the value of futures contracts still open. Rising open interest with rising price means new leverage is coming in; a sharp fall means positions were closed or liquidated. The OKX line is OKX’s own public daily statistics; the total line adds Deribit, OKX, Kraken and Hyperliquid perpetuals and is recorded once a day from when we started tracking it.',
+  D => { const J = D.J && D.J.derivs; if (!J) return NODATA('Derivatives data hasn’t loaded.');
+    const okx = J.okxoi ? J.okxoi.d.map((d, i) => [d, J.okxoi.v[i]]) : [], tot = J.oi ? J.oi.d.map((d, i) => [d, J.oi.v[i]]) : [];
+    if (okx.length < 2 && tot.length < 14) return NODATA('Open interest history is still being recorded. It fills in after the next daily update.');
+    const first = Math.min(...[okx[0], tot[0]].filter(Boolean).map(p => Date.parse(p[0] + 'T00:00:00Z')));
+    return {left: {label: 'USD', fmt: MONEY}, right: PRICE_AX, xMin: first - 2 * DAY, series: [okx.length ? {type: 'line', name: 'OKX (all BTC contracts)', y: byDate(D, okx, false), color: ORANGE, width: 1.6, fmt: MONEY} : null, tot.length ? {type: 'line', name: 'Perpetuals on 4 venues', y: byDate(D, tot, false), color: WHITE, width: 1.6, fmt: MONEY} : null, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}].filter(Boolean)}; }, DER);
+add('Derivatives', 'futures-basis', 'Futures Basis', 'How much more dated futures cost than spot bitcoin, as a yearly rate.',
+  'The premium of Deribit’s dated futures over the bitcoin index, annualized to a 90-day contract. High basis (above 15% a year) has come with crowded, leveraged bull markets; near zero or negative, with fear. The chart grows by one point a day from when we started recording it; the table below it shows today’s full curve.',
+  D => { const J = D.J && D.J.derivs; if (!J || !J.basis || J.basis.d.length < 2){ const t = J && J.term; return t && t.curve.length ? {table: {cols: ['Days to expiry', 'Annualized premium', 'Open interest (USD)'], rows: t.curve.map(c => [c[0], [c[1], c[2].toFixed(1) + '%', '$' + Math.round(c[3] / 1e6) + 'M']])}, plain: true} : NODATA('Futures basis is being recorded from Dec 2026; it appears after the first two days.'); }
+    const pts = J.basis.d.map((d, i) => [d, J.basis.v[i]]);
+    return {left: {label: 'Annualized premium', fmt: PCT}, right: PRICE_AX, xMin: Date.parse(pts[0][0] + 'T00:00:00Z') - 2 * DAY, series: [{type: 'line', name: '90-day basis', y: byDate(D, pts, false), color: ORANGE, width: 1.8, fmt: {dec: 1, suffix: '% a year'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}], refs: [{v: 15, label: 'Hot (15%)', color: RED}, {v: 5, label: 'Normal (5%)', color: GREY}, {v: 0, color: WHITE}]}; }, DER);
+add('Derivatives', 'put-call-ratio', 'Options Put/Call Ratio', 'Open puts divided by open calls on bitcoin options.',
+  'Puts pay off if bitcoin falls, calls if it rises. A ratio above 1 means more open puts than calls: traders paying for protection. Below about 0.5 means calls dominate. The history is OKX’s public daily statistics; today’s Deribit reading is in the readout when available.',
+  D => { const J = D.J && D.J.derivs; if (!J || !J.pcr || J.pcr.d.length < 2) return NODATA('Put/call history hasn’t been recorded yet. It appears after the next daily update.');
+    const oi = J.pcr.d.map((d, i) => [d, J.pcr.v[i][0]]), vol = J.pcr.d.map((d, i) => [d, J.pcr.v[i][1]]);
+    return {left: {label: 'Puts ÷ calls', fmt: {dec: 2}}, right: PRICE_AX, xMin: Date.parse(oi[0][0] + 'T00:00:00Z') - 2 * DAY, series: [{type: 'line', name: 'Open interest ratio', y: byDate(D, oi, false), color: ORANGE, width: 1.8, fmt: {dec: 2}}, {type: 'line', name: 'Volume ratio', y: byDate(D, vol, false), color: '#ffffff55', width: 1, fmt: {dec: 2}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: BLUE, width: 1, fmt: MONEY}], refs: [{v: 1, label: 'Equal puts and calls', color: WHITE}]}; }, DER);
 window.BW_CHARTS = C;
 })();

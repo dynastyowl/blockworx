@@ -1,0 +1,181 @@
+# Blockworx
+
+> Bitcoin-only research, charts and tools, free and without ads. Every indicator is graded against bitcoin’s real history, and the data behind each page is published as plain JSON.
+
+## Key pages
+- [Today](https://blockworx.org/): where bitcoin stands today, Cycle Gauge, regime and readings
+- [Research](https://blockworx.org/research.html): every study, grouped by question
+- [Indicator report cards](https://blockworx.org/indicators.html): popular cycle indicators graded A to F against every cycle top and bottom
+- [Cycle Gauge and originals](https://blockworx.org/originals.html): indicators built at Blockworx
+- [Valuation models](https://blockworx.org/valuation.html), [Energy and cost to mine](https://blockworx.org/energy.html), [Money vs bitcoin](https://blockworx.org/money.html)
+- [US spot ETFs](https://blockworx.org/etfs.html): holdings and flows from SEC filings
+- [Who owns bitcoin](https://blockworx.org/who-owns.html): ETFs, companies, governments, exchanges, Satoshi, lost coins
+- [Treasury companies](https://blockworx.org/treasuries.html), [Prediction scorecard](https://blockworx.org/scorecard.html)
+- [Chart builder](https://blockworx.org/builder.html), [Stack tracker](https://blockworx.org/stack.html), [Tools](https://blockworx.org/tools.html)
+- [Bitcoin for service members](https://blockworx.org/service-members.html)
+- [This week in bitcoin](https://blockworx.org/weekly/): weekly summary written from the data
+
+## Open data
+- [Data catalog](https://blockworx.org/data/catalog.json): every JSON file, what it holds, its terms
+- [Open data page](https://blockworx.org/data.html): how to use the files
+
+## Charts
+### Bitcoin vs Gold
+- [Bitcoin Priced in Gold](https://blockworx.org/charts/btc-in-gold/): How many ounces of gold one bitcoin buys.
+- [Bitcoin vs Gold Market Cap](https://blockworx.org/charts/btc-vs-gold-mcap/): Bitcoin’s total value as a share of all the gold above ground.
+- [Bitcoin vs Gold Price](https://blockworx.org/charts/btc-vs-gold/): Bitcoin and gold in dollars, side by side, every trading day since 2010.
+- [Gold Priced in Sats](https://blockworx.org/charts/gold-in-sats/): How many sats one ounce of gold costs.
+### Blockworx Originals
+- [Blockworx Cycle Gauge](https://blockworx.org/charts/cycle-gauge/): One reading from 0 to 100 for where bitcoin sits in its cycle.
+- [Crowd Optimism Gap](https://blockworx.org/charts/optimism-gap/): How far above the price the pros’ open targets sit. Experimental.
+- [Cycle Gauge: The Six Parts](https://blockworx.org/charts/cycle-gauge-parts/): Each piece of the gauge, ranked from 0 to 100 within the last four years.
+- [Cycle Rhyme Score](https://blockworx.org/charts/cycle-rhyme/): Which past cycle today’s market most resembles, counted from the cycle high.
+- [Cycle Rhyme Score: From the Halving](https://blockworx.org/charts/cycle-rhyme-halving/): The same comparison, with every cycle lined up on its halving day.
+- [Leverage Heat](https://blockworx.org/charts/leverage-heat/): How crowded leveraged traders are, from 0 (shorts crowded) to 100 (longs crowded).
+- [Miner Stress Index](https://blockworx.org/charts/miner-stress/): How squeezed bitcoin miners are, from 0 (comfortable) to 100 (under heavy stress).
+- [Paycheck Multiple](https://blockworx.org/charts/paycheck-multiple/): How many months of junior enlisted basic pay one bitcoin costs.
+- [Signal Consensus](https://blockworx.org/charts/signal-consensus/): How many of the proven cycle signals agree right now, weighted by their grades.
+- [Treasury Froth](https://blockworx.org/charts/treasury-froth/): How much the bitcoin treasury companies trade above the bitcoin they hold.
+- [Work-Hours per Bitcoin](https://blockworx.org/charts/work-hours/): Bitcoin priced in hours of the average U.S. wage.
+### Calculators
+- [BTC-Backed Loan Calculator](https://blockworx.org/charts/loan-calculator/): Liquidation price, margin call price and how often history would have hit them.
+- [CAGR Calculator](https://blockworx.org/charts/cagr-calculator/): Compound annual growth rate between any two dates.
+- [DCA Calculator](https://blockworx.org/charts/dca-calculator/): What buying a fixed amount on a schedule would be worth today.
+- [Lump Sum vs DCA Backtest](https://blockworx.org/charts/lump-sum-vs-dca/): Invest all at once, or spread it out? See how each would have done.
+- [Retirement Calculator](https://blockworx.org/charts/retirement-calculator/): Project a Bitcoin stack under growth rates you choose.
+### Cycles & Halvings
+- [Bear Markets](https://blockworx.org/charts/bear-markets/): Each cycle’s drawdown from its peak, lined up.
+- [Compare Bull Markets](https://blockworx.org/charts/compare-bull-markets/): Each cycle measured from its bear-market low.
+- [Halving Cycles](https://blockworx.org/charts/halving-cycles/): Price with halving dates and the 500 days around them.
+- [Price After Halving](https://blockworx.org/charts/price-after-halving/): Each cycle’s price multiple, starting from its halving day.
+### Derivatives
+- [Futures Basis](https://blockworx.org/charts/futures-basis/): How much more dated futures cost than spot bitcoin, as a yearly rate.
+- [Futures Open Interest](https://blockworx.org/charts/open-interest/): The dollar value of open bitcoin futures positions.
+- [Options Put/Call Ratio](https://blockworx.org/charts/put-call-ratio/): Open puts divided by open calls on bitcoin options.
+### ETFs
+- [Bitcoin Held by US Spot ETFs](https://blockworx.org/charts/etf-holdings/): How much bitcoin the US spot ETFs hold, fund by fund, from their SEC filings.
+- [ETF Net Flows by Quarter](https://blockworx.org/charts/etf-flows/): Bitcoin added to or taken out of the US spot ETFs each quarter.
+- [ETF Trading Volume](https://blockworx.org/charts/etf-volume/): Dollar value of US spot bitcoin ETF shares traded each day.
+- [GBTC Premium and Discount](https://blockworx.org/charts/gbtc-premium/): How far Grayscale’s trust traded above or below the bitcoin it held, before it became an ETF.
+### Indicators
+- [Daily RSI (14)](https://blockworx.org/charts/rsi-daily/): Relative Strength Index on daily closes.
+- [MACD](https://blockworx.org/charts/macd/): Trend momentum from the 12- and 26-day EMAs.
+- [Power Law Oscillator](https://blockworx.org/charts/power-law-oscillator/): Where price sits between its long-term power-law floor and ceiling.
+- [Weekly RSI (14)](https://blockworx.org/charts/rsi-weekly/): Relative Strength Index on weekly closes.
+### Macro
+- [10-Year Real Yield](https://blockworx.org/charts/real-yield/): The 10-year Treasury yield after inflation (TIPS).
+- [30-Year Mortgage Rate](https://blockworx.org/charts/mortgage-rate/): Average US 30-year fixed mortgage rate.
+- [Bitcoin as a Share of Money Supply](https://blockworx.org/charts/btc-share-of-m2/): Bitcoin’s market cap divided by US M2 and by global M2.
+- [Bitcoin vs Stocks Correlation](https://blockworx.org/charts/btc-equity-correlation/): Rolling 90-day correlation of daily returns with the NASDAQ and S&P 500.
+- [Bitcoin vs US GDP](https://blockworx.org/charts/btc-vs-gdp/): Bitcoin’s market cap as a share of US annual GDP.
+- [CPI Inflation](https://blockworx.org/charts/cpi-inflation/): US consumer price inflation, year over year.
+- [Fed Balance Sheet](https://blockworx.org/charts/fed-balance-sheet/): Total assets held by the Federal Reserve.
+- [Fed Funds Rate](https://blockworx.org/charts/fed-funds-rate/): The Federal Reserve’s effective policy rate.
+- [Fed Net Liquidity](https://blockworx.org/charts/net-liquidity/): The Fed’s balance sheet minus the Treasury’s cash and reverse repos.
+- [Financial Conditions (NFCI)](https://blockworx.org/charts/financial-conditions/): How tight or loose US credit is, from the Chicago Fed.
+- [Global M2 Money Supply](https://blockworx.org/charts/global-m2/): Money supply of the US, euro area, Japan and the UK, in dollars.
+- [Stablecoin Supply](https://blockworx.org/charts/stablecoin-supply/): All US dollar stablecoins in circulation.
+- [US Dollar Devaluation](https://blockworx.org/charts/dollar-devaluation/): What one 2010 dollar buys today, against Bitcoin.
+- [US Dollar Index (Broad)](https://blockworx.org/charts/dollar-index/): The trade-weighted value of the dollar against major currencies.
+- [US M1 Money Supply](https://blockworx.org/charts/m1-money-supply/): Currency plus checking and savings deposits.
+- [US M2 Money Supply](https://blockworx.org/charts/m2-money-supply/): Cash, deposits and money-market funds in the US.
+- [US Treasury Yields](https://blockworx.org/charts/treasury-yields/): 10-year and 2-year Treasury yields and the spread.
+- [Volatility Index (VIX)](https://blockworx.org/charts/vix/): Expected 30-day volatility of the S&P 500.
+### Mining
+- [Block Subsidy](https://blockworx.org/charts/block-subsidy/): New bitcoin per block, halving every 210,000 blocks.
+- [Cost to Mine One Bitcoin](https://blockworx.org/charts/cost-to-mine/): The network’s electricity bill per bitcoin, at 3, 5 and 7 cents per kWh.
+- [Difficulty Adjustments](https://blockworx.org/charts/difficulty-adjustments/): Every difficulty change, plus a live estimate of the next one.
+- [Energy per Bitcoin](https://blockworx.org/charts/energy-per-bitcoin/): Kilowatt-hours of electricity spent to mine one bitcoin.
+- [Fees as % of Miner Revenue](https://blockworx.org/charts/fee-share/): How much of miners’ income comes from fees.
+- [Hash Price](https://blockworx.org/charts/hash-price/): What one petahash per second earns in a day.
+- [Hash Ribbons](https://blockworx.org/charts/hash-ribbons/): Miner capitulation and recovery signals from hashrate.
+- [Hashrate](https://blockworx.org/charts/hashrate/): Total computing power securing Bitcoin.
+- [Miner Revenue](https://blockworx.org/charts/miner-revenue/): Daily block rewards plus fees, in US dollars.
+- [Miner Shutdown Prices](https://blockworx.org/charts/shutdown-prices/): The price below which each Antminer generation loses money on power.
+- [Mining Difficulty](https://blockworx.org/charts/difficulty/): How hard it is to find a block.
+- [Network Power and Efficiency](https://blockworx.org/charts/network-power/): How much electricity bitcoin mining draws, and how efficient the average machine is.
+- [Production Cost Multiple](https://blockworx.org/charts/production-cost-multiple/): Price divided by the 5-cent cost to mine a bitcoin.
+- [Puell Multiple](https://blockworx.org/charts/puell-multiple/): Daily miner issuance value versus its yearly average.
+- [Supply Schedule](https://blockworx.org/charts/supply-schedule/): Bitcoin’s fixed issuance schedule through 2140.
+### Moving Averages
+- [1458 Day MA Heatmap](https://blockworx.org/charts/ma-1458-heatmap/): Price colored by how fast the 4-year average is rising.
+- [1458 Day MA Multiple](https://blockworx.org/charts/sma-1458-multiple/): Price divided by its four-year moving average.
+- [200 Week MA](https://blockworx.org/charts/ma-200w/): Price with its 200-week (1400-day) moving average.
+- [300 Week MA](https://blockworx.org/charts/ma-300w/): Price with its 300-week (2100-day) moving average.
+- [50 / 200 Day MA](https://blockworx.org/charts/ma-50-200/): Golden and death crosses of the 50-day and 200-day averages.
+- [50 Week MA](https://blockworx.org/charts/ma-50w/): Price with its 50-week (350-day) moving average.
+- [90-Day Multiple](https://blockworx.org/charts/ninety-day-multiple/): Price divided by its 90-day moving average.
+- [Bollinger Bands](https://blockworx.org/charts/bollinger-bands/): 20-day average with bands two standard deviations away.
+- [Golden Ratio Multiplier](https://blockworx.org/charts/golden-ratio-multiplier/): The 350-day average times Fibonacci multiples.
+- [Ichimoku Cloud](https://blockworx.org/charts/ichimoku/): Conversion and base lines with the leading cloud.
+- [Mayer Bands](https://blockworx.org/charts/mayer-bands/): Price with bands at multiples of the 200-day average.
+- [Mayer Multiple](https://blockworx.org/charts/mayer-multiple/): Price divided by its 200-day moving average.
+- [Pi Cycle Bottom](https://blockworx.org/charts/pi-cycle-bottom/): The 150-day EMA dropping below 0.745× the 471-day average.
+- [Pi Cycle Top](https://blockworx.org/charts/pi-cycle-top/): The 111-day average crossing above 2× the 350-day average.
+### On-chain
+- [Active Addresses](https://blockworx.org/charts/active-addresses/): Unique addresses sending or receiving each day.
+- [Addresses with a Balance](https://blockworx.org/charts/addresses-with-balance/): How many bitcoin addresses hold any bitcoin.
+- [Average Block Time](https://blockworx.org/charts/block-time/): Minutes between blocks, 7-day average.
+- [Bitcoin on Exchanges](https://blockworx.org/charts/exchange-balance/): Bitcoin held in wallets that belong to exchanges.
+- [Blocks per Day](https://blockworx.org/charts/blocks-per-day/): How many blocks were mined each day.
+- [Circulating Supply](https://blockworx.org/charts/circulating-supply/): Bitcoin mined so far, against the 21 million cap.
+- [Daily Transactions](https://blockworx.org/charts/transactions/): Confirmed transactions per day.
+- [Exchange Net Flow](https://blockworx.org/charts/exchange-netflow/): Bitcoin moving onto exchanges minus bitcoin moving off, 30-day total.
+- [Fees per Block](https://blockworx.org/charts/fees-per-block/): Average fees in each block, in BTC.
+- [Fees per Day](https://blockworx.org/charts/fees-per-day/): Total transaction fees paid each day.
+- [NVT Ratio](https://blockworx.org/charts/nvt/): Market cap divided by on-chain transaction volume.
+- [Transaction Volume](https://blockworx.org/charts/transaction-volume/): Estimated dollar value moved on-chain each day.
+- [Unspent Outputs (UTXOs)](https://blockworx.org/charts/utxo-count/): Number of unspent transaction outputs.
+### Price
+- [4 Year Multiple](https://blockworx.org/charts/four-year-multiple/): Price divided by the price four years earlier.
+- [All-Time High](https://blockworx.org/charts/all-time-high/): Price against its running all-time high.
+- [Average Return by Weekday](https://blockworx.org/charts/weekday-returns/): Average daily move on each day of the week.
+- [Bitcoin Price](https://blockworx.org/charts/btc-price/): Daily closing price since July 2010 on a log scale.
+- [Daily Price Performance](https://blockworx.org/charts/daily-returns/): Each day’s percentage move.
+- [Days Higher Than Current](https://blockworx.org/charts/days-higher/): How many past days closed above each day’s price.
+- [Days Since All-Time High](https://blockworx.org/charts/days-since-high/): Days since the last record close.
+- [Drawdown From High](https://blockworx.org/charts/drawdown/): How far price is below its all-time high.
+- [Monthly Returns](https://blockworx.org/charts/monthly-returns/): Return for every month since 2010.
+- [Never Look Back Price](https://blockworx.org/charts/never-look-back/): The lowest price Bitcoin has traded at since each day.
+- [Price On This Date](https://blockworx.org/charts/price-on-this-date/): Bitcoin’s price on today’s date in every year.
+- [Profitable Days](https://blockworx.org/charts/profitable-days/): Share of all past days when buying would be in profit.
+- [Quarterly Returns](https://blockworx.org/charts/quarterly-returns/): Return for every quarter since 2010.
+- [Satoshis per Dollar](https://blockworx.org/charts/sats-per-dollar/): How many sats one US dollar buys.
+- [Sharpe Ratio (1 Year)](https://blockworx.org/charts/sharpe-ratio/): Return per unit of risk over the past 365 days.
+- [Year-over-Year Change](https://blockworx.org/charts/yoy-change/): Percentage change versus the same day a year earlier.
+- [Yearly Candles](https://blockworx.org/charts/yearly-candles/): One candle per calendar year.
+- [Yearly Returns](https://blockworx.org/charts/yearly-roi/): Percentage change for each calendar year.
+### Price Models
+- [Power Law](https://blockworx.org/charts/power-law/): Bitcoin’s long-term power-law trend with floor and ceiling.
+- [Power Law & 4 Year MA](https://blockworx.org/charts/power-law-4y-ma/): The power-law fair value against the four-year moving average.
+- [Power Law Rainbow](https://blockworx.org/charts/power-law-rainbow/): Price inside rainbow bands built from the power-law fit.
+### Priced in BTC
+- [Beef Priced in Bitcoin](https://blockworx.org/charts/beef-in-btc/): A pound of ground beef, in sats.
+- [Eggs Priced in Bitcoin](https://blockworx.org/charts/eggs-in-btc/): A dozen grade A large eggs, in sats.
+- [Gasoline Priced in Bitcoin](https://blockworx.org/charts/gas-in-btc/): A gallon of regular gas, in sats.
+- [Median US Home Priced in Bitcoin](https://blockworx.org/charts/house-in-btc/): The median sale price of a new US home, in BTC.
+- [NASDAQ Priced in Bitcoin](https://blockworx.org/charts/nasdaq-in-btc/): The NASDAQ Composite measured in BTC.
+- [S&P 500 Priced in Bitcoin](https://blockworx.org/charts/sp500-in-btc/): The S&P 500 index measured in BTC.
+- [Stocks vs Bitcoin](https://blockworx.org/charts/stocks-vs-btc/): Growth of $1 in Bitcoin, the NASDAQ and the S&P 500.
+### Sentiment
+- [Bitcoin Funding Rate](https://blockworx.org/charts/funding-rate/): What leveraged traders pay to hold perpetual futures, 7-day average.
+- [Fear & Greed 100-Day Average](https://blockworx.org/charts/fear-greed-100d/): The sentiment trend with daily noise removed.
+- [Fear & Greed Index](https://blockworx.org/charts/fear-greed/): Daily market sentiment from 0 (extreme fear) to 100 (extreme greed).
+- [Returns After Fear & Greed Readings](https://blockworx.org/charts/fear-greed-returns/): Average 90-day return after each sentiment level.
+### Stock to Flow
+- [S2F & Power Law Average](https://blockworx.org/charts/s2f-power-law-average/): The average of the stock-to-flow and power-law model prices.
+- [S2F Model: 10-Day vs 463-Day](https://blockworx.org/charts/s2f-10-vs-463/): The model price using short and long flow windows.
+- [Stock to Flow Bands](https://blockworx.org/charts/s2f-bands/): Price inside bands at multiples of the model price.
+- [Stock to Flow Model](https://blockworx.org/charts/stock-to-flow/): Price against the stock-to-flow model, colored by days until the next halving.
+- [Stock to Flow Multiple](https://blockworx.org/charts/s2f-multiple/): Price divided by the stock-to-flow model price.
+- [Stock to Flow Rainbow](https://blockworx.org/charts/s2f-rainbow/): Rainbow bands spread evenly (in log terms) around the model.
+- [Stock to Flow Ratio](https://blockworx.org/charts/s2f-ratio/): Years of current production needed to produce the existing supply.
+### Valuation
+- [MVRV Bands](https://blockworx.org/charts/mvrv-bands/): Price with realized price times fixed MVRV levels.
+- [MVRV Ratio](https://blockworx.org/charts/mvrv/): Market value divided by realized value.
+- [MVRV Z-Score](https://blockworx.org/charts/mvrv-z-score/): How unusual the gap between market and realized value is.
+- [Market Cap vs Realized Cap](https://blockworx.org/charts/market-vs-realized-cap/): Bitcoin’s market value against its realized value.
+- [Net Unrealized Profit/Loss (NUPL)](https://blockworx.org/charts/nupl/): The share of market value that is unrealized profit.
+- [Realized Price](https://blockworx.org/charts/realized-price/): The average price at which every coin last moved.
+- [S2F, Realized Price & 200 Week MA](https://blockworx.org/charts/price-models-combo/): Three long-term models on one chart, with price colored by RSI.
+- [Thermocap Multiple](https://blockworx.org/charts/thermocap-multiple/): Market cap divided by everything ever paid to miners.

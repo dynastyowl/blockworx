@@ -33,6 +33,10 @@ jobs:
         continue-on-error: true
       - run: python scripts/update_options.py
         continue-on-error: true
+      - run: python scripts/update_etfs.py
+        continue-on-error: true
+      - run: python scripts/update_fx.py
+        continue-on-error: true
       - run: python scripts/update_tsp.py
         continue-on-error: true
       - name: Weekly sats snapshot image (Mondays)
@@ -58,6 +62,8 @@ jobs:
           node scripts/build_chart_pages.js
           python scripts/make_chart_og.py
           node scripts/build_chart_pages.js
+          node scripts/build_pine.js
+          python scripts/build_data_docs.py
           python scripts/build_search.py
           python scripts/mobile_layer.py
         continue-on-error: true
@@ -69,7 +75,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ assets/ charts/ calls/ badges/ weekly/ *.html sitemap.xml
+          git add data/ assets/ charts/ calls/ badges/ weekly/ tradingview/ llms.txt *.html sitemap.xml
           git diff --cached --quiet || (git commit -m "Update daily price data" && (git push || (git pull --rebase -X theirs && git push)))
       - name: Open or close the stale-data issue
         if: always()

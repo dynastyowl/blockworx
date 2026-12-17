@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FD = os.path.join(ROOT, 'scripts', 'fonts'); F = lambda f, s: ImageFont.truetype(os.path.join(FD, f), s)
 OUT = os.path.join(ROOT, 'assets', 'og'); os.makedirs(OUT, exist_ok=True)
-COL = {'Blockworx Originals': '#ffb000', 'Moving Averages': '#f7931a', 'Price': '#ffb347', 'Indicators': '#5ac8fa', 'Price Models': '#b18cff', 'Stock to Flow': '#ff7eb6', 'Valuation': '#3ddc84', 'Mining': '#ffd84d', 'On-chain': '#4dd0c8', 'Sentiment': '#ff8a65', 'Macro': '#8fa8ff', 'Priced in BTC': '#e3c07a', 'Bitcoin vs Gold': '#ffd23f', 'Cycles & Halvings': '#c3e88d', 'Calculators': '#9ad0ff'}
+COL = {'ETFs': '#6fd3ff', 'Derivatives': '#ff9ec7', 'Blockworx Originals': '#ffb000', 'Moving Averages': '#f7931a', 'Price': '#ffb347', 'Indicators': '#5ac8fa', 'Price Models': '#b18cff', 'Stock to Flow': '#ff7eb6', 'Valuation': '#3ddc84', 'Mining': '#ffd84d', 'On-chain': '#4dd0c8', 'Sentiment': '#ff8a65', 'Macro': '#8fa8ff', 'Priced in BTC': '#e3c07a', 'Bitcoin vs Gold': '#ffd23f', 'Cycles & Halvings': '#c3e88d', 'Calculators': '#9ad0ff'}
 hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 meta = json.load(open(os.path.join(ROOT, 'data', 'chart-meta.json')))['charts']
 b = json.load(open(os.path.join(ROOT, 'data', 'btc-daily.json')))['c']

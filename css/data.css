@@ -1,0 +1,5 @@
+.dd-code{background:#0e0e10;color:#e9e9ee;border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:12px 0}
+.dd-h{font-size:24px;margin:32px 0 6px}
+.dd-tbl td{font-size:14px}
+.dd-tbl td.r,.dd-tbl th.r{text-align:right;white-space:nowrap}
+.dd-tbl code{font-size:13px}

@@ -1,0 +1,240 @@
+{
+ "built": "2026-12-17T05:27Z",
+ "note": "Free JSON files behind every Blockworx chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.",
+ "files": [
+  {
+   "file": "btc-daily.json",
+   "url": "https://blockworx.org/data/btc-daily.json",
+   "title": "Bitcoin daily price",
+   "holds": "Daily close, high and low in USD since July 17, 2010. Arrays start at \"start\", one value per day.",
+   "terms": "Bitstamp, Coinbase. Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 130,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "last.json",
+   "url": "https://blockworx.org/data/last.json",
+   "title": "Latest close",
+   "holds": "Newest daily close, its date, and the block height at the end of the last full day.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 0,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "today.json",
+   "url": "https://blockworx.org/data/today.json",
+   "title": "Today\u2019s readings",
+   "holds": "The homepage verdict, readings, quick takes and menu numbers.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 7,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "originals.json",
+   "url": "https://blockworx.org/data/originals.json",
+   "title": "Blockworx originals, history",
+   "holds": "Cycle Gauge (and its six parts), Signal Consensus, Cycle Rhyme Score, Miner Stress, Leverage Heat and more, one value per day.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 579,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "originals-latest.json",
+   "url": "https://blockworx.org/data/originals-latest.json",
+   "title": "Blockworx originals, today",
+   "holds": "Today\u2019s value of every original indicator.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 8,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "indicator-grades.json",
+   "url": "https://blockworx.org/data/indicator-grades.json",
+   "title": "Indicator report cards",
+   "holds": "Every graded top and bottom signal, the dates it fired, whether each was right, and the grade.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 26,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "consensus.json",
+   "url": "https://blockworx.org/data/consensus.json",
+   "title": "Signal Consensus",
+   "holds": "How many graded signals agree, by day.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 48,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "regime.json",
+   "url": "https://blockworx.org/data/regime.json",
+   "title": "Market regime",
+   "holds": "Daily regime (accumulation, uptrend, distribution, downtrend) and the inputs behind it.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 241,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "seasonality.json",
+   "url": "https://blockworx.org/data/seasonality.json",
+   "title": "Seasonality",
+   "holds": "Returns by month and quarter, split by year of the halving cycle.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 15,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "etfs.json",
+   "url": "https://blockworx.org/data/etfs.json",
+   "title": "US spot ETFs",
+   "holds": "Holdings per fund at each SEC share count, quarterly totals, daily trading volume, GBTC premium history.",
+   "terms": "SEC EDGAR, Yahoo Finance. Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 58,
+   "newest": "2026-12-17"
+  },
+  {
+   "file": "derivs.json",
+   "url": "https://blockworx.org/data/derivs.json",
+   "title": "Derivatives",
+   "holds": "Daily funding rate since 2016, open interest, futures basis, options open interest and put/call history.",
+   "terms": "BitMEX, Deribit, OKX, Kraken, Hyperliquid public APIs. Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 53,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "onchain.json",
+   "url": "https://blockworx.org/data/onchain.json",
+   "title": "On-chain metrics",
+   "holds": "Market cap, MVRV, supply, hashrate, blocks, transactions, addresses, fees, exchange balances and flows, daily.",
+   "terms": "Built on Coin Metrics community data (CC BY-NC 4.0: non-commercial use, with attribution). Blockchain.com for some series.",
+   "kb": 1036,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "valuation.json",
+   "url": "https://blockworx.org/data/valuation.json",
+   "title": "Valuation models",
+   "holds": "Inputs and outputs of the ten valuation models.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 60,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "energy.json",
+   "url": "https://blockworx.org/data/energy.json",
+   "title": "Energy and cost to mine",
+   "holds": "Electricity cost to mine one bitcoin at 3, 5 and 7 cents, miner efficiency, network power.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 296,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "macro.json",
+   "url": "https://blockworx.org/data/macro.json",
+   "title": "Macro series",
+   "holds": "CPI, M1, M2, Fed balance sheet, rates, VIX, dollar index, prices of everyday goods.",
+   "terms": "FRED (St. Louis Fed). Public domain US government data where applicable.",
+   "kb": 776,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "liquidity.json",
+   "url": "https://blockworx.org/data/liquidity.json",
+   "title": "Liquidity",
+   "holds": "Global M2, Fed net liquidity, stablecoin supply, real yields, financial conditions.",
+   "terms": "FRED, ECB, BoJ, BoE, DefiLlama. Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 390,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "money.json",
+   "url": "https://blockworx.org/data/money.json",
+   "title": "Money vs bitcoin",
+   "holds": "The tested relationships between money measures and bitcoin.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 66,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "treasuries.json",
+   "url": "https://blockworx.org/data/treasuries.json",
+   "title": "Treasury companies",
+   "holds": "Bitcoin held, shares, debt, preferred stock and cash for the tracked treasury companies.",
+   "terms": "Company filings. Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 11,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "froth.json",
+   "url": "https://blockworx.org/data/froth.json",
+   "title": "Treasury Froth",
+   "holds": "Strategy\u2019s mNAV since 2020 and the combined treasury premium.",
+   "terms": "SEC EDGAR, Yahoo Finance. Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 60,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "ownership.json",
+   "url": "https://blockworx.org/data/ownership.json",
+   "title": "Who owns bitcoin",
+   "holds": "Government holdings, public company total, Satoshi and lost-coin estimates, each with its source and date.",
+   "terms": "Sources listed in the file.",
+   "kb": 3,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "fx.json",
+   "url": "https://blockworx.org/data/fx.json",
+   "title": "Exchange rates, history",
+   "holds": "Units of EUR, GBP, JPY, CAD, CHF and AUD per US dollar, daily since 2010.",
+   "terms": "Yahoo Finance.",
+   "kb": 267,
+   "newest": "2026-12-17"
+  },
+  {
+   "file": "fx-latest.json",
+   "url": "https://blockworx.org/data/fx-latest.json",
+   "title": "Exchange rates, today",
+   "holds": "Today\u2019s rates per US dollar.",
+   "terms": "Yahoo Finance.",
+   "kb": 0,
+   "newest": "2026-12-17"
+  },
+  {
+   "file": "gold.json",
+   "url": "https://blockworx.org/data/gold.json",
+   "title": "Gold price",
+   "holds": "Daily gold price in USD per ounce.",
+   "terms": "Public gold price sources listed in the file.",
+   "kb": 81,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "fng.json",
+   "url": "https://blockworx.org/data/fng.json",
+   "title": "Fear & Greed Index",
+   "holds": "Daily Crypto Fear & Greed readings.",
+   "terms": "alternative.me (attribution required).",
+   "kb": 10,
+   "newest": "2026-12-16"
+  },
+  {
+   "file": "calls-graded.json",
+   "url": "https://blockworx.org/data/calls-graded.json",
+   "title": "Prediction scorecard",
+   "holds": "Public bitcoin price calls with their targets, deadlines and results.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 22,
+   "newest": "2026-12-15"
+  },
+  {
+   "file": "chart-meta.json",
+   "url": "https://blockworx.org/data/chart-meta.json",
+   "title": "Chart catalog",
+   "holds": "Every chart\u2019s id, title, section and description.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 38,
+   "newest": "2026-12-17"
+  }
+ ]
+}

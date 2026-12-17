@@ -1,0 +1,27 @@
+title: Free bitcoin data: open JSON files and API | Blockworx
+description: The JSON files behind every Blockworx chart: price, on-chain, ETFs, derivatives, macro and our graded indicators. No key, CORS enabled, updated daily.
+h1: Open data
+lede: Every chart and page on Blockworx is built from plain JSON files, and you can use them too. No account, no key, CORS enabled, refreshed once a day.
+og: og-data.png
+crumb: <a href="tools.html">Tools</a> / Open data
+current: tools.html
+css: data.css
+js: data-docs.js
+---
+<section class="pg"><div class="wrap">
+<div class="prose">
+<h2>Quick start</h2>
+<p>Every file lives at <code>https://blockworx.org/data/&lt;file&gt;.json</code>. Daily series are stored as an array that starts on the date in <code>start</code>, one value per calendar day, with <code>null</code> for missing days. The <a href="/data/catalog.json">catalog</a> lists every file, what it holds and its terms, and is itself JSON.</p>
+<pre class="dd-code"><code>// Bitcoin's daily close, in the browser or Node 18+
+const j = await (await fetch('https://blockworx.org/data/btc-daily.json')).json();
+const t0 = Date.parse(j.start + 'T00:00:00Z');
+const latest = j.c[j.c.length - 1];
+const dateOf = i =&gt; new Date(t0 + i * 864e5).toISOString().slice(0, 10);</code></pre>
+<pre class="dd-code"><code># Today's Cycle Gauge and the other Blockworx originals
+curl -s https://blockworx.org/data/originals-latest.json | python3 -m json.tool</code></pre>
+<p>Please cache what you download: the files change once a day, a little after 00:30 UTC. If you build something with them, a link back to blockworx.org is appreciated. Files that include third-party data carry that source’s terms, listed below; the most important is that on-chain series from Coin Metrics are for non-commercial use.</p>
+<p>For AI tools, <a href="/llms.txt">llms.txt</a> describes the site and every chart in plain text.</p>
+</div>
+<h2 class="dd-h">Every file</h2>
+<div class="scroll"><table class="tbl dd-tbl" id="ddTbl"><thead><tr><th>File</th><th>What it holds</th><th class="r">Size</th><th>Newest</th><th>Source and terms</th></tr></thead><tbody><tr><td colspan="5" class="note">Loading…</td></tr></tbody></table></div>
+</div></section>

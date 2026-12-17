@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p33'  # cache-busting version for shared assets on built pages
+V = 'p34'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -16,7 +16,9 @@ MENU = {
                                  ('/regime.html', 'Regime map', 'Trend, traps and a strategy tester', 'regime'),
                                  ('/seasonality.html', 'Seasonality for traders', 'Best months for longs and shorts', 'seasonality')]),
         ('What moves it?', [('/money.html', 'Money vs bitcoin', 'M2, liquidity and the Fed, tested', 'money'),
-                            ('/treasuries.html', 'Treasury companies', 'Strategy, Strive, Metaplanet and more', 'treasuries')]),
+                            ('/treasuries.html', 'Treasury companies', 'Strategy, Strive, Metaplanet and more', 'treasuries'),
+                            ('/etfs.html', 'Spot ETFs', 'Holdings and flows from SEC filings', ''),
+                            ('/who-owns.html', 'Who owns bitcoin?', 'All 21 million, by holder', '')]),
         ('Who got it right?', [('/indicators.html', 'Indicator report cards', 'Every signal graded A to F', 'indicators'),
                                ('/scorecard.html', 'Prediction scorecard', 'Public price calls, checked', 'scorecard'),
                                ('/calls/', 'Pundit track records', 'Each caller’s full record', '')]),
@@ -28,6 +30,10 @@ MENU = {
         ('Plan and test', [('/regime.html#tester', 'Strategy and DCA tester', 'Back-test a plan on real history', ''),
                            ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', ''),
                            ('/custody.html', 'Self-custody planner', 'Pick a setup that fits', '')]),
+        ('Build your own', [('/builder.html', 'Chart builder', 'Overlay any two series', ''),
+                            ('/stack.html', 'Stack tracker', 'Your buys, privately', ''),
+                            ('/tradingview.html', 'TradingView scripts', 'Our indicators, free', ''),
+                            ('/data.html', 'Open data', 'Free JSON files', '')]),
     ]),
     'military': ('Military', '/service-members.html', 'Service member hub', [
         ('Pay and savings', [('/service-members.html#pay', 'Military pay in bitcoin', 'Your grade and years, in sats', ''),
@@ -59,7 +65,9 @@ SEC = {
     'indicators.html': ('research', 'Indicator report cards'), 'scorecard.html': ('research', 'Prediction scorecard'),
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
     'tools.html': ('tools', ''), 'sats-index.html': ('tools', 'Sats index'), 'hodl.html': ('tools', 'HODL simulator'),
-    'fees.html': ('tools', 'Fee estimator'),
+    'fees.html': ('tools', 'Fee estimator'), 'builder.html': ('tools', 'Chart builder'), 'stack.html': ('tools', 'Stack tracker'),
+    'tradingview.html': ('tools', 'TradingView scripts'), 'data.html': ('tools', 'Open data'),
+    'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
     'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'),
     'learn.html': ('learn', ''), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
@@ -108,10 +116,10 @@ def crumb(slug):
 
 
 TICKER = '''<div class="ticker" aria-live="off"><div class="wrap">
-<div class="tk tk-main"><span class="dot" id="tDot"></span><span class="tk-coin">BTC</span><b id="tPrice">…</b><span class="chg" id="tChg"></span></div>
+<div class="tk tk-main"><span class="dot" id="tDot"></span><span class="tk-coin">BTC</span><span class="tk-ccy-w" id="tCcyW"></span><b id="tPrice">…</b><span class="chg" id="tChg"></span></div>
 <div class="tk"><a class="tk-link" href="/originals.html#gauge"><span>Cycle Gauge</span><b id="tGauge">…</b></a></div>
 <div class="tk"><a class="tk-link" href="/regime.html"><span>Regime</span><b id="tRegime">…</b></a></div>
-<div class="tk"><span>Sats per $1</span><b id="tSats">…</b></div>
+<div class="tk"><span id="tSatsLbl">Sats per $1</span><b id="tSats">…</b></div>
 <div class="tk"><span>Block</span><b id="tHeight">…</b></div>
 <div class="tk"><a class="tk-link" href="/fees.html"><span>Fast fee</span><b id="tFee">…</b></a></div>
 <div class="tk"><span>Next halving</span><b id="tHalving">…</b></div>

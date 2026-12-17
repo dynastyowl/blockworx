@@ -29,6 +29,12 @@ CARDS = {
  'og-energy.png': ('Energy and the cost to mine', 'What a bitcoin costs in electricity, and which miners still pay.'),
  'og-money.png': ('Money vs bitcoin', 'M2, liquidity, stablecoins and the Fed, tested against bitcoin.'),
  'og-fees.png': ('Bitcoin fee estimator', 'What it costs to send right now, and when it is cheaper.'),
+ 'og-etfs.png': ('US spot bitcoin ETFs', 'Holdings, flows and volume, from the funds’ SEC filings.'),
+ 'og-who-owns.png': ('Who owns bitcoin?', 'All 21 million: ETFs, companies, governments, Satoshi and you.'),
+ 'og-builder.png': ('Bitcoin chart builder', 'Overlay any series from 140+ charts. Save and share.'),
+ 'og-stack.png': ('Bitcoin stack tracker', 'Your cost basis and profit, kept privately in your browser.'),
+ 'og-data.png': ('Free bitcoin data', 'The JSON files behind every chart. No key, updated daily.'),
+ 'og-tradingview.png': ('TradingView scripts', 'Blockworx indicators as free Pine Script.'),
 }
 W, H = 1200, 630
 mark = Image.open('assets/wordmark.png').convert('RGBA')

@@ -68,7 +68,7 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p33`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p34`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).
@@ -82,3 +82,13 @@ Phones get their own layer on top of the desktop site, so phone changes never to
 - `scripts/mobile_layer.py` adds both files to every built page. It runs last in the daily workflow; run it after any local rebuild.
 
 Make phone-only edits in those two files. Leave the other stylesheets for the desktop design.
+
+## Data added in December 2026
+
+- `scripts/update_etfs.py` → `data/etfs.json`: US spot ETF holdings from SEC share counts, with bitcoin per share from price ratios calibrated to each fund's reported NAV; quarterly flows, daily volume and the GBTC premium. Raw SEC values are cached in `data/etfs-src.json`.
+- `scripts/update_fx.py` → `data/fx.json` and `data/fx-latest.json`: exchange rates for the currency picker (ticker and chart pages).
+- `scripts/update_derivs.py` now also records the Deribit futures basis and options open interest, and OKX's open-interest and put/call history.
+- `scripts/update_onchain.py` adds exchange balances, exchange flows and addresses with a balance on top of `data/onchain-seed.json` (Coin Metrics' public files, through May 2026).
+- `data/ownership.json` is hand-kept: review the government, company, Satoshi and lost-coin figures and their dates now and then.
+- `scripts/build_pine.js` writes the TradingView scripts in `tradingview/`; `scripts/build_data_docs.py` writes `data/catalog.json` and `llms.txt`.
+- New pages: `etfs.html`, `who-owns.html`, `builder.html`, `stack.html`, `data.html`, `tradingview.html`.

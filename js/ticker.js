@@ -6,9 +6,10 @@
   const FALLBACK = () => D.lastClose || D.quarters[D.quarters.length - 1];
   function setText(id, t){ const el = $(id); if (el && el.textContent !== t){ el.textContent = t; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
   function price(){
-    const live = !!L.price, p = L.price || FALLBACK();
-    setText('tPrice', '$' + fmt(p));
+    const live = !!L.price, C = window.BWCcy, r = C ? C.rate() || 1 : 1, sym = C ? C.sym() : '$', p = (L.price || FALLBACK()) * r;
+    setText('tPrice', sym + fmt(p));
     setText('tSats', fmt(1e8 / p));
+    const sl = $('tSatsLbl'); if (sl) sl.textContent = `Sats per ${sym.trim()}1`;
     $('tDot').className = 'dot' + (live ? ' live' : '');
     $('tState').textContent = live ? 'Live data' : 'Offline, last saved price';
     const ch = $('tChg');
@@ -38,6 +39,9 @@
   }
   if ($('tPrice')){
     price();
+    // the currency module lives in site.js, which some pages load after this file
+    const ccy = () => { if (!window.BWCcy) return; const w = $('tCcyW'); if (w && !w.firstChild) w.append(BWCcy.picker('tk-ccy')); BWCcy.ready.then(price); window.addEventListener('bw:ccy', price); };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', ccy) : ccy();
     if (L.block) block(L.block);
     if (L.fees) fees(L.fees);
     window.addEventListener('bw:price', price);

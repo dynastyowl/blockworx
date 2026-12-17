@@ -176,3 +176,10 @@ body.cindex .side,body.cindex .pickwrap{display:none}
   .calcbox .kpis b{font-size:17px}
   .calcbox .ctable{font-size:13.5px}
 }
+.cempty{display:grid;place-items:center;text-align:center;min-height:260px;padding:30px;color:#a7a7b1}
+.cempty b{display:block;color:#e9e9ee;font-size:18px;margin-bottom:6px}
+.ptbl{width:100%;border-collapse:collapse;font-size:14px}
+.ptbl th,.ptbl td{padding:9px 12px;border-bottom:1px solid #232329;text-align:right}
+.ptbl th:first-child{text-align:left}
+.ptbl thead th{color:#a7a7b1;font-weight:600}
+.ccy-pick{height:36px;padding:0 28px 0 12px;border-radius:9px;border:1px solid #2a2a31;background:#141418;color:#e9e9ee;font:600 13.5px Inter,sans-serif;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a7a7b1 50%),linear-gradient(135deg,#a7a7b1 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 10px) 52%;background-size:4px 4px;background-repeat:no-repeat;margin-left:8px}

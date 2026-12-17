@@ -1,0 +1,16 @@
+{
+ "note": "Hand-kept figures for the Who owns bitcoin page. Update the numbers and 'asOf' dates when you review them; ETF, exchange and supply figures come from the daily data files instead.",
+ "reviewed": "2026-12-16",
+ "governments": [
+  {"name": "United States", "btc": 328372, "asOf": "2026-11", "note": "Mostly seized coins (Silk Road, Bitfinex hack), held as the Strategic Bitcoin Reserve; about 127,000 BTC of it is still in forfeiture proceedings.", "src": "Bitwise, via Coinpedia", "url": "https://coinpedia.org/news/government-bitcoin-holdings-2026-which-countries-own-the-most-btc/"},
+  {"name": "China", "btc": 190000, "asOf": "2026-11", "note": "From the 2019 PlusToken case. Disputed: on-chain analysts think much of it may have been sold.", "src": "Bitwise, via Coinpedia", "url": "https://coinpedia.org/news/government-bitcoin-holdings-2026-which-countries-own-the-most-btc/", "disputed": true},
+  {"name": "United Kingdom", "btc": 61245, "asOf": "2026-11", "note": "Seized in a fraud and money-laundering case; what to do with it is undecided.", "src": "Arkham, via Crypto Briefing", "url": "https://cryptobriefing.com/arkham-government-bitcoin-holdings-us-leads/"},
+  {"name": "Ukraine", "btc": 46351, "asOf": "2026-11", "note": "Mostly declared by public officials rather than held by the state treasury.", "src": "Bitwise, via Coinpedia", "url": "https://coinpedia.org/news/government-bitcoin-holdings-2026-which-countries-own-the-most-btc/"},
+  {"name": "North Korea", "btc": 13562, "asOf": "2026-03", "note": "Attributed to state hacking groups.", "src": "Glassnode", "url": "https://studio.glassnode.com/charts/treasuries.BalanceGovernments"},
+  {"name": "Bhutan", "btc": 10769, "asOf": "2026-03", "note": "Mined with hydropower; it has been selling.", "src": "Glassnode", "url": "https://studio.glassnode.com/charts/treasuries.BalanceGovernments"},
+  {"name": "El Salvador", "btc": 7338, "asOf": "2026-11", "note": "Bought on the open market since 2021.", "src": "Arkham, via Crypto Briefing", "url": "https://cryptobriefing.com/arkham-government-bitcoin-holdings-us-leads/"}
+ ],
+ "publicCompanies": {"btc": 1280000, "count": 173, "asOf": "2026-12-07", "src": "CoinStats bitcoin treasuries", "url": "https://coinstats.app/en/treasuries/bitcoin/"},
+ "satoshi": {"btc": 1100000, "src": "Chainalysis estimate, via Fortune", "url": "https://fortune.com/crypto/2024/04/24/bitcoin-wallets-waking-up-lost-coins-satoshi", "note": "Coins mined in 2009 and 2010 by one early miner, widely believed to be Satoshi. None has ever moved."},
+ "lost": {"btc": 1800000, "src": "Chainalysis estimate, via Fortune", "url": "https://fortune.com/crypto/2024/04/24/bitcoin-wallets-waking-up-lost-coins-satoshi", "note": "Coins with lost keys, not counting Satoshi's. A guess by nature: dormant and lost coins look the same on chain, and estimates run from about 1.6 to 3 million."}
+}

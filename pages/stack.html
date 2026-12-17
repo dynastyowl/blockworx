@@ -1,0 +1,32 @@
+title: Bitcoin stack tracker: cost basis, profit and your buys by cycle zone | Blockworx
+description: Track your bitcoin buys privately in your browser: cost basis, profit, sats over time, and how your cost and timing compare with the whole market.
+h1: Stack tracker
+lede: Enter your buys and see your cost basis, profit and sats over time, how your average cost compares with what the whole market paid, and how your buys lined up with the cycle. Everything stays in this browser.
+og: og-stack.png
+crumb: <a href="tools.html">Tools</a> / Stack tracker
+current: tools.html
+css: charts.css, stack.css
+js: chart-engine.js, chart-data.js, stack.js
+---
+<section class="pg"><div class="wrap">
+<div class="sk-priv"><b>Private by design.</b> Your buys are saved only in this browser (local storage). Nothing is sent to Blockworx or anyone else. Clearing your browser data deletes them, so export a backup.</div>
+<form class="sk-form" id="skForm" autocomplete="off">
+  <label>Type<select id="skType"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+  <label>Date<input type="date" id="skDate" required></label>
+  <label>US dollars<input type="number" id="skUsd" min="0" step="any" inputmode="decimal" placeholder="e.g. 250" required></label>
+  <label>Bitcoin <small>(optional)</small><input type="number" id="skBtc" min="0" step="any" inputmode="decimal" placeholder="uses that day’s price"></label>
+  <button type="submit" class="sk-add">Add</button>
+</form>
+<p class="note" id="skHint">Leave bitcoin empty and we use that day’s closing price. Enter it to include the fees you actually paid.</p>
+<div class="sk-kpis" id="skKpis"></div>
+<div class="sk-chart"><div class="ctools"><div id="rng"></div></div><div class="cbox" id="skChart"></div></div>
+<div class="sk-zones" id="skZones"></div>
+<h2 class="sk-h">Your entries</h2>
+<div class="sk-io"><button type="button" class="sk-btn" id="skExport">Export CSV</button><label class="sk-btn">Import CSV<input type="file" id="skImport" accept=".csv,text/csv" hidden></label><button type="button" class="sk-btn" id="skDemo">Try with sample buys</button><button type="button" class="sk-btn sk-danger" id="skClear">Delete all</button></div>
+<div class="scroll"><table class="tbl sk-tbl" id="skTbl"><thead><tr><th>Date</th><th>Type</th><th class="r">US dollars</th><th class="r">Bitcoin</th><th class="r">Price</th><th class="r">Cycle Gauge</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="prose">
+<h2>How it works</h2>
+<p><b>Cost basis</b> is the average price you paid for the bitcoin you still hold. Sells reduce your holdings at that average cost, the usual way to track it; your tax method may differ. <b>Realized price</b> is the average price every coin on the network last moved at, a rough cost basis for the whole market; if yours is lower, you bought more cheaply than the average holder. The <b>Cycle Gauge</b> is <a href="/originals.html#gauge">our 0 to 100 reading of where bitcoin sat in its cycle</a> on the day of each buy: low is cold (historically cheap), high is hot.</p>
+<p>The CSV format is <code>date,type,usd,btc</code>, one entry per line, with dates as YYYY-MM-DD.</p>
+</div>
+</div></section>

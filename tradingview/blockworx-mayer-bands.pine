@@ -1,0 +1,11 @@
+// Blockworx Mayer Bands
+// From Blockworx (https://blockworx.org). The 200-day average times 0.6, 0.8, 1, 1.6 and 2.4, as on blockworx.org/charts/mayer-bands/
+// Free to use and share. Best on a long-history bitcoin chart such as INDEX:BTCUSD or BITSTAMP:BTCUSD, daily timeframe.
+//@version=6
+indicator("Blockworx Mayer Bands", shorttitle="BW Mayer Bands", overlay=true)
+avg = request.security(syminfo.tickerid, "D", ta.sma(close, 200))
+plot(avg * 2.4, "2.4x (tops)", color=color.red)
+plot(avg * 1.6, "1.6x", color=color.yellow)
+plot(avg, "200-day average", color=color.white)
+plot(avg * 0.8, "0.8x", color=color.green)
+plot(avg * 0.6, "0.6x (deep lows)", color=color.blue)

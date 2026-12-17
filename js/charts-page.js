@@ -25,6 +25,8 @@ const META = {
   'Priced in BTC': ['#e3c07a', '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.2"/>', 'Stocks, groceries, gas and houses measured in bitcoin and sats.'],
   'Bitcoin vs Gold': ['#ffd23f', '<circle cx="9" cy="12" r="6"/><path d="M15 6h5v12h-5"/>', 'Bitcoin against the oldest store of value: price, ounces per bitcoin, market cap share and gold in sats.'],
   'Cycles & Halvings': ['#c3e88d', '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>', 'Every cycle lined up by halving, peak and low.'],
+  'ETFs': ['#6fd3ff', '<path d="M4 20V10l8-6 8 6v10"/><path d="M9 20v-6h6v6"/>', 'US spot bitcoin ETFs: how much they hold, fund by fund, their flows each quarter and their trading volume, from SEC filings.'],
+  'Derivatives': ['#ff9ec7', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'Futures and options: open interest, the futures premium over spot, and the put/call ratio.'],
   'Calculators': ['#9ad0ff', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/>', 'Interactive tools: DCA, lump sum, CAGR, retirement and loans.']
 };
 const meta = s => META[s] || ['#f7931a', '<circle cx="12" cy="12" r="8"/>', ''];
@@ -97,17 +99,19 @@ if (!cur){
     <div class="cmore" style="--c:${meta(cur.section)[0]}"><h2>${icon(cur.section)}More in ${esc(cur.section)}</h2><div class="cards">${inSec(cur.section).filter(c => c.id !== cur.id).map(c => card(c)).join('')}</div></div>
     <nav class="cnext" aria-label="Previous and next chart">${(() => { const O = SECS.flatMap(inSec), k = O.indexOf(cur), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length]; return `<a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a>`; })()}</nav>`;
   if (keep.length) $('main').querySelector('.cabout').after(...keep);
-  Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`/data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json()))]).then(([D, ...extra]) => {
-    const align = (start, v, ff) => { const off = Math.round((Date.parse(start + 'T00:00:00Z') - D.T[0]) / 864e5), o = new Array(D.n).fill(null); let last = null; for (let i = 0; i < D.n; i++){ const j = i - off, x = j >= 0 && j < v.length ? v[j] : null; if (x != null) last = x; o[i] = x != null ? x : (ff && j >= 0 && last != null ? last : null); } return o; };
-    (cur.needs || []).forEach((k, n) => { const j = extra[n]; if (k === 'liquidity') D.lq = id => { const s = j.s[id], o = new Array(D.n).fill(null); if (!s) return o; const ts = s.d.map(d => Date.parse(d + 'T00:00:00Z')); let q = -1; for (let i = 0; i < D.n; i++){ while (q + 1 < ts.length && ts[q + 1] <= D.T[i]) q++; o[i] = q < 0 ? null : s.v[q]; } return o; }; if (k === 'derivs') D.fund = () => { const o = new Array(D.n).fill(null), m = {}; j.funding.d.forEach((d, q) => m[d] = j.funding.v[q]); for (let i = 0; i < D.n; i++){ const d = new Date(D.T[i]).toISOString().slice(0, 10); if (m[d] != null) o[i] = m[d]; } return o; }; if (k === 'gold') D.au = () => { const o = new Array(D.n).fill(null), m = {}; j.d.forEach((d, q) => m[d] = j.v[q]); let last = null; for (let i = 0; i < D.n; i++){ const d = new Date(D.T[i]).toISOString().slice(0, 10); if (m[d] != null) last = m[d]; o[i] = d >= j.d[0] ? last : null; } return o; }; if (k === 'energy') D.en = key => { const a = key.startsWith('shut.') ? j.shut[key.slice(5)] : j[key]; return a ? align(j.start, a, false) : new Array(D.n).fill(null); }; if (k === 'consensus') D.cs = key => align(j.start, j[key], false); if (k === 'froth') D.fr = key => align(j.start, j[key], false); if (k === 'originals') D.o = key => { const a = key.includes('.') ? j[key.split('.')[0]][key.split('.')[1]] : j[key]; return align(j.start, a, false); }; if (k === 'onchain') D.m = (name, ff) => { const s = j.m[name]; return s ? align(s.start, s.v, ff) : new Array(D.n).fill(null); }; if (k === 'fng') D.fg = () => align(j.start, j.v, false);
-      if (k === 'macro'){ const sparse = (id, ff) => { const s = j.s[id], o = new Array(D.n).fill(null); if (!s) return o; let k2 = 0, last = null; const ts = s.d.map(d => Date.parse(d + 'T00:00:00Z')); for (let i = 0; i < D.n; i++){ let hit = null; while (k2 < ts.length && ts[k2] <= D.T[i]){ last = s.v[k2]; if (ts[k2] === D.T[i]) hit = s.v[k2]; k2++; } o[i] = ff ? (ts.length && D.T[i] >= ts[0] ? last : null) : hit; } return o; };
-        D.x = id => sparse(id, true); D.xRaw = id => sparse(id, false); } });
+  let FX = null;
+  const fxLoad = BWCcy.ready.then(() => BWCcy.code === 'USD' ? null : fetch(`/data/fx.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.ok ? r.json() : null).catch(() => null)).then(j => { FX = j; });
+  Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`/data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json())), fxLoad]).then(([D, ...extra]) => {
+    BWData.attach(D, cur.needs || [], extra);
     const built = cur.build(D);
+    if (BWCcy.code !== 'USD' && FX) toCcy(built, D, FX);
     if ((cur.needs || []).includes('onchain') && built.xType !== 'num' && built.xMin == null && !built.X) built.xMin = Date.UTC(2011, 0, 1);
     if ((cur.needs || []).includes('fng')){ const at = document.createElement('p'); at.className = 'note attrib'; at.innerHTML = 'Fear &amp; Greed data: <a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me Crypto Fear &amp; Greed Index</a>'; $('cbox').after(at); }
     if (built.kpis){ const kp = document.createElement('div'); kp.className = 'kpis live-kpis'; kp.innerHTML = '<div><span>Live estimate</span><b>Loading…</b></div>'; $('cbox').before(kp); built.kpis().then(rows => { kp.innerHTML = rows.map(([l, v, c]) => `<div><span>${esc(l)}</span><b class="${c || ''}">${esc(v)}</b></div>`).join(''); }).catch(() => kp.remove()); }
     $('src').textContent = `Data: ${D.source}. Daily closes in UTC, last point is today’s live price. Educational only, not financial advice.`;
     if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; return; }
+    if (built.empty){ $('cbox').innerHTML = `<div class="cempty"><b>Not enough data yet</b><p>${esc(built.empty)}</p></div>`; $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; return; }
+    if (built.table && built.plain){ $('tblBtn').hidden = true; $('rng').innerHTML = ''; $('cbox').innerHTML = `<div class="scroll"><table class="ptbl"><thead><tr><th>Expiry</th>${built.table.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${built.table.rows.map(([k, r]) => `<tr><th>${esc(k)}</th>${r.map(v => `<td>${esc(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; $('csv').onclick = () => download(cur.id + '.csv', [['label', ...built.table.cols].join(','), ...built.table.rows.map(([k, r]) => [k, ...r].join(','))].join('\n')); return; }
     if (built.table || built.catbars) $('tblBtn').hidden = true;
     if (built.table) return drawTable(built.table);
     if (built.catbars) return drawBars(built);
@@ -121,6 +125,11 @@ if (!cur){
       const first = Math.max(built.X[0], built.xMin != null ? built.xMin : -Infinity);
       const rp = BWRange.mount($('rng'), {first, last, value: built.defaultRange || 'all', onChange: f => ch.setRange(f, null)});
       ch.setRange(rp.from(), null);
+    }
+    // currency picker for charts that show money (the choice applies site-wide and redraws the page)
+    if ([built.left, built.right].some(ax => ax && ax.fmt && ax.fmt.money) && !document.querySelector('.ccy-pick')){
+      const sel = BWCcy.picker('ccy-pick'); sel.title = 'Show prices in';
+      $('rng').after(sel); window.addEventListener('bw:ccy', () => location.reload());
     }
     // accessible data table: the month-end value of each series, newest first
     $('tblBtn').onclick = () => {
@@ -148,6 +157,27 @@ if (!cur){
 function ss0(b){ return (b.series || []).filter(s => s.name && Array.isArray(s.y) && (!s.x || s.x === b.X) && s.y.length === b.X.length); }
 function download(name, text){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/csv'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function cell(v){ if (v == null) return '<td></td>'; const a = Math.min(Math.abs(v) / 60, 1), bg = v >= 0 ? `rgba(61,220,132,${0.12 + a * 0.6})` : `rgba(255,92,92,${0.12 + a * 0.6})`; return `<td style="background:${bg}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%</td>`; }
+// Show money series in the visitor's currency: every series on an axis (or with a format) marked as money is
+// multiplied by that day's exchange rate. Reference lines on money axes use today's rate.
+function toCcy(b, D, FX){
+  if (!b.series || b.xType === 'num') return;
+  const c = BWCcy.code, arr = FX.ccy[c]; if (!arr) return;
+  const X = b.X || D.T, t0 = Date.parse(FX.start + 'T00:00:00Z'), last = arr[arr.length - 1];
+  const R = X.map(t => { const k = Math.round((t - t0) / 864e5); return k < 0 ? null : k < arr.length ? arr[k] : last; });
+  const money = ax => ax && ax.fmt && ax.fmt.money;
+  const conv = y => Array.isArray(y) && y.length === X.length ? y.map((v, i) => v == null || R[i] == null ? null : v * R[i]) : y;
+  let any = false;
+  b.series.forEach(s => {
+    const ax = s.axis === 'right' ? b.right : s.axis === 'none' ? null : b.left;
+    if (!((s.fmt && s.fmt.money) || (!s.fmt && money(ax)))) return;
+    any = true; ['y', 'y0', 'y1', 'o', 'h', 'l', 'c'].forEach(k => { if (s[k]) s[k] = conv(s[k]); });
+  });
+  if (!any) return;
+  (b.refs || []).forEach(r => { if (money(r.axis === 'right' ? b.right : b.left)) r.v *= last; });
+  [b.left, b.right].forEach(ax => { if (money(ax) && ax.label) ax.label = ax.label.replace(/USD|\$/g, c); });
+  b.ccySym = BWCcy.sym();
+}
+
 function drawTable(t){
   const P = t.partial, isP = (y, k) => P && y === P.year && k === P.idx;
   // the unfinished period is shown but left out of the averages
@@ -160,8 +190,8 @@ function drawTable(t){
 function drawBars(b){
   const mag = v => b.log ? Math.log10(Math.max(v, 1)) : b.growth ? Math.abs(Math.log10(Math.max(1 + v / 100, 1e-3))) : Math.abs(v);   // growth: bar length by multiple, so -50% and +100% are equal
   const vals = b.catbars.map(r => r[1]), mx = Math.max(...vals.map(mag)) || 1;
-  const fv = v => b.unit === '$' ? '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)) : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(b.dec || 1) + '%';
-  $('cbox').innerHTML = `<div class="cbars">${b.catbars.map(([k, v]) => { const w = mag(v) / mx * 100; return `<div class="cbar"><span>${esc(k)}</span><div class="trk${b.unit === '%' ? ' mid' : ''}"><i class="${v >= 0 ? 'up' : 'dn'}" style="width:${b.unit === '%' ? w / 2 : w}%"></i></div><b class="${b.unit === '%' ? (v >= 0 ? 'pos' : 'neg') : ''}">${fv(v)}</b></div>`; }).join('')}</div>`;
+  const fv = v => b.unit === '$' ? '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)) : b.unit === 'BTC' ? (v >= 0 ? '+' : '−') + Math.round(Math.abs(v)).toLocaleString('en-US') + ' BTC' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(b.dec || 1) + '%';
+  $('cbox').innerHTML = `<div class="cbars">${b.catbars.map(([k, v]) => { const w = mag(v) / mx * 100; return `<div class="cbar"><span>${esc(k)}</span><div class="trk${b.unit === '%' || b.unit === 'BTC' ? ' mid' : ''}"><i class="${v >= 0 ? 'up' : 'dn'}" style="width:${b.unit === '%' || b.unit === 'BTC' ? w / 2 : w}%"></i></div><b class="${b.unit === '%' ? (v >= 0 ? 'pos' : 'neg') : ''}">${fv(v)}</b></div>`; }).join('')}</div>`;
   $('rng').innerHTML = '';
   $('csv').onclick = () => download(cur.id + '.csv', ['label,value', ...b.catbars.map(([k, v]) => `${k},${v.toFixed(4)}`)].join('\n'));
 }

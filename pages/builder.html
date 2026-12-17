@@ -1,0 +1,26 @@
+title: Bitcoin chart builder: overlay any two series | Blockworx
+description: Put any series from 140+ bitcoin charts on one chart: price, on-chain, macro, mining, ETFs, sentiment and our own indicators. Save layouts and share links.
+h1: Chart builder
+lede: Put any series from the chart library on one chart, on its own axis. Compare M2 with the Cycle Gauge, funding with price, or hashrate with miner revenue. Layouts save in this browser, and the link shares exactly what you see.
+og: og-builder.png
+crumb: <a href="tools.html">Tools</a> / Chart builder
+current: tools.html
+css: charts.css, builder.css
+js: chart-engine.js, chart-data.js, chart-defs.js, builder.js
+---
+<section class="pg"><div class="wrap">
+<div class="bld" id="bld">
+  <div class="bld-rows" id="bldRows"></div>
+  <div class="bld-acts"><button type="button" class="bld-btn" id="bldAdd">+ Add a series</button><span class="bld-sp"></span>
+    <input type="text" id="bldName" placeholder="Name this layout" maxlength="40" aria-label="Layout name"><button type="button" class="bld-btn" id="bldSave">Save</button><button type="button" class="bld-btn" id="bldShare">Copy link</button></div>
+  <div class="bld-saved" id="bldSaved"></div>
+  <div class="ctools"><div id="rng"></div></div>
+  <div class="cbox" id="bldChart"><p class="note">Loading the chart library…</p></div>
+  <p class="note bld-note" id="bldNote"></p>
+</div>
+<div class="prose">
+<h2>Tips</h2>
+<p>Put series with very different units on different axes: price on the right on a log scale, an oscillator like the Mayer Multiple on the left. Up to four series fit on one chart. Every series is drawn exactly as it is on its own chart page, so the method notes there apply here too.</p>
+<p>Saved layouts stay in this browser only; nothing is sent to us. To keep one elsewhere or send it to someone, use “Copy link”.</p>
+</div>
+</div></section>

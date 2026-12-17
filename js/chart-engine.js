@@ -1,6 +1,7 @@
 // Blockworx chart engine: canvas time-series charts with dual axes, log scales,
 // percentile-colored dots, bars around a baseline, bands, reference lines, hover readout.
 window.BWChart = (() => {
+  let SYM = '$';   // currency symbol for money values; a spec converted to another currency sets spec.ccySym
   const DAY = 864e5, MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const STOPS = [[0,[40,60,255]],[.18,[0,160,255]],[.38,[20,200,120]],[.55,[170,225,40]],[.7,[255,210,30]],[.85,[255,130,20]],[1,[230,30,30]]];
   function ramp(p){
@@ -21,7 +22,7 @@ window.BWChart = (() => {
   function fmt(v, o = {}){
     if (v == null || !isFinite(v)) return '–';
     if (o.signed && o.pct){ const a = Math.abs(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + (a >= 1000 && o.compact ? Math.round(a / 1000) + 'K' : a >= 1000 ? Math.round(a).toLocaleString('en-US') : a >= 10 ? a.toFixed(0) : a.toFixed(1).replace(/\.0$/, '')) + '%'; }
-    const pre = o.money ? '$' : '', suf = o.pct ? '%' : (o.suffix || '');
+    const pre = o.money ? SYM : '', suf = o.pct ? '%' : (o.suffix || '');
     const a = Math.abs(v);
     let s;
     if (o.si){ const x = a * (o.mult || 1), P = ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y']; let k = 0, m = x; while (m >= 1000 && k < P.length - 1){ m /= 1000; k++; } return (v < 0 ? '−' : '') + (m >= 100 ? m.toFixed(0) : m >= 10 ? m.toFixed(0) : +m.toPrecision(2)) + ' ' + P[k] + o.si; }
@@ -40,7 +41,7 @@ window.BWChart = (() => {
   }
   function fmtFull(v, o = {}){
     if (v == null || !isFinite(v)) return '–';
-    if (o.money) return '$' + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
+    if (o.money) return SYM + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
     if (o.pct) return v.toFixed(1) + '%';
     const a = Math.abs(v), d = o.dec != null ? o.dec : a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 3 : 4;
     return v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) + (o.suffix || '');
@@ -97,6 +98,7 @@ window.BWChart = (() => {
     }
 
     function draw(){
+      SYM = spec.ccySym || '$';
       const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       const small = W < 560;
@@ -259,6 +261,7 @@ window.BWChart = (() => {
 
     function showTip(e){
       if (!S.geo) return;
+      SYM = spec.ccySym || '$';
       const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, g = S.geo;
       if (mx < g.pl || mx > g.pl + g.pw){ hide(); return; }
       const xv = g.x0 + (mx - g.pl) / g.pw * (g.x1 - g.x0);

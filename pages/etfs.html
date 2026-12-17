@@ -1,0 +1,32 @@
+title: US spot bitcoin ETFs: holdings, flows and volume from SEC filings | Blockworx
+description: How much bitcoin each US spot ETF holds, quarterly net flows and daily trading volume, built from the funds' own SEC filings. Free, updated daily.
+h1: US spot bitcoin ETFs
+lede: How much bitcoin the US spot ETFs hold, fund by fund, built from each fund's own SEC filings, with quarterly flows and daily trading volume.
+og: og-etfs.png
+crumb: <a href="research.html">Research</a> / Spot ETFs
+current: research.html
+css: etfs.css
+js: etfs.js
+---
+<section class="pg"><div class="wrap">
+<div class="et-kpis" id="etKpis" aria-live="polite"><p class="note">Loading…</p></div>
+<h2 class="et-h">Every fund</h2>
+<p class="note" id="etAsOf"></p>
+<div class="scroll"><table class="tbl et-tbl" id="etTbl"><thead><tr><th>Fund</th><th class="r">Bitcoin held</th><th class="r">Share of ETF bitcoin</th><th class="r">BTC per share</th><th class="r">Sponsor fee</th><th class="r">Avg daily volume, 30 days</th></tr></thead><tbody></tbody></table></div>
+<h2 class="et-h">Net flows each quarter</h2>
+<p class="note">Bitcoin added to (green) or taken out of (red) all US spot ETFs together, quarter by quarter.</p>
+<div class="et-flows" id="etFlows"></div>
+<h2 class="et-h">Charts</h2>
+<div class="cards3">
+<a href="/charts/etf-holdings/"><b>Bitcoin held by US spot ETFs</b><span>Total and the six largest funds since launch, with the share of all bitcoin.</span></a>
+<a href="/charts/etf-flows/"><b>ETF net flows by quarter</b><span>Every quarter’s net buying or selling, in bitcoin.</span></a>
+<a href="/charts/etf-volume/"><b>ETF trading volume</b><span>Dollars of ETF shares traded each day, against the price.</span></a>
+<a href="/charts/gbtc-premium/"><b>GBTC premium and discount</b><span>From a 40% premium to a 49% discount, before it became an ETF.</span></a>
+</div>
+<div class="prose">
+<h2>How we count it</h2>
+<p>Each fund is a trust that files with the SEC. Every quarterly report states how many shares it had outstanding, and the cover of each report gives a more recent count. A spot ETF’s share price stays within a fraction of a percent of the bitcoin behind it, so its closing price divided by bitcoin’s close gives its bitcoin per share. We take the median over 21 trading days to smooth out the four-hour gap between the fund’s 4pm New York close and bitcoin’s midnight UTC close, then check it against the net asset value per share each fund reports every quarter. Shares outstanding times bitcoin per share is the bitcoin it holds; IBIT’s end-of-2024 figure comes out at 551,973 BTC against the 551,918 it reported.</p>
+<p>What we can’t do for free is show flows day by day. Funds publish daily share counts on their own websites in formats that change, and the aggregators that collect them charge for the data. Quarterly holdings from official filings are slower, but you can check every number against the source.</p>
+<p>Data: SEC EDGAR filings for share counts and net asset value, Yahoo Finance for closing prices and volume. GBTC traded as a closed-end trust until January 11, 2024, so its history before then is on the premium chart, not in the holdings.</p>
+</div>
+</div></section>

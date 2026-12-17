@@ -37,6 +37,30 @@ for m in CM:
         log('coinmetrics', m, 'FAILED', str(e)[:300])
     time.sleep(0.8)
 
+# Exchange balances and flows, and addresses with a balance. The public Coin Metrics dataset on GitHub
+# (data/onchain-seed.json) carries their history; newer days come from the community API when it serves them.
+EX = ['SplyExNtv', 'FlowInExNtv', 'FlowOutExNtv', 'AdrBalCnt']
+try:
+    seed = json.load(open('data/onchain-seed.json'))['m']
+except Exception as e:
+    seed = {}; log('onchain seed not loaded', e)
+for m in EX:
+    out = {d: v for d, v in zip(seed.get(m, {}).get('d', []), seed.get(m, {}).get('v', []))}
+    start = (dt.date.fromisoformat(max(out)) - dt.timedelta(days=5)).isoformat() if out else '2009-01-03'
+    try:
+        url = f'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics={m}&frequency=1d&start_time={start}&paging_from=start&page_size=10000'
+        n = 0
+        while url:
+            j = get(url)
+            for r in j.get('data', []):
+                if r.get(m) not in (None, ''): out[r['time'][:10]] = sig(r[m]); n += 1
+            url = j.get('next_page_url')
+        log('coinmetrics', m, n, 'new days')
+    except Exception as e:
+        log('coinmetrics', m, 'FAILED (history from the seed only)', str(e)[:200])
+    if out: series[m] = out
+    time.sleep(0.8)
+
 BC = {'utxo-count': 'UTXOCnt', 'hash-rate': 'bc_hashrate', 'difficulty': 'bc_difficulty', 'miners-revenue': 'bc_minerrev', 'n-transactions': 'bc_txcnt', 'estimated-transaction-volume-usd': 'bc_txvolusd'}
 # Blockchain.com's full-history files can lag a week or more behind its short windows, so fetch both and let the recent window win.
 for chart, name in BC.items():
@@ -102,12 +126,12 @@ if tv and tx and last_day(tv) < yday:
             if last_day(tv) < d <= lim and px(d): tv[d] = sig(tx[d] * btc_per_tx * px(d)); n += 1
         log('tx volume: estimated', n, 'recent days from transaction count,', round(btc_per_tx, 3), 'BTC per transaction')
 
-for k in ('UTXOCnt', 'bc_minerrev', 'bc_txvolusd', 'DiffMean'):
+for k in ('UTXOCnt', 'bc_minerrev', 'bc_txvolusd', 'DiffMean', *EX):
     log('newest', k, last_day(series.get(k) or {}))
 
 today = dt.datetime.now(UTC).date()
 packed = {}
-KEEP = set(CM) | {'UTXOCnt', 'DiffMean', 'bc_minerrev', 'bc_txvolusd'}
+KEEP = set(CM) | set(EX) | {'UTXOCnt', 'DiffMean', 'bc_minerrev', 'bc_txvolusd'}
 for name, d in series.items():
     if not d or name not in KEEP: continue
     days = sorted(k for k in d if k < today.isoformat())

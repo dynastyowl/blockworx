@@ -150,3 +150,26 @@ window.BWRange = (function(){
   }
   return {mount, from, ticks, label, PRESETS};
 })();
+
+/* Currency for prices: the visitor's choice is kept in this browser. Rates are units per US dollar, from the
+   daily data job (data/fx-latest.json for today, data/fx.json for history on chart pages). */
+window.BWCcy = (function(){
+  const LIST = {USD: '$', EUR: '€', GBP: '£', JPY: '¥', CAD: 'C$', CHF: 'CHF ', AUD: 'A$'};
+  const KEY = 'bw-ccy';
+  let code = 'USD';
+  try { const v = localStorage.getItem(KEY); if (v && LIST[v]) code = v; } catch(e){}
+  let latest = null;
+  const ready = fetch('/data/fx-latest.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : null).then(j => { latest = j; return j; }).catch(() => null);
+  const rate = () => code === 'USD' ? 1 : (latest && latest.r && latest.r[code]) || null;
+  return {
+    LIST, ready,
+    get code(){ return rate() ? code : 'USD'; },      // falls back to USD until (or unless) rates load
+    get wanted(){ return code; },
+    sym(){ return LIST[this.code]; },
+    rate,
+    set(c){ if (!LIST[c]) return; code = c; try { localStorage.setItem(KEY, c); } catch(e){} window.dispatchEvent(new Event('bw:ccy')); },
+    picker(cls){ const s = document.createElement('select'); s.className = cls || ''; s.setAttribute('aria-label', 'Currency');
+      s.innerHTML = Object.keys(LIST).map(k => `<option value="${k}"${k === code ? ' selected' : ''}>${k}</option>`).join('');
+      s.onchange = () => this.set(s.value); window.addEventListener('bw:ccy', () => { s.value = code; }); return s; },
+  };
+})();

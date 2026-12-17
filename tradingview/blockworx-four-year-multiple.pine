@@ -1,0 +1,11 @@
+// Blockworx 1458 Day MA Multiple
+// From Blockworx (https://blockworx.org). Price divided by its four-year (1458-day) average, as on blockworx.org/charts/sma-1458-multiple/. Needs at least 1458 daily bars.
+// Free to use and share. Best on a long-history bitcoin chart such as INDEX:BTCUSD or BITSTAMP:BTCUSD, daily timeframe.
+//@version=6
+indicator("Blockworx 4-Year MA Multiple", shorttitle="BW 4Y Multiple", overlay=false)
+dClose = request.security(syminfo.tickerid, "D", close)
+dAvg = request.security(syminfo.tickerid, "D", ta.sma(close, 1458))
+m = dClose / dAvg
+plot(m, "Price / 1458-day average", color=color.orange, linewidth=2)
+hline(1.0, "At the four-year average", color=color.gray, linestyle=hline.style_dotted)
+bgcolor(m < 1.0 ? color.new(color.green, 85) : na)

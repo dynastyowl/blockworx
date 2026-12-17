@@ -226,3 +226,6 @@ footer .ft-cols h4 a{display:inline;padding:0;font:inherit;color:inherit}
 .rp-y.on select,.rp-d.on input{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rp-wrap{display:flex;justify-content:flex-end;margin:0 0 8px}
+.tk-ccy-w{display:inline-flex}
+.tk-ccy{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--or);font:700 13px Inter,sans-serif;padding:0 12px 0 2px;margin:0 4px 0 -2px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--or) 50%),linear-gradient(135deg,var(--or) 50%,transparent 50%);background-position:calc(100% - 5px) 55%,calc(100% - 1px) 55%;background-size:4px 4px;background-repeat:no-repeat}
+.tk-ccy option{color:#111}
