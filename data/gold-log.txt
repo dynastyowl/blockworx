@@ -1,3 +1,3 @@
 yahoo (query1): 4266 days, 2010-01-04 to 2026-12-18
 freegoldapi: 286 recent days
-saved 4143 points (daily), 2010-07-01 to 2026-12-18, latest $3,725.00
+saved 4143 points (daily), 2010-07-01 to 2026-12-18, latest $3,722.70
