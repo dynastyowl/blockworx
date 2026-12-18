@@ -1,4 +1,4 @@
-2026-12-18T01:54:45.712745+00:00
+2026-12-18T01:58:06.902715+00:00
 coinmetrics CapMrktCurUSD 5996
 coinmetrics CapMVRVCur 5996
 coinmetrics SplyCur 6557
