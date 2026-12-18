@@ -183,3 +183,5 @@ body.cindex .side,body.cindex .pickwrap{display:none}
 .ptbl th:first-child{text-align:left}
 .ptbl thead th{color:#a7a7b1;font-weight:600}
 .ccy-pick{height:36px;padding:0 28px 0 12px;border-radius:9px;border:1px solid #2a2a31;background:#141418;color:#e9e9ee;font:600 13.5px Inter,sans-serif;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a7a7b1 50%),linear-gradient(135deg,#a7a7b1 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 10px) 52%;background-size:4px 4px;background-repeat:no-repeat;margin-left:8px}
+
+.cfresh{margin:6px 0 0}.cfresh a{color:var(--mut)}

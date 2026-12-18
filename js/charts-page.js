@@ -33,6 +33,8 @@ const meta = s => META[s] || ['#f7931a', '<circle cx="12" cy="12" r="8"/>', ''];
 const icon = s => `<i class="sic" style="--c:${meta(s)[0]}">${I(meta(s)[1])}</i>`;
 const isTool = c => c.section === 'Calculators' || c.id === 'stocks-vs-btc';
 const inSec = s => CH.filter(c => c.section === s);
+// newest charts, shown in their own row on the library page (most recent first)
+const NEW = ['leveraged-etf-volume', 'leveraged-etf-decay', 'open-interest', 'futures-basis', 'put-call-ratio', 'etf-holdings', 'etf-flows', 'etf-volume', 'gbtc-premium', 'exchange-balance', 'exchange-netflow', 'addresses-with-balance'].map(i => CH.find(c => c.id === i)).filter(Boolean);
 const FEAT = ['btc-price', 'ma-200w', 'mayer-multiple', 'power-law', 'mvrv-z-score', 'fear-greed', 'halving-cycles', 'dca-calculator'].map(i => CH.find(c => c.id === i)).filter(Boolean);
 const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
 const hay = c => norm(c.title + ' ' + c.desc + ' ' + c.section);
@@ -68,6 +70,7 @@ if (!cur){
     <p class="qcount" id="qcount" aria-live="polite"></p><a class="rc-promo" href="/indicators.html"><b>New: indicator report cards</b><span>Which of these signals actually called past tops and bottoms? We graded them.</span></a></div>
     <nav class="chips" id="chips" aria-label="Chart sections">${SECS.map(s => `<a href="#${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}">${icon(s)}${esc(s)}<em>${inSec(s).length}</em></a>`).join('')}</nav>
     <div class="grp topgrp" id="start-here"><div class="ghead"><div><h2>Start here</h2><p>The charts people check most.</p></div></div><div class="cards fcards">${FEAT.map(c => card(c, true)).join('')}</div></div>` +
+    (NEW.length ? `<div class="grp topgrp" id="recently-added"><div class="ghead"><div><h2>Recently added</h2><p>The newest charts in the library: spot ETFs, derivatives and exchange balances.</p></div></div><div class="cards">${NEW.map(c => card(c)).join('')}</div></div>` : '') +
     SECS.map(s => `<div class="grp" id="${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}"><div class="ghead">${icon(s)}<div><h2>${esc(s)} <em>${inSec(s).length}</em></h2><p>${esc(meta(s)[2])}</p></div></div><div class="cards">${inSec(s).map(c => card(c)).join('')}</div></div>`).join('') +
     `<p class="nores" id="nores" hidden>No charts match that search. Try a shorter word, like “MA” or “fees”.</p>`;
   const q = $('q');
@@ -92,7 +95,7 @@ if (!cur){
   document.title = cur.title + ' | Blockworx Charts';
   const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', cur.desc);
   const keep = [...$('main').querySelectorAll('.ckeep')];   // server-rendered extras (e.g. seasonality) survive the redraw
-  $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="/charts.html">Charts</a> / <a href="/charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
+  $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="/research.html">Research</a> / <a href="/charts.html">Chart library</a> / <a href="/charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
     <div class="ctools"><div id="rng"></div><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button></div></div>
     <div class="cbox" id="cbox"><p class="loading">Loading price history…</p></div>
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>
@@ -119,6 +122,13 @@ if (!cur){
     $('cbox').innerHTML = '';
     const ch = BWChart.create($('cbox'), built);
     const last = built.X[built.X.length - 1];
+    if (built.xType !== 'num' && last){
+      const d = new Date(last), live = Date.now() - last < 2 * 864e5;
+      const f = (cur.needs && cur.needs.length ? cur.needs[0] : 'btc-daily');
+      const fr = document.createElement('p'); fr.className = 'note cfresh';
+      fr.innerHTML = `<i class="rp-dot${Date.now() - last > 3 * 864e5 ? ' stale' : ''}" aria-hidden="true"></i>Data through ${BWChart.MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}${live ? ' · updated daily' : ''} · <a href="/data/${esc(f)}.json">Raw data (JSON)</a> · <a href="/data.html">Open data</a>`;
+      $('src').after(fr);
+    }
     // every dated chart gets the shared range picker: 1M, 3M, 6M, 1Y, 4Y, All, since a year, since a date
     if (built.noRange || built.xType === 'num'){ $('rng').innerHTML = ''; ch.draw(); }
     else {

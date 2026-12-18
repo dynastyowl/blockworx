@@ -89,8 +89,6 @@
 /* research pages: freshness line, on-this-page links, related research */
 .rp-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:13.5px;color:var(--mut);margin:-14px 0 0}
 .rp-meta a{color:var(--mut)}
-.rp-dot{width:9px;height:9px;border-radius:50%;background:#2fbf71;flex:none;margin-right:2px}
-.rp-dot.stale{background:#e5a50a}
 .rp-jump{border-bottom:1px solid var(--line);padding:12px 0}
 .rp-jump .wrap{display:flex;align-items:center;gap:14px}
 .rp-jump .wrap>span{flex:none;font-size:12.5px;font-weight:700;color:var(--mut);white-space:nowrap}
