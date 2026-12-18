@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-18",
- "checked_at": "2026-12-18T02:02:26Z",
+ "checked_at": "2026-12-18T02:23:41Z",
  "ok": false,
  "stale": [
   "On-chain: UTXOCnt: newest data 2026-12-09 (9 days old, allowed 7)"
@@ -50,8 +50,8 @@
   },
   {
    "feed": "On-chain: BlkCnt",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
@@ -64,15 +64,15 @@
   },
   {
    "feed": "On-chain: AdrActCnt",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
   {
    "feed": "On-chain: FeeTotNtv",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true
   },
@@ -344,8 +344,8 @@
   },
   {
    "feed": "Strategy (MSTR) share price",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true
   },

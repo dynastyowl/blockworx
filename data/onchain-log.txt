@@ -1,24 +1,25 @@
-2026-12-18T02:01:18.342995+00:00
+2026-12-18T02:22:34.094187+00:00
 coinmetrics CapMrktCurUSD 5996
 coinmetrics CapMVRVCur 5996
 coinmetrics SplyCur 6557
 coinmetrics HashRate 6551
-coinmetrics BlkCnt 6557
+coinmetrics BlkCnt 6558
 coinmetrics TxCnt 6557
-coinmetrics AdrActCnt 6557
-coinmetrics FeeTotNtv 6557
+coinmetrics AdrActCnt 6558
+coinmetrics FeeTotNtv 6558
 coinmetrics IssTotNtv 6551
 coinmetrics IssTotUSD 5996
 coinmetrics SplyExNtv 213 new days
 coinmetrics FlowInExNtv 213 new days
 coinmetrics FlowOutExNtv 213 new days
 coinmetrics AdrBalCnt 213 new days
-blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
+blockchain.com estimated-transaction-volume-usd 60days FAILED https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-12
