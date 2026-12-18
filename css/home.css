@@ -72,3 +72,7 @@
 .hchart .rp .rp-seg button.on{color:#141416}
 .hchart .rp select,.hchart .rp input[type=date]{background:#0e0e10;color:#f1f1f3;border-color:#2a2a30;color-scheme:dark}
 .hchart .rp-d{color:#a3a3ad}
+
+/* the network right now: live block strip (js/blockstrip.js) */
+.hm-net{padding:40px 0 30px}.hm-net .bs-now span{background:var(--bg)}
+@media(min-width:761px){.hm-net .bs{--f:104px;--d:12px}}
