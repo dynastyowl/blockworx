@@ -96,7 +96,7 @@ if (!cur){
   const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', cur.desc);
   const keep = [...$('main').querySelectorAll('.ckeep')];   // server-rendered extras (e.g. seasonality) survive the redraw
   $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="/research.html">Research</a> / <a href="/charts.html">Chart library</a> / <a href="/charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
-    <div class="ctools"><div id="rng"></div><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button></div></div>
+    <div class="ctools"><div id="rng"></div><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button><button class="tbtn" id="embBtn" aria-expanded="false" aria-controls="embBox">Embed</button></div></div>
     <div class="cbox" id="cbox"><p class="loading">Loading price history…</p></div>
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>
     <div class="cmore" style="--c:${meta(cur.section)[0]}"><h2>${icon(cur.section)}More in ${esc(cur.section)}</h2><div class="cards">${inSec(cur.section).filter(c => c.id !== cur.id).map(c => card(c)).join('')}</div></div>
@@ -118,10 +118,10 @@ if (!cur){
     if ((cur.needs || []).includes('fng')){ const at = document.createElement('p'); at.className = 'note attrib'; at.innerHTML = 'Fear &amp; Greed data: <a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me Crypto Fear &amp; Greed Index</a>'; $('cbox').after(at); }
     if (built.kpis){ const kp = document.createElement('div'); kp.className = 'kpis live-kpis'; kp.innerHTML = '<div><span>Live estimate</span><b>Loading…</b></div>'; $('cbox').before(kp); built.kpis().then(rows => { kp.innerHTML = rows.map(([l, v, c]) => `<div><span>${esc(l)}</span><b class="${c || ''}">${esc(v)}</b></div>`).join(''); }).catch(() => kp.remove()); }
     $('src').textContent = `Data: ${D.source}. Daily closes in UTC, last point is today’s live price. Educational only, not financial advice.`;
-    if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; return; }
-    if (built.empty){ $('cbox').innerHTML = `<div class="cempty"><b>Not enough data yet</b><p>${esc(built.empty)}</p></div>`; $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; return; }
+    if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; $('embBtn').hidden = true; return; }
+    if (built.empty){ $('cbox').innerHTML = `<div class="cempty"><b>Not enough data yet</b><p>${esc(built.empty)}</p></div>`; $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; $('embBtn').hidden = true; return; }
     if (built.table && built.plain){ $('tblBtn').hidden = true; $('rng').innerHTML = ''; $('cbox').innerHTML = `<div class="scroll"><table class="ptbl"><thead><tr><th>Expiry</th>${built.table.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${built.table.rows.map(([k, r]) => `<tr><th>${esc(k)}</th>${r.map(v => `<td>${esc(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; $('csv').onclick = () => download(cur.id + '.csv', [['label', ...built.table.cols].join(','), ...built.table.rows.map(([k, r]) => [k, ...r].join(','))].join('\n')); return; }
-    if (built.table || built.catbars) $('tblBtn').hidden = true;
+    if (built.table || built.catbars){ $('tblBtn').hidden = true; $('embBtn').hidden = true; }
     if (built.table) return drawTable(built.table);
     if (built.catbars) return drawBars(built);
     built.X = built.X || D.T;
@@ -162,6 +162,17 @@ if (!cur){
       $('cbox').after(t); $('tblBtn').setAttribute('aria-expanded', 'true'); $('tblBtn').classList.add('active');
     };
     if (!ss0(built).length) $('tblBtn').hidden = true;
+    // embed snippet for other sites
+    $('embBtn').onclick = () => {
+      let b = $('embBox');
+      if (b){ b.remove(); $('embBtn').setAttribute('aria-expanded', 'false'); $('embBtn').classList.remove('active'); return; }
+      const src = `https://blockworx.org/embed.html?c=${cur.id}` + (Array.isArray(window.BW_OC) && window.BW_OC.length ? `&oc=${window.BW_OC.join(',')}` : '');
+      const code = `<iframe src="${src}" title="${esc(cur.title)}, by Blockworx" width="100%" height="440" style="border:0;border-radius:12px;max-width:900px" loading="lazy"></iframe>`;
+      b = document.createElement('div'); b.id = 'embBox'; b.className = 'embbox';
+      b.innerHTML = `<p><b>Put this chart on your own site.</b> Paste this where you want it. It updates daily and links back here.</p><textarea readonly rows="3" aria-label="Embed code">${esc(code)}</textarea><div><button type="button" class="tbtn" id="embCopy">Copy code</button> <a href="${esc(src)}" target="_blank" rel="noopener">Preview</a></div>`;
+      $('cbox').after(b); $('embBtn').setAttribute('aria-expanded', 'true'); $('embBtn').classList.add('active');
+      $('embCopy').onclick = () => { const t = b.querySelector('textarea'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => document.execCommand('copy')).finally(() => { $('embCopy').textContent = 'Copied'; setTimeout(() => { if ($('embCopy')) $('embCopy').textContent = 'Copy code'; }, 1800); }); };
+    };
     $('csv').onclick = () => {
       const ss = built.series.filter(s => s.name && (s.y || s.c) && (s.x === built.X || !s.x));
       const head = ['date', ...ss.map(s => s.name)];

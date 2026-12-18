@@ -21,6 +21,13 @@ js: chart-engine.js, chart-data.js, stack.js
 <div class="sk-kpis" id="skKpis"></div>
 <div class="sk-chart"><div class="ctools"><div id="rng"></div></div><div class="cbox" id="skChart"></div></div>
 <div class="sk-zones" id="skZones"></div>
+<div class="sk-share" id="skShare" hidden>
+  <h2 class="sk-h">Share your stack</h2>
+  <p class="note">Makes an image on this device. Nothing is uploaded. Amounts stay hidden unless you choose to show them.</p>
+  <div class="sk-share-ctl"><label class="sk-chk"><input type="checkbox" id="skShowAmt"> Show bitcoin held and dollar value</label>
+  <button type="button" class="sk-btn" id="skMake">Make image</button><button type="button" class="sk-btn" id="skDl" hidden>Download</button><button type="button" class="sk-btn" id="skSend" hidden>Share</button></div>
+  <canvas id="skCard" width="1200" height="630" hidden aria-label="Your stack summary image"></canvas>
+</div>
 <h2 class="sk-h">Your entries</h2>
 <div class="sk-io"><button type="button" class="sk-btn" id="skExport">Export CSV</button><label class="sk-btn">Import CSV<input type="file" id="skImport" accept=".csv,text/csv" hidden></label><button type="button" class="sk-btn" id="skDemo">Try with sample buys</button><button type="button" class="sk-btn sk-danger" id="skClear">Delete all</button></div>
 <div class="scroll"><table class="tbl sk-tbl" id="skTbl"><thead><tr><th>Date</th><th>Type</th><th class="r">US dollars</th><th class="r">Bitcoin</th><th class="r">Price</th><th class="r">Cycle Gauge</th><th></th></tr></thead><tbody></tbody></table></div>

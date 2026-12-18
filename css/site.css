@@ -181,6 +181,7 @@ header nav .mn-a:hover::after,header nav .mn-a[aria-current]::after,.mn-b[data-c
 .mn-p[hidden]{display:none}
 .mn-cols{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .mn-tools .mn-cols,.mn-military .mn-cols,.mn-learn .mn-cols{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+.mn-military .mn-cols{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px}
 .mn-gh{margin:0 0 6px;font:800 11.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--orD)}
 header nav .mn-p a{display:grid;gap:1px;padding:8px 10px;margin:0 -10px;border-radius:10px;color:var(--ink);text-decoration:none;white-space:normal;font-size:15px}
 header nav .mn-p a::after{display:none}

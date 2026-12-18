@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p41'  # cache-busting version for shared assets on built pages
+V = 'p42'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -46,6 +46,8 @@ MENU = {
         ('Career and family', [('/career.html', 'Career stack projector', 'Twenty years of pay, stacked', ''),
                                ('/family-kit.html', 'Family emergency kit', 'Access for your spouse and heirs', ''),
                                ('/pcs.html', 'PCS move planner', 'Moving with your keys', '')]),
+        ('Printable briefs', [('/brief-clearance.html', 'Bitcoin and your clearance', 'One page to print or send', ''),
+                              ('/brief-tsp.html', 'Bitcoin and the TSP', 'Why the match comes first', '')]),
     ]),
     'learn': ('Learn', '/learn.html', 'Bitcoin 101', [
         ('Start here', [('/learn.html', 'Bitcoin 101', 'The whole idea in ten minutes', ''),
@@ -74,7 +76,7 @@ SEC = {
     'tradingview.html': ('tools', 'TradingView scripts'), 'data.html': ('tools', 'Open data'),
     'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
     'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
-    'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'),
+    'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
     'learn.html': ('learn', ''), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
@@ -521,7 +523,7 @@ def build():
         open(slug, 'w', encoding='utf-8').write(fill_counts(page(meta, body.strip(), slug)))
         built.append(slug)
     # keep nav + footer in sync on hand-written pages
-    for f in ['index.html', 'charts.html', 'service-members.html']:
+    for f in ['index.html', 'charts.html', 'service-members.html', 'embed.html']:
         s = open(f, encoding='utf-8').read()
         s = re.sub(r'<nav aria-label="Sections"[^>]*>.*?</nav>', lambda m: nav(f), s, count=1, flags=re.S)
         s = re.sub(r'<div class="ticker" aria-live="off">.*?<span id="tState">Connecting</span></div>\s*</div></div>', lambda m: TICKER, s, count=1, flags=re.S)

@@ -187,3 +187,5 @@ body.cindex .side,body.cindex .pickwrap{display:none}
 
 .cfresh{margin:6px 0 0;color:#a3a3ad}.cfresh a{color:#c9c9d1}
 .cfresh .dl{color:#c9c9d1;border-color:#3a3a42}
+
+.embbox{margin:12px 0;padding:14px 16px;border:1px solid #2a2a30;border-radius:12px;background:#141417;font-size:14px;color:#c9c9d1}.embbox p{margin:0 0 8px}.embbox textarea{width:100%;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:#0e0e10;color:#f1f1f3;border:1px solid #2a2a30;border-radius:8px;padding:8px;resize:vertical;min-height:0}.embbox div{display:flex;gap:12px;align-items:center;margin-top:8px}.embbox a{color:#c9c9d1}

@@ -41,7 +41,42 @@
     $('skZones').innerHTML = anyZ ? `<h2 class="sk-h">How your buys timed the cycle</h2><div class="sk-zg">${[['cold', 'Cold (gauge under 30)', 'Historically the cheapest part of the cycle'], ['mid', 'Middle (30 to 70)', ''], ['hot', 'Hot (over 70)', 'Historically near tops']].map(([k, l, s]) => `<div class="sk-z ${k}"><span>${l}</span><b>${Z[k][2]} buy${Z[k][2] === 1 ? '' : 's'}</b><small>${Z[k][2] ? `${usd(Z[k][0])} for ${btc(+Z[k][1].toFixed(8))} BTC, average ${usd(Z[k][0] / Z[k][1])}` : s}</small></div>`).join('')}</div>` : '';
     $('skTbl').querySelector('tbody').innerHTML = E.map((e, k) => { const g = gauge(e.d); return `<tr><td>${e.d}</td><td>${e.t === 'buy' ? 'Buy' : 'Sell'}</td><td class="r">${usd(e.u)}</td><td class="r">${btc(e.b)}</td><td class="r">${usd(e.u / e.b)}</td><td class="r">${g == null ? '–' : `<span class="sk-g ${zone(g)}">${Math.round(g)}</span>`}</td><td class="r"><button type="button" class="sk-del" data-k="${k}" aria-label="Delete this entry">✕</button></td></tr>`; }).join('');
     drawChart();
+    $('skShare').hidden = !E.some(e => e.t === 'buy');
+    if (!$('skCard').hidden) card();
   }
+  // ---- shareable summary card, drawn on this device only ----
+  function card(){
+    const c = $('skCard'), g = c.getContext('2d'), W = 1200, H = 630, show = $('skShowAmt').checked;
+    const price = D.c[D.n - 1], T = totals(E), value = T.held * price, pnl = value - T.cost, rpz = MV ? price / MV : null;
+    const buys = E.filter(e => e.t === 'buy'), first = buys[0] && buys[0].d, cold = buys.filter(e => zone(gauge(e.d)) === 'cold').reduce((s, e) => s + e.u, 0), all = buys.reduce((s, e) => s + e.u, 0);
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], md = d => `${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+    const F = (w, s) => `${w} ${s}px Archivo, Inter, system-ui, sans-serif`;
+    g.fillStyle = '#0e0e10'; g.fillRect(0, 0, W, H);
+    const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, 'rgba(247,147,26,.16)'); grd.addColorStop(.6, 'rgba(247,147,26,0)'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#f7931a'; g.fillRect(0, 0, W, 8);
+    g.fillStyle = '#a3a3ad'; g.font = F('600', 26); g.fillText('My bitcoin stack', 64, 92);
+    const pct = T.cost ? pnl / T.cost * 100 : 0;
+    g.fillStyle = pct >= 0 ? '#3ddc84' : '#ff7b7b'; g.font = F('800', 124); g.fillText(`${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(0)}%`, 58, 222);
+    g.fillStyle = '#a3a3ad'; g.font = F('500', 26); g.fillText('return on what I still hold', 64, 266);
+    const rows = [
+      ['My average cost', `${usd(T.basis)} per bitcoin`],
+      rpz ? ['The market’s average cost', `${usd(rpz)} · mine is ${T.basis < rpz ? ((1 - T.basis / rpz) * 100).toFixed(0) + '% lower' : ((T.basis / rpz - 1) * 100).toFixed(0) + '% higher'}`] : null,
+      first ? ['Stacking since', `${md(first)} · ${buys.length} buy${buys.length === 1 ? '' : 's'}`] : null,
+      all && G ? ['Bought when the Cycle Gauge was cold', `${(cold / all * 100).toFixed(0)}% of my dollars`] : null,
+      show ? ['Holding', `${btc(+T.held.toFixed(8))} BTC · ${usd(value)}`] : null,
+    ].filter(Boolean);
+    rows.forEach(([k, v], i) => { const y = 322 + i * 48; g.fillStyle = '#8a8a94'; g.font = F('500', 22); g.fillText(k, 64, y); g.fillStyle = '#f1f1f3'; g.font = F('700', 28); g.fillText(v, 520, y); });
+    g.fillStyle = '#2a2a30'; g.fillRect(64, H - 84, W - 128, 1);
+    g.fillStyle = '#a3a3ad'; g.font = F('500', 22); g.fillText('Track yours privately at blockworx.org/stack', 64, H - 40);
+    const logo = new Image(); logo.onload = () => { const w = 200, h = w * logo.height / logo.width; g.drawImage(logo, W - 64 - w, 46, w, h); }; logo.src = '/assets/wordmark.webp';
+    c.hidden = false; $('skDl').hidden = false;
+    $('skSend').hidden = !(navigator.canShare && window.File);
+  }
+  $('skMake').onclick = () => { if (D) card(); };
+  $('skShowAmt').onchange = () => { if (!$('skCard').hidden) card(); };
+  const blob = () => new Promise(r => $('skCard').toBlob(r, 'image/png'));
+  $('skDl').onclick = () => blob().then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-bitcoin-stack.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); });
+  $('skSend').onclick = () => blob().then(b => { const f = new File([b], 'my-bitcoin-stack.png', {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f], title: 'My bitcoin stack', text: 'Tracked privately on blockworx.org'}).catch(() => {}); else $('skDl').click(); });
   function drawChart(){
     if (!E.length){ $('skChart').innerHTML = '<p class="note sk-empty">Your stack’s value and what you put in will chart here.</p>'; $('rng').innerHTML = ''; return; }
     const i0 = Math.max(0, idx(E[0].d)), val = new Array(D.n).fill(null), inv = new Array(D.n).fill(null), sats = new Array(D.n).fill(null);
@@ -83,7 +118,7 @@
     E = demo; save();
   };
 
-  Promise.all([BWData.load(), fetch('/data/originals.json?d=' + today).then(r => r.json()).catch(() => null), fetch('/data/onchain.json?d=' + today).then(r => r.json()).catch(() => null)]).then(([d, o, oc]) => {
+  Promise.all([BWData.load(), fetch('/data/originals.json?d=' + today).then(r => r.json()).catch(() => null), fetch('/data/onchain/CapMVRVCur.json?d=' + today).then(r => r.json()).then(s => ({m: {CapMVRVCur: s}})).catch(() => null)]).then(([d, o, oc]) => {
     D = d; G = o;
     try { const m = oc.m.CapMVRVCur; for (let i = m.v.length - 1; i >= 0; i--) if (m.v[i]){ MV = m.v[i]; break; } } catch(e){}
     render();
