@@ -153,3 +153,7 @@ footer .ft-cols > div.m-open{padding-bottom:8px}
 
 /* odd number of homepage cards: let the last one span the row */
 .hm-grid>.hm-r:last-child:nth-child(odd){grid-column:1/-1}
+
+/* very narrow phones (360px): let long URLs break and the pundit board scroll instead of widening the page */
+code{overflow-wrap:anywhere}
+.pd-board{display:block;overflow-x:auto;max-width:100%}
