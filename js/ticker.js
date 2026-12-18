@@ -12,6 +12,7 @@
     const sl = $('tSatsLbl'); if (sl) sl.textContent = `Sats per ${sym.trim()}1`;
     $('tDot').className = 'dot' + (live ? ' live' : '');
     $('tState').textContent = live ? 'Live data' : 'Offline, last saved price';
+    const dt = $('tDot'); if (dt){ dt.title = $('tState').textContent; dt.setAttribute('aria-label', dt.title); dt.setAttribute('role', 'img'); }
     const ch = $('tChg');
     if (live && L.open24){ const pc = (p / L.open24 - 1) * 100; ch.textContent = (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '% 24h'; ch.className = 'chg ' + (pc >= 0 ? 'up' : 'down'); }
     else ch.textContent = '';
@@ -34,6 +35,7 @@
         setText('tHalving', left > 0 ? `≈${fmt(left)} blocks (~${Math.round(left * 10 / 1440)} days)` : 'Reached');
         const el = $('tHeight'); if (el) el.title = 'Estimated: the live block feed is unavailable';
         const st = $('tState'); if (st && !/estimated/.test(st.textContent)) st.textContent += ' · block height estimated';
+        const dt = $('tDot'); if (dt && st) dt.title = st.textContent;
       }
       if (!gotFees){ setText('tFee', 'n/a'); const el = $('tFee'); if (el) el.title = 'Live fees are unavailable right now'; }
     }, 4000);
