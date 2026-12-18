@@ -1,5 +1,5 @@
 {
- "built": "2026-12-18T03:58Z",
+ "built": "2026-12-18T03:57Z",
  "note": "Free JSON files behind every Blockworx chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.",
  "files": [
   {
@@ -26,7 +26,7 @@
    "title": "Today\u2019s readings",
    "holds": "The homepage verdict, readings, quick takes and menu numbers.",
    "terms": "Blockworx. Free to use with a link to blockworx.org.",
-   "kb": 8,
+   "kb": 9,
    "newest": "2026-12-17"
   },
   {

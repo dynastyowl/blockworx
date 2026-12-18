@@ -143,7 +143,7 @@ def _ft_col(key):
 
 
 FOOTER = '''<footer><div class="wrap">
-<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
+<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.webp" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
 <div class="ft-cols ft-cols5">''' + _ft_col('research') + _ft_col('tools') + _ft_col('learn') + _ft_col('military') + '''
 <div><h4>About</h4><a href="/about.html">About Blockworx</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
@@ -158,7 +158,7 @@ SITE_JS = '<script src="js/site.js?v={V}"></script>'
 def topbar(current):
     return f'''<div class="topbar">
 <header><div class="wrap">
-<a class="logo" href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="139" height="38"></a>
+<a class="logo" href="/" aria-label="Blockworx home"><img src="/assets/wordmark.webp" alt="Blockworx" width="139" height="38"></a>
 {nav(current)}
 </div></header>
 {TICKER}
@@ -387,6 +387,8 @@ def home_inject(s):
                   f'{bar}<small>{e(r["note"])}</small>' + (f'<em>{e(r["word"])}</em>' if r.get('word') else '') + '</a>')
     put('read', cards)
     put('orig', originals_cards(t))
+    put('chg', ''.join(f'<a class="hm-c hm-c{"up" if c["dir"] > 0 else "dn" if c["dir"] < 0 else "eq"}" href="/{c["href"]}"><span>{e(c["l"])}</span><b>{e(c["v"])}</b><em>{e(c["d"])}</em></a>'
+                       for c in t.get('changes', [])))
     w = t.get('weekly') or {}
     if w.get('week'):
         put('wktitle', e(w['title']))
@@ -495,7 +497,7 @@ def build():
         s = open(f, encoding='utf-8').read()
         s = re.sub(r'<nav aria-label="Sections"[^>]*>.*?</nav>', lambda m: nav(f), s, count=1, flags=re.S)
         s = re.sub(r'<div class="ticker" aria-live="off">.*?<span id="tState">Connecting</span></div>\s*</div></div>', lambda m: TICKER, s, count=1, flags=re.S)
-        s = s.replace('<a class="logo" href="#top"', '<a class="logo" href="/"').replace('<img src="assets/wordmark.png" alt="Blockworx" width="139"', '<img src="/assets/wordmark.png" alt="Blockworx" width="139"')
+        s = s.replace('<a class="logo" href="#top"', '<a class="logo" href="/"').replace('<img src="assets/wordmark.webp" alt="Blockworx" width="139"', '<img src="/assets/wordmark.webp" alt="Blockworx" width="139"')
         s = re.sub(r'<footer>.*?</footer>', lambda m: FOOTER, s, count=1, flags=re.S)
         s = re.sub(r'\?v=p\d+', f'?v={V}', s)
         if f == 'index.html': s = home_inject(s)

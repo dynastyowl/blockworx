@@ -298,6 +298,44 @@ def build():
             'more': 'The full analysis lists every fund, its quarterly flows, daily trading volume, the old GBTC discount and the leveraged funds kept separate.',
         }
 
+    # ---- what changed since the previous daily close (homepage strip) ----
+    changes = []
+    def last2(a):
+        v = [x for x in (a or []) if x is not None]
+        return (v[-1], v[-2]) if len(v) >= 2 else (None, None)
+    def step(now, prev, dec=0):
+        d = round(now - prev, dec)
+        if d == 0: return 'no change', 0
+        return f'{"▲" if d > 0 else "▼"} {abs(d):.{dec}f}', 1 if d > 0 else -1
+    try:
+        bd = load('btc-daily.json') or {}
+        a, b = last2(bd.get('c'))
+        if a and b:
+            pc = (a / b - 1) * 100
+            changes.append({'l': 'Bitcoin close', 'v': usd(a), 'd': f'{"▲" if pc >= 0 else "▼"} {abs(pc):.1f}%', 'dir': 1 if pc > 0 else -1 if pc < 0 else 0, 'href': 'charts/btc-price/'})
+        oh = load('originals.json') or {}
+        for key, lab, href in (('gauge', 'Cycle Gauge', 'originals.html#gauge'), ('stress', 'Miner Stress', 'originals.html#stress'), ('heat', 'Leverage Heat', 'originals.html#leverage')):
+            a, b = last2(oh.get(key))
+            if a is not None:
+                d, di = step(a, b)
+                changes.append({'l': lab, 'v': f'{a:.0f}/100', 'd': d, 'dir': di, 'href': href})
+        cs = load('consensus.json') or {}
+        a, b = last2(cs.get('bottom'))
+        t1, t0 = last2(cs.get('top'))
+        if a is not None:
+            on = sum(1 for r in cs.get('bottomRows', []) + cs.get('topRows', []) if r.get('on'))
+            d, di = step(a, b)
+            changes.append({'l': 'Bottom signals firing', 'v': f'{a:.0f}% of weight', 'd': d + (' pts' if di else ''), 'dir': di, 'href': 'originals.html#consensus'})
+        rgh = load('regime.json') or {}
+        rr, names = rgh.get('r') or [], rgh.get('names') or []
+        if len(rr) >= 2 and names:
+            now_n, prev_n = names[rr[-1]] if isinstance(rr[-1], int) else rr[-1], names[rr[-2]] if isinstance(rr[-2], int) else rr[-2]
+            now_n = now_n['name'] if isinstance(now_n, dict) else now_n
+            prev_n = prev_n['name'] if isinstance(prev_n, dict) else prev_n
+            changes.append({'l': 'Regime', 'v': str(now_n), 'd': 'no change' if now_n == prev_n else f'was {prev_n}', 'dir': 0, 'href': 'regime.html'})
+    except Exception as e:
+        print('today: changes failed', e)
+
     menu = {
         'valuation': f'Price {mult(mvrv)} book value' if mvrv else '',
         'energy': f'Price {mult(pcm)} cost to mine' if pcm else '',
@@ -317,6 +355,7 @@ def build():
         'readings': readings, 'pages': pages, 'menu': menu,
         'weekly': {'week': wk.get('week'), 'start': wk.get('start'), 'title': wk.get('title'), 'change': wk.get('change')},
         'strip': {'gauge': gi, 'regime': rg.get('regime'), 'pcm': pcm},
+        'changes': changes,
     }
     with open(os.path.join(D, 'today.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
