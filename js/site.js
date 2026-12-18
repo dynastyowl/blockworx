@@ -9,9 +9,9 @@ if (ff) fetch('/data/health.json?d=' + new Date().toISOString().slice(0, 13)).th
   if (!h) return;
   const t = Date.parse(h.checked_at || h.checked + 'T00:30:00Z'), hrs = Math.max(0, Math.round((Date.now() - t) / 36e5));
   const ago = hrs < 1 ? 'less than an hour ago' : hrs < 48 ? hrs + (hrs === 1 ? ' hour ago' : ' hours ago') : Math.round(hrs / 24) + ' days ago';
-  const n = (h.feeds || []).length, bad = (h.stale || []).length;
-  ff.classList.add(bad ? 'warn' : 'good');
-  ff.innerHTML = `<i></i>${bad ? `${bad} of ${n} data feeds behind` : `All ${n} data feeds current`} · checked ${ago}`;
+  const n = (h.feeds || []).length, bad = (h.stale || []).length, minor = (h.minor || []).length;
+  ff.classList.add(bad ? 'warn' : minor ? 'minor' : 'good');
+  ff.innerHTML = `<i></i>${bad ? `${bad} of ${n} data feeds behind` : minor ? `Main data current · ${minor} minor feed${minor > 1 ? 's' : ''} behind` : `All ${n} data feeds current`} · checked ${ago}`;
 }).catch(() => {});
 
 // ---- search ----

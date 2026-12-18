@@ -53,14 +53,21 @@ if b:
     except Exception:
         pass
     json.dump(last, open(os.path.join(ROOT, 'data', 'last.json'), 'w'))
-rows, stale = [], []
+# Minor feeds back a single chart and nothing else on the site (no headline number, gauge or model).
+# When one falls behind it is listed and flagged on the status page, but it doesn't fail the job or turn the
+# site-wide footer red. Blockchain.com's UTXO count is the only source for that series; no free alternative exists.
+MINOR = {'On-chain: UTXOCnt'}
+rows, stale, minor = [], [], []
 for name, newest, allowed in checks:
     age = (today - newest).days if newest else None
     ok = age is not None and age <= allowed
-    rows.append({'feed': name, 'newest': newest.isoformat() if newest else None, 'age_days': age, 'allowed_days': allowed, 'ok': ok})
-    if not ok: stale.append(f'{name}: newest data {newest or "missing"} ({age if age is not None else "?"} days old, allowed {allowed})')
-json.dump({'checked': today.isoformat(), 'checked_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'ok': not stale, 'stale': stale, 'feeds': rows}, open(os.path.join(ROOT, 'data', 'health.json'), 'w'), indent=1)
-print(f'{len(rows)} feeds checked, {len(stale)} stale')
+    rows.append({'feed': name, 'newest': newest.isoformat() if newest else None, 'age_days': age, 'allowed_days': allowed, 'ok': ok, 'minor': name in MINOR})
+    if not ok:
+        msg = f'{name}: newest data {newest or "missing"} ({age if age is not None else "?"} days old, allowed {allowed})'
+        (minor if name in MINOR else stale).append(msg)
+json.dump({'checked': today.isoformat(), 'checked_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'ok': not stale, 'stale': stale, 'minor': minor, 'feeds': rows}, open(os.path.join(ROOT, 'data', 'health.json'), 'w'), indent=1)
+print(f'{len(rows)} feeds checked, {len(stale)} stale, {len(minor)} minor feeds behind')
+for s in minor: print('MINOR', s)
 for s in stale: print('STALE', s)
 if stale:
     with open(os.path.join(ROOT, 'data', 'stale.md'), 'w') as fh:

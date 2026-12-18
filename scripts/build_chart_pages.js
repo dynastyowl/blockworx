@@ -7,6 +7,10 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const {CH, SECS, E, dataFor} = require('./lib_charts');
+// one small file per on-chain series (data/onchain/<name>.json), so a chart page loads only what it draws
+const OC = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'onchain.json'), 'utf8'));
+fs.mkdirSync(path.join(__dirname, '..', 'data', 'onchain'), {recursive: true});
+for (const [k, s] of Object.entries(OC.m)) fs.writeFileSync(path.join(__dirname, '..', 'data', 'onchain', k + '.json'), JSON.stringify({start: s.start, v: s.v}));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -41,7 +45,18 @@ let GRADES = []; try { GRADES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data
 const O = SECS.flatMap(s => CH.filter(c => c.section === s));
 for (const c of CH){
   let sum = null;
-  try { const D = dataFor(c), spec = c.build(D); spec.X = spec.X || D.T; sum = summarize(spec, (c.needs || []).includes('macro')); } catch(e){ console.warn('skip values for', c.id, e.message); }
+  const used = new Set();   // on-chain series this chart reads, so its page can fetch just those small files
+  try {
+    if (window.BWMemoClear) window.BWMemoClear();
+    const D = dataFor(c);
+    if (D.m && D.J && D.J.onchain){
+      const m0 = D.m, raw = D.J.onchain.m;
+      D.m = (name, ff) => { used.add(name); return m0(name, ff); };
+      D.J.onchain = Object.assign({}, D.J.onchain, {m: new Proxy(raw, {get: (t, k) => { if (typeof k === 'string') used.add(k); return t[k]; }})});
+    }
+    const spec = c.build(D); spec.X = spec.X || D.T; sum = summarize(spec, (c.needs || []).includes('macro'));
+  } catch(e){ console.warn('skip values for', c.id, e.message); }
+  const ocList = [...used].filter(k => OC.m[k]);
   const VV = (tpl.match(/\?v=(p\d+)/) || [, 'p1'])[1];
   const ssBlock = unit => `<section class="cabout ssx ckeep"><h2>Seasonality for traders</h2><p>The same ${unit === 'q' ? 'quarters' : 'months'}, split by year of the halving cycle: which have most often paid longs, which have paid shorts, and what usually comes next.</p>
 <div data-seasonality-now></div><div data-seasonality data-unit="${unit}"><p class="note">Loading…</p></div>
@@ -69,6 +84,7 @@ ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</su
   const title = `${c.title} Chart | Blockworx`;
   const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: `https://blockworx.org/charts/${c.id}/`, isPartOf: {'@type': 'WebSite', name: 'Blockworx', url: 'https://blockworx.org/'}, breadcrumb: {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'Research', item: 'https://blockworx.org/research.html'}, {'@type': 'ListItem', position: 2, name: 'Chart library', item: 'https://blockworx.org/charts.html'}, {'@type': 'ListItem', position: 3, name: c.section, item: `https://blockworx.org/charts.html#${slug(c.section)}`}, {'@type': 'ListItem', position: 4, name: c.title}]}};
   const html = tpl.split('__TITLE__').join(esc(title)).split('__DESC__').join(esc(desc)).split('__CANON__').join(`https://blockworx.org/charts/${c.id}/`).split('__OG__').join(og).split('__ID__').join(c.id).replace('__MAIN__', main)
+    .replace(`window.BW_CHART_ID="${c.id}"`, `window.BW_CHART_ID="${c.id}"` + (ocList.length ? `;window.BW_OC=${JSON.stringify(ocList)}` : ''))
     .replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n</head>`);
   fs.mkdirSync(path.join(ROOT, 'charts', c.id), {recursive: true});
   fs.writeFileSync(path.join(ROOT, 'charts', c.id, 'index.html'), html);

@@ -153,6 +153,7 @@ html.srch-open{overflow:hidden}
 .ft-fresh i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
 .ft-fresh a.good i{background:#1f9d55;box-shadow:0 0 0 3px rgba(31,157,85,.2)}
 .ft-fresh a.warn i{background:#d64545;box-shadow:0 0 0 3px rgba(214,69,69,.2)}
+.ft-fresh a.minor i{background:#e5a50a;box-shadow:0 0 0 3px rgba(229,165,10,.2)}
 @media(max-width:900px){.srch-btn{position:sticky;right:0;margin-left:auto;background:#1b1b20;border-color:rgba(255,255,255,.22);box-shadow:-14px 0 14px 4px #0e0e10;z-index:1}}
 
 .wk-strip-sec{padding:18px 0 0!important;border:0!important}

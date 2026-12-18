@@ -104,7 +104,13 @@ if (!cur){
   if (keep.length) $('main').querySelector('.cabout').after(...keep);
   let FX = null;
   const fxLoad = BWCcy.ready.then(() => BWCcy.code === 'USD' ? null : fetch(`/data/fx.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.ok ? r.json() : null).catch(() => null)).then(j => { FX = j; });
-  Promise.all([BWData.load(), ...(cur.needs || []).map(k => fetch(`/data/${k}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.json())), fxLoad]).then(([D, ...extra]) => {
+  const day = new Date().toISOString().slice(0, 10);
+  // on-chain charts fetch only the series they draw (a few KB each) instead of the whole on-chain file
+  const getNeed = k => k === 'onchain' && Array.isArray(window.BW_OC) && window.BW_OC.length
+    ? Promise.all(window.BW_OC.map(n => fetch(`/data/onchain/${n}.json?d=${day}`).then(r => r.json()).then(s => [n, s]))).then(a => ({m: Object.fromEntries(a)}))
+        .catch(() => fetch(`/data/onchain.json?d=${day}`).then(r => r.json()))
+    : fetch(`/data/${k}.json?d=${day}`).then(r => r.json());
+  Promise.all([BWData.load(), ...(cur.needs || []).map(getNeed), fxLoad]).then(([D, ...extra]) => {
     BWData.attach(D, cur.needs || [], extra);
     const built = cur.build(D);
     if (BWCcy.code !== 'USD' && FX) toCcy(built, D, FX);

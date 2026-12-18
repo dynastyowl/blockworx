@@ -19,6 +19,7 @@ const rmin = (a, n) => { const o = []; for (let i = 0; i < a.length; i++){ let m
 function rsi(a, n){ const o = new Array(a.length).fill(null); let g = 0, l = 0; for (let i = 1; i < a.length; i++){ const d = a[i] - a[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0); if (i <= n){ g += up / n; l += dn / n; if (i === n) o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } return o; }
 const cross = (T, a, b, y, upLabel, dnLabel) => { const ev = []; for (let i = 1; i < a.length; i++){ if ([a[i], b[i], a[i - 1], b[i - 1]].some(v => v == null)) continue; if (a[i - 1] <= b[i - 1] && a[i] > b[i] && upLabel) ev.push({x: T[i], y: y[i], up: true, color: GREEN}); if (a[i - 1] >= b[i - 1] && a[i] < b[i] && dnLabel) ev.push({x: T[i], y: y[i], up: false, color: RED}); } return ev; };
 const memo = {};
+window.BWMemoClear = () => { for (const k in memo) delete memo[k]; };   // the static page builder clears this between charts
 const once = (k, f) => memo[k] || (memo[k] = f());
 // power-law fit of log10(price) on log10(days since genesis)
 function powerLaw(D){ return once('pl', () => {
@@ -561,7 +562,7 @@ add('On-chain', 'nvt', 'NVT Ratio', 'Market cap divided by on-chain transaction 
   D => { const v = val2(D), n = map2(v.mcap, avgN(D.m('bc_txvolusd'), 90), (a, b) => b ? a / b : null); return {left: {log: true, label: 'NVT (90D)', fmt: {}}, right: PRICE_AX, colorbar: true,
     series: [{type: 'line', name: 'NVT', y: n, color: ORANGE, width: 1.3, fmt: {dec: 1}}, priceRight(D, n)]}; }, ON);
 add('On-chain', 'utxo-count', 'Unspent Outputs (UTXOs)', 'Number of unspent transaction outputs.',
-  'Every bitcoin sits in an unspent output. Their count grows with usage, and jumped in 2023–2024 with inscription activity.' + SRC_ON,
+  'Every bitcoin sits in an unspent output. Their count grows with usage, and jumped in 2023–2024 with inscription activity. This series comes only from Blockchain.com, which sometimes pauses its feed for days; when it does, the line stops at the last day published and fills in once the feed returns.' + SRC_ON,
   D => ({left: {label: 'UTXOs', fmt: COUNT}, series: [{type: 'line', name: 'UTXO count', y: D.m('UTXOCnt'), color: ORANGE, width: 1.6, fmt: {dec: 0}}]}), ON);
 add('On-chain', 'circulating-supply', 'Circulating Supply', 'Bitcoin mined so far, against the 21 million cap.',
   'Total coins issued to date. The curve flattens at each halving as issuance slows.' + SRC_ON,
