@@ -47,6 +47,7 @@
 <p class="crumb"><a href="/research.html">Research</a> / Indicator report cards</p>
 <h1>Indicator report cards</h1>
 <p>Chart sites show cycle indicators as if they always work. We graded them. Every top and bottom signal below is checked against the actual turns in bitcoin's price history, updated daily.</p>
+<p class="rp-meta"><i class="rp-dot" data-asof="2026-12-17" aria-hidden="true"></i><span class="rp-txt">Data through Dec 17, 2026 · refreshed daily</span> · <a href="/status.html">Data status</a></p>
 </div></section>
 <div class="lv" data-depth="indicators"><div class="wrap"><div class="lv-tabs" role="tablist" aria-label="How deep to go" hidden><button type="button" role="tab" id="dpt-quick" aria-controls="lv-quick" aria-selected="false" data-t="quick"><span>Quick take</span><small>1 min</small></button><button type="button" role="tab" id="dpt-full" aria-controls="lv-full" aria-selected="false" data-t="full"><span>Full analysis</span><small>Everything</small></button><button type="button" role="tab" id="dpt-data" aria-controls="lv-data" aria-selected="false" data-t="data"><span>Data<span class="lv-x"> and method</span></span><small>Reference</small></button></div></div></div>
 <section class="lv-quick" id="lv-quick" role="tabpanel" aria-labelledby="dpt-quick" hidden><div class="wrap" id="dpQuick"></div></section>
@@ -54,7 +55,7 @@
 <section class="pg"><div class="wrap">
 <div id="rcApp"><p class="src">Loading report cards…</p></div>
 <div class="prose" id="method">
-<h2>How the grading works</h2>
+<h2 id="how-the-grading-works">How the grading works</h2>
 <ul>
 <li><b>Finding the real turns.</b> A <b>cycle top</b> is an all-time high that bitcoin later fell at least 60% from before making a new high. A <b>cycle bottom</b> is the lowest close between a cycle top and the next all-time high. Daily closes from Bitstamp, since July 2010.</li>
 <li><b>Counting signals.</b> A signal starts the first day its rule is true. It isn't counted again until the rule has been off for 30 days, so one long stretch is one signal.</li>
@@ -62,12 +63,13 @@
 <li><b>Too early to judge.</b> Recent signals stay "pending" until enough time passes. Bottom signals during the current cycle stay pending until bitcoin makes a new all-time high and the bottom is confirmed.</li>
 <li><b>The grade</b> is half "how many cycle turns it caught" and half "how many of its signals were right": A is 85% or better, B 70%, C 55%, D 40%, below that F. Indicators are only judged on turns that happened after they had enough data to work.</li>
 </ul>
-<h2>What this can't tell you</h2>
+<h2 id="what-this-can-t-tell-you">What this can't tell you</h2>
 <p>There have only been a handful of bitcoin cycles, so every grade rests on a small sample. Some indicators were designed after the fact to fit past tops, which flatters them here. Thresholds are the commonly quoted ones; a slightly different threshold can change a grade. And a perfect record so far doesn't mean the next cycle will behave the same way. Treat these as a history lesson, not a trading system.</p>
 <p class="src">Educational information only, not financial advice. The code that does the grading is public in <a href="https://github.com/dynastyowl/blockworx/blob/main/scripts/grade_indicators.js" rel="noopener">grade_indicators.js</a>.</p>
 </div></div></section>
 </div>
 <section class="lv-data" id="lv-data" role="tabpanel" aria-labelledby="dpt-data" hidden><div class="wrap" id="dpData"></div></section>
+<section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards"><a href="/scorecard.html"><b>Prediction scorecard</b><span>Public price calls, checked</span></a><a href="/originals.html"><b>Cycle Gauge and Originals</b><span>Our own indicators, tested</span></a><a href="/regime.html"><b>Regime map</b><span>Trend, traps and a strategy tester</span></a><a href="/calls/"><b>Pundit track records</b><span>Each caller’s full record</span></a></div></div></section>
 
 <footer><div class="wrap">
 <div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>

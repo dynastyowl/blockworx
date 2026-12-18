@@ -47,15 +47,17 @@
 <p class="crumb"><a href="/research.html">Research</a> / Energy and cost to mine</p>
 <h1>Energy and the cost to mine</h1>
 <p>How much electricity the network burns, what that power bill works out to per bitcoin, and whether price has respected it. Estimated from the mining difficulty and published machine specs, using only what was known on each day. Updated daily.</p>
+<p class="rp-meta"><i class="rp-dot" data-asof="2026-12-17" aria-hidden="true"></i><span class="rp-txt">Data through Dec 17, 2026 · refreshed daily</span> · <a href="/status.html">Data status</a></p>
 </div></section>
 <div class="lv" data-depth="energy"><div class="wrap"><div class="lv-tabs" role="tablist" aria-label="How deep to go" hidden><button type="button" role="tab" id="dpt-quick" aria-controls="lv-quick" aria-selected="false" data-t="quick"><span>Quick take</span><small>1 min</small></button><button type="button" role="tab" id="dpt-full" aria-controls="lv-full" aria-selected="false" data-t="full"><span>Full analysis</span><small>Everything</small></button><button type="button" role="tab" id="dpt-data" aria-controls="lv-data" aria-selected="false" data-t="data"><span>Data<span class="lv-x"> and method</span></span><small>Reference</small></button></div></div></div>
 <section class="lv-quick" id="lv-quick" role="tabpanel" aria-labelledby="dpt-quick" hidden><div class="wrap" id="dpQuick"></div></section>
 <div class="lv-full" id="lv-full" role="tabpanel" aria-labelledby="dpt-full">
+<nav class="rp-jump" aria-label="On this page"><div class="wrap"><span>On this page</span><div class="rp-jl"><a href="#what-a-bitcoin-costs-to-mine">What a bitcoin costs to mine</a><a href="#production-cost-multiple">Production Cost Multiple</a><a href="#does-it-mean-anything-the-test">Does it mean anything? The test</a><a href="#every-time-price-fell-below-the-cost-to-">Every time price fell below the cost to mine</a><a href="#shutdown-prices-which-machines-still-pay">Shutdown prices: which machines still pay</a><a href="#how-much-power-the-network-uses">How much power the network uses</a></div></div></nav>
 <section class="pg"><div class="wrap">
 <div class="en-kpis" id="enKpis" aria-live="polite"><p class="src">Loading…</p></div>
 
 <div class="en-sec" id="cost">
-  <h2>What a bitcoin costs to mine</h2>
+  <h2 id="what-a-bitcoin-costs-to-mine">What a bitcoin costs to mine</h2>
   <p class="en-lede">The network’s power bill for one bitcoin, at three electricity prices. Industrial miners mostly pay between 3 and 7 cents per kWh; the orange line is 5 cents. This is electricity only: machines, buildings and staff come on top.</p>
   <div class="en-panel"><div class="en-tools" id="enCRng"></div>
     <div class="en-leg"><span><i class="ink"></i>Bitcoin price</span><span><i style="background:#f7931a"></i>Cost at 5¢/kWh</span><span><i class="box" style="background:rgba(247,147,26,.25)"></i>Cost between 3¢ and 7¢</span></div>
@@ -65,7 +67,7 @@
 </div>
 
 <div class="en-sec" id="multiple">
-  <h2>Production Cost Multiple</h2>
+  <h2 id="production-cost-multiple">Production Cost Multiple</h2>
   <p class="en-lede">Price divided by the 5-cent cost to mine. Below 1, the average miner is paying more for power than the bitcoin is worth. Above 3, price is far ahead of what it costs to make.</p>
   <div class="en-panel"><div class="en-tools" id="enPRng"></div>
     <div class="en-leg"><span><i style="background:#f7931a"></i>Production Cost Multiple</span><span><i class="box" style="background:rgba(77,163,255,.25)"></i>Below 1</span><span><i class="box" style="background:rgba(255,92,92,.2)"></i>Above 3</span></div>
@@ -74,7 +76,7 @@
 </div>
 
 <div class="en-sec" id="test">
-  <h2>Does it mean anything? The test</h2>
+  <h2 id="does-it-mean-anything-the-test">Does it mean anything? The test</h2>
   <p class="en-lede">For every day since 2016, we sorted the multiple into four buckets fixed in advance and looked at bitcoin’s price one year later. History is split in two, so a pattern has to show up in both halves to count.</p>
   <div class="en-panel scroll"><table class="tbl"><thead><tr><th>Production Cost Multiple</th><th class="r">2016–2020</th><th class="r">2021–2026</th><th class="r">All days</th></tr></thead><tbody id="enTest"></tbody></table>
   <p class="src">Each cell: median change in price one year later, then how often it was higher, with the number of days in brackets. A day needs a full year after it to be scored, so the latest year isn’t included yet.</p></div>
@@ -82,13 +84,13 @@
 </div>
 
 <div class="en-sec" id="below">
-  <h2>Every time price fell below the cost to mine</h2>
+  <h2 id="every-time-price-fell-below-the-cost-to-">Every time price fell below the cost to mine</h2>
   <p class="en-lede">Stretches when bitcoin closed under the estimated 5-cent cost, joined when they were less than a month apart.</p>
   <div class="en-cards" id="enEps"></div>
 </div>
 
 <div class="en-sec" id="shutdown">
-  <h2>Shutdown prices: which machines still pay</h2>
+  <h2 id="shutdown-prices-which-machines-still-pay">Shutdown prices: which machines still pay</h2>
   <p class="en-lede">The bitcoin price at which each machine’s power bill at 5¢/kWh eats everything it earns. Below that line, running it loses money, so older fleets switch off first and hashrate stalls. Shutdown prices rise with the difficulty and double at every halving.</p>
   <div class="en-cards" id="enShutCards"></div>
   <div class="en-panel" style="margin-top:14px"><div class="en-leg" id="enShutLeg"></div>
@@ -97,7 +99,7 @@
 </div>
 
 <div class="en-sec" id="power">
-  <h2>How much power the network uses</h2>
+  <h2 id="how-much-power-the-network-uses">How much power the network uses</h2>
   <p class="en-lede">Our estimate of the network’s electricity draw, and how efficient the average machine is. These are the inputs behind every number above.</p>
   <div class="en-two">
     <div class="en-panel"><div class="en-leg"><span><i style="background:#3ddc84"></i>Power draw (gigawatts)</span></div><svg class="en-ch" id="enGw" role="img" aria-label="Network power draw"></svg></div>
@@ -108,7 +110,7 @@
 </div>
 
 <div class="en-sec prose" id="method">
-  <h2>How it’s worked out</h2>
+  <h2 id="how-it-s-worked-out">How it’s worked out</h2>
   <ol>
     <li><b>Hashes per bitcoin.</b> The difficulty tells us how many hashes the network does for each block. Dividing by the reward (new coins plus the past 30 days’ average fees) gives the hashes behind each bitcoin earned.</li>
     <li><b>Energy per hash.</b> We model the fleet of machines. New hashrate is the best Antminer that had been shipping for a year, since machines take time to arrive in volume. Machines retire after seven years, or earlier if their power bill runs more than double what they earn. When hashrate falls, every group of machines shrinks in proportion.</li>
@@ -131,6 +133,7 @@
 </div></section>
 </div>
 <section class="lv-data" id="lv-data" role="tabpanel" aria-labelledby="dpt-data" hidden><div class="wrap" id="dpData"></div></section>
+<section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards"><a href="/valuation.html"><b>Valuation models</b><span>Ten ways to value it, run daily</span></a><a href="/originals.html"><b>Cycle Gauge and Originals</b><span>Our own indicators, tested</span></a><a href="/network.html"><b>The network right now</b><span>Live blocks, fees and the mempool</span></a><a href="/charts.html#mining"><b>Mining charts</b><span>Hashrate, difficulty, miner revenue</span></a></div></div></section>
 
 <footer><div class="wrap">
 <div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>

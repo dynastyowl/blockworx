@@ -173,3 +173,10 @@ window.BWCcy = (function(){
       s.onchange = () => this.set(s.value); window.addEventListener('bw:ccy', () => { s.value = code; }); return s; },
   };
 })();
+
+// research pages: turn the freshness dot amber when the data is more than two days old
+(function(){
+  var d = document.querySelector('.rp-dot[data-asof]'); if (!d || !d.dataset.asof) return;
+  var age = (Date.now() - Date.parse(d.dataset.asof + 'T23:59:59Z')) / 864e5;
+  if (age > 2){ d.classList.add('stale'); var t = d.parentNode.querySelector('.rp-txt'); if (t) t.textContent += ' · may be behind; see data status'; }
+})();

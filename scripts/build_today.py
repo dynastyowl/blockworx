@@ -270,6 +270,34 @@ def build():
             'more': 'The full analysis splits every month and quarter by year of the halving cycle, marks the long and short windows, and lists every year behind each number.',
         }
 
+    et = load('etfs.json') or {}
+    if et.get('funds'):
+        held = sum(f.get('held') or 0 for f in et['funds'])
+        top = max(et['funds'], key=lambda f: f.get('held') or 0)
+        sup = float(et.get('supply') or 0)
+        q = et.get('quarters') or []
+        flow = q[-1][1] - q[-2][1] if len(q) >= 2 else None
+        qend = nice_date(q[-1][0]) if q else ''
+        lv = (et.get('leveraged') or {}).get('volume') or []
+        def lshare(rows):
+            a = sum(r[1] for r in rows); b = sum(r[2] for r in rows)
+            return a / (a + b) * 100 if a + b else None
+        ls = lshare(lv[-30:]) if len(lv) >= 30 else None
+        pages['etfs'] = {
+            'tone': 'neutral',
+            'answer': (f'The {len(et["funds"])} US spot bitcoin ETFs hold about {held / 1e6:.2f} million BTC' +
+                       (f', {held / sup * 100:.1f}% of all bitcoin mined' if sup else '') + '. ' +
+                       (f'In the quarter to {qend} they {"added" if flow >= 0 else "let go of"} {abs(flow):,.0f} BTC. ' if flow is not None else '') +
+                       f'{top["sponsor"]}’s {top["t"]} is the largest, with {top["held"]:,.0f} BTC.'),
+            'metrics': [
+                {'l': 'Held by spot ETFs', 'v': f'{held / 1e6:.2f}M BTC', 's': 'From each fund’s SEC filings', 't': 'neutral'},
+                {'l': 'Share of mined supply', 'v': f'{held / sup * 100:.1f}%' if sup else '—', 's': f'Of {sup / 1e6:.2f}M BTC' if sup else '', 't': 'neutral'},
+                {'l': 'Last quarter’s net flow', 'v': (f'{flow:+,.0f} BTC' if flow is not None else '—'), 's': f'Quarter to {qend}' if qend else '', 't': 'cheap' if (flow or 0) > 0 else 'rich' if (flow or 0) < 0 else 'neutral'},
+                {'l': 'Leveraged funds: long share', 'v': f'{ls:.0f}%' if ls is not None else '—', 's': 'Of 2x trading volume, last 30 days', 't': 'neutral'},
+            ],
+            'more': 'The full analysis lists every fund, its quarterly flows, daily trading volume, the old GBTC discount and the leveraged funds kept separate.',
+        }
+
     menu = {
         'valuation': f'Price {mult(mvrv)} book value' if mvrv else '',
         'energy': f'Price {mult(pcm)} cost to mine' if pcm else '',

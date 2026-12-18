@@ -164,6 +164,102 @@ def topbar(current):
 {TICKER}
 </div>'''
 
+# ---- shared research-page parts: freshness line, "on this page" links, related research ----
+RESEARCH = {'valuation.html', 'energy.html', 'money.html', 'treasuries.html', 'originals.html', 'regime.html',
+            'indicators.html', 'scorecard.html', 'seasonality.html', 'etfs.html', 'who-owns.html', 'network.html'}
+RELATED = {
+    'originals.html': ['/regime.html', '/indicators.html', '/valuation.html', '/seasonality.html'],
+    'valuation.html': ['/energy.html', '/originals.html', '/money.html', '/indicators.html'],
+    'energy.html': ['/valuation.html', '/originals.html', '/network.html', '/charts.html#mining'],
+    'money.html': ['/valuation.html', '/regime.html', '/treasuries.html', '/charts.html#macro'],
+    'treasuries.html': ['/etfs.html', '/who-owns.html', '/money.html', '/originals.html'],
+    'regime.html': ['/originals.html', '/seasonality.html', '/indicators.html', '/hodl.html'],
+    'indicators.html': ['/scorecard.html', '/originals.html', '/regime.html', '/calls/'],
+    'scorecard.html': ['/calls/', '/indicators.html', '/valuation.html', '/originals.html'],
+    'seasonality.html': ['/regime.html', '/originals.html', '/indicators.html', '/charts.html#cycles-halvings'],
+    'etfs.html': ['/who-owns.html', '/treasuries.html', '/money.html', '/charts.html#etfs'],
+    'who-owns.html': ['/etfs.html', '/treasuries.html', '/satoshi.html', '/charts.html#on-chain'],
+    'network.html': ['/fees.html', '/blocks.html', '/energy.html', '/charts.html#mining'],
+}
+EXTRA_LINKS = {'/charts.html#mining': ('Mining charts', 'Hashrate, difficulty, miner revenue'),
+               '/charts.html#macro': ('Macro charts', 'M2, rates, credit and the dollar'),
+               '/charts.html#etfs': ('ETF charts', 'Holdings, flows and volume over time'),
+               '/charts.html#on-chain': ('On-chain charts', 'Addresses, supply and activity'),
+               '/charts.html#cycles-halvings': ('Cycle charts', 'Every cycle lined up by halving and peak')}
+
+
+def _link_info(href):
+    if href in EXTRA_LINKS:
+        return EXTRA_LINKS[href]
+    for _, _, _, groups in MENU.values():
+        for _, ls in groups:
+            for h, t, b, _ in ls:
+                if h == href:
+                    return t, b
+    return href.strip('/').replace('.html', '').replace('-', ' ').capitalize(), ''
+
+
+def related(slug):
+    hs = RELATED.get(slug)
+    if not hs:
+        return ''
+    cards = ''.join(f'<a href="{h}"><b>{_link_info(h)[0]}</b><span>{_link_info(h)[1]}</span></a>' for h in hs)
+    return f'<section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards">{cards}</div></div></section>\n'
+
+
+def _asof(slug):
+    """Date the page's numbers are as of, and how they refresh."""
+    import datetime as _dt
+    try:
+        if slug == 'network.html':
+            return None, 'Live from mempool.space'
+        d = json.load(open('data/today.json', encoding='utf-8'))['asof']
+        x = _dt.date.fromisoformat(d)
+        return d, f'Data through {x.strftime("%b")} {x.day}, {x.year} · refreshed daily'
+    except Exception:
+        return None, ''
+
+
+def meta_line(slug):
+    if slug not in RESEARCH:
+        return ''
+    d, txt = _asof(slug)
+    if not txt or slug == 'network.html':
+        return ''
+    extra = ' · hand-kept figures reviewed monthly' if slug == 'who-owns.html' else ''
+    return (f'<p class="rp-meta"><i class="rp-dot" data-asof="{d or ""}" aria-hidden="true"></i>'
+            f'<span class="rp-txt">{txt}{extra}</span> · <a href="/status.html">Data status</a></p>')
+
+
+def _slug(t):
+    return re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', t).lower()).strip('-')[:40]
+
+
+METHOD_RE = re.compile(r'^(How (it|the|we|this)|What this can|Sources and caveats|Reading it)', re.I)
+
+
+def jump_links(body):
+    """Give every h2 an id and return (body, nav) with an 'On this page' row when there are 3+ sections."""
+    seen, links = set(), []
+    def fix(m):
+        attrs, inner = m.group(1), m.group(2)
+        text = re.sub(r'<[^>]+>', '', inner).strip()
+        ex = re.search(r'id="([^"]+)"', attrs)
+        hid = ex.group(1) if ex else _slug(text)
+        while hid in seen:
+            hid += '-2'
+        seen.add(hid)
+        if not METHOD_RE.match(text):
+            links.append((hid, re.sub(r'\s+Experimental$', '', text)))
+        return m.group(0) if ex else f'<h2{attrs} id="{hid}">{inner}</h2>'
+    body = re.sub(r'<h2([^>]*)>(.*?)</h2>', fix, body, flags=re.S)
+    if len(links) < 3:
+        return body, ''
+    nav = ('<nav class="rp-jump" aria-label="On this page"><div class="wrap"><span>On this page</span><div class="rp-jl">' +
+           ''.join(f'<a href="#{h}">{html.escape(t)}</a>' for h, t in links) + '</div></div></nav>\n')
+    return body, nav
+
+
 def page(meta, body, slug):
     t, d = meta['title'], meta['description']
     og = meta.get('og', 'og.png')
@@ -173,11 +269,15 @@ def page(meta, body, slug):
     sec_slug = 'weekly/' if slug.startswith('weekly/') else 'calls/' if slug.startswith('calls/') else slug
     cr = crumb(slug) if slug in SEC else meta.get('crumb', '')
     hero = ''
+    jnav = ''
+    if slug in RESEARCH:
+        body, jnav = jump_links(body)
     if meta.get('h1'):
         hero = f'''<section class="ghero"><div class="wrap">
 {('<p class="crumb">' + cr + '</p>') if cr else ''}
 <h1>{meta['h1']}</h1>
 <p>{meta.get('lede', '')}</p>
+{meta_line(slug)}
 </div></section>
 '''
     return f'''<!DOCTYPE html>
@@ -207,8 +307,8 @@ def page(meta, body, slug):
 
 {topbar(sec_slug)}
 
-{hero}{depth(meta.get('depth', ''), body)}
-
+{hero}{depth(meta.get('depth', ''), jnav + body)}
+{related(slug)}
 {FOOTER}
 
 <script src="js/data.js?v={V}"></script>

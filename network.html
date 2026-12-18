@@ -47,31 +47,33 @@
 <p class="crumb"><a href="/learn.html">Learn</a> / The network right now</p>
 <h1>The network right now</h1>
 <p>Blocks waiting to be mined and the latest ones found, what a payment costs, where the next difficulty change is heading, and every transaction lined up for the next block. Live, in your browser.</p>
+
 </div></section>
+<nav class="rp-jump" aria-label="On this page"><div class="wrap"><span>On this page</span><div class="rp-jl"><a href="#blocks">Blocks</a><a href="#what-a-payment-costs-now">What a payment costs now</a><a href="#next-difficulty-adjustment">Next difficulty adjustment</a><a href="#waiting-room">Waiting room</a><a href="#the-next-block-transaction-by-transactio">The next block, transaction by transaction</a><a href="#how-to-read-this-page">How to read this page</a></div></div></nav>
 <section class="pg"><div class="wrap">
 <p class="nw-live" id="nwLive"><i></i><span>Connecting to mempool.space…</span></p>
 
 <div class="card nw-strip">
-  <div class="nw-hd"><h2>Blocks</h2><p class="note">Left of the line: the next blocks miners are lining up, from what's waiting now. Right: the latest blocks found. Colour shows the fees inside each block.</p></div>
+  <div class="nw-hd"><h2 id="blocks">Blocks</h2><p class="note">Left of the line: the next blocks miners are lining up, from what's waiting now. Right: the latest blocks found. Colour shows the fees inside each block.</p></div>
   <div id="nwStrip"></div>
   <p class="note nw-fail" id="nwStripFail" hidden>The live block feed isn't reachable right now. It retries every 30 seconds.</p>
 </div>
 
 <div class="card nw-fees">
-  <div class="nw-hd"><h2>What a payment costs now</h2><p class="note">Fee rates miners are accepting, and the cost of a typical payment (one input, two outputs, about 140 vB). <a href="fees.html">Fee estimator for your wallet →</a></p></div>
+  <div class="nw-hd"><h2 id="what-a-payment-costs-now">What a payment costs now</h2><p class="note">Fee rates miners are accepting, and the cost of a typical payment (one input, two outputs, about 140 vB). <a href="fees.html">Fee estimator for your wallet →</a></p></div>
   <div id="nwFees" aria-live="polite"></div>
   <div class="nw-scale"><p class="note">The fee colour scale used on this page, in sat/vB</p><div id="nwScale"></div></div>
 </div>
 
 <div class="nw-two">
   <div class="card nw-diff">
-    <div class="nw-hd"><h2>Next difficulty adjustment</h2><p class="note">Every 2,016 blocks, bitcoin resets how hard mining is so blocks keep coming about every 10 minutes.</p></div>
+    <div class="nw-hd"><h2 id="next-difficulty-adjustment">Next difficulty adjustment</h2><p class="note">Every 2,016 blocks, bitcoin resets how hard mining is so blocks keep coming about every 10 minutes.</p></div>
     <div class="nw-prog" id="nwProg"><div class="nw-done"></div><div class="nw-exp" title="Where we'd be at exactly 10 minutes a block"></div></div>
     <div class="nw-stats" id="nwDiff"></div>
     <p class="note" id="nwDiffNote"></p>
   </div>
   <div class="card nw-pool">
-    <div class="nw-hd"><h2>Waiting room</h2><p class="note">Transactions that haven't made it into a block yet.</p></div>
+    <div class="nw-hd"><h2 id="waiting-room">Waiting room</h2><p class="note">Transactions that haven't made it into a block yet.</p></div>
     <div class="nw-stats" id="nwPool"></div>
     <div class="nw-chart"><canvas id="nwIn" aria-label="Incoming transactions over the last two hours"></canvas></div>
     <p class="note">Incoming transactions over the last two hours, in vbytes per second. Above the dashed line, transactions arrive faster than blocks can clear them, and the queue grows.</p>
@@ -79,7 +81,7 @@
 </div>
 
 <div class="card nw-tm">
-  <div class="nw-hd"><h2>The next block, transaction by transaction</h2><p class="note">Every transaction miners would put in the next block, sized by how much space it takes and coloured by the fee rate it pays. Hover or tap a tile for details; click to open it on mempool.space.</p></div>
+  <div class="nw-hd"><h2 id="the-next-block-transaction-by-transactio">The next block, transaction by transaction</h2><p class="note">Every transaction miners would put in the next block, sized by how much space it takes and coloured by the fee rate it pays. Hover or tap a tile for details; click to open it on mempool.space.</p></div>
   <div class="nw-tabs" id="nwTabs" role="group" aria-label="Highlight transaction type">
     <button class="on" data-k="all">All</button><button data-k="cons">Consolidations</button><button data-k="cj">CoinJoins</button><button data-k="data">Data</button>
   </div>
@@ -88,7 +90,7 @@
 </div>
 
 <div class="prose nw-how">
-<h2>How to read this page</h2>
+<h2 id="how-to-read-this-page">How to read this page</h2>
 <ul>
 <li><b>Blocks waiting to be mined are a forecast.</b> They show how the transactions waiting now would be packed into blocks. New transactions and the luck of mining change them every few seconds.</li>
 <li><b>Fees rise when the queue is longer than a block.</b> A block holds about 1 million vbytes. When far more than that is waiting, people bid up fee rates to get in sooner.</li>
@@ -98,6 +100,7 @@
 <p class="src">Data: <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a> public API, loaded live in your browser. Blockworx doesn't store any of it. Past blocks and their stories live on <a href="blocks.html">Block archaeology</a>.</p>
 </div>
 </div></section>
+<section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards"><a href="/fees.html"><b>Fee estimator</b><span>What a payment costs right now</span></a><a href="/blocks.html"><b>Block archaeology</b><span>Famous blocks and today’s newest</span></a><a href="/energy.html"><b>Energy and cost to mine</b><span>What a coin costs in electricity</span></a><a href="/charts.html#mining"><b>Mining charts</b><span>Hashrate, difficulty, miner revenue</span></a></div></div></section>
 
 <footer><div class="wrap">
 <div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>

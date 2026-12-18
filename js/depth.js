@@ -6,7 +6,7 @@
   const P = {quick: document.getElementById('lv-quick'), full: document.getElementById('lv-full'), data: document.getElementById('lv-data')};
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const FILES = {valuation: ['valuation.json', 'options.json'], energy: ['energy-page.json', 'energy.json'], money: ['money.json'], treasuries: ['treasuries.json', 'treasuries-src.json'],
-    originals: ['originals-latest.json'], regime: ['regime.json', 'regime-latest.json'], indicators: ['indicator-grades.json'], scorecard: ['calls-graded.json']};
+    originals: ['originals-latest.json'], regime: ['regime.json', 'regime-latest.json'], indicators: ['indicator-grades.json'], scorecard: ['calls-graded.json'], etfs: ['etfs.json']};
 
   // ---- data and method: move the page's own "how it works" section here, then add the files ----
   const box = document.getElementById('dpData');

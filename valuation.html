@@ -47,21 +47,23 @@
 <p class="crumb"><a href="/research.html">Research</a> / Valuation models</p>
 <h1>What is bitcoin worth?</h1>
 <p>Bitcoin pays no cash flows, so a classic discounted-cash-flow model values it at zero. Investors value it the way they value gold and money instead. Here is every serious model, run on today’s numbers, with the assumptions in the open so you can change them.</p>
+<p class="rp-meta"><i class="rp-dot" data-asof="2026-12-17" aria-hidden="true"></i><span class="rp-txt">Data through Dec 17, 2026 · refreshed daily</span> · <a href="/status.html">Data status</a></p>
 </div></section>
 <div class="lv" data-depth="valuation"><div class="wrap"><div class="lv-tabs" role="tablist" aria-label="How deep to go" hidden><button type="button" role="tab" id="dpt-quick" aria-controls="lv-quick" aria-selected="false" data-t="quick"><span>Quick take</span><small>1 min</small></button><button type="button" role="tab" id="dpt-full" aria-controls="lv-full" aria-selected="false" data-t="full"><span>Full analysis</span><small>Everything</small></button><button type="button" role="tab" id="dpt-data" aria-controls="lv-data" aria-selected="false" data-t="data"><span>Data<span class="lv-x"> and method</span></span><small>Reference</small></button></div></div></div>
 <section class="lv-quick" id="lv-quick" role="tabpanel" aria-labelledby="dpt-quick" hidden><div class="wrap" id="dpQuick"></div></section>
 <div class="lv-full" id="lv-full" role="tabpanel" aria-labelledby="dpt-full">
+<nav class="rp-jump" aria-label="On this page"><div class="wrap"><span>On this page</span><div class="rp-jl"><a href="#the-scoreboard">The scoreboard</a><a href="#valuing-money-the-monetary-goods-toolkit">Valuing money: the monetary-goods toolkit</a><a href="#1-the-adoption-dcf">1. The adoption DCF</a><a href="#2-the-reverse-dcf">2. The reverse DCF</a><a href="#3-store-of-value-share">3. Store-of-value share</a><a href="#4-the-quantity-theory-of-money">4. The quantity theory of money</a><a href="#5-cost-of-production">5. Cost of production</a><a href="#6-network-value">6. Network value</a><a href="#7-cost-basis-bitcoin-s-book-value">7. Cost basis: bitcoin’s book value</a><a href="#8-what-the-options-market-implies">8. What the options market implies</a><a href="#9-the-parts-you-can-dcf">9. The parts you can DCF</a></div></div></nav>
 <section class="pg"><div class="wrap">
 <div class="va-kpis" id="vaKpis" aria-live="polite"><p class="src">Loading…</p></div>
 
 <div class="va-sec" id="scoreboard">
-  <h2>The scoreboard</h2>
+  <h2 id="the-scoreboard">The scoreboard</h2>
   <p class="va-lede">Each model asks a different question, so they don’t agree, and they aren’t meant to. Floors and book values say where support has been; fair-value models say what bitcoin would be worth if their logic is right; the adoption models depend entirely on your assumptions.</p>
   <div class="va-panel scroll"><table class="tbl va-sb"><thead><tr><th>Model</th><th>Kind</th><th class="r">Estimate per bitcoin</th><th class="r">Price vs estimate</th><th>What it says today</th></tr></thead><tbody id="vaSb"></tbody></table></div>
 </div>
 
 <div class="va-sec" id="money">
-  <h2>Valuing money: the monetary-goods toolkit</h2>
+  <h2 id="valuing-money-the-monetary-goods-toolkit">Valuing money: the monetary-goods toolkit</h2>
   <p class="va-lede">Economists have been valuing money and gold for centuries without cash flows. These are the tools they use, and how each one applies to bitcoin.</p>
   <div class="va-cards">
     <div><b>Quantity theory of money</b><span>MV = PQ</span><p>The money supply times how often it changes hands equals the spending it supports. Solve for the value of the money. <a href="#qtm">Run it below</a>.</p></div>
@@ -74,7 +76,7 @@
 </div>
 
 <div class="va-sec" id="adoption">
-  <h2>1. The adoption DCF</h2>
+  <h2 id="1-the-adoption-dcf">1. The adoption DCF</h2>
   <p class="va-lede">The closest thing to a DCF. Instead of cash flows, picture bitcoin’s value at a future date under a few scenarios, weight each by its probability, and discount the result back to today at a rate that reflects the risk. Every number below is yours to change.</p>
   <div class="va-panel">
     <div class="va-form" id="vaAdForm"></div>
@@ -83,66 +85,67 @@
 </div>
 
 <div class="va-sec" id="reverse">
-  <h2>2. The reverse DCF</h2>
+  <h2 id="2-the-reverse-dcf">2. The reverse DCF</h2>
   <p class="va-lede">Start from today’s price and ask what has to happen. Pick the return you want and how long you’ll hold; this shows the price bitcoin needs, and what share of gold or the world’s money that would be.</p>
   <div class="va-panel"><div class="va-form" id="vaRvForm"></div><div class="va-out" id="vaRvOut"></div></div>
 </div>
 
 <div class="va-sec" id="share">
-  <h2>3. Store-of-value share</h2>
+  <h2 id="3-store-of-value-share">3. Store-of-value share</h2>
   <p class="va-lede">Value bitcoin as a slice of the stores of value it competes with. Gold uses the World Gold Council’s estimate of all gold ever mined at today’s price; money supply is the latest M2.</p>
   <div class="va-two"><div class="va-panel scroll"><table class="tbl"><thead><tr><th>If bitcoin were worth…</th><th class="r">Price per bitcoin</th><th class="r">vs today</th></tr></thead><tbody id="vaShare"></tbody></table></div>
     <div class="va-panel"><div class="va-leg"><span><i style="background:#ffd23f"></i>Bitcoin’s value as a share of gold’s (log)</span></div><svg class="va-ch" id="vaGold" role="img" aria-label="Bitcoin as a share of gold"></svg></div></div>
 </div>
 
 <div class="va-sec" id="qtm">
-  <h2>4. The quantity theory of money</h2>
+  <h2 id="4-the-quantity-theory-of-money">4. The quantity theory of money</h2>
   <p class="va-lede">Chris Burniske’s adaptation of MV = PQ: take the dollar value bitcoin moves on-chain in a year (PQ), assume how many times each coin changes hands a year (V), and the network has to be worth PQ ÷ V. The weak spot is velocity: most bitcoin is held, not spent, and on-chain volume counts a lot of shuffling between an owner’s own wallets.</p>
   <div class="va-two"><div class="va-panel"><div class="va-form" id="vaQForm"></div><div class="va-out" id="vaQOut"></div></div>
     <div class="va-panel"><div class="va-leg"><span><i style="background:#4da3ff"></i>Velocity: on-chain volume per year ÷ market value</span><span><i class="dash"></i>Median since 2014</span></div><svg class="va-ch" id="vaVel" role="img" aria-label="Bitcoin velocity"></svg></div></div>
 </div>
 
 <div class="va-sec" id="cost">
-  <h2>5. Cost of production</h2>
+  <h2 id="5-cost-of-production">5. Cost of production</h2>
   <p class="va-lede">How commodity analysts value things that are mined: what it costs to make one more. For bitcoin that’s the electricity bill per coin.</p>
   <div class="callout" id="vaCostV"></div>
 </div>
 
 <div class="va-sec" id="network">
-  <h2>6. Network value</h2>
+  <h2 id="6-network-value">6. Network value</h2>
   <p class="va-lede">Metcalfe’s law says a network’s value grows with the square of its users. We fit market value to active addresses on all earlier data only, so each day’s fair value uses nothing from the future.</p>
   <div class="va-panel"><div class="va-leg"><span><i class="ink"></i>Bitcoin price</span><span><i style="background:#2fbf71"></i>Network-value estimate</span></div><svg class="va-ch" id="vaNet" role="img" aria-label="Price against network value"></svg></div>
   <div class="callout" id="vaNetV"></div>
 </div>
 
 <div class="va-sec" id="book">
-  <h2>7. Cost basis: bitcoin’s book value</h2>
+  <h2 id="7-cost-basis-bitcoin-s-book-value">7. Cost basis: bitcoin’s book value</h2>
   <p class="va-lede">The realized price is the average price at which every coin last moved, the closest thing bitcoin has to book value per share. MVRV is price ÷ realized price, the equivalent of price-to-book.</p>
   <div class="va-panel"><div class="va-leg"><span><i class="ink"></i>Bitcoin price</span><span><i style="background:#f7931a"></i>Realized price (book value)</span><span><i style="background:#e5484d"></i>Cost to mine at 5¢/kWh</span></div><svg class="va-ch" id="vaBook" role="img" aria-label="Price against realized price and cost to mine"></svg></div>
   <div class="callout" id="vaBookV"></div>
 </div>
 
 <div class="va-sec" id="options">
-  <h2>8. What the options market implies</h2>
+  <h2 id="8-what-the-options-market-implies">8. What the options market implies</h2>
   <p class="va-lede">Options don’t give a fair value, but their prices reveal how far the market expects bitcoin to move. Implied volatility turns into a range for a year from now.</p>
   <div class="va-panel" id="vaOpt"></div>
 </div>
 
 <div class="va-sec" id="dcfable">
-  <h2>9. The parts you can DCF</h2>
+  <h2 id="9-the-parts-you-can-dcf">9. The parts you can DCF</h2>
   <p class="va-lede">The businesses around bitcoin do have cash flows, and their prices tell you something about bitcoin too.</p>
   <div class="va-two"><div class="va-panel" id="vaMiners"></div><div class="va-panel" id="vaTreas"></div></div>
   <div class="va-panel"><div class="va-leg"><span><i style="background:#2fbf71"></i>Miner revenue per PH/s per day</span><span><i style="background:#e5484d"></i>Power cost per PH/s per day (average machine, 5¢/kWh)</span></div><svg class="va-ch" id="vaMin" role="img" aria-label="Miner revenue against power cost"></svg></div>
 </div>
 
 <div class="va-sec prose" id="method">
-  <h2>Sources and caveats</h2>
+  <h2 id="sources-and-caveats">Sources and caveats</h2>
   <p>Price: the site’s daily close. Realized price and MVRV: Coin Metrics community data. Active addresses and on-chain dollar volume: Coin Metrics and Blockchain.com estimates. Gold: COMEX gold and the World Gold Council’s above-ground stock. M2: Federal Reserve, ECB, Bank of Japan and Bank of England via the <a href="money.html">Money vs bitcoin</a> data. Cost to mine: our <a href="energy.html">energy model</a>. Options: OKX’s public option prices, with a realized-volatility fallback. Treasury companies: our <a href="treasuries.html">treasury page</a>.</p>
   <p>No model here has been reliable at calling bitcoin’s price, and several have failed publicly. Use them to understand what a price assumes, not to predict it. Nothing here is investment advice.</p>
 </div>
 </div></section>
 </div>
 <section class="lv-data" id="lv-data" role="tabpanel" aria-labelledby="dpt-data" hidden><div class="wrap" id="dpData"></div></section>
+<section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards"><a href="/energy.html"><b>Energy and cost to mine</b><span>What a coin costs in electricity</span></a><a href="/originals.html"><b>Cycle Gauge and Originals</b><span>Our own indicators, tested</span></a><a href="/money.html"><b>Money vs bitcoin</b><span>M2, liquidity and the Fed, tested</span></a><a href="/indicators.html"><b>Indicator report cards</b><span>Every signal graded A to F</span></a></div></div></section>
 
 <footer><div class="wrap">
 <div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
