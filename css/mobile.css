@@ -149,3 +149,6 @@ footer .ft-cols > div.m-open{padding-bottom:8px}
 .et-tbl{min-width:620px}
 .et-tbl td:first-child .note{display:none}
 .lv-warn{font-size:13.5px}
+
+/* odd number of homepage cards: let the last one span the row */
+.hm-grid>.hm-r:last-child:nth-child(odd){grid-column:1/-1}

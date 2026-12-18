@@ -22,6 +22,10 @@ MENU = {
         ('Who got it right?', [('/indicators.html', 'Indicator report cards', 'Every signal graded A to F', 'indicators'),
                                ('/scorecard.html', 'Prediction scorecard', 'Public price calls, checked', 'scorecard'),
                                ('/calls/', 'Pundit track records', 'Each caller’s full record', '')]),
+        ('Chart library', [('/charts.html', 'All charts', 'Every chart, searchable', ''),
+                           ('/charts.html#blockworx-originals', 'Our original indicators', 'Gauge, Consensus, Rhyme and more', ''),
+                           ('/charts.html#on-chain', 'On-chain and mining', 'Addresses, fees, hashrate, miners', ''),
+                           ('/charts.html#macro', 'Macro and money', 'M2, rates, the dollar, gold', '')]),
     ]),
     'tools': ('Tools', '/tools.html', 'All tools', [
         ('Try it with your numbers', [('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
@@ -35,7 +39,7 @@ MENU = {
                             ('/tradingview.html', 'TradingView scripts', 'Our indicators, free', ''),
                             ('/data.html', 'Open data', 'Free JSON files', '')]),
     ]),
-    'military': ('Military', '/service-members.html', 'Service member hub', [
+    'military': ('Service Members', '/service-members.html', 'Service member hub', [
         ('Pay and savings', [('/service-members.html#pay', 'Military pay in bitcoin', 'Your grade and years, in sats', ''),
                              ('/tsp-vs-bitcoin.html', 'TSP vs. bitcoin', 'C Fund against a small allocation', ''),
                              ('/sdp.html', 'Savings Deposit Program', 'The 10% deployment account', '')]),
@@ -55,8 +59,8 @@ MENU = {
                               ('/network.html', 'The network right now', 'Live blocks, fees and the mempool', '')]),
     ]),
 }
-ORDER = [('today', 'Today', '/'), ('research', None, None), ('charts', 'Charts', '/charts.html'),
-         ('tools', None, None), ('military', None, None), ('learn', None, None)]
+ORDER = [('today', 'Today', '/'), ('research', None, None),
+         ('tools', None, None), ('learn', None, None), ('military', None, None)]
 
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
@@ -74,7 +78,7 @@ SEC = {
     'learn.html': ('learn', ''), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
-    'charts.html': ('charts', ''), 'index.html': ('today', ''),
+    'charts.html': ('research', 'Chart library'), 'index.html': ('today', ''),
 }
 
 CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
@@ -86,7 +90,7 @@ def panel(key):
         f'<div class="mn-g"><p class="mn-gh">{g}</p>' + ''.join(
             f'<a href="{h}"><b>{t}</b><span>{b}</span>' + (f'<em data-m="{m}"></em>' if m else '') + '</a>' for h, t, b, m in links) + '</div>'
         for g, links in groups)
-    extra = '<a class="mn-all" href="/charts.html">Or browse all the charts &rarr;</a>' if key == 'research' else ''
+    extra = ''
     return (f'<div class="mn-p mn-{key}" id="mn-{key}" hidden><div class="mn-cols">{cols}</div>'
             f'<div class="mn-foot"><a class="mn-hub" href="{hub}">{hub_lbl} &rarr;</a>{extra}</div></div>')
 
@@ -140,7 +144,7 @@ def _ft_col(key):
 
 FOOTER = '''<footer><div class="wrap">
 <div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.png" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
-<div class="ft-cols ft-cols5">''' + _ft_col('research') + '<div><h4><a href="/charts.html">Charts</a></h4><a href="/charts.html">All charts</a><a href="/charts.html#macro">Macro</a><a href="/charts.html#mining">Mining</a></div>' + _ft_col('tools') + _ft_col('military') + _ft_col('learn') + '''
+<div class="ft-cols ft-cols5">''' + _ft_col('research') + _ft_col('tools') + _ft_col('learn') + _ft_col('military') + '''
 <div><h4>About</h4><a href="/about.html">About Blockworx</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
 <p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
@@ -248,13 +252,23 @@ def home_inject(s):
     put('sub', e(t.get('sub', '')))
     cards = ''
     for r in t['readings']:
+        if r.get('id') == 'gauge':
+            continue  # shown in the originals row below
         bar = f'<i class="hm-bar"><i style="left:{r["bar"]}%"></i></i>' if r.get('bar') is not None else ''
         cards += (f'<a class="hm-r hm-{e(r["tone"])}" href="/{r["href"]}"><span>{e(r["label"])}</span><b{' class="hm-long"' if len(r["value"]) > 8 else ''}>{e(r["value"])}</b>'
                   f'{bar}<small>{e(r["note"])}</small>' + (f'<em>{e(r["word"])}</em>' if r.get('word') else '') + '</a>')
     put('read', cards)
+    put('orig', originals_cards(t))
     w = t.get('weekly') or {}
     if w.get('week'):
         put('wktitle', e(w['title']))
+        try:
+            m = re.search(r'<meta name="description" content="([^"]*)"', open(f'weekly/{w["week"]}/index.html', encoding='utf-8').read())
+            sents = [x for x in re.split(r'(?<=\.)\s+(?=[A-Z])', html.unescape(m.group(1)).rstrip('…').strip()) if x.endswith('.')]
+            if sents:
+                put('wksum', e(' '.join(x.strip() for x in sents[:2])))
+        except Exception:
+            pass
         a, b = _dt.date.fromisoformat(w['start']), _dt.date.fromisoformat(w['week'])
         span = f'{a.strftime("%b")} {a.day}–{b.day}' if a.month == b.month else f'{a.strftime("%b")} {a.day} – {b.strftime("%b")} {b.day}'
         put('wkdate', f'This week in bitcoin &middot; {span}')
@@ -272,6 +286,55 @@ def home_inject(s):
     except Exception:
         pass
     return s
+
+
+def originals_cards(t):
+    """Homepage row of our own indicators, from the same files the Originals page reads."""
+    import datetime as _dt
+    e = html.escape
+    try:
+        o = json.load(open('data/originals-latest.json', encoding='utf-8'))
+    except Exception:
+        return ''
+    try:
+        cs = json.load(open('data/consensus.json', encoding='utf-8'))
+    except Exception:
+        cs = None
+    d = _dt.date.fromisoformat(o['asof'])
+    upd = f'Updated {d.strftime("%b")} {d.day}'
+    out = []
+    def card(href, label, value, note, word, tone='neutral', bar=None):
+        b = f'<i class="hm-bar"><i style="left:{bar:.0f}%"></i></i>' if bar is not None else ''
+        out.append(f'<a class="hm-r hm-{tone}" href="/{href}"><span>{e(label)}</span><b>{e(value)}</b>{b}'
+                   f'<small>{e(note)}</small><em>{e(word)}</em><i class="hm-upd">{upd}</i></a>')
+    g = o.get('gauge')
+    if g:
+        rd = next((r for r in t.get('readings', []) if r.get('id') == 'gauge'), {})
+        wk = g.get('weekAgo')
+        card('originals.html#gauge', 'Cycle Gauge', f'{g["now"]:.0f}/100',
+             f'Six measures in one temperature. Colder than {g["colderThan"]}% of days since 2012' + (f'; {wk:.0f} a week ago.' if wk is not None else '.'),
+             rd.get('word') or '', rd.get('tone') or 'neutral', g['now'])
+    if cs and cs.get('bottom') and cs.get('top'):
+        bot, top = cs['bottom'][-1] or 0, cs['top'][-1] or 0
+        on = [r['name'] for r in cs.get('bottomRows', []) + cs.get('topRows', []) if r.get('on')]
+        word = 'Bottom signals lead' if bot > top and bot >= 25 else 'Top signals lead' if top > bot and top >= 25 else 'Mostly quiet'
+        card('originals.html#consensus', 'Signal Consensus', f'{bot:.0f}% / {top:.0f}%',
+             'Share of graded bottom / top signal weight firing' + (f'. On: {on[0]}' + (f' and {len(on) - 1} more' if len(on) > 1 else '') + '.' if on else '.'),
+             word, 'cheap' if word.startswith('Bottom') else 'hot' if word.startswith('Top') else 'neutral')
+    r = (o.get('rhyme') or {}).get('peak')
+    if r and r.get('best'):
+        yr = r['best'].replace(' top', '')
+        card('originals.html#rhyme', 'Cycle Rhyme', f'{r["bestScore"]}/100',
+             f'How closely this cycle tracks past ones. Day {r["day"]:,} since the high; closest match: the {yr} cycle.',
+             f'Rhymes most with {yr}')
+    st = o.get('stress')
+    if st:
+        v = st['now']
+        word = 'Heavy stress' if v >= 80 else 'Strained' if v >= 60 else 'Normal' if v >= 40 else 'Comfortable'
+        card('originals.html#stress', 'Miner Stress', f'{v:.0f}/100',
+             f'Hash price, margins and difficulty, combined. {st["weekAgo"]:.0f} a week ago.',
+             f'Miners: {word.lower()}', 'hot' if v >= 80 else 'neutral', v)
+    return ''.join(out)
 
 
 def chart_counts():
