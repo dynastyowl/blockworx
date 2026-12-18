@@ -1,19 +1,19 @@
-2026-12-18T02:43:54.430295+00:00
+2026-12-18T03:06:21.233914+00:00
 coinmetrics CapMrktCurUSD 5996
 coinmetrics CapMVRVCur 5996
 coinmetrics SplyCur 6557
 coinmetrics HashRate 6552
 coinmetrics BlkCnt 6558
-coinmetrics TxCnt 6557
+coinmetrics TxCnt 6558
 coinmetrics AdrActCnt 6558
 coinmetrics FeeTotNtv 6558
-coinmetrics IssTotNtv 6551
+coinmetrics IssTotNtv 6552
 coinmetrics IssTotUSD 5996
-coinmetrics SplyExNtv 213 new days
-coinmetrics FlowInExNtv 213 new days
+coinmetrics SplyExNtv 214 new days
+coinmetrics FlowInExNtv 214 new days
 coinmetrics FlowOutExNtv 213 new days
 coinmetrics AdrBalCnt 213 new days
-blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
@@ -28,8 +28,8 @@ newest UTXOCnt 2026-12-09
 newest bc_minerrev 2026-12-16
 newest bc_txvolusd 2026-12-16
 newest DiffMean 2026-12-17
-newest SplyExNtv 2026-12-16
-newest FlowInExNtv 2026-12-16
+newest SplyExNtv 2026-12-17
+newest FlowInExNtv 2026-12-17
 newest FlowOutExNtv 2026-12-16
 newest AdrBalCnt 2026-12-16
 wrote onchain.json with 18 metrics
