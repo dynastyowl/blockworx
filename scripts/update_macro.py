@@ -36,6 +36,36 @@ for sid, label in SERIES.items():
         except Exception as e:
             log(sid, 'retry', attempt + 1, repr(e).replace(KEY, '***')[:200]); time.sleep(3)
     time.sleep(0.6)
+# ---- US Dollar Index (DXY) rebuilt from ICE's published formula and the Fed's daily noon rates ----
+# DXY = 50.14348112 x EURUSD^-0.576 x USDJPY^0.136 x GBPUSD^-0.119 x USDCAD^0.091 x USDSEK^0.042 x USDCHF^0.036
+# FRED: DEXUSEU = USD per euro, DEXJPUS = yen per USD, DEXUSUK = USD per pound, DEXCAUS = CAD per USD,
+# DEXSDUS = SEK per USD, DEXSZUS = CHF per USD. Only days with all six rates are kept. Close to ICE's DXY,
+# not identical: ICE uses live market quotes, the Fed's rates are noon New York buying rates.
+DXY_W = {'DEXUSEU': -0.576, 'DEXJPUS': 0.136, 'DEXUSUK': -0.119, 'DEXCAUS': 0.091, 'DEXSDUS': 0.042, 'DEXSZUS': 0.036}
+fx6 = {}
+for sid in DXY_W:
+    if not KEY: break
+    url = f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={KEY}&file_type=json&observation_start=2009-01-01'
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'blockworx-data/1.1'}), timeout=60) as r:
+                fx6[sid] = {o['date']: float(o['value']) for o in json.load(r)['observations'] if o['value'] not in ('.', '')}
+            log('dxy input', sid, len(fx6[sid])); break
+        except Exception as e:
+            log('dxy input', sid, 'retry', attempt + 1, repr(e).replace(KEY, '***')[:200]); time.sleep(3)
+    time.sleep(0.6)
+if len(fx6) == len(DXY_W):
+    days = sorted(set.intersection(*(set(x) for x in fx6.values())))
+    vals = []
+    for day in days:
+        v = 50.14348112
+        for sid, w in DXY_W.items(): v *= fx6[sid][day] ** w
+        vals.append(round(v, 3))
+    if days:
+        out['DXY'] = {'label': 'US Dollar Index (DXY formula, Fed noon rates)', 'd': days, 'v': vals}
+        log('DXY', len(days), days[-1], vals[-1])
+elif KEY:
+    log('DXY skipped: only', len(fx6), 'of 6 exchange rates fetched')
 if out:
     with open('data/macro.json', 'w') as f:
         json.dump({'updated': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': 'FRED, Federal Reserve Bank of St. Louis', 's': out}, f, separators=(',', ':'))

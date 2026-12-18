@@ -33,6 +33,12 @@ def main():
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     xml = open('sitemap.xml', encoding='utf-8').read()
     urls = re.findall(r'<loc>([^<]+)</loc>', xml)
+    # chart pages are built after build_pages.py writes the list, so add any new ones here
+    if os.path.isdir('charts'):
+        for d in sorted(os.listdir('charts')):
+            u = f'{BASE}charts/{d}/'
+            if os.path.isfile(f'charts/{d}/index.html') and u not in urls:
+                urls.append(u)
     try:
         state = json.load(open(STATE, encoding='utf-8'))
     except (OSError, ValueError):

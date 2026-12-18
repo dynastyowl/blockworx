@@ -675,8 +675,11 @@ add('Macro', 'vix', 'Volatility Index (VIX)', 'Expected 30-day volatility of the
   'The VIX is Wall Street’s fear gauge. Spikes above 30 mark stock market panics, which have usually hit Bitcoin at the same time.' + FRED,
   D => macroVsPrice(D, D.x('VIXCLS'), 'VIX', {dec: 1}, {refs: [{v: 30, label: '30', color: RED}, {v: 20, label: '20', color: GREY}]}), MAC);
 add('Macro', 'dollar-index', 'US Dollar Index (Broad)', 'The trade-weighted value of the dollar against major currencies.',
-  'The Fed’s broad dollar index, a free alternative to the DXY that covers more currencies. A strong dollar has often been a headwind for Bitcoin. Starts in 2006.' + FRED,
+  'The Fed’s broad dollar index covers 26 currencies, including China, Mexico and Canada. For the classic six-currency index, see the US Dollar Index (DXY) chart. A strong dollar has often been a headwind for Bitcoin. Starts in 2006.' + FRED,
   D => macroVsPrice(D, D.x('DTWEXBGS'), 'Broad dollar index', {dec: 1}), MAC);
+add('Macro', 'dxy', 'US Dollar Index (DXY) vs Bitcoin', 'The DXY dollar index against the bitcoin price.',
+  'The DXY measures the dollar against six major currencies, weighted mostly to the euro (57.6%), then the yen (13.6%), pound (11.9%), Canadian dollar (9.1%), Swedish krona (4.2%) and Swiss franc (3.6%). It is calculated here with ICE’s published DXY formula from the Fed’s daily noon exchange rates, so it can differ slightly from the live quoted DXY. For the dollar against more currencies, see the broad dollar index. A strong dollar has often been a headwind for Bitcoin.' + FRED,
+  D => { const y = D.x('DXY'); if (!y.some(v => v != null)) return {empty: 'The DXY series arrives with the next daily data update.'}; return macroVsPrice(D, y, 'DXY', {dec: 2}); }, MAC);
 add('Macro', 'btc-vs-gdp', 'Bitcoin vs US GDP', 'Bitcoin’s market cap as a share of US annual GDP.',
   'Bitcoin’s market value divided by US nominal GDP (annual rate). A simple way to see how large Bitcoin has become relative to the US economy.' + FRED + SRC_ON,
   D => { const v = val2(D), g = D.x('GDP'), r = map2(v.mcap, g, (a, b) => b ? a / (b * 1e9) * 100 : null); return {left: {label: 'Share of US GDP', fmt: {dec: 1, suffix: '%'}, min: 0}, right: PRICE_AX,
