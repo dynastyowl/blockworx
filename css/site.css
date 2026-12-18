@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#141416,#f1f1f3);--mut:light-dark(#5b5b63,#a3a3ad);--card:light-dark(#f4f4f6,#1a1a1e);--line:light-dark(#e2e2e6,#2a2a30);--or:#f7931a;--orD:light-dark(#b85f00,#ffad4d);--dk:#0e0e10}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#141416,#f1f1f3);--mut:light-dark(#5b5b63,#a3a3ad);--card:light-dark(#f4f4f6,#1a1a1e);--line:light-dark(#e2e2e6,#2a2a30);--or:#f7931a;--orD:light-dark(#a35400,#ffad4d);--dk:#0e0e10}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -121,7 +121,7 @@ footer{padding:44px 0 32px}
 footer .ft-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 footer .ft-top p{margin:0;color:#c9c9d1}
 footer .ft-cols{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:22px 0 10px}
-footer .ft-cols h4{font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7d7d88;margin:0 0 8px}
+footer .ft-cols h4{font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#93939e;margin:0 0 8px}
 footer .ft-cols a{display:block;text-decoration:none;color:#c9c9d1;padding:4px 0;font-size:14.5px}
 footer .ft-cols a:hover{color:var(--or)}
 footer .ft-note{margin:0;font-size:13px;color:#8a8a94}
@@ -233,3 +233,10 @@ footer .ft-cols h4 a{display:inline;padding:0;font:inherit;color:inherit}
 /* freshness dot (research pages, chart pages) */
 .rp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fbf71;flex:none;margin-right:6px;vertical-align:0}
 .rp-dot.stale{background:#e5a50a}
+
+/* data labels: every number says whether it is live, a daily close or an estimate (text, not just colour) */
+.dl{display:inline-flex;align-items:center;gap:6px;font:700 11.5px/1.2 Inter,sans-serif;letter-spacing:.02em;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--mut);white-space:nowrap;vertical-align:middle}
+.dl::before{content:"";width:7px;height:7px;border-radius:50%;background:#8a8a94}
+.dl.live::before{background:#2fbf71}
+.dl.day::before{background:#5aa7ff}
+.dl.est::before{background:#e5a50a}

@@ -28,7 +28,7 @@
 .nw-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin:4px 0 12px}
 .nw-stats b{display:block;font:700 22px/1.15 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
 .nw-stats span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
-.nw-stats .up,.nw-diff .up{color:#2fbf71}.nw-stats .dn,.nw-diff .dn{color:#e0302f}
+.nw-stats .up,.nw-diff .up{color:light-dark(#166b3a,#3ddc84)}.nw-stats .dn,.nw-diff .dn{color:light-dark(#c4251f,#ff7b7b)}
 .nw-stats span .up,.nw-stats span .dn{font-weight:600}
 .nw-prog{position:relative;height:16px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 16px}
 .nw-done{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#a8590c,var(--or));transition:width .6s}

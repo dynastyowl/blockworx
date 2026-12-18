@@ -7,14 +7,14 @@
 .guide{display:grid;gap:12px 48px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.guide{grid-template-columns:260px minmax(0,1fr)}}
 .guide h2{font-size:clamp(26px,3.4vw,34px)}
-.guide .side .num{font:800 56px/1 Archivo,sans-serif;color:var(--or)}
+.guide .side .num{font:800 56px/1 Archivo,sans-serif;color:var(--orD)}
 .guide .body{max-width:68ch}
 .guide .body p,.guide .body li{margin:0 0 12px}
 .key{background:var(--card);border-left:4px solid var(--or);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0}
 .src{font-size:13px;color:var(--mut)}
 .src a{color:var(--mut)}
 
-.ghero .crumb{font-size:13px;margin:0 0 10px}.ghero .crumb a{color:#c9c9d1}
+.ghero .crumb{font-size:13px;margin:0 0 10px}.ghero .crumb a{color:#c9c9d1;text-decoration:underline;text-underline-offset:2px}
 .prose{max-width:72ch}
 .prose h2{font-size:clamp(24px,3vw,30px);margin:40px 0 12px}
 .prose h3{margin:26px 0 8px}
@@ -58,7 +58,7 @@
 .res3>div>small{color:var(--mut);font-size:13px}
 .kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px}
 .kv span{color:var(--mut)}.kv b{text-align:right}
-.pos{color:#1f9d55}.neg{color:#d64545}
+.pos{color:light-dark(#166b3a,#3ddc84)}.neg{color:light-dark(#c4251f,#ff7b7b)}
 .chartbox{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);margin:0 0 12px}
 .chartbox figcaption{font-weight:700;margin-bottom:6px}.chartbox figcaption small{color:var(--mut);font-weight:500}
 .chartbox svg{display:block;width:100%;height:auto}
@@ -126,3 +126,6 @@
 .lp-path span{font-size:13px;color:var(--mut)}
 .lp-more{font-size:14px;color:var(--mut);margin:12px 0 0}
 @media(max-width:860px){.lp-path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ghero .rp-meta{color:#a3a3ad}.ghero .rp-meta a{color:#c9c9d1}
+.ghero .dl,.cfresh .dl{color:#c9c9d1;border-color:#3a3a42}

@@ -33,6 +33,7 @@
         setText('tHeight', '≈' + fmt(h));
         setText('tHalving', left > 0 ? `≈${fmt(left)} blocks (~${Math.round(left * 10 / 1440)} days)` : 'Reached');
         const el = $('tHeight'); if (el) el.title = 'Estimated: the live block feed is unavailable';
+        const st = $('tState'); if (st && !/estimated/.test(st.textContent)) st.textContent += ' · block height estimated';
       }
       if (!gotFees){ setText('tFee', 'n/a'); const el = $('tFee'); if (el) el.title = 'Live fees are unavailable right now'; }
     }, 4000);

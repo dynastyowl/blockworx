@@ -39,8 +39,15 @@
     var top = Math.min(hi, Math.max(med * 6, lo));
     return 'linear-gradient(to top,' + color(lo) + ' 0%,' + color(med) + ' 55%,' + color(top) + ' 100%)';
   }
+  function lum(c) { // relative luminance of an rgb()/hex colour
+    var v = c.charAt(0) === '#' ? rgb(c) : c.match(/\d+/g).map(Number);
+    v = v.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
   function cube(o) {
-    return '<div class="bs-c' + (o.mined ? ' mined' : ' next') + (o.enter ? ' enter' : '') + '">' +
+    // bright fronts get dark text, darker ones white, whichever reads better
+    var dark = o.mined && lum(color(o.med)) > 0.2;
+    return '<div class="bs-c' + (o.mined ? ' mined' : ' next') + (dark ? ' ink' : '') + (o.enter ? ' enter' : '') + '">' +
       (o.height ? '<a class="bs-h" href="https://mempool.space/block/' + o.height + '" target="_blank" rel="noopener">' + fmt(o.height) + '</a>' : '<span class="bs-h bs-hn">' + esc(o.label) + '</span>') +
       '<div class="bs-box"><i class="bs-tp"></i><i class="bs-sd"></i>' +
       '<div class="bs-fr" style="background:' + front(o.lo, o.med, o.hi) + '">' +

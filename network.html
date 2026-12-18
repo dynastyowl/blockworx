@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/page.css?v=p39">
 <link rel="stylesheet" href="css/blockstrip.css?v=p39">
 <link rel="stylesheet" href="css/network.css?v=p39">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blockworx", "item": "https://blockworx.org/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://blockworx.org/learn.html"}, {"@type": "ListItem", "position": 3, "name": "The network right now"}]}</script>
 <link rel="stylesheet" href="/css/mobile.css?v=p39" media="(max-width: 760px)" data-mobile>
 </head>
 <body>
@@ -51,7 +52,7 @@
 </div></section>
 <nav class="rp-jump" aria-label="On this page"><div class="wrap"><span>On this page</span><div class="rp-jl"><a href="#blocks">Blocks</a><a href="#what-a-payment-costs-now">What a payment costs now</a><a href="#next-difficulty-adjustment">Next difficulty adjustment</a><a href="#waiting-room">Waiting room</a><a href="#the-next-block-transaction-by-transactio">The next block, transaction by transaction</a><a href="#how-to-read-this-page">How to read this page</a></div></div></nav>
 <section class="pg"><div class="wrap">
-<p class="nw-live" id="nwLive"><i></i><span>Connecting to mempool.space…</span></p>
+<p class="nw-live" id="nwLive"><span class="dl live">Live</span><i></i><span class="nw-st">Connecting to mempool.space…</span></p>
 
 <div class="card nw-strip">
   <div class="nw-hd"><h2 id="blocks">Blocks</h2><p class="note">Left of the line: the next blocks miners are lining up, from what's waiting now. Right: the latest blocks found. Colour shows the fees inside each block.</p></div>
@@ -75,7 +76,7 @@
   <div class="card nw-pool">
     <div class="nw-hd"><h2 id="waiting-room">Waiting room</h2><p class="note">Transactions that haven't made it into a block yet.</p></div>
     <div class="nw-stats" id="nwPool"></div>
-    <div class="nw-chart"><canvas id="nwIn" aria-label="Incoming transactions over the last two hours"></canvas></div>
+    <div class="nw-chart"><canvas id="nwIn" role="img" aria-label="Line chart of incoming transactions over the last two hours, in vbytes per second, against the rate blocks can clear them"></canvas></div>
     <p class="note">Incoming transactions over the last two hours, in vbytes per second. Above the dashed line, transactions arrive faster than blocks can clear them, and the queue grows.</p>
   </div>
 </div>
@@ -85,7 +86,7 @@
   <div class="nw-tabs" id="nwTabs" role="group" aria-label="Highlight transaction type">
     <button class="on" data-k="all">All</button><button data-k="cons">Consolidations</button><button data-k="cj">CoinJoins</button><button data-k="data">Data</button>
   </div>
-  <div class="nw-tmbox"><canvas id="nwTm"></canvas><div class="nw-tip" id="nwTip" hidden></div><p class="note nw-wait" id="nwTmWait">Waiting for the live transaction feed…</p></div>
+  <div class="nw-tmbox"><canvas id="nwTm" role="img" aria-label="Treemap of the transactions in the next block, sized by space and coloured by fee rate" aria-describedby="nwTmNote"></canvas><div class="nw-tip" id="nwTip" hidden></div><p class="note nw-wait" id="nwTmWait">Waiting for the live transaction feed…</p></div>
   <p class="note" id="nwTmNote"></p>
 </div>
 

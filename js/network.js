@@ -29,7 +29,8 @@
     if (ok) okAt = Date.now();
     var live = Date.now() - okAt < 120000;
     el.className = 'nw-live ' + (live ? 'on' : 'off');
-    el.querySelector('span').textContent = live
+    var b = el.querySelector('.dl'); if (b) { b.textContent = live ? 'Live' : 'Offline'; b.className = 'dl ' + (live ? 'live' : 'est'); }
+    el.querySelector('.nw-st').textContent = live
       ? 'Live from mempool.space · updated ' + new Date(okAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })
       : 'Can’t reach mempool.space right now. Retrying…';
   }

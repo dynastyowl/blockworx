@@ -65,6 +65,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === '/' && !typing && !document.body.classList.contains('cindex')){ e.preventDefault(); open(); }
   else if (e.key === 'Escape' && box && !box.hidden) close();
 });
+// any page opens the search with ?q=… (used by search engines' site search box)
+try { const q0 = new URLSearchParams(location.search).get('q'); if (q0 && !document.body.classList.contains('cindex')){ open(); const inp = box.querySelector('input'); inp.value = q0; inp.dispatchEvent(new Event('input')); } } catch(e){}
 })();
 
 // ---- six-section menu: dropdowns on desktop, one panel on phones ----

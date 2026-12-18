@@ -227,7 +227,7 @@ def meta_line(slug):
     if not txt or slug == 'network.html':
         return ''
     extra = ' · hand-kept figures reviewed monthly' if slug == 'who-owns.html' else ''
-    return (f'<p class="rp-meta"><i class="rp-dot" data-asof="{d or ""}" aria-hidden="true"></i>'
+    return (f'<p class="rp-meta"><span class="dl day">Daily close</span><i class="rp-dot" data-asof="{d or ""}" aria-hidden="true"></i>'
             f'<span class="rp-txt">{txt}{extra}</span> · <a href="/status.html">Data status</a></p>')
 
 
@@ -258,6 +258,32 @@ def jump_links(body):
     nav = ('<nav class="rp-jump" aria-label="On this page"><div class="wrap"><span>On this page</span><div class="rp-jl">' +
            ''.join(f'<a href="#{h}">{html.escape(t)}</a>' for h, t in links) + '</div></div></nav>\n')
     return body, nav
+
+
+def ld(slug, meta):
+    """Structured data for search engines: breadcrumbs on section pages, a Dataset on the open data page."""
+    items = []
+    sec, name = SEC.get(slug, ('', ''))
+    if sec and name and sec in MENU:
+        title, hub = MENU[sec][0], MENU[sec][1]
+        items.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Blockworx', 'item': 'https://blockworx.org/'},
+            {'@type': 'ListItem', 'position': 2, 'name': title, 'item': 'https://blockworx.org' + hub},
+            {'@type': 'ListItem', 'position': 3, 'name': name}]})
+    if slug == 'data.html':
+        try:
+            cat = json.load(open('data/catalog.json', encoding='utf-8'))
+            items.append({'@context': 'https://schema.org', '@type': 'Dataset', 'name': 'Blockworx open bitcoin data',
+                          'description': cat.get('note', meta.get('description', '')), 'url': 'https://blockworx.org/data.html',
+                          'isAccessibleForFree': True, 'license': 'https://blockworx.org/sources.html',
+                          'creator': {'@type': 'Organization', 'name': 'Blockworx', 'url': 'https://blockworx.org/'},
+                          'keywords': ['bitcoin', 'on-chain', 'valuation', 'mining', 'ETF'],
+                          'dateModified': cat.get('built', '')[:10],
+                          'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json', 'name': f.get('title', ''), 'contentUrl': f['url']}
+                                           for f in cat.get('files', [])[:40] if f.get('url')]})
+        except Exception:
+            pass
+    return ''.join('\n<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace('</', '<\\/') + '</script>' for x in items)
 
 
 def page(meta, body, slug):
@@ -301,7 +327,7 @@ def page(meta, body, slug):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v={V}">
-<link rel="stylesheet" href="css/page.css?v={V}">{css}
+<link rel="stylesheet" href="css/page.css?v={V}">{css}{ld(slug, meta)}
 </head>
 <body>
 
@@ -349,6 +375,8 @@ def home_inject(s):
     d = _dt.date.fromisoformat(t['asof'])
     put('date', f'Bitcoin today &middot; {d.strftime("%b")} {d.day}, {d.year}' + (f' &middot; {t["offAth"]:.0f}% below the high' if t.get('offAth') else ''))
     put('head', e(t['headline']))
+    put('asof', f'{d.strftime("%b")} {d.day}')
+    put('asof2', f'{d.strftime("%b")} {d.day}')
     put('sub', e(t.get('sub', '')))
     cards = ''
     for r in t['readings']:
@@ -401,7 +429,7 @@ def originals_cards(t):
     except Exception:
         cs = None
     d = _dt.date.fromisoformat(o['asof'])
-    upd = f'Updated {d.strftime("%b")} {d.day}'
+    upd = f'Daily close, {d.strftime("%b")} {d.day}'
     out = []
     def card(href, label, value, note, word, tone='neutral', bar=None):
         b = f'<i class="hm-bar"><i style="left:{bar:.0f}%"></i></i>' if bar is not None else ''

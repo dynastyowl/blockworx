@@ -9,7 +9,7 @@ css: blockstrip.css, network.css
 js: blockstrip.js, network.js
 ---
 <section class="pg"><div class="wrap">
-<p class="nw-live" id="nwLive"><i></i><span>Connecting to mempool.space…</span></p>
+<p class="nw-live" id="nwLive"><span class="dl live">Live</span><i></i><span class="nw-st">Connecting to mempool.space…</span></p>
 
 <div class="card nw-strip">
   <div class="nw-hd"><h2>Blocks</h2><p class="note">Left of the line: the next blocks miners are lining up, from what's waiting now. Right: the latest blocks found. Colour shows the fees inside each block.</p></div>
@@ -33,7 +33,7 @@ js: blockstrip.js, network.js
   <div class="card nw-pool">
     <div class="nw-hd"><h2>Waiting room</h2><p class="note">Transactions that haven't made it into a block yet.</p></div>
     <div class="nw-stats" id="nwPool"></div>
-    <div class="nw-chart"><canvas id="nwIn" aria-label="Incoming transactions over the last two hours"></canvas></div>
+    <div class="nw-chart"><canvas id="nwIn" role="img" aria-label="Line chart of incoming transactions over the last two hours, in vbytes per second, against the rate blocks can clear them"></canvas></div>
     <p class="note">Incoming transactions over the last two hours, in vbytes per second. Above the dashed line, transactions arrive faster than blocks can clear them, and the queue grows.</p>
   </div>
 </div>
@@ -43,7 +43,7 @@ js: blockstrip.js, network.js
   <div class="nw-tabs" id="nwTabs" role="group" aria-label="Highlight transaction type">
     <button class="on" data-k="all">All</button><button data-k="cons">Consolidations</button><button data-k="cj">CoinJoins</button><button data-k="data">Data</button>
   </div>
-  <div class="nw-tmbox"><canvas id="nwTm"></canvas><div class="nw-tip" id="nwTip" hidden></div><p class="note nw-wait" id="nwTmWait">Waiting for the live transaction feed…</p></div>
+  <div class="nw-tmbox"><canvas id="nwTm" role="img" aria-label="Treemap of the transactions in the next block, sized by space and coloured by fee rate" aria-describedby="nwTmNote"></canvas><div class="nw-tip" id="nwTip" hidden></div><p class="note nw-wait" id="nwTmWait">Waiting for the live transaction feed…</p></div>
   <p class="note" id="nwTmNote"></p>
 </div>
 

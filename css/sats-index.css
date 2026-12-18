@@ -12,7 +12,7 @@
 .si-tile .nm{font-size:13px;color:var(--mut);font-weight:500;line-height:1.3}
 .si-tile b{font:800 19px Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
 .si-tile .ch{font-size:12px;font-weight:600}
-.ch.dn{color:#2fbf71}.ch.up{color:#ff6b6b}
+.ch.dn{color:light-dark(#166b3a,#3ddc84)}.ch.up{color:light-dark(#c4251f,#ff7b7b)}
 .si-tile svg{position:absolute;left:0;right:0;bottom:6px;width:100%;height:30px}
 .si-tile svg polyline{fill:none;stroke:var(--or);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.75}
 .si-detail{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line)}

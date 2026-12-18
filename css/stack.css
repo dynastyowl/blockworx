@@ -23,7 +23,7 @@
 .sk-z small{font-size:13px;color:var(--mut)}
 .sk-io{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .sk-btn{display:inline-flex;align-items:center;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
-.sk-danger{color:#d9363e}
+.sk-danger{color:light-dark(#c4251f,#ff7b7b)}
 .sk-tbl td.r,.sk-tbl th.r{text-align:right;font-variant-numeric:tabular-nums}
 .sk-del{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;padding:6px}
 .sk-g{display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:1px 6px;font-weight:700;font-size:13px}

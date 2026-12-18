@@ -126,7 +126,7 @@ if (!cur){
       const d = new Date(last), live = Date.now() - last < 2 * 864e5;
       const f = (cur.needs && cur.needs.length ? cur.needs[0] : 'btc-daily');
       const fr = document.createElement('p'); fr.className = 'note cfresh';
-      fr.innerHTML = `<i class="rp-dot${Date.now() - last > 3 * 864e5 ? ' stale' : ''}" aria-hidden="true"></i>Data through ${BWChart.MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}${live ? ' · updated daily' : ''} · <a href="/data/${esc(f)}.json">Raw data (JSON)</a> · <a href="/data.html">Open data</a>`;
+      fr.innerHTML = `<span class="dl day">Daily close${(cur.needs || []).length ? '' : ' + live price'}</span> <i class="rp-dot${Date.now() - last > 3 * 864e5 ? ' stale' : ''}" aria-hidden="true"></i>Data through ${BWChart.MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}${live ? ' · updated daily' : ''} · <a href="/data/${esc(f)}.json">Raw data (JSON)</a> · <a href="/data.html">Open data</a>`;
       $('src').after(fr);
     }
     // every dated chart gets the shared range picker: 1M, 3M, 6M, 1Y, 4Y, All, since a year, since a date

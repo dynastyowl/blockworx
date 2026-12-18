@@ -83,3 +83,4 @@
 .hm-og .hm-r{border-color:light-dark(#f1d2a6,#3a2a14)}
 .hm-og .hm-r:hover{border-color:var(--or)}
 .hm-upd{font-style:normal;font-size:12px;color:var(--mut);margin-top:2px}
+.hm-ht{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}.hm-ht h2{margin:0}
