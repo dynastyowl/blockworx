@@ -1,4 +1,4 @@
-2026-12-18T06:28:54.485188+00:00
+2026-12-18T06:33:37.991754+00:00
 coinmetrics CapMrktCurUSD 5997
 coinmetrics CapMVRVCur 5997
 coinmetrics SplyCur 6558
@@ -19,7 +19,6 @@ blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
-blockchain.com estimated-transaction-volume-usd 60days FAILED https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-12
