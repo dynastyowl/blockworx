@@ -129,3 +129,12 @@
 
 .ghero .rp-meta{color:#a3a3ad}.ghero .rp-meta a{color:#c9c9d1}
 .ghero .dl,.cfresh .dl{color:#c9c9d1;border-color:#3a3a42}
+
+/* glossary pop-ups (js/gloss.js) */
+.gl-t{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;min-height:0;border-radius:0;cursor:help;text-decoration:underline dotted;text-decoration-color:var(--or);text-underline-offset:3px;text-decoration-thickness:1.5px;display:inline;line-height:inherit;letter-spacing:inherit}
+.gl-t:hover,.gl-t[aria-expanded=true]{color:var(--orD)}
+.gl-pop{position:absolute;z-index:60;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:14px;line-height:1.5}
+.gl-pop[hidden]{display:none}
+.gl-pop b{display:block;font-size:14.5px;margin-bottom:2px}
+.gl-pop p{margin:0 0 6px;color:var(--mut)}
+.gl-pop a{font-size:13px;font-weight:600;color:var(--orD)}

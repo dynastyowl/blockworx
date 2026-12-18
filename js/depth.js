@@ -53,7 +53,13 @@
     if (k === 'full') window.dispatchEvent(new Event('resize'));
     if (save) store(k);
     if (focus) tabs.find(b => b.dataset.t === k).focus();
+    if (sticky){ sticky.hidden = !phone.matches; sticky.querySelector('button').dataset.go = k === 'quick' ? 'full' : 'quick'; sticky.querySelector('button').innerHTML = k === 'quick' ? 'Read the full analysis &rarr;' : '&uarr; Back to the quick take'; }
   }
+  // phones: a button pinned to the bottom of the screen to switch between the quick take and the full analysis
+  const phone = window.matchMedia('(max-width: 760px)');
+  const sticky = document.createElement('div'); sticky.className = 'lv-sticky'; sticky.hidden = true;
+  sticky.innerHTML = '<button type="button" data-go="full"></button>';
+  document.body.appendChild(sticky);
   bar.querySelector('.lv-tabs').hidden = false;
   bar.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) show(b.dataset.t, true); });
   bar.addEventListener('keydown', e => {
@@ -70,7 +76,8 @@
     if (el && P.full.contains(el)) return 'full';
     return null;
   }
-  const first = fromHash() || store() || 'quick';
+  // on phones every visit starts with the one-minute answer; desktop remembers the reader's last tab
+  const first = fromHash() || (phone.matches ? 'quick' : store()) || 'quick';
   show(first === 'quick' || first === 'full' || first === 'data' ? first : 'quick');
   if (location.hash && fromHash() && !/^#(quick|full|data)$/.test(location.hash)) requestAnimationFrame(() => { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); });
   window.addEventListener('hashchange', () => { const k = fromHash(); if (k){ show(k); const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el && !/^(quick|full|data)$/.test(el.id)) el.scrollIntoView(); } });

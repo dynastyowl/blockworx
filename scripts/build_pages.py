@@ -286,12 +286,39 @@ def ld(slug, meta):
     return ''.join('\n<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace('</', '<\\/') + '</script>' for x in items)
 
 
+# Terms the research pages explain on tap, and the words that trigger each (first use per page only).
+GLOSS_MATCH = {
+    'mvrv': ['MVRV'], 'nupl': ['NUPL'], 'mayer-multiple': ['Mayer Multiple'], 'puell-multiple': ['Puell Multiple'],
+    'hash-price': ['hash price', 'Hash price'], 'hashrate': ['hashrate', 'Hashrate'], 'difficulty': ['difficulty adjustment'],
+    'realized-price': ['realized price', 'Realized price'], 'realized-cap': ['realized cap', 'Realized cap'], 'mnav': ['mNAV'],
+    'funding-rate': ['funding rate', 'Funding rate', 'funding rates'], 'open-interest': ['open interest', 'Open interest'],
+    'basis': ['futures basis', 'Futures basis'], 'put-call': ['put/call ratio', 'Put/call ratio'], 'drawdown': ['drawdown'],
+    'ma-200w': ['200-week moving average', '200-week average'], 'power-law': ['power law', 'Power law'], 'm2': ['M2'],
+    'halving': ['halving'], 'mempool': ['mempool'], 'utxo': ['UTXO'], 'stock-to-flow': ['stock-to-flow', 'Stock-to-flow'],
+    'etf': ['spot ETF', 'spot ETFs'], 'dca': ['dollar-cost averaging', 'DCA'], 'self-custody': ['self-custody'],
+    'fee-rate': ['sat/vB'], 'lightning': ['Lightning Network'], 'seed-phrase': ['seed phrase'], 'multisig': ['multisig'],
+}
+
+
+def write_glossary():
+    try:
+        s = open('pages/glossary.html', encoding='utf-8').read()
+    except Exception:
+        return
+    out = []
+    for gid, term, d in re.findall(r'<div id="([^"]+)"><dt>(.*?)</dt><dd>(.*?)</dd></div>', s, re.S):
+        if gid in GLOSS_MATCH:
+            out.append({'id': gid, 't': html.unescape(re.sub(r'<[^>]+>', '', term)), 'd': html.unescape(re.sub(r'<[^>]+>', '', d)).strip(), 'm': GLOSS_MATCH[gid]})
+    json.dump({'terms': out}, open('data/glossary.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
 def page(meta, body, slug):
     t, d = meta['title'], meta['description']
     og = meta.get('og', 'og.png')
     extra_css, extra_js = ('depth.css,', 'depth.js,') if meta.get('depth') else ('', '')
     css = ''.join(f'\n<link rel="stylesheet" href="css/{c.strip()}?v={V}">' for c in (extra_css + meta.get('css', '')).split(',') if c.strip())
-    js = ''.join(f'\n<script src="js/{j.strip()}?v={V}"></script>' for j in (meta.get('js', '') + ',' + extra_js).split(',') if j.strip())
+    gl = ',gloss.js' if slug in RESEARCH or slug in ('learn.html', 'custody.html', 'fees.html') else ''
+    js = ''.join(f'\n<script src="js/{j.strip()}?v={V}"></script>' for j in (meta.get('js', '') + ',' + extra_js + gl).split(',') if j.strip())
     sec_slug = 'weekly/' if slug.startswith('weekly/') else 'calls/' if slug.startswith('calls/') else slug
     cr = crumb(slug) if slug in SEC else meta.get('crumb', '')
     hero = ''
@@ -483,6 +510,7 @@ def fill_counts(s):
 
 
 def build():
+    write_glossary()
     built = []
     for f in sorted(glob.glob('pages/*.html')):
         raw = open(f, encoding='utf-8').read()
