@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-18",
- "checked_at": "2026-12-18T04:32:07Z",
+ "checked_at": "2026-12-18T05:24:59Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -265,8 +265,8 @@
   },
   {
    "feed": "FRED: NASDAQCOM",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true,
    "minor": false

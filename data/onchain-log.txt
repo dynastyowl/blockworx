@@ -1,4 +1,4 @@
-2026-12-18T04:30:56.124561+00:00
+2026-12-18T05:23:53.443385+00:00
 coinmetrics CapMrktCurUSD 5997
 coinmetrics CapMVRVCur 5997
 coinmetrics SplyCur 6558
@@ -13,7 +13,7 @@ coinmetrics SplyExNtv 214 new days
 coinmetrics FlowInExNtv 214 new days
 coinmetrics FlowOutExNtv 214 new days
 coinmetrics AdrBalCnt 214 new days
-blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
