@@ -1,4 +1,4 @@
-2026-12-17T06:04:58.973132+00:00
+2026-12-18T01:35:07.177335+00:00
 coinmetrics CapMrktCurUSD 5996
 coinmetrics CapMVRVCur 5996
 coinmetrics SplyCur 6557
@@ -13,12 +13,13 @@ coinmetrics SplyExNtv 213 new days
 coinmetrics FlowInExNtv 213 new days
 coinmetrics FlowOutExNtv 213 new days
 coinmetrics AdrBalCnt 213 new days
-blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
+blockchain.com estimated-transaction-volume-usd 60days FAILED https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-12
@@ -27,7 +28,7 @@ tx volume: estimated 8 recent days from transaction count, 0.326 BTC per transac
 newest UTXOCnt 2026-12-09
 newest bc_minerrev 2026-12-16
 newest bc_txvolusd 2026-12-16
-newest DiffMean 2026-12-16
+newest DiffMean 2026-12-17
 newest SplyExNtv 2026-12-16
 newest FlowInExNtv 2026-12-16
 newest FlowOutExNtv 2026-12-16
