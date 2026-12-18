@@ -100,11 +100,12 @@ window.BWToday.then(t => {
 // ---- time range picker shared by every dated chart: 1M, 3M, 6M, 1Y, 4Y, All, since a year, since a date ----
 window.BWRange = (function(){
   const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const INTRA = [['1d', '24H', 1], ['7d', '7D', 7]];
   const PRESETS = [['1m', '1M', 30.4], ['3m', '3M', 91.3], ['6m', '6M', 182.6], ['1y', '1Y', 365.25], ['4y', '4Y', 1461], ['all', 'All', null]];
   const iso = t => new Date(t).toISOString().slice(0, 10);
   function from(key, first, last){
     if (!key || key === 'all') return first;
-    const p = PRESETS.find(x => x[0] === key); if (p) return Math.max(first, last - p[2] * DAY);
+    const p = PRESETS.find(x => x[0] === key) || INTRA.find(x => x[0] === key); if (p) return Math.max(first, last - p[2] * DAY);
     if (/^y\d{4}$/.test(key)) return Math.max(first, Date.UTC(+key.slice(1), 0, 1));
     if (/^d\d{4}-\d\d-\d\d$/.test(key)) return Math.min(last - 7 * DAY, Math.max(first, Date.parse(key.slice(1) + 'T00:00:00Z')));
     if (/^\d+y$/.test(key)) return Math.max(first, last - parseInt(key) * 365.25 * DAY);   // older presets like 5y, 8y
@@ -113,6 +114,10 @@ window.BWRange = (function(){
   // x-axis labels that suit the span: years, months or days
   function ticks(t0, t1, small){
     const span = (t1 - t0) / DAY, out = [], d0 = new Date(t0);
+    if (span <= 2){ // hours, in the visitor's own time zone
+      const st = (small ? 6 : 3) * 36e5; for (let t = Math.ceil(t0 / st) * st; t <= t1; t += st) out.push([t, new Date(t).toLocaleTimeString('en-US', {hour: 'numeric'})]);
+      return out;
+    }
     if (span > 1100){ const y0 = d0.getUTCFullYear() + 1, y1 = new Date(t1).getUTCFullYear(), n = y1 - y0 + 1, st = Math.max(1, Math.ceil(n / (small ? 5 : 12))); for (let y = y0; y <= y1; y++) if ((y - y0) % st === 0) out.push([Date.UTC(y, 0, 1), String(y)]); return out; }
     if (span > 75){ const st = span > 700 ? (small ? 6 : 3) : span > 300 ? (small ? 3 : 2) : 1; for (let m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); m.getTime() <= t1; m.setUTCMonth(m.getUTCMonth() + st)) out.push([m.getTime(), m.getUTCMonth() === 0 ? String(m.getUTCFullYear()) : MON[m.getUTCMonth()]]); return out; }
     const st = span > 40 ? 14 : span > 20 ? 7 : span > 8 ? 2 : 1;
@@ -122,6 +127,8 @@ window.BWRange = (function(){
   function label(key, t0){
     const p = PRESETS.find(x => x[0] === key);
     if (!key || key === 'all') return 'all history';
+    if (key === '1d') return 'the last 24 hours';
+    if (key === '7d') return 'the last 7 days';
     if (p) return {'1m': 'the last month', '3m': 'the last 3 months', '6m': 'the last 6 months', '1y': 'the last year', '4y': 'the last 4 years'}[key];
     const d = new Date(t0); return `since ${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
   }
@@ -133,7 +140,7 @@ window.BWRange = (function(){
     if (/^\d+y$/.test(key) && !PRESETS.find(x => x[0] === key)) key = '4y';
     const span = (o.last - o.first) / DAY, years = []; for (let y = y1; y >= y0; y--) years.push(y);
     el.classList.add('rp'); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Time range');
-    el.innerHTML = `<div class="rp-seg">${PRESETS.filter(p => !p[2] || p[2] < span * 0.95).map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('')}</div>
+    el.innerHTML = `<div class="rp-seg">${(o.intraday ? INTRA : []).map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('')}${PRESETS.filter(p => !p[2] || p[2] < span * 0.95).map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('')}</div>
       <label class="rp-y"><span class="sr-only">Since year</span><select><option value="">Since year</option>${years.map(y => `<option value="y${y}">Since ${y}</option>`).join('')}</select></label>
       <label class="rp-d"><span>Since</span><input type="date" min="${iso(o.first)}" max="${iso(o.last - 7 * DAY)}" aria-label="Since date"></label>`;
     const sel = el.querySelector('select'), inp = el.querySelector('input');

@@ -55,8 +55,24 @@ const QEND = ['03-31', '06-30', '09-30', '12-31'];
 let HIST = D.early.concat(Q.map((p, i) => [`${D.firstQuarterYear + Math.floor(i / 4)}-${QEND[i % 4]}`, p])).concat(D.turns).map(([d, p]) => [Date.parse(d + 'T00:00:00Z'), p]).sort((a, b) => a[0] - b[0]);
 let hRange = 'all', hPts = [], hGeom = null, HDAILY = false;
 const short = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : n >= 1 ? '$' + n.toFixed(n < 10 ? 2 : 0) : '$' + n.toFixed(2);
-const hDate = t => { const d = new Date(t); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+const hDate = t => { const d = new Date(t); if (typeof isIntra === 'function' && isIntra()) return d.toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+const INTRA = {}, INTRA_G = {'1d': 300, '7d': 3600};
+function loadIntra(k){
+  if (INTRA[k] === 'loading') return;
+  INTRA[k] = 'loading';
+  const end = Date.now(), start = end - (k === '1d' ? 1 : 7) * 864e5;
+  fetch(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${INTRA_G[k]}&start=${new Date(start).toISOString()}&end=${new Date(end).toISOString()}`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rows => { INTRA[k] = rows.map(r => [r[0] * 1000, +r[4]]).filter(p => p[1] > 0).sort((a, b) => a[0] - b[0]); INTRA[k + 'At'] = Date.now(); if (hRange === k) drawHero(); })
+    .catch(() => { INTRA[k] = 'failed'; if (hRange === k) drawHero(); });
+}
+const isIntra = () => hRange === '1d' || hRange === '7d';
 function hSeries(){
+  if (isIntra()){
+    const a = INTRA[hRange];
+    if (Array.isArray(a) && a.length > 1){ const pts = a.slice(); if (isLive()) pts.push([Date.now(), price()]); return pts; }
+    if (a !== 'failed'){ loadIntra(hRange); }
+  }
   let pts = HIST.slice();
   if (CANDLES && CANDLES.length){
     const cStart = Date.parse(CANDLES[0][0]), step = (Date.now() - hFrom()) / 864e5 <= 400 ? 1 : 7;
@@ -85,7 +101,9 @@ function drawHero(){
   const y = v => pt + (1 - (fy(v) - fy(lo)) / (fy(hi) - fy(lo) || 1)) * (h - pt - pb);
   hGeom = {x, y, pts};
   let g = '';
-  ticks.forEach(v => g += `<line x1="${pl}" x2="${w - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#26262d"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#8a8a94">${short(v)}</text>`);
+  const fine = !log && ticks.length > 1 && ticks[1] - ticks[0] < 1000 && hi >= 1e3;
+  const tl = v => fine ? '$' + (v / 1e3).toFixed(ticks[1] - ticks[0] < 100 ? 2 : 1) + 'K' : short(v);
+  ticks.forEach(v => g += `<line x1="${pl}" x2="${w - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#26262d"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#8a8a94">${tl(v)}</text>`);
   // x ticks
   const yrs = [], d0 = new Date(t0), d1 = new Date(t1);
   if (t1 - t0 < 1100 * 864e5) yrs.push(...BWRange.ticks(t0, t1, w < 520));
@@ -113,6 +131,8 @@ function drawHero(){
   const ch = (now / first - 1) * 100;
   $('hcMult').className = 'hc-mult' + (now < first ? ' dn' : '');
   $('hcMult').textContent = hRange === 'all' ? `Up ${fmt(now / first)}× ${lbl}` : `${ch >= 0 ? 'Up' : 'Down'} ${Math.abs(ch).toFixed(0)}% ${lbl}`;
+  const intraOk = isIntra() && Array.isArray(INTRA[hRange]);
+  if (isIntra()){ $('hcNote').textContent = 'Press and drag across the chart to measure the change between any two points. ' + (intraOk ? `Coinbase BTC-USD prices every ${hRange === '1d' ? '5 minutes' : 'hour'}, in your time zone, plus the live price.` : INTRA[hRange] === 'failed' ? 'Intraday prices aren’t available right now, so this shows daily closes.' : 'Loading intraday prices…'); return; }
   $('hcNote').textContent = 'Press and drag across the chart to measure the change between any two dates. ' + (!log ? 'Daily closes, regular scale.' : 'Log scale, so equal percentage moves look the same size. Dashed lines mark halvings.') + ' ' + (HDAILY ? 'Daily closing prices since July 2010 (Bitstamp, Coin Metrics), plus Coinbase and the live price.' : 'Through 2025: approximate quarter-end prices plus each cycle\'s peak and low. Recent prices: Coinbase daily closes and the live price.') + '';
 }
 let hDrag = null, hSel = null;
@@ -148,7 +168,7 @@ function showSel(){
   const pc = (b[1] / a[1] - 1) * 100, days = Math.round((b[0] - a[0]) / 864e5);
   const pcTxt = Math.abs(pc) >= 10000 ? fmt(Math.abs(pc)) : Math.abs(pc).toFixed(Math.abs(pc) < 100 ? 2 : 1);
   tip.className = 'tip sel'; tip.hidden = false;
-  tip.innerHTML = `<b class="${pc >= 0 ? 'up' : 'down'}">${pc >= 0 ? '+' : '−'}${pcTxt}%</b><span>${pfmt(a[1])} → ${pfmt(b[1])}</span><span>${hDate(a[0])} → ${hDate(b[0])}</span><span>${fmt(days)} days${pc >= 0 ? ', ' + (b[1] / a[1]).toFixed(b[1] / a[1] < 10 ? 2 : 0) + '× your money' : ''}</span>`;
+  tip.innerHTML = `<b class="${pc >= 0 ? 'up' : 'down'}">${pc >= 0 ? '+' : '−'}${pcTxt}%</b><span>${pfmt(a[1])} → ${pfmt(b[1])}</span><span>${hDate(a[0])} → ${hDate(b[0])}</span><span>${isIntra() ? (b[0] - a[0] < 864e5 ? Math.max(1, Math.round((b[0] - a[0]) / 36e5)) + ' hours' : (Math.round((b[0] - a[0]) / 864e5 * 10) / 10) + ' days') : fmt(days) + ' days'}${pc >= 0 ? ', ' + (b[1] / a[1]).toFixed(b[1] / a[1] < 10 ? 2 : 0) + '× your money' : ''}</span>`;
   placeTip((xa + xb) / 2, Math.min(ya, yb));
 }
 function clearSel(){ hSel = null; ['hcBand', 'hcA', 'hcB', 'hcSeg'].forEach(id => vis(id, 0)); }
@@ -165,7 +185,7 @@ hero.addEventListener('pointerleave', hLeave);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hSel){ clearSel(); hLeave(); } });
 const H_FIRST = Date.UTC(2010, 6, 18);
 function hFrom(){ return BWRange.from(hRange, H_FIRST, Date.now()); }
-BWRange.mount($('hcRange'), {first: H_FIRST, last: Date.now(), value: 'all', onChange: (f, k) => { hRange = k; hSel = null; hDrag = null; tip.hidden = true; drawHero(); }});
+BWRange.mount($('hcRange'), {first: H_FIRST, last: Date.now(), value: 'all', intraday: true, onChange: (f, k) => { hRange = k; hSel = null; hDrag = null; tip.hidden = true; drawHero(); }});
 const heroRO = new ResizeObserver(drawHero); heroRO.observe(hero);
 fetch('data/btc-daily.json?d=' + isoDay(new Date())).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.c || !j.c.length) return;
