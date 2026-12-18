@@ -29,6 +29,7 @@ CARDS = {
  'og-energy.png': ('Energy and the cost to mine', 'What a bitcoin costs in electricity, and which miners still pay.'),
  'og-money.png': ('Money vs bitcoin', 'M2, liquidity, stablecoins and the Fed, tested against bitcoin.'),
  'og-fees.png': ('Bitcoin fee estimator', 'What it costs to send right now, and when it is cheaper.'),
+ 'og-network.png': ('The network right now', 'Live blocks, fees and every transaction waiting for the next block.'),
  'og-etfs.png': ('US spot bitcoin ETFs', 'Holdings, flows and volume, from the funds’ SEC filings.'),
  'og-who-owns.png': ('Who owns bitcoin?', 'All 21 million: ETFs, companies, governments, Satoshi and you.'),
  'og-builder.png': ('Bitcoin chart builder', 'Overlay any series from 140+ charts. Save and share.'),

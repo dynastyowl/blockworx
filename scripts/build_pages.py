@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p37'  # cache-busting version for shared assets on built pages
+V = 'p38'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -51,7 +51,8 @@ MENU = {
         ('Stories and news', [('/weekly/', 'This week in bitcoin', 'The weekly issue and archive', ''),
                               ('/history.html', 'Bitcoin history', 'Every big moment, block by block', ''),
                               ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
-                              ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', '')]),
+                              ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', ''),
+                              ('/network.html', 'The network right now', 'Live blocks, fees and the mempool', '')]),
     ]),
 }
 ORDER = [('today', 'Today', '/'), ('research', None, None), ('charts', 'Charts', '/charts.html'),
@@ -72,7 +73,7 @@ SEC = {
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'),
     'learn.html': ('learn', ''), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
-    'blocks.html': ('learn', 'Block archaeology'), 'weekly/': ('learn', 'This week in bitcoin'),
+    'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
     'charts.html': ('charts', ''), 'index.html': ('today', ''),
 }
 

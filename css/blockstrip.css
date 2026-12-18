@@ -1,0 +1,33 @@
+/* Block strip (js/blockstrip.js) and the shared fee colour legend */
+.bs{--f:112px;--d:14px;--top:light-dark(#d5d5db,#2e2e35);--side:light-dark(#c3c3ca,#222228)}
+.bs-scroll{overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:2px 0 6px;scrollbar-width:thin}
+.bs-row{display:flex;align-items:flex-start;gap:8px;width:max-content;margin:0 auto}
+.bs-c{position:relative;flex:none;width:calc(var(--f) + var(--d));scroll-snap-align:center;display:flex;flex-direction:column;align-items:stretch}
+.bs-h{position:relative;z-index:2;line-height:22px;display:block;text-align:center;padding-left:var(--d);font-size:14px;font-weight:700;color:var(--orD);text-decoration:none;font-variant-numeric:tabular-nums;height:22px}
+a.bs-h:hover{text-decoration:underline}
+.bs-hn{color:var(--mut);font-weight:600;font-size:13px}
+.bs-box{position:relative;width:calc(var(--f) + var(--d));height:calc(var(--f) + var(--d))}
+.bs-tp,.bs-sd{position:absolute;inset:0}
+.bs-tp{background:var(--top);clip-path:polygon(0 0,var(--f) 0,calc(var(--f) + var(--d)) var(--d),var(--d) var(--d))}
+.bs-sd{background:var(--side);clip-path:polygon(0 0,var(--d) var(--d),var(--d) calc(var(--f) + var(--d)),0 var(--f))}
+.bs-fr{position:absolute;left:var(--d);top:var(--d);width:var(--f);height:var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:4px;line-height:1.35;overflow:hidden}
+.bs-med{font-size:11.5px}
+.bs-rng{font-size:10px;opacity:.92}
+.bs-btc{font-size:15px;font-weight:800;margin:2px 0 0}
+.bs-tx{font-size:10px;opacity:.92}
+.bs-when{font-size:11px;margin-top:2px}
+/* waiting blocks: see-through with a dashed edge, so they read as "not mined yet" */
+.bs-c.next .bs-fr{outline:1.5px dashed rgba(255,255,255,.6);outline-offset:-4px}
+.bs-c.next .bs-fr::before{content:'';position:absolute;inset:0;background:light-dark(#fff,#0e0e10);opacity:.42}
+.bs-fr>*{position:relative}
+.bs-c.next .bs-tp,.bs-c.next .bs-sd{opacity:.55}
+.bs-pool{display:block;text-align:center;padding-left:var(--d);font-size:12px;color:var(--mut);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-now{flex:none;align-self:stretch;width:2px;margin:22px 10px 22px;background:repeating-linear-gradient(to bottom,var(--or) 0 7px,transparent 7px 14px);position:relative}
+.bs-now span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--or);background:var(--card);padding:4px 2px;writing-mode:vertical-rl}
+.bs-c.enter{animation:bs-in .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes bs-in{from{transform:translateX(-140px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.bs-c.enter{animation:none}}
+@media (max-width:760px){.bs{--f:100px;--d:12px}.bs-btc{font-size:14px}}
+/* fee colour legend */
+.fs-bar{height:12px;border-radius:6px}
+.fs-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
