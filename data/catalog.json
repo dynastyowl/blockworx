@@ -1,5 +1,5 @@
 {
- "built": "2026-12-18T05:31Z",
+ "built": "2026-12-18T06:26Z",
  "note": "Free JSON files behind every Blockworx chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.",
  "files": [
   {
@@ -134,7 +134,7 @@
    "title": "Macro series",
    "holds": "CPI, M1, M2, Fed balance sheet, rates, VIX, dollar index, prices of everyday goods.",
    "terms": "FRED (St. Louis Fed). Public domain US government data where applicable.",
-   "kb": 777,
+   "kb": 865,
    "newest": "2026-12-18"
   },
   {
@@ -233,7 +233,7 @@
    "title": "Chart catalog",
    "holds": "Every chart\u2019s id, title, section and description.",
    "terms": "Blockworx. Free to use with a link to blockworx.org.",
-   "kb": 39,
+   "kb": 40,
    "newest": "2026-12-18"
   }
  ]

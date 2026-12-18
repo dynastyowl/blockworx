@@ -79,6 +79,7 @@
 - [Stablecoin Supply](https://blockworx.org/charts/stablecoin-supply/): All US dollar stablecoins in circulation.
 - [US Dollar Devaluation](https://blockworx.org/charts/dollar-devaluation/): What one 2010 dollar buys today, against Bitcoin.
 - [US Dollar Index (Broad)](https://blockworx.org/charts/dollar-index/): The trade-weighted value of the dollar against major currencies.
+- [US Dollar Index (DXY) vs Bitcoin](https://blockworx.org/charts/dxy/): The DXY dollar index against the bitcoin price.
 - [US M1 Money Supply](https://blockworx.org/charts/m1-money-supply/): Currency plus checking and savings deposits.
 - [US M2 Money Supply](https://blockworx.org/charts/m2-money-supply/): Cash, deposits and money-market funds in the US.
 - [US Treasury Yields](https://blockworx.org/charts/treasury-yields/): 10-year and 2-year Treasury yields and the spread.

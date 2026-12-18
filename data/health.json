@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-18",
- "checked_at": "2026-12-18T05:31:18Z",
+ "checked_at": "2026-12-18T06:26:47Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -364,6 +364,14 @@
    "newest": "2025-01-01",
    "age_days": 716,
    "allowed_days": 760,
+   "ok": true,
+   "minor": false
+  },
+  {
+   "feed": "FRED: DXY",
+   "newest": "2026-12-11",
+   "age_days": 7,
+   "allowed_days": 32,
    "ok": true,
    "minor": false
   },
