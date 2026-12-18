@@ -157,3 +157,33 @@ footer .ft-cols > div.m-open{padding-bottom:8px}
 /* very narrow phones (360px): let long URLs break and the pundit board scroll instead of widening the page */
 code{overflow-wrap:anywhere}
 .pd-board{display:block;overflow-x:auto;max-width:100%}
+
+/* who owns bitcoin: table rows become cards (name and numbers on top, notes below) */
+.ow-tbl thead{display:none}
+.ow-tbl,.ow-tbl tbody{display:block;width:100%}
+.ow-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.ow-tbl td{display:block;border:0!important;padding:0!important}
+.ow-tbl td:nth-child(n+4){grid-column:1/-1;font-size:13.5px;color:var(--mut)}
+#owGov tr{grid-template-columns:minmax(0,1fr) auto}
+#owGov td:nth-child(n+3){grid-column:1/-1;font-size:13.5px;color:var(--mut)}
+.ow-tbl tr td[colspan]{grid-column:1/-1}
+/* Bitcoin 101 reading path: one compact step per line */
+.lp-path{grid-template-columns:minmax(0,1fr);gap:8px}
+.lp-path a{padding:10px 12px}
+.lp-path b{font-size:15px}
+/* research pages: freshness line flows as one sentence */
+.rp-meta{display:block;line-height:1.9;margin-top:-6px}
+.rp-meta .dl{margin-right:6px}
+/* chart builder: chart and range first, the series controls under it */
+.bld{display:flex;flex-direction:column}
+.bld .ctools{order:-2}
+.bld .cbox{order:-1;margin-bottom:14px}
+/* open data: each file becomes a card */
+.dd-tbl thead{display:none}
+.dd-tbl,.dd-tbl tbody{display:block;width:100%}
+.dd-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dd-tbl td{display:block;border:0!important;padding:0!important}
+.dd-tbl td:nth-child(2),.dd-tbl td:nth-child(5){grid-column:1/-1;font-size:13.5px}
+.dd-tbl td:nth-child(3){grid-row:1;grid-column:2;text-align:right;color:var(--mut)}
+.dd-tbl td:nth-child(4){grid-column:1/-1;font-size:12.5px;color:var(--mut)}
+.dd-tbl td:nth-child(4)::before{content:"Newest: "}

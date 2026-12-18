@@ -1,6 +1,6 @@
 /* The network right now (pages/network.html) */
 .nw-live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:0 0 14px}
-.nw-live i{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
+.nw-live i{display:none}
 .nw-live.on i{background:#2fbf71;box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:nw-pulse 2s infinite}
 .nw-live.off i{background:#e0302f}
 @keyframes nw-pulse{70%{box-shadow:0 0 0 7px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
