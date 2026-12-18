@@ -53,7 +53,15 @@ for k, j in enumerate(issues):
             'h1': e(j['title']), 'lede': f"This week in bitcoin: {span(j['start'], j['week'])}.", 'crumb': '<a href="/weekly/">This week in bitcoin</a> / ' + span(j['start'], j['week']),
             'og': 'og-weekly.png', 'css': 'weekly.css', 'current': ''}
     os.makedirs(f"weekly/{j['week']}")
-    open(f"weekly/{j['week']}/index.html", 'w').write(absl(page(meta, f'<section class="pg"><div class="wrap wk">{body_of(j, k)}</div></section>', f"weekly/{j['week']}/")))
+    pub = (dt.datetime.combine(D(j['week']) + dt.timedelta(days=1), dt.time(6), dt.timezone.utc)).isoformat()
+    url = f"https://blockworx.org/weekly/{j['week']}/"
+    org = {'@type': 'Organization', 'name': 'Blockworx', 'url': 'https://blockworx.org/', 'logo': {'@type': 'ImageObject', 'url': 'https://blockworx.org/assets/icon-512.png'}}
+    art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': j['title'][:110], 'description': meta['description'], 'url': url, 'mainEntityOfPage': url,
+           'datePublished': pub, 'dateModified': pub, 'image': ['https://blockworx.org/assets/og-weekly.png'], 'author': org, 'publisher': org,
+           'isPartOf': {'@type': 'CreativeWorkSeries', 'name': 'This week in bitcoin', 'url': 'https://blockworx.org/weekly/'}, 'about': {'@type': 'Thing', 'name': 'Bitcoin'}}
+    html_out = absl(page(meta, f'<section class="pg"><div class="wrap wk">{body_of(j, k)}</div></section>', f"weekly/{j['week']}/"))
+    html_out = html_out.replace('</head>', f'<script type="application/ld+json">{json.dumps(art, ensure_ascii=False)}</script>\n<meta property="article:published_time" content="{pub}">\n</head>', 1)
+    open(f"weekly/{j['week']}/index.html", 'w').write(html_out)
 if issues:
     j = issues[0]
     arch = ''.join(f'<li><a href="/weekly/{x["week"]}/"><span>{span(x["start"], x["week"])}</span><b>{e(x["title"])}</b></a></li>' for x in issues[1:])

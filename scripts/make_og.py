@@ -36,11 +36,24 @@ CARDS = {
  'og-stack.png': ('Bitcoin stack tracker', 'Your cost basis and profit, kept privately in your browser.'),
  'og-data.png': ('Free bitcoin data', 'The JSON files behind every chart. No key, updated daily.'),
  'og-tradingview.png': ('TradingView scripts', 'Blockworx indicators as free Pine Script.'),
+ 'og-blocks.png': ('Block archaeology', 'The blocks that changed bitcoin, and what is inside them.'),
+ 'og-hodl.png': ('Can you beat just holding?', 'Trade real bitcoin history blind. Most people lose to the holder.'),
+ 'og-research.png': ('Bitcoin research', 'Valuation, cycles, macro and track records, tested on real data.'),
+ 'og-sats-index.png': ('The sats index', 'What everyday things cost in bitcoin, then and now.'),
+ 'og-seasonality.png': ('Bitcoin seasonality', 'The best and worst months, by year of the halving cycle.'),
+ 'og-tools.png': ('Bitcoin tools and calculators', 'Converters, calculators, simulators and planners. All free.'),
+ 'og-convert.png': ('Sats to dollars converter', 'Sats, bitcoin, dollars, euros and more at the live price.'),
+ 'og-invest.png': ('If you had bought bitcoin', 'What any amount on any date since 2010 is worth today.'),
+ 'og-halving.png': ('Bitcoin halving countdown', 'Live block countdown, estimated date and every past halving.'),
+ 'og-price-history.png': ('Bitcoin price on any date', 'Daily open, high, low and close back to July 2010.'),
 }
 W, H = 1200, 630
 mark = Image.open('assets/wordmark.png').convert('RGBA')
 mark = mark.resize((int(mark.width * 96 / mark.height), 96))
+import sys
+ONLY = set(sys.argv[1:])   # python scripts/make_og.py og-hodl.png ...  remakes just those cards
 for fn, (title, sub) in CARDS.items():
+    if ONLY and fn not in ONLY: continue
     im = Image.new('RGB', (W, H), (14, 14, 16))
     glow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
     gd.ellipse((W - 560, -320, W + 260, 420), fill=(247, 147, 26, 70)); glow = glow.filter(ImageFilter.GaussianBlur(120))

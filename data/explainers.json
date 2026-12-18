@@ -1,0 +1,228 @@
+{
+  "_note": "Longer 'What is it?' explainers for the most-searched indicators. Rendered on /charts/<id>/ by scripts/build_chart_pages.js, with a table of each halving cycle's highest and lowest reading computed from the chart's own data. Plain HTML allowed in p and calc.",
+  "mvrv": {
+    "q": "What is the MVRV ratio?",
+    "p": [
+      "MVRV stands for market value to realized value. Market value is the usual market cap: every bitcoin priced at today's price. <a href=\"/charts/realized-price/\">Realized value</a> prices each coin at the price it had when it last moved on the blockchain, so it works as a rough total of what holders paid.",
+      "Dividing one by the other shows how far the market sits above or below its own cost basis. A reading of 2 means the network is worth twice what its coins were last bought for. Below 1, the average coin is held at a loss."
+    ],
+    "calc": "MVRV = market cap ÷ realized cap",
+    "uses": "Very high readings have lined up with cycle tops, when most holders sat on large paper gains and many began to sell. Readings under 1 have lined up with the deepest bear-market lows. The table below shows each cycle's extremes.",
+    "related": [
+      "mvrv-z-score",
+      "realized-price",
+      "nupl",
+      "market-vs-realized-cap"
+    ]
+  },
+  "mvrv-z-score": {
+    "q": "What is the MVRV Z-Score?",
+    "p": [
+      "The MVRV Z-Score measures how unusual the gap between market cap and <a href=\"/charts/realized-price/\">realized cap</a> is, in standard deviations. It takes the same idea as the <a href=\"/charts/mvrv/\">MVRV ratio</a> but scales the gap by how much market cap has historically swung, so readings from different eras are easier to compare.",
+      "A high score means price has run far ahead of what holders paid. A score near or below zero means price is close to, or under, the network's cost basis."
+    ],
+    "calc": "Z = (market cap − realized cap) ÷ standard deviation of market cap",
+    "uses": "Peaks in the score have marked the euphoric end of each bull market, and dips to around zero have marked bear-market lows. Later cycles have peaked at lower scores than early ones, so compare a reading with the recent cycles in the table below.",
+    "related": [
+      "mvrv",
+      "mvrv-bands",
+      "nupl",
+      "realized-price"
+    ]
+  },
+  "realized-price": {
+    "q": "What is bitcoin's realized price?",
+    "p": [
+      "Realized price is the average price at which every bitcoin last moved on the blockchain. It is realized cap divided by the number of coins in circulation, so it works as the market's average cost basis.",
+      "When the market price is above it, the average coin is in profit. When price falls below it, the average holder is underwater, which has only happened in the worst stretches of each bear market."
+    ],
+    "calc": "Realized price = realized cap ÷ circulating supply. Realized cap values each coin at the price when it last moved.",
+    "uses": "Realized price has acted as a floor in most of bitcoin's history. Time spent below it has come near cycle lows: in 2015, around the turn of 2019, briefly in March 2020, in 2022, and again in late 2026.",
+    "related": [
+      "mvrv",
+      "market-vs-realized-cap",
+      "mvrv-z-score",
+      "cost-to-mine"
+    ]
+  },
+  "nupl": {
+    "q": "What is NUPL (net unrealized profit/loss)?",
+    "p": [
+      "NUPL is the share of bitcoin's market cap that is unrealized profit. It compares market cap with <a href=\"/charts/realized-price/\">realized cap</a>, what coins were last bought for, and expresses the difference as a share of market cap.",
+      "Above 0, the network as a whole is in profit. Below 0, it is at a loss. Because it is a share, it runs from below zero up to a maximum just under 1."
+    ],
+    "calc": "NUPL = (market cap − realized cap) ÷ market cap, which is the same as 1 − 1 ÷ MVRV",
+    "uses": "Analysts often label the bands: below 0 is capitulation, 0 to 0.25 hope and fear, 0.25 to 0.5 optimism, 0.5 to 0.75 belief and above 0.75 euphoria. Past cycle tops reached the upper bands and past bottoms dipped below zero.",
+    "related": [
+      "mvrv",
+      "mvrv-z-score",
+      "realized-price",
+      "optimism-gap"
+    ]
+  },
+  "puell-multiple": {
+    "q": "What is the Puell Multiple?",
+    "p": [
+      "The Puell Multiple, introduced by David Puell, compares what miners earn from new coins today with what they earned on an average day over the past year. It divides the dollar value of coins issued today by the 365-day average of that value.",
+      "Miners have to sell coins to pay for power and machines, so their income shapes a steady stream of supply. When the multiple is low, miners are earning far less than usual and the weakest are pushed out. When it is high, they are earning a windfall and can sell into strength."
+    ],
+    "calc": "Puell Multiple = daily issuance in USD ÷ 365-day average of daily issuance in USD",
+    "uses": "Low readings have come near cycle bottoms and right after halvings, when issuance is cut in half overnight. High readings came at the tops of the early cycles. Each halving lowers how high the multiple tends to reach.",
+    "related": [
+      "hash-ribbons",
+      "miner-revenue",
+      "cost-to-mine",
+      "miner-stress"
+    ]
+  },
+  "stock-to-flow": {
+    "q": "What is the bitcoin stock-to-flow model?",
+    "p": [
+      "Stock-to-flow (S2F) measures scarcity. Stock is the amount of an asset that already exists, and flow is how much new supply is added each year. Gold has a ratio around 60: it would take about six decades of mining to double the existing stock.",
+      "Bitcoin's flow is fixed by code and halves roughly every four years, so its ratio jumps at every halving. The S2F model, published by the analyst PlanB in 2019, fits bitcoin's market value to that ratio and draws a model price from it."
+    ],
+    "calc": "Stock-to-flow = coins in circulation ÷ coins mined in a year. The model price comes from a log-log fit of market cap against S2F.",
+    "uses": "The model tracked bitcoin's earlier cycles closely. Since 2021 price has run well below the model line, which is why many analysts now treat it as a scarcity gauge rather than a price forecast. See the <a href=\"/indicators.html\">indicator report cards</a> for how it has graded.",
+    "related": [
+      "s2f-ratio",
+      "s2f-bands",
+      "supply-schedule",
+      "power-law"
+    ]
+  },
+  "mayer-multiple": {
+    "q": "What is the Mayer Multiple?",
+    "p": [
+      "The Mayer Multiple is bitcoin's price divided by its 200-day moving average. It was popularized by investor Trace Mayer as a simple way to see how stretched price is from its longer-term trend.",
+      "A multiple of 1 means price sits on its 200-day average. Well above 1, price has run ahead of trend. Below 1, it is under trend, which has historically been the case during bear markets."
+    ],
+    "calc": "Mayer Multiple = price ÷ 200-day simple moving average of price",
+    "uses": "Mayer's own rule of thumb treated readings above 2.4 as overheated. Readings that high came in the euphoric peaks of the earlier cycles, while the deepest lows pushed the multiple to around 0.5 or below.",
+    "related": [
+      "mayer-bands",
+      "ma-200w",
+      "ma-50-200",
+      "ninety-day-multiple"
+    ]
+  },
+  "pi-cycle-top": {
+    "q": "What is the Pi Cycle Top indicator?",
+    "p": [
+      "The Pi Cycle Top indicator, created by Philip Swift in 2019, watches two moving averages: the 111-day average of price and twice the 350-day average. The ratio 350 ÷ 111 is close to 3.14, which gave it its name.",
+      "When the fast 111-day average climbs above the doubled 350-day average, price has risen unusually fast relative to its long-term pace. That cross is the signal."
+    ],
+    "calc": "Signal when the 111-day moving average crosses above 2 × the 350-day moving average",
+    "uses": "The cross came within days of both 2013 peaks, the December 2017 peak and in April 2021, near the first of that year's two highs. A matching <a href=\"/charts/pi-cycle-bottom/\">Pi Cycle Bottom</a> version watches for the opposite at lows.",
+    "related": [
+      "pi-cycle-bottom",
+      "golden-ratio-multiplier",
+      "mayer-multiple",
+      "ma-200w"
+    ]
+  },
+  "hash-ribbons": {
+    "q": "What are Hash Ribbons?",
+    "p": [
+      "Hash Ribbons, created by Charles Edwards in 2019, track miner stress using two moving averages of the network's <a href=\"/charts/hashrate/\">hashrate</a>: the 30-day and the 60-day.",
+      "When the 30-day average drops below the 60-day, hashrate is falling: miners are switching off machines that no longer pay. This is called miner capitulation. When the 30-day average crosses back above, the weakest miners are gone and hashrate is recovering."
+    ],
+    "calc": "Capitulation while the 30-day hashrate average is below the 60-day. Recovery signal when it crosses back above, often filtered by price momentum turning up.",
+    "uses": "Capitulations tend to follow sharp price drops and halvings. The recovery signal has come near several bear-market lows, as forced miner selling dries up.",
+    "related": [
+      "hashrate",
+      "puell-multiple",
+      "miner-stress",
+      "difficulty"
+    ]
+  },
+  "difficulty": {
+    "q": "How does bitcoin's mining difficulty work?",
+    "p": [
+      "Mining difficulty sets how hard it is to find a valid block. Every 2,016 blocks, roughly two weeks, the network compares how long those blocks actually took with the 20,160-minute target and adjusts difficulty so blocks keep arriving about every 10 minutes.",
+      "If miners add machines and blocks come faster, difficulty rises. If miners switch off and blocks slow down, difficulty falls. No single adjustment can change it by more than a factor of four either way."
+    ],
+    "calc": "New difficulty = old difficulty × (20,160 minutes ÷ actual minutes for the last 2,016 blocks), capped at ×4 or ÷4",
+    "uses": "Difficulty is a close stand-in for the total computing power securing bitcoin. A rising difficulty means more money is being spent to mine, which raises the <a href=\"/charts/cost-to-mine/\">cost to mine</a> each coin.",
+    "related": [
+      "difficulty-adjustments",
+      "hashrate",
+      "block-time",
+      "cost-to-mine"
+    ]
+  },
+  "ma-200w": {
+    "q": "What is bitcoin's 200-week moving average?",
+    "p": [
+      "The 200-week moving average is the average closing price over the last 200 weeks, about four years. That is close to the length of one halving cycle, so the line averages out a full boom and bust.",
+      "Because it moves so slowly, it rises steadily through bitcoin's history and has acted as a long-term floor under price."
+    ],
+    "calc": "200-week MA = average of the last 1,400 daily closes",
+    "uses": "Price has rarely closed below the line: for about a month in 2015, a few days in March 2020, most of a year across 2022 and 2023, and again in late 2026. Cycle bottoms have landed near it. The color heatmap version shows how fast the average itself is rising.",
+    "related": [
+      "ma-1458-heatmap",
+      "ma-300w",
+      "mayer-multiple",
+      "realized-price"
+    ]
+  },
+  "power-law": {
+    "q": "What is the bitcoin power law model?",
+    "p": [
+      "The power law model plots bitcoin's price against the number of days since the genesis block, with both axes on a log scale. On that chart, bitcoin's whole history falls along a fairly straight corridor.",
+      "A straight line on a log-log chart is a power law: price grows with time raised to a fixed exponent. Growth still compounds, but the yearly growth rate slowly falls as the network ages, unlike an exponential curve."
+    ],
+    "calc": "Price ≈ a × (days since Jan 3, 2009)^n, fitted to the full price history. Floor and ceiling lines are parallel fits through the lows and highs.",
+    "uses": "Cycle lows have sat near the floor line and cycle peaks near the ceiling. Use the <a href=\"/charts/power-law-oscillator/\">power law oscillator</a> to see where today's price sits inside the corridor.",
+    "related": [
+      "power-law-oscillator",
+      "power-law-rainbow",
+      "power-law-4y-ma",
+      "stock-to-flow"
+    ]
+  },
+  "nvt": {
+    "q": "What is the NVT ratio?",
+    "p": [
+      "NVT, the network value to transactions ratio, divides bitcoin's market cap by the dollar value moving on its blockchain. Analyst Willy Woo introduced it in 2017 as bitcoin's version of a price-to-earnings ratio, with on-chain volume standing in for earnings.",
+      "A high NVT means the network is valued richly compared with how much it is being used. A low NVT means heavy on-chain use relative to its value."
+    ],
+    "calc": "NVT = market cap ÷ daily on-chain transaction volume in USD, smoothed to reduce day-to-day noise",
+    "uses": "Spikes have come when price raced ahead of on-chain activity. Over time, more value moves off-chain through exchanges, ETFs and the Lightning Network, which pushes the ratio's baseline up.",
+    "related": [
+      "transaction-volume",
+      "transactions",
+      "mvrv",
+      "thermocap-multiple"
+    ]
+  },
+  "thermocap-multiple": {
+    "q": "What is the Thermocap Multiple?",
+    "p": [
+      "Thermocap is the total dollar value ever paid to miners, counted at the price on the day it was paid. It is the money the market has put into securing the network.",
+      "The Thermocap Multiple divides market cap by that total. It shows how much value the market puts on bitcoin for every dollar ever spent on securing it."
+    ],
+    "calc": "Thermocap Multiple = market cap ÷ cumulative miner revenue in USD",
+    "uses": "The multiple has surged in bull markets and dropped toward its lows in bear markets. Like other valuation ratios, later cycles have peaked at lower readings than early ones.",
+    "related": [
+      "miner-revenue",
+      "mvrv",
+      "cost-to-mine",
+      "puell-multiple"
+    ]
+  },
+  "hashrate": {
+    "q": "What is bitcoin's hashrate?",
+    "p": [
+      "Hashrate is the total computing power working to mine bitcoin, measured in hashes per second. Today it is counted in exahashes: quintillions of guesses per second at the number that produces a valid block.",
+      "Nobody reports hashrate directly. It is estimated from how fast blocks arrive and the current <a href=\"/charts/difficulty/\">difficulty</a>, which is why daily readings are noisy and averages are used."
+    ],
+    "calc": "Estimated hashrate ≈ difficulty × 2^32 ÷ average seconds between blocks",
+    "uses": "Higher hashrate makes the network more expensive to attack. Its trend also shows miners' confidence: they buy machines months ahead and keep them running only while it pays. Drops show up as <a href=\"/charts/hash-ribbons/\">Hash Ribbons</a> capitulations.",
+    "related": [
+      "hash-ribbons",
+      "difficulty",
+      "hash-price",
+      "network-power"
+    ]
+  }
+}

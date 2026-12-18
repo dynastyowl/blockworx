@@ -189,3 +189,27 @@ window.BWCcy = (function(){
   var age = (Date.now() - Date.parse(d.dataset.asof + 'T23:59:59Z')) / 864e5;
   if (age > 2){ d.classList.add('stale'); var t = d.parentNode.querySelector('.rp-txt'); if (t) t.textContent += ' · may be behind; see data status'; }
 })();
+
+/* Share a result: BWShare.bar({url, text}) returns a row of buttons (the phone's share sheet where there is one,
+   a post on X, and copy link). url defaults to the current address; text is the line that goes with the link. */
+window.BWShare = (function(){
+  function copy(t){ return navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(); }
+  function bar(o){
+    o = o || {};
+    const el = document.createElement('div'); el.className = 'bwshare';
+    const url = () => (typeof o.url === 'function' ? o.url() : o.url) || location.href;
+    const text = () => (typeof o.text === 'function' ? o.text() : o.text) || document.title;
+    el.innerHTML = `<span class="bwshare-l">${o.label || 'Share this result'}</span>` +
+      (navigator.share ? '<button type="button" data-a="native">Share…</button>' : '') +
+      '<button type="button" data-a="x">Post on X</button><button type="button" data-a="copy">Copy link</button>';
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const u = url(), t = text();
+      if (b.dataset.a === 'native') navigator.share({title: document.title, text: t, url: u}).catch(() => {});
+      if (b.dataset.a === 'x') window.open('https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(u), '_blank', 'noopener,width=600,height=520');
+      if (b.dataset.a === 'copy') copy(u).then(() => { b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); }, () => prompt('Copy this link:', u));
+    });
+    return el;
+  }
+  return {bar};
+})();

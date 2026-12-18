@@ -189,3 +189,17 @@ body.cindex .side,body.cindex .pickwrap{display:none}
 .cfresh .dl{color:#c9c9d1;border-color:#3a3a42}
 
 .embbox{margin:12px 0;padding:14px 16px;border:1px solid #2a2a30;border-radius:12px;background:#141417;font-size:14px;color:#c9c9d1}.embbox p{margin:0 0 8px}.embbox textarea{width:100%;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:#0e0e10;color:#f1f1f3;border:1px solid #2a2a30;border-radius:8px;padding:8px;resize:vertical;min-height:0}.embbox div{display:flex;gap:12px;align-items:center;margin-top:8px}.embbox a{color:#c9c9d1}
+
+/* "What is it?" explainers on chart pages (data/explainers.json) */
+.cexp h3{font-size:15px;color:#fff;margin:18px 0 6px}
+.cexp a{color:#f7931a}
+.cexp-f{font:500 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e6e6ea!important;background:#141417;border:1px solid #26262c;border-radius:10px;padding:10px 12px}
+.cexp .tscroll{margin-top:10px;max-height:none}
+.cexp table.cyc td small{color:#8a8a94;margin-left:6px}
+.cexp-rel{display:flex;flex-wrap:wrap;gap:8px}
+.cexp-rel a{display:inline-block;padding:6px 12px;border:1px solid #2a2a30;border-radius:999px;color:#d8d8de!important;text-decoration:none;font-size:13.5px}
+.cexp-rel a:hover{border-color:#f7931a;color:#fff!important}
+/* the crawlable chart list on charts.html, shown only until the library loads */
+.cstatic{columns:3 220px;margin:6px 0 18px;padding-left:18px;color:#c4c4cc}.cstatic a{color:#c4c4cc}
+.cexp table.cyc th,.cexp table.cyc td{border-bottom:0!important;border-top:1px solid #1f1f25}
+.cexp table.cyc tbody th{color:#e6e6ea;font-weight:500;background:none;position:static}

@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p42'  # cache-busting version for shared assets on built pages
+V = 'p43'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -28,6 +28,10 @@ MENU = {
                            ('/charts.html#macro', 'Macro and money', 'M2, rates, the dollar, gold', '')]),
     ]),
     'tools': ('Tools', '/tools.html', 'All tools', [
+        ('Quick answers', [('/sats-to-usd.html', 'Sats converter', 'Sats, bitcoin and dollars, live', ''),
+                           ('/bitcoin-investment-calculator.html', 'If you had bought…', 'Any amount, any date since 2010', ''),
+                           ('/halving.html', 'Halving countdown', 'Blocks and days to the next one', ''),
+                           ('/price-history.html', 'Price on any date', 'Daily history back to 2010', '')]),
         ('Try it with your numbers', [('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
                                       ('/hodl.html', 'HODL simulator', 'Can you beat just holding?', ''),
                                       ('/fees.html', 'Fee estimator', 'What a payment costs right now', '')]),
@@ -71,7 +75,8 @@ SEC = {
     'money.html': ('research', 'Money vs bitcoin'), 'treasuries.html': ('research', 'Treasury companies'),
     'indicators.html': ('research', 'Indicator report cards'), 'scorecard.html': ('research', 'Prediction scorecard'),
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
-    'tools.html': ('tools', ''), 'sats-index.html': ('tools', 'Sats index'), 'hodl.html': ('tools', 'HODL simulator'),
+    'tools.html': ('tools', ''), 'sats-to-usd.html': ('tools', 'Sats converter'), 'bitcoin-investment-calculator.html': ('tools', 'Investment calculator'),
+    'halving.html': ('tools', 'Halving countdown'), 'price-history.html': ('tools', 'Price on any date'), 'sats-index.html': ('tools', 'Sats index'), 'hodl.html': ('tools', 'HODL simulator'),
     'fees.html': ('tools', 'Fee estimator'), 'builder.html': ('tools', 'Chart builder'), 'stack.html': ('tools', 'Stack tracker'),
     'tradingview.html': ('tools', 'TradingView scripts'), 'data.html': ('tools', 'Open data'),
     'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),

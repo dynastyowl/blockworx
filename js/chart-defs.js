@@ -362,9 +362,18 @@ function form(fields){ return `<form class="calc" onsubmit="return false">${fiel
 const vals = box => Object.fromEntries([...box.querySelectorAll('form [name]')].map(e => [e.name, e.type === 'date' || e.tagName === 'SELECT' ? e.value : +e.value]));
 const stats = list => `<div class="kpis">${list.map(([l, v, cls]) => `<div><span>${l}</span><b class="${cls || ''}">${v}</b></div>`).join('')}</div>`;
 function calcShell(box, fields, run){
-  box.innerHTML = form(fields) + '<div class="calc-out"></div><div class="calc-chart"></div>';
+  // inputs can come from the address (?amt=500&start=2020-01-01), so a shared link opens on the same result
+  let q = null; try { q = new URLSearchParams(location.search); } catch(e){}
+  if (q) fields = fields.map(f => q.has(f.name) && q.get(f.name) !== '' ? Object.assign({}, f, {value: f.type === 'date' || f.options ? q.get(f.name) : +q.get(f.name)}) : f);
+  box.innerHTML = form(fields) + '<div class="calc-out"></div><div class="calc-share"></div><div class="calc-chart"></div>';
   const go = () => { try { run(vals(box), box.querySelector('.calc-out'), box.querySelector('.calc-chart')); } catch(e){ box.querySelector('.calc-out').innerHTML = '<p class="note">Check the inputs.</p>'; console.error(e); } };
   box.querySelector('form').addEventListener('input', go); go();
+  if (window.BWShare){
+    const link = () => location.origin + location.pathname + '?' + new URLSearchParams(Object.entries(vals(box)).map(([k, v]) => [k, String(v)])).toString();
+    const line = () => { const h = document.querySelector('#main h1'), k = [...box.querySelectorAll('.calc-out .kpis > div')].slice(0, 2).map(d => d.querySelector('span').textContent + ': ' + d.querySelector('b').textContent);
+      return (h ? h.textContent + '. ' : '') + k.join(' · '); };
+    box.querySelector('.calc-share').appendChild(BWShare.bar({url: link, text: line}));
+  }
 }
 add('Calculators', 'dca-calculator', 'DCA Calculator', 'What buying a fixed amount on a schedule would be worth today.',
   'Dollar-cost averaging means buying the same dollar amount on a regular schedule, regardless of price. This uses real daily closing prices; fees and taxes are not included. Past results do not predict future returns.',

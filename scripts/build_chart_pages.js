@@ -38,13 +38,31 @@ const tpl = read('charts.html')
   .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="__TITLE__">\n<meta property="og:description" content="__DESC__">\n<meta name="twitter:card" content="summary_large_image">')
   .replace(/<meta property="og:image"[^>]*>/, '<meta property="og:image" content="__OG__">')
   .replace(/<meta name="claude:search"[^>]*>\n?/, '')
-  .replace('<div id="main"></div>', '<div id="main">__MAIN__</div>')
+  .replace(/<div id="main">(?:<!--static-->[\s\S]*?<!--\/static-->)?<\/div>/, '<div id="main">__MAIN__</div>')
   .replace('<script src="/js/charts-page.js', '<script>window.BW_CHART_ID="__ID__"</script>\n<script src="/js/charts-page.js');
 const meta = {}, ids = [];
+// longer "What is it?" explainers for the most-searched indicators (data/explainers.json)
+let EXP = {}; try { EXP = JSON.parse(read('data/explainers.json')); } catch(e){ console.warn('no explainers'); }
+const HALVINGS = [['2012-11-28', '2012 to 2016'], ['2016-07-09', '2016 to 2020'], ['2020-05-11', '2020 to 2024'], ['2024-04-20', 'Since 2024']];
+// each halving cycle's highest and lowest reading of the chart's main (non-price) series
+function cycleTable(spec){
+  if (!spec || spec.calc || spec.table || spec.catbars || spec.xType === 'num' || !spec.X) return '';
+  const X = spec.X, ser = (spec.series || []).filter(x => x.name && Array.isArray(x.y) && (!x.x || x.x === X) && x.y.length === X.length && !/^(btc )?price$/i.test(x.name))[0];
+  if (!ser) return '';
+  const f = ser.fmt || (ser.axis === 'right' ? spec.right && spec.right.fmt : spec.left && spec.left.fmt) || {};
+  const rows = [];
+  HALVINGS.forEach(([d0, label], k) => {
+    const a = Date.parse(d0), b = k + 1 < HALVINGS.length ? Date.parse(HALVINGS[k + 1][0]) : Infinity;
+    let hi = -1, lo = -1;
+    for (let i = 0; i < X.length; i++){ const t = X[i], v = ser.y[i]; if (t < a || t >= b || v == null || !isFinite(v)) continue; if (hi < 0 || v > ser.y[hi]) hi = i; if (lo < 0 || v < ser.y[lo]) lo = i; }
+    if (hi >= 0) rows.push(`<tr><th scope="row">${label}${b === Infinity ? ' (so far)' : ''}</th><td><b>${esc(E.fmtFull(ser.y[hi], f))}</b> <small>${day(X[hi])}</small></td><td><b>${esc(E.fmtFull(ser.y[lo], f))}</b> <small>${day(X[lo])}</small></td></tr>`);
+  });
+  return rows.length ? `<div class="tscroll"><table class="cyc"><caption>${esc(ser.name)}: highest and lowest daily reading in each halving cycle</caption><thead><tr><th scope="col">Cycle</th><th scope="col">Highest</th><th scope="col">Lowest</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '';
+}
 let GRADES = []; try { GRADES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/indicator-grades.json'), 'utf8')).indicators; } catch(e){ console.warn('no indicator grades'); }
 const O = SECS.flatMap(s => CH.filter(c => c.section === s));
 for (const c of CH){
-  let sum = null;
+  let sum = null, spec = null;
   const used = new Set();   // on-chain series this chart reads, so its page can fetch just those small files
   try {
     if (window.BWMemoClear) window.BWMemoClear();
@@ -54,7 +72,7 @@ for (const c of CH){
       D.m = (name, ff) => { used.add(name); return m0(name, ff); };
       D.J.onchain = Object.assign({}, D.J.onchain, {m: new Proxy(raw, {get: (t, k) => { if (typeof k === 'string') used.add(k); return t[k]; }})});
     }
-    const spec = c.build(D); spec.X = spec.X || D.T; sum = summarize(spec, (c.needs || []).includes('macro'));
+    spec = c.build(D); spec.X = spec.X || D.T; sum = summarize(spec, (c.needs || []).includes('macro'));
   } catch(e){ console.warn('skip values for', c.id, e.message); }
   const ocList = [...used].filter(k => OC.m[k]);
   const VV = (tpl.match(/\?v=(p\d+)/) || [, 'p1'])[1];
@@ -63,6 +81,11 @@ for (const c of CH){
 <p style="margin-top:14px"><a href="/seasonality.html"><b>Open the full seasonality page, with every year behind each number →</b></a></p>
 <link rel="stylesheet" href="/css/seasonality.css?v=${VV}"><script src="/js/seasonality.js?v=${VV}" defer></script></section>`;
   const SEASON = {'monthly-returns': ssBlock('m'), 'quarterly-returns': ssBlock('q')};
+  const X1 = EXP[c.id], byId = id => CH.find(x => x.id === id);
+  const expBlock = X1 ? `<section class="cabout cexp ckeep" id="explained"><h2>${esc(X1.q)}</h2>${X1.p.map(t => `<p>${t}</p>`).join('')}
+<h3>How it's calculated</h3><p class="cexp-f">${X1.calc}</p>
+<h3>What past readings looked like</h3><p>${X1.uses}</p>${cycleTable(spec)}
+${(X1.related || []).filter(byId).length ? `<h3>Related charts</h3><p class="cexp-rel">${X1.related.filter(byId).map(id => `<a href="/charts/${id}/">${esc(byId(id).title)}</a>`).join('')}</p>` : ''}</section>` : '';
   // report-card grades for any signal built on this chart
   const RC = GRADES.filter(x => x.chart === c.id);
   const GC = {A: '#1f9d55', B: '#3fa86b', C: '#d9a400', D: '#e07b24', F: '#d64545', 'N/A': '#8a8a94'};
@@ -77,6 +100,7 @@ for (const c of CH){
 ${lat ? `<div class="kpis">${lat.map(l => `<div><span>${esc(l.name)}</span><b>${esc(l.text)}</b></div>`).join('')}</div><p class="note">${(c.needs || []).includes('macro') ? 'Latest published values.' : `As of ${day(lat[0].date)} close.`}</p>` : ''}
 <div class="cbox" id="cbox"><p class="loading">Loading the interactive chart…</p></div>
 <div class="cabout"><h2>How to read it</h2><p>${esc(c.about)}</p></div>
+${expBlock}
 ${SEASON[c.id] || ''}
 ${rcBlock}
 ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</summary><div class="tscroll"><table><thead><tr><th>Year</th>${sum.cols.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${sum.rows.map(([y, v]) => `<tr><td>${y}</td>${v.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Last daily value of each year. The current year shows the latest value.</p></details>` : ''}
@@ -93,5 +117,12 @@ ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</su
 }
 // remove pages for charts that no longer exist
 for (const d of fs.readdirSync(path.join(ROOT, 'charts'))) if (!ids.includes(d)) fs.rmSync(path.join(ROOT, 'charts', d), {recursive: true});
+{ // charts.html: a plain-HTML H1 and link list that search engines can read; charts-page.js swaps in the full library
+  const tools = CH.filter(c => c.section === 'Calculators').length;
+  const block = `<!--static--><div class="ihero"><h1>Bitcoin charts</h1><p class="lede">${CH.length - tools} charts and ${tools} calculators built from Bitcoin’s full price history since July 2010. Updated daily and topped up with the live price.</p></div>` +
+    SECS.map(sec => `<div class="grp"><h2>${esc(sec)}</h2><ul class="cstatic">${CH.filter(c => c.section === sec).map(c => `<li><a href="/charts/${c.id}/">${esc(c.title)}</a></li>`).join('')}</ul></div>`).join('') + '<!--/static-->';
+  const ch = read('charts.html').replace(/<div id="main">(?:<!--static-->[\s\S]*?<!--\/static-->)?<\/div>/, () => `<div id="main">${block}</div>`);
+  fs.writeFileSync(path.join(ROOT, 'charts.html'), ch);
+}
 fs.writeFileSync(path.join(ROOT, 'data/chart-meta.json'), JSON.stringify({updated: new Date().toISOString().slice(0, 10), charts: meta}));
 console.log(`built ${ids.length} chart pages, ${Object.values(meta).filter(m => m.latest.length).length} with latest values`);

@@ -187,3 +187,26 @@ code{overflow-wrap:anywhere}
 .dd-tbl td:nth-child(3){grid-row:1;grid-column:2;text-align:right;color:var(--mut)}
 .dd-tbl td:nth-child(4){grid-column:1/-1;font-size:12.5px;color:var(--mut)}
 .dd-tbl td:nth-child(4)::before{content:"Newest: "}
+
+/* ---- calculators and quick tools (Dec 2026) ----
+   Results two to a row instead of one long column, so the chart is closer to the inputs. */
+.calcbox .kpis,.tool .kpis{grid-template-columns:1fr 1fr;gap:8px}
+.calcbox .kpis > div,.tool .kpis > div{padding:10px 12px;min-width:0}
+.calcbox .kpis b,.tool .kpis b{font-size:17px;overflow-wrap:anywhere}
+.calcbox .kpis span,.tool .kpis span{font-size:11.5px}
+/* shortcut buttons scroll sideways in one row instead of wrapping into four */
+.t2-quick{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+.t2-quick::-webkit-scrollbar{display:none}
+.t2-quick button{flex:none}
+.t2-big b{font-size:40px}
+.t2-cd{grid-template-columns:repeat(2,minmax(0,1fr))}
+.t2-tbl th,.t2-tbl td{padding:7px 8px;font-size:13px}
+.t2-tbl td small{display:block}
+.t2-chart{padding:10px;margin-left:-6px;margin-right:-6px}
+.t2-chart .bwc-plot canvas{height:300px}
+/* share buttons: one tidy row */
+.bwshare{gap:6px}.bwshare-l{flex-basis:100%;margin:0}
+.bwshare button{flex:1 1 0;padding:0 8px}
+/* explainer cycle table on chart pages: date under the value so all three columns fit */
+.cexp table.cyc td small{display:block;margin:2px 0 0}
+.cexp table.cyc th,.cexp table.cyc td{padding:7px 8px;white-space:normal}
