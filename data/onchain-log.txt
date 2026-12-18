@@ -1,19 +1,19 @@
-2026-12-18T03:06:21.233914+00:00
-coinmetrics CapMrktCurUSD 5996
-coinmetrics CapMVRVCur 5996
-coinmetrics SplyCur 6557
+2026-12-18T03:56:52.543556+00:00
+coinmetrics CapMrktCurUSD 5997
+coinmetrics CapMVRVCur 5997
+coinmetrics SplyCur 6558
 coinmetrics HashRate 6552
 coinmetrics BlkCnt 6558
 coinmetrics TxCnt 6558
 coinmetrics AdrActCnt 6558
 coinmetrics FeeTotNtv 6558
 coinmetrics IssTotNtv 6552
-coinmetrics IssTotUSD 5996
+coinmetrics IssTotUSD 5997
 coinmetrics SplyExNtv 214 new days
 coinmetrics FlowInExNtv 214 new days
-coinmetrics FlowOutExNtv 213 new days
-coinmetrics AdrBalCnt 213 new days
-blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
+coinmetrics FlowOutExNtv 214 new days
+coinmetrics AdrBalCnt 214 new days
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
@@ -22,15 +22,15 @@ blockchain.com n-transactions 6532 newest 2026-12-08
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-12
-miner revenue: filled 8 recent days from Coin Metrics
-tx volume: estimated 8 recent days from transaction count, 0.326 BTC per transaction
+miner revenue: filled 9 recent days from Coin Metrics
+tx volume: estimated 9 recent days from transaction count, 0.326 BTC per transaction
 newest UTXOCnt 2026-12-09
-newest bc_minerrev 2026-12-16
-newest bc_txvolusd 2026-12-16
+newest bc_minerrev 2026-12-17
+newest bc_txvolusd 2026-12-17
 newest DiffMean 2026-12-17
 newest SplyExNtv 2026-12-17
 newest FlowInExNtv 2026-12-17
-newest FlowOutExNtv 2026-12-16
-newest AdrBalCnt 2026-12-16
+newest FlowOutExNtv 2026-12-17
+newest AdrBalCnt 2026-12-17
 wrote onchain.json with 18 metrics
 wrote fng.json 3242 days

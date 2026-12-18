@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-18",
- "checked_at": "2026-12-18T03:45:30Z",
+ "checked_at": "2026-12-18T03:58:03Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -25,24 +25,24 @@
   },
   {
    "feed": "On-chain: CapMrktCurUSD",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: CapMVRVCur",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: SplyCur",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -97,8 +97,8 @@
   },
   {
    "feed": "On-chain: IssTotUSD",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -121,16 +121,16 @@
   },
   {
    "feed": "On-chain: FlowOutExNtv",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: AdrBalCnt",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -145,16 +145,16 @@
   },
   {
    "feed": "On-chain: bc_minerrev",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: bc_txvolusd",
-   "newest": "2026-12-16",
-   "age_days": 2,
+   "newest": "2026-12-17",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
