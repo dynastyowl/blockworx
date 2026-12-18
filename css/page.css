@@ -103,3 +103,26 @@
 .rp-cards b{font-size:16px}
 .rp-cards span{font-size:13.5px;color:var(--mut)}
 @media(max-width:760px){.rp-jump .wrap>span{display:none}.rp-meta{margin-top:-8px}}
+
+/* service members: topic grid under the title */
+.sm-jump{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:22px}
+.sm-jump>div{background:var(--card);border-radius:14px;padding:16px 18px;display:grid;align-content:start;gap:2px}
+.sm-jump h2{font:700 13px/1.3 Inter,sans-serif;letter-spacing:.02em;color:var(--orD);margin:0 0 6px;text-transform:none}
+.sm-jump a{color:var(--ink);text-decoration:none;font-size:15px;padding:6px 0;border-top:1px solid var(--line);min-height:36px;display:flex;align-items:center}
+.sm-jump a:first-of-type{border-top:0}
+.sm-jump a:hover{color:var(--orD)}
+.sm-jump a[href^="/"]::after{content:"→";margin-left:auto;color:var(--mut);font-size:13px;padding-left:8px}
+
+/* Bitcoin 101: reading path */
+.lp-sec{padding:0 0 8px;border-top:0}
+.lp{border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.lp-k{font-size:13px;font-weight:700;color:var(--orD);margin:0 0 12px}
+.lp-path{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lp-path a{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid transparent;height:100%}
+.lp-path a:hover{border-color:var(--or)}
+.lp-path i{grid-row:span 2;font:800 15px/1 Archivo,sans-serif;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--or);color:var(--orD)}
+.lp-path .on i{background:var(--or);color:#141416}
+.lp-path b{font-size:15px}
+.lp-path span{font-size:13px;color:var(--mut)}
+.lp-more{font-size:14px;color:var(--mut);margin:12px 0 0}
+@media(max-width:860px){.lp-path{grid-template-columns:repeat(2,minmax(0,1fr))}}
