@@ -17,6 +17,7 @@ FILES = {
     'consensus.json': ('Signal Consensus', 'How many graded signals agree, by day.', OWN),
     'regime.json': ('Market regime', 'Daily regime (accumulation, uptrend, distribution, downtrend) and the inputs behind it.', OWN),
     'seasonality.json': ('Seasonality', 'Returns by month and quarter, split by year of the halving cycle.', OWN),
+    'seasonality-weekly.json': ('Seasonality by week', 'Every month since 2015 split into four calendar weeks, by cycle year, with day-of-week averages.', OWN),
     'etfs.json': ('US spot ETFs', 'Holdings per fund at each SEC share count, quarterly totals, daily trading volume, GBTC premium history, and (kept separate) leveraged and inverse funds’ closes and volume.', 'SEC EDGAR, Yahoo Finance. ' + OWN),
     'derivs.json': ('Derivatives', 'Daily funding rate since 2016, open interest, futures basis, options open interest and put/call history.', 'BitMEX, Deribit, OKX, Kraken, Hyperliquid public APIs. ' + OWN),
     'onchain.json': ('On-chain metrics', 'Market cap, MVRV, supply, hashrate, blocks, transactions, addresses, fees, exchange balances and flows, daily.', CM + ' Blockchain.com for some series.'),

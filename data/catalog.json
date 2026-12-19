@@ -1,5 +1,5 @@
 {
- "built": "2026-12-19T08:01Z",
+ "built": "2026-12-19T08:38Z",
  "note": "Free JSON files behind every Blockworx chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.",
  "files": [
   {
@@ -81,6 +81,15 @@
    "holds": "Returns by month and quarter, split by year of the halving cycle.",
    "terms": "Blockworx. Free to use with a link to blockworx.org.",
    "kb": 15,
+   "newest": "2026-12-18"
+  },
+  {
+   "file": "seasonality-weekly.json",
+   "url": "https://blockworx.org/data/seasonality-weekly.json",
+   "title": "Seasonality by week",
+   "holds": "Every month since 2015 split into four calendar weeks, by cycle year, with day-of-week averages.",
+   "terms": "Blockworx. Free to use with a link to blockworx.org.",
+   "kb": 6,
    "newest": "2026-12-18"
   },
   {

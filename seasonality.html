@@ -18,12 +18,12 @@
 <link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=p45">
-<link rel="stylesheet" href="css/page.css?v=p45">
-<link rel="stylesheet" href="css/depth.css?v=p45">
-<link rel="stylesheet" href="css/seasonality.css?v=p45">
+<link rel="stylesheet" href="css/site.css?v=p46">
+<link rel="stylesheet" href="css/page.css?v=p46">
+<link rel="stylesheet" href="css/depth.css?v=p46">
+<link rel="stylesheet" href="css/seasonality.css?v=p46">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blockworx", "item": "https://blockworx.org/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://blockworx.org/research.html"}, {"@type": "ListItem", "position": 3, "name": "Seasonality for traders"}]}</script>
-<link rel="stylesheet" href="/css/mobile.css?v=p45" media="(max-width: 760px)" data-mobile>
+<link rel="stylesheet" href="/css/mobile.css?v=p46" media="(max-width: 760px)" data-mobile>
 </head>
 <body>
 
@@ -58,12 +58,19 @@
 <div data-seasonality data-mode="full"><p class="note">Loading monthly returns…</p></div>
 </div></section>
 
+<section class="pg" id="weeks"><div class="wrap">
+<h2 id="inside-the-windows-week-by-week">Inside the windows: week by week</h2>
+<p>Each long and short window month, split into four weeks. Every cell is one year’s return for that week, so you can see whether a month’s move came early, late or spread across it, and whether the same week repeated in every cycle.</p>
+<div data-seasonality-weekly><p class="note">Loading weekly returns…</p></div>
+</div></section>
+
 <section class="pg" id="method"><div class="wrap">
 <h2 id="how-it-works">How it works</h2>
 <p>A month’s return is its last daily close against the previous month’s last close. A quarter runs from the last close of the prior quarter. The month in progress is shown on its own and never counted in the history. Everything recalculates every day from the same daily prices as the <a href="/charts/monthly-returns/">monthly</a> and <a href="/charts/quarterly-returns/">quarterly returns</a> charts.</p>
 <p>Each calendar year is labeled by its place in the halving cycle: the <b>halving year</b> (2016, 2020, 2024), the <b>year after</b> (2017, 2021, 2025), the <b>bear year</b> two years after (2018, 2022, 2026) and the <b>recovery year</b> three years after (2015, 2019, 2023). Medians are used instead of averages so one wild month can’t carry a column.</p>
 <p>The default view starts in 2015. Before that bitcoin was small enough for single months of several hundred percent (+450% in November 2013), which would swamp everything after. Switch to <b>Since 2011</b> to include them.</p>
 <p>Each cycle-year group holds three or four years, so every cell shows how many years it rests on. Check the <a href="/regime.html">regime map</a> and the <a href="/originals.html#gauge">Cycle Gauge</a> to confirm which kind of year this is playing out to be: seasonality is strongest when the bigger trend agrees with it.</p>
+<p><b>Week by week:</b> weeks are fixed calendar blocks (the 1st–7th, 8th–14th, 15th–21st and the 22nd to month end), so they line up the same way every year. Each week runs from the close of the day before it starts to its last close, using the same daily prices, for years since 2015. Window months are the ones tagged in the monthly table. <span id="swChance"></span></p>
 </div></section>
 </div>
 <section class="lv-data" id="lv-data" role="tabpanel" aria-labelledby="dpt-data" hidden><div class="wrap" id="dpData"></div></section>
@@ -79,14 +86,15 @@
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
 
-<script src="js/data.js?v=p45"></script>
-<script src="js/live.js?v=p45"></script>
-<script src="js/ticker.js?v=p45"></script>
-<script src="js/site.js?v=p45"></script>
-<script src="js/seasonality.js?v=p45"></script>
-<script src="js/depth.js?v=p45"></script>
-<script src="js/gloss.js?v=p45"></script>
+<script src="js/data.js?v=p46"></script>
+<script src="js/live.js?v=p46"></script>
+<script src="js/ticker.js?v=p46"></script>
+<script src="js/site.js?v=p46"></script>
+<script src="js/seasonality.js?v=p46"></script>
+<script src="js/seasonality-weekly.js?v=p46"></script>
+<script src="js/depth.js?v=p46"></script>
+<script src="js/gloss.js?v=p46"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="/js/mobile.js?v=p45" defer data-mobile></script>
+<script src="/js/mobile.js?v=p46" defer data-mobile></script>
 </body>
 </html>
