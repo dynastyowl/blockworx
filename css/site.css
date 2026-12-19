@@ -44,7 +44,7 @@ header nav a:hover::after,header nav a[aria-current]::after{transform:scaleX(1)}
 .ticker{background:#141418;color:#9a9aa5;font-size:13px;border-bottom:1px solid #222228}
 .ticker .wrap{display:flex;align-items:center;min-height:44px;overflow-x:auto;scrollbar-width:none}
 .ticker .wrap::-webkit-scrollbar{display:none}
-.tk{flex:none;display:flex;align-items:baseline;gap:7px;padding:0 14px;border-left:1px solid #26262d;white-space:nowrap}
+.tk{flex:none;display:flex;align-items:baseline;gap:6px;padding:0 11px;border-left:1px solid #26262d;white-space:nowrap}
 .tk:first-child{padding-left:0;border-left:0}
 .tk b{color:#f1f1f3;font-weight:600;font-variant-numeric:tabular-nums}
 .tk-main{align-items:center}
@@ -249,11 +249,6 @@ footer .ft-cols h4 a{display:inline;padding:0;font:inherit;color:inherit}
 .bwshare button{min-height:38px;padding:0 14px;background:#16161a;color:#e6e6ea;border:1px solid #2a2a30;border-radius:10px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
 .bwshare button:hover{border-color:#f7931a;color:#fff}
 
-/* desktop ticker: everything fits on one line. It uses the full window width; when narrow, the status word drops
-   first (the dot keeps it, with a tooltip), then items repeated elsewhere, so nothing is ever cut off at the edge. */
-@media(min-width:761px){.ticker .wrap{max-width:none}}
-@media(min-width:761px) and (max-width:1419px){.ticker .tk-state{display:none}}
-@media(min-width:761px) and (max-width:1359px){.ticker .tk-sats{display:none}}
-@media(min-width:761px) and (max-width:1199px){.ticker .tk-halv{display:none}}
-@media(min-width:761px) and (max-width:999px){.ticker .tk-reg{display:none}}
-@media(min-width:761px) and (max-width:859px){.ticker .tk-fee{display:none}}
+/* desktop ticker: stays in the same centred column as the header. The status word lives in the dot's tooltip,
+   and js/ticker.js drops lower-priority items (.tk-fit) whenever the rest wouldn't fit, so nothing is cut off. */
+@media(min-width:761px){.ticker .tk-state{display:none}.ticker .tk.tk-fit{display:none}.ticker .tk-halv{padding-right:0}}

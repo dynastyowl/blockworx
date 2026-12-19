@@ -5,6 +5,21 @@
   const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 0});
   const FALLBACK = () => D.lastClose || D.quarters[D.quarters.length - 1];
   function setText(id, t){ const el = $(id); if (el && el.textContent !== t){ el.textContent = t; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
+  // desktop: if the items don't fit on one line, hide the ones repeated elsewhere, lowest priority first
+  const FIT = ['.tk-sats', '.tk-halv', '.tk-reg', '.tk-fee'], wide = window.matchMedia('(min-width: 761px)');
+  let fitQ = 0;
+  function fit(){
+    const w = document.querySelector('.ticker .wrap'); if (!w) return;
+    const items = FIT.map(s => w.querySelector(s)).filter(Boolean);
+    items.forEach(el => el.classList.remove('tk-fit'));
+    if (!wide.matches) return;
+    for (const el of items){ if (w.scrollWidth <= w.clientWidth + 1) break; el.classList.add('tk-fit'); }
+  }
+  const refit = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fit); };
+  window.addEventListener('resize', refit);
+  document.addEventListener('DOMContentLoaded', refit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  { const w = document.querySelector('.ticker .wrap'); if (w && window.MutationObserver) new MutationObserver(refit).observe(w, {subtree: true, characterData: true, childList: true}); }
   function price(){
     const live = !!L.price, C = window.BWCcy, r = C ? C.rate() || 1 : 1, sym = C ? C.sym() : '$', p = (L.price || FALLBACK()) * r;
     setText('tPrice', sym + fmt(p));
@@ -21,7 +36,7 @@
     gotBlock = true;
     setText('tHeight', fmt(b.height));
     const left = D.nextHalving - b.height;
-    setText('tHalving', left > 0 ? `${fmt(left)} blocks (~${Math.round(left * 10 / 1440)} days)` : 'Reached');
+    setText('tHalving', left > 0 ? `~${fmt(Math.round(left * 10 / 1440))} days` : 'Reached'); if ($('tHalving')) $('tHalving').title = left > 0 ? `${fmt(left)} blocks to go` : '';
   }
   const fees = f => { gotFees = true; setText('tFee', `${f.fastestFee} sat/vB`); };
   let gotBlock = false, gotFees = false;
@@ -32,7 +47,7 @@
       if (!gotBlock){
         const h = Math.round(j.height + (Date.now() - Date.parse(j.heightAt + 'T00:00:00Z')) / 6e5), left = D.nextHalving - h;
         setText('tHeight', '≈' + fmt(h));
-        setText('tHalving', left > 0 ? `≈${fmt(left)} blocks (~${Math.round(left * 10 / 1440)} days)` : 'Reached');
+        setText('tHalving', left > 0 ? `~${fmt(Math.round(left * 10 / 1440))} days` : 'Reached'); if ($('tHalving')) $('tHalving').title = left > 0 ? `About ${fmt(left)} blocks to go (estimated)` : '';
         const el = $('tHeight'); if (el) el.title = 'Estimated: the live block feed is unavailable';
         const st = $('tState'); if (st && !/estimated/.test(st.textContent)) st.textContent += ' · block height estimated';
         const dt = $('tDot'); if (dt && st) dt.title = st.textContent;
