@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-19",
- "checked_at": "2026-12-19T05:23:26Z",
+ "checked_at": "2026-12-19T08:01:57Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -513,8 +513,8 @@
   },
   {
    "feed": "Funding rates",
-   "newest": "2026-12-17",
-   "age_days": 2,
+   "newest": "2026-12-18",
+   "age_days": 1,
    "allowed_days": 4,
    "ok": true,
    "minor": false
