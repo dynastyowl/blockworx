@@ -76,16 +76,24 @@ fetch('/data/valuation.json?d=' + new Date().toISOString().slice(0, 10)).then(r 
   // ---- reverse DCF ----
   $('vaRvForm').innerHTML = `<label>Return you want (% a year) <input id="rvRet" type="range" min="0" max="60" value="15"><output id="rvRetO"></output></label>
     <label>Years you hold <input id="rvYrs" type="range" min="1" max="20" value="10"><output id="rvYrsO"></output></label>
-    <label>Gold and money grow (% a year) <input id="rvGrow" type="number" min="-10" max="20" step="0.5" value="4"></label>`;
+    <label>Gold and money grow (% a year) <input id="rvGrow" type="number" min="-10" max="20" step="0.5" value="4"></label>
+    <label>Where bitcoin ends up (% of gold’s value) <input id="rvTgt" type="number" min="1" max="500" step="1" value="25"></label>
+    <p class="src" style="margin:0;grid-column:1/-1">Default inputs: 15% a year for 10 years, gold growing 4% a year, and bitcoin reaching a quarter of gold’s value, halfway between the adoption model’s “niche” and “digital gold” cases. Change any of them.</p>`;
   const rvCalc = () => {
     const r = +$('rvRet').value / 100, y = +$('rvYrs').value, g = +$('rvGrow').value / 100; $('rvRetO').textContent = (r * 100) + '%'; $('rvYrsO').textContent = y + (y === 1 ? ' year' : ' years');
     const px = P * (1 + r) ** y, cap = px * supplyIn(y), gr = (1 + g) ** y;
+    // the other direction: if bitcoin ends up at the target share of gold, the most you could pay today and still earn the return
+    const tg = Math.max(0, +$('rvTgt').value || 0) / 100, endPx = gold * gr * tg / supplyIn(y), maxPay = endPx / (1 + r) ** y;
     $('vaRvOut').innerHTML = `<div class="va-hi"><span>Price needed in ${y} years</span><b>${usd(px)}</b><small>market value ${big(cap)}</small></div>
+      <div class="va-hi"><span>Most you’d pay today</span><b>${usd(maxPay)}</b><small>to earn ${(r * 100).toFixed(0)}% a year if bitcoin reaches ${pct(tg, 0)} of gold (${usd(endPx)} a coin)</small></div>
+      <div><span>Today’s price vs that</span><b class="${P <= maxPay ? 'va-pos' : 'va-neg'}">${P >= maxPay ? '+' : '−'}${Math.abs((P / maxPay - 1) * 100).toFixed(0)}%</b><small>${P <= maxPay ? 'below it: the target return is on track' : 'above it: you’d earn less than your target'}</small></div>
       <div><span>Share of gold</span><b>${pct(cap / (gold * gr), cap / (gold * gr) < 0.1 ? 1 : 0)}</b><small>today: ${pct(n.goldShare.v, 1)}</small></div>
       <div><span>Share of global M2</span><b>${pct(cap / (gm2 * gr), 1)}</b><small>today: ${pct(n.mcap / gm2, 1)}</small></div>
       <div><span>Share of US M2</span><b>${pct(cap / (us2 * gr), 1)}</b><small>today: ${pct(n.mcap / us2, 1)}</small></div>`;
   };
-  ['rvRet', 'rvYrs', 'rvGrow'].forEach(id => $(id).addEventListener('input', rvCalc)); rvCalc();
+  ['rvRet', 'rvYrs', 'rvGrow', 'rvTgt'].forEach(id => $(id).addEventListener('input', rvCalc)); rvCalc();
+  // default-input version for the scoreboard (15% a year, 10 years, gold +4% a year, a quarter of gold's value)
+  const rvStd = gold * 1.04 ** 10 * 0.25 / supplyIn(10) / 1.15 ** 10;
 
   // ---- store-of-value share ----
   const shares = [['10% of gold’s value', gold * 0.1], ['25% of gold’s value', gold * 0.25], ['Half of gold’s value', gold * 0.5], ['All of gold’s value', gold], ['5% of global M2', gm2 * 0.05], ['10% of global M2', gm2 * 0.1], ['10% of US M2', us2 * 0.1]];
@@ -136,10 +144,10 @@ fetch('/data/valuation.json?d=' + new Date().toISOString().slice(0, 10)).then(r 
     ['#network', 'Network value', 'fair', n.metcalfe.v, `Fit to active addresses; the least reliable model here.`],
     ['#share', 'Store of value: all of gold', 'fair', gold / S, `Bitcoin is worth ${pct(n.goldShare.v, 1)} of gold today.`],
     ['#adoption', 'Adoption DCF (default inputs)', 'you', adPV, `Four scenarios over 10 years at a 15% discount rate.`],
-    ['#reverse', 'Reverse DCF', 'you', null, `For 15% a year over 10 years, bitcoin must reach ${pct(P * 1.15 ** 10 * supplyIn(10) / (gold * 1.04 ** 10), 0)} of gold’s value.`],
-    ['#options', 'Options-implied range', 'sig', null, `${usd(vo.lo68)} to ${usd(vo.hi68)} in a year, two times in three.`]
+    ['#reverse', 'Reverse DCF (default inputs)', 'you', rvStd, `Most you’d pay to earn 15% a year if bitcoin reaches a quarter of gold’s value in 10 years. From today’s price, 15% a year needs ${pct(P * 1.15 ** 10 * supplyIn(10) / (gold * 1.04 ** 10), 0)}.`],
+    ['#options', 'Options-implied range', 'sig', [vo.lo68, vo.hi68], `${usd(vo.lo68)} to ${usd(vo.hi68)} in a year, two times in three.`]
   ];
-  $('vaSb').innerHTML = rows.map(([a, nm, k, v, t]) => `<tr><td><a href="${a}">${nm}</a></td><td><span class="va-kind ${K[k][1]}">${K[k][0]}</span></td><td class="r"><b>${v ? usd(v) : '—'}</b></td><td class="r">${v ? vs(P, v) : '—'}</td><td>${t}</td></tr>`).join('');
+  $('vaSb').innerHTML = rows.map(([a, nm, k, v, t]) => `<tr><td><a href="${a}">${nm}</a></td><td><span class="va-kind ${K[k][1]}">${K[k][0]}</span></td><td class="r"><b>${Array.isArray(v) ? `${usd(v[0])}–${usd(v[1])}` : v ? usd(v) : '—'}</b></td><td class="r">${Array.isArray(v) ? (P < v[0] ? 'Below the range' : P > v[1] ? 'Above the range' : 'Inside the range') : v ? vs(P, v) : '—'}</td><td>${t}</td></tr>`).join('');
   new ResizeObserver(() => draws.forEach(f => f())).observe(document.body);
 }).catch(e => { console.error(e); $('vaKpis').innerHTML = '<p class="src">The valuation data could not load. Please try again later.</p>'; });
 })();
