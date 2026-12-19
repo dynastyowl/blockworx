@@ -181,6 +181,8 @@ header nav .mn-a:hover::after,header nav .mn-a[aria-current]::after,.mn-b[data-c
 .mn-p[hidden]{display:none}
 .mn-cols{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .mn-tools .mn-cols,.mn-military .mn-cols,.mn-learn .mn-cols{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+.mn-research .mn-cols{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px;gap:10px 40px}
+header nav .mn-research a{padding:7px 10px}
 .mn-military .mn-cols{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px}
 .mn-gh{margin:0 0 6px;font:800 11.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--orD)}
 header nav .mn-p a{display:grid;gap:1px;padding:8px 10px;margin:0 -10px;border-radius:10px;color:var(--ink);text-decoration:none;white-space:normal;font-size:15px}
@@ -188,11 +190,17 @@ header nav .mn-p a::after{display:none}
 header nav .mn-p a:hover{background:var(--card)}
 .mn-p a b{font-weight:600}
 .mn-p a span{font-size:13.5px;color:var(--mut)}
-.mn-p a em{font-style:normal;font-size:13px;font-weight:700;color:var(--orD)}
+.mn-p a em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px}
+.mn-p a em::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--or);flex:none}
 .mn-p a em:empty{display:none}
 .mn-foot{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 header nav .mn-p .mn-foot a{display:inline-block;margin:0;padding:6px 0;font-weight:700;color:var(--orD);background:none}
 header nav .mn-p .mn-foot a:hover{text-decoration:underline;background:none}
+.mn-foot{align-items:center;justify-content:space-between}
+.mn-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0;font-size:14px}
+.mn-row>span{font:800 11.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+header nav .mn-p .mn-row a{font-weight:600;color:var(--ink)}
+header nav .mn-p .mn-row a:hover{color:var(--orD);text-decoration:none}
 .mn-burger{display:none;min-height:44px;width:44px;padding:0;align-items:center;justify-content:center;background:none;border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#f1f1f3;margin-left:6px}
 @media(max-width:1000px){
   header .wrap{flex-wrap:nowrap;padding-block:8px;min-height:60px}
@@ -212,6 +220,7 @@ header nav .mn-p .mn-foot a:hover{text-decoration:underline;background:none}
   .mn-p a span{color:#a3a3ad}.mn-p a em{color:#ffad4d}
   .mn-foot{border-top-color:#26262d}
   header nav .mn-p .mn-foot a{color:#ffad4d}
+  header nav .mn-p .mn-row a{color:#f1f1f3}.mn-row>span{color:#a3a3ad;width:100%}.mn-p a em{color:#a3a3ad}
 }
 @media(max-width:1000px){.mn-p a span{display:none}}
 footer .ft-cols5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}

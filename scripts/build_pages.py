@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p46'  # cache-busting version for shared assets on built pages
+V = 'p47'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -91,13 +91,19 @@ SEC = {
 CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
 
 
+# Groups shown as a compact link row in the dropdown's footer instead of a column (still listed in the site footer).
+FOOT_GROUPS = {'Chart library'}
+
+
 def panel(key):
     title, hub, hub_lbl, groups = MENU[key]
     cols = ''.join(
         f'<div class="mn-g"><p class="mn-gh">{g}</p>' + ''.join(
             f'<a href="{h}"><b>{t}</b><span>{b}</span>' + (f'<em data-m="{m}"></em>' if m else '') + '</a>' for h, t, b, m in links) + '</div>'
-        for g, links in groups)
-    extra = ''
+        for g, links in groups if g not in FOOT_GROUPS)
+    extra = ''.join(
+        f'<p class="mn-row"><span>{g}</span>' + ''.join(f'<a href="{h}">{t}</a>' for h, t, _, _ in links) + '</p>'
+        for g, links in groups if g in FOOT_GROUPS)
     return (f'<div class="mn-p mn-{key}" id="mn-{key}" hidden><div class="mn-cols">{cols}</div>'
             f'<div class="mn-foot"><a class="mn-hub" href="{hub}">{hub_lbl} &rarr;</a>{extra}</div></div>')
 
