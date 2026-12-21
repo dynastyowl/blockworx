@@ -95,3 +95,10 @@
 .hm-c b{font:700 17px/1.25 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
 .hm-c em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut)}
 .hm-cup em{color:light-dark(#166b3a,#3ddc84)}.hm-cdn em{color:light-dark(#c4251f,#ff7b7b)}
+/* homepage Cycle Gauge card: compact dial beside the reading */
+.hm-gd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hm-gd>div{display:grid;gap:4px}
+.hm-dial{width:112px;height:auto;flex:none;color:var(--ink);margin:-4px -4px -6px 0;overflow:visible}
+.hm-r .hm-dial .hd-ndl{transition:transform 1.6s cubic-bezier(.2,1.1,.3,1)}
+.hm-r .hm-dial .hd-glow{transition:opacity .9s 1.1s}
+@media (max-width:760px){.hm-gd{flex-direction:column;align-items:flex-start;gap:6px}.hm-dial{width:104px;margin:2px 0 0}}

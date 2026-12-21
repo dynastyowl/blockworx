@@ -404,3 +404,17 @@ window.BWShare = (function(){
     document.addEventListener('focusout', hide); addEventListener('scroll', hide, {passive: true});
   });
 })();
+
+/* Compact gauge dials (.mo-dial, homepage Cycle Gauge card): the needle sweeps up from 0 and the zone glows on first view. */
+(function(){
+  if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const go = () => document.querySelectorAll('.mo-dial').forEach(svg => {
+    const n = svg.querySelector('.hd-ndl'), z = svg.querySelector('.hd-glow'); if (!n) return;
+    {
+      n.style.transition = 'none'; n.style.transform = 'rotate(0deg)'; if (z) { z.style.transition = 'none'; z.style.opacity = 0; }
+      new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect();
+        requestAnimationFrame(() => requestAnimationFrame(() => { n.style.transition = ''; n.style.transform = `rotate(${svg.dataset.deg}deg)`; if (z){ z.style.transition = ''; z.style.opacity = 1; } })); }, {threshold: .6}).observe(svg);
+    }
+  });
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
+})();

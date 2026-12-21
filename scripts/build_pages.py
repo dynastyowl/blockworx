@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p51'  # cache-busting version for shared assets on built pages
+V = 'p52'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -474,9 +474,26 @@ def originals_cards(t):
     d = _dt.date.fromisoformat(o['asof'])
     upd = f'Daily close, {d.strftime("%b")} {d.day}'
     out = []
-    def card(href, label, value, note, word, tone='neutral', bar=None):
-        b = f'<i class="hm-bar"><i style="left:{bar:.0f}%"></i></i>' if bar is not None else ''
-        out.append(f'<a class="hm-r hm-{tone}" href="/{href}"><span>{e(label)}</span><b>{e(value)}</b>{b}'
+    def dial(v):
+        # compact Cycle Gauge dial: zones cold to hot, needle at v (site.js sweeps it up from 0 on first view)
+        import math
+        cx, cy, R = 60, 60, 48
+        def pt(a): t = math.pi * (1 - a / 100); return cx + R * math.cos(t), cy - R * math.sin(t)
+        def arc(a, b, c, extra=''):
+            (x0, y0), (x1, y1) = pt(a), pt(b)
+            return f'<path d="M{x0:.1f} {y0:.1f} A{R} {R} 0 0 1 {x1:.1f} {y1:.1f}" stroke="{c}" stroke-width="10" fill="none"{extra}/>'
+        Z = [(0, 15, '#4da3ff'), (15.8, 35, '#8cc4ff'), (35.8, 65, '#55555f'), (65.8, 85, '#f7a64a'), (85.8, 100, '#ff5c5c')]
+        glow = ''.join(f'<g class="hd-glow" filter="url(#hdGl)">{arc(a, b, c)}</g>' for a, b, c in Z if a - .8 <= v < b + .8)
+        return (f'<svg class="hm-dial mo-dial" viewBox="0 0 120 68" data-deg="{v * 1.8:.1f}" aria-hidden="true">'
+                f'<defs><filter id="hdGl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>'
+                f'{glow}{"".join(arc(a, b, c) for a, b, c in Z)}'
+                f'<g class="hd-ndl" style="transform-origin:{cx}px {cy}px;transform:rotate({v * 1.8:.1f}deg)"><path d="M{cx} {cy - 3} L{cx - R + 14} {cy} L{cx} {cy + 3} Z" fill="currentColor"/></g>'
+                f'<circle cx="{cx}" cy="{cy}" r="5" fill="currentColor"/></svg>')
+    def card(href, label, value, note, word, tone='neutral', bar=None, dial_v=None):
+        b = f'<i class="hm-bar"><i style="left:{bar:.0f}%"></i></i>' if bar is not None and dial_v is None else ''
+        head = (f'<div class="hm-gd"><div><span>{e(label)}</span><b>{e(value)}</b></div>{dial(dial_v)}</div>' if dial_v is not None
+                else f'<span>{e(label)}</span><b>{e(value)}</b>')
+        out.append(f'<a class="hm-r hm-{tone}" href="/{href}">{head}{b}'
                    f'<small>{e(note)}</small><em>{e(word)}</em><i class="hm-upd">{upd}</i></a>')
     g = o.get('gauge')
     if g:
@@ -484,7 +501,7 @@ def originals_cards(t):
         wk = g.get('weekAgo')
         card('originals.html#gauge', 'Cycle Gauge', f'{g["now"]:.0f}/100',
              f'Six measures in one temperature. Colder than {g["colderThan"]}% of days since 2012' + (f'; {wk:.0f} a week ago.' if wk is not None else '.'),
-             rd.get('word') or '', rd.get('tone') or 'neutral', g['now'])
+             rd.get('word') or '', rd.get('tone') or 'neutral', g['now'], dial_v=g['now'])
     if cs and cs.get('bottom') and cs.get('top'):
         bot, top = cs['bottom'][-1] or 0, cs['top'][-1] or 0
         on = [r['name'] for r in cs.get('bottomRows', []) + cs.get('topRows', []) if r.get('on')]
