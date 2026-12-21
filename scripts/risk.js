@@ -84,8 +84,8 @@ const partText = {
   vix: ['Market fear (VIX)', `VIX 20-day average ${vix20[L].toFixed(1)}, higher than ${Math.round(PARTS.vix[L])}% of days since mid-2009.`],
   stocks: ['Stocks off their high', `Nasdaq ${pS((nasdaq[L] / nh - 1) * 100)} from its 1-year high. A 25% drop scores 100.`],
   real: ['Real interest rates', `10-year TIPS yield ${lastOf(real).toFixed(2)}%, higher than ${Math.round(PARTS.real[L])}% of days since mid-2009.`],
-  sahm: ['Unemployment (Sahm rule)', sahm && lastOf(sahm) != null ? `3-month average unemployment is ${lastOf(sahm).toFixed(2)} points above its low of the past year. At 0.50 the rule has signalled every US recession since 1970.` : null],
-  claims: ['Jobless claims', claimsRise && lastOf(claimsRise) != null ? `New weekly claims (4-week average) are ${pS(lastOf(claimsRise))} above their low of the past year. A 25% rise scores 100.` : null],
+  sahm: ['Unemployment (Sahm rule)', sahm && lastOf(sahm) != null ? (lastOf(sahm) > 0.005 ? `3-month average unemployment is ${lastOf(sahm).toFixed(2)} points above its low of the past year.` : 'Unemployment (3-month average) is at its lowest in a year, so the rule reads 0.') + ' At 0.50 it has signalled every US recession since 1970.' : null],
+  claims: ['Jobless claims', claimsRise && lastOf(claimsRise) != null ? (lastOf(claimsRise) >= 0.05 ? `New weekly claims (4-week average) are ${lastOf(claimsRise).toFixed(1)}% above their low of the past year.` : 'New weekly claims (4-week average) are at their lowest of the past year.') + ' A 25% rise scores 100.' : null],
 };
 const parts = Object.entries(partText).filter(([k, [, t]]) => t && PARTS[k][L] != null).map(([k, [name, text]]) => ({id: k, name, score: Math.round(PARTS[k][L]), text}));
 const BK = [[0, 33, 'Low (under 33)'], [33, 50, 'Moderate (33–50)'], [50, 66, 'Elevated (50–66)'], [66, 101, 'High (66 and up)']];
