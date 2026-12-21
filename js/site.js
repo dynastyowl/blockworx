@@ -310,3 +310,97 @@ window.BWShare = (function(){
   const go = () => { try { field(); start(); } catch(e){ console.error(e); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* ---------- Motion, part 2: rolling price (BWRoll), new-block moment, chart previews on hover,
+   reading progress bar and shimmer placeholders. Reduced motion: the price and block still update,
+   just without movement; previews and placeholders stay (they aren't motion). ---------- */
+(function(){
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Rolling price: each digit rolls to its new value; the number flashes green or red when it moves.
+  window.BWRoll = function(el, text){
+    if (!el) return;
+    if (still || !/\d/.test(text)){ if (el.textContent !== text) el.textContent = text; return; }
+    const num = s => parseFloat(String(s).replace(/[^\d.]/g, '')) || 0;
+    const prev = el.dataset.roll, before = prev != null ? num(prev) : null;
+    if (prev === text) return;
+    el.dataset.roll = text; el.setAttribute('aria-label', text);
+    let cols = el.querySelectorAll(':scope > .ro-d, :scope > .ro-c');
+    if (prev == null || prev.length !== text.length || cols.length !== text.length){
+      el.innerHTML = [...text].map(c => /\d/.test(c) ? `<span class="ro-d" aria-hidden="true"><span>${'0123456789'.split('').map(d => `<span>${d}</span>`).join('')}</span></span>` : `<span class="ro-c" aria-hidden="true">${c}</span>`).join('');
+      cols = el.querySelectorAll(':scope > .ro-d, :scope > .ro-c');
+      if (prev == null) el.classList.add('ro-now');
+    }
+    [...text].forEach((c, k) => { const d = cols[k]; if (d && d.classList.contains('ro-d')) d.firstElementChild.style.transform = `translateY(${-1.2 * c}em)`; else if (d) d.textContent = c; });
+    if (prev == null) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('ro-now')));
+    if (before != null){ const v = num(text); if (v !== before){ el.classList.remove('ro-up', 'ro-dn'); void el.offsetWidth; el.classList.add(v > before ? 'ro-up' : 'ro-dn'); } }
+  };
+
+  const ready = f => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', f) : f();
+  ready(() => {
+    // New-block moment: a cube spins into the ticker's block item and a short note slides in.
+    const hEl = document.getElementById('tHeight');
+    if (hEl){
+      const item = hEl.closest('.tk'); let cube;
+      if (item && !item.querySelector('.nb-cube')){ cube = document.createElement('i'); cube.className = 'nb-cube'; cube.setAttribute('aria-hidden', 'true'); cube.innerHTML = '<i></i><i></i><i></i>'; item.insertBefore(cube, item.firstChild); }
+      let last = (window.BWLive && BWLive.height) || null, toast, tt;
+      window.addEventListener('bw:block', e => {
+        const h = e.detail && e.detail.height; if (!h) return;
+        if (last != null && h > last){
+          if (cube && !still){ cube.classList.remove('nb-go'); void cube.offsetWidth; cube.classList.add('nb-go'); }
+          if (!toast){ toast = document.createElement('div'); toast.className = 'nb-toast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast); }
+          toast.innerHTML = `<i class="nb-cube nb-go"><i></i><i></i><i></i></i>Block <b>${h.toLocaleString('en-US')}</b> mined`;
+          toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 4200);
+        }
+        last = Math.max(last || 0, h);
+      });
+    }
+
+    // Reading progress bar on long articles.
+    const prose = [...document.querySelectorAll('.prose, article')], chars = prose.reduce((s, p) => s + p.textContent.length, 0);
+    if (chars > 6000 && !document.body.classList.contains('charts')){
+      const bar = document.createElement('div'); bar.className = 'rd-bar'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
+      let q = 0; const set = () => { q = 0; const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); bar.style.transform = `scaleX(${Math.min(1, p)})`; };
+      addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(set); }, {passive: true}); set();
+    }
+
+    // Shimmer placeholders in place of "Loading…" text, until the page's own script fills the spot.
+    const shimmer = root => root.querySelectorAll('p, td, div, span, li').forEach(el => {
+      if (el.children.length || el.dataset.sk || el.closest('.tk, header, script')) return;
+      if (!/^\s*(Loading|Connecting)[^.]*…\s*$/.test(el.textContent)) return;
+      el.dataset.sk = 1; el.setAttribute('aria-busy', 'true');
+      const label = el.textContent.trim(), wide = el.tagName === 'TD' || (el.parentElement && el.parentElement.clientWidth > 360);
+      el.innerHTML = `<span class="sk-vh">${label}</span><span class="sk-l" style="width:${wide ? 62 : 70}%"></span><span class="sk-l" style="width:${wide ? 88 : 90}%"></span><span class="sk-l" style="width:${wide ? 45 : 55}%"></span>`;
+      el.classList.add('sk-on');
+    });
+    shimmer(document);
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.querySelectorAll) shimmer(n.parentElement || n); }))).observe(document.body, {childList: true, subtree: true});
+
+    // Chart previews: hovering or focusing any link to a chart page shows a small sparkline and today's value.
+    if (!fine) return;
+    let P = null, loading = null, tip = null, cur = null, timer = 0;
+    const load = () => loading || (loading = fetch('/data/chart-previews.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (P = j)));
+    const idOf = a => { const m = /(?:^|\/)charts\/([a-z0-9-]+)\/?(?:[#?].*)?$/.exec(a.getAttribute('href') || ''); return m && m[1]; };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const svg = p => { const v = p.v, n = v.length, ys = v.filter(x => x != null); if (ys.length < 3) return '';
+      const tf = y => p.log ? Math.log10(Math.max(y, 1e-12)) : y, lo = Math.min(...ys.map(tf)), hi = Math.max(...ys.map(tf));
+      const X = i => i / (n - 1) * 256, Y = y => 98 - (tf(y) - lo) / ((hi - lo) || 1) * 90;
+      let d = '', k = 0; v.forEach((y, i) => { if (y == null) return; d += (k++ ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1); });
+      let li = n - 1; while (li > 0 && v[li] == null) li--;
+      return `<svg viewBox="0 0 256 104" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L${X(li).toFixed(1)} 104L${X(v.findIndex(x => x != null)).toFixed(1)} 104Z" fill="rgba(247,147,26,.16)"/><path d="${d}" fill="none" stroke="#f7931a" stroke-width="1.6" vector-effect="non-scaling-stroke"/><circle cx="${X(li).toFixed(1)}" cy="${Y(v[li]).toFixed(1)}" r="3" fill="#fff"/></svg>`; };
+    const place = (x, y) => { if (!tip) return; const w = 290, h = tip.offsetHeight || 190; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 16)) + 'px'; tip.style.top = (y + h + 24 > innerHeight ? Math.max(8, y - h - 12) : y + 20) + 'px'; };
+    const show = (a, x, y) => { const id = idOf(a); if (!id) return; cur = a;
+      load().then(() => { if (cur !== a) return; const p = P && P[id]; if (!p) return;
+        if (!tip){ tip = document.createElement('div'); tip.className = 'cp-tip'; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip); }
+        tip.innerHTML = `<b>${esc(p.title)}</b><small>${esc(p.name)}${p.log ? ' · log scale' : ''}</small>${svg(p)}<div class="cp-now">Latest <b>${esc(p.t)}</b></div>`;
+        place(x, y); tip.classList.add('on'); }); };
+    const hide = () => { cur = null; clearTimeout(timer); if (tip) tip.classList.remove('on'); };
+    document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const a = e.target.closest && e.target.closest('a[href*="charts/"]'); if (!a || a === cur || !idOf(a) || a.closest('.cp-skip')) return;
+      clearTimeout(timer); const x = e.clientX, y = e.clientY; load(); timer = setTimeout(() => show(a, x, y), 220); });
+    document.addEventListener('pointermove', e => { if (cur && tip && tip.classList.contains('on')) place(e.clientX, e.clientY); }, {passive: true});
+    document.addEventListener('pointerout', e => { const a = e.target.closest && e.target.closest('a[href*="charts/"]'); if (a && (!e.relatedTarget || !a.contains(e.relatedTarget))) hide(); });
+    document.addEventListener('focusin', e => { const a = e.target.closest && e.target.closest('a[href*="charts/"]'); if (a && idOf(a) && e.target.matches(':focus-visible')){ const r = a.getBoundingClientRect(); show(a, r.left, r.bottom - 14); } });
+    document.addEventListener('focusout', hide); addEventListener('scroll', hide, {passive: true});
+  });
+})();

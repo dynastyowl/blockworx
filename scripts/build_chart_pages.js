@@ -40,7 +40,7 @@ const tpl = read('charts.html')
   .replace(/<meta name="claude:search"[^>]*>\n?/, '')
   .replace(/<div id="main">(?:<!--static-->[\s\S]*?<!--\/static-->)?<\/div>/, '<div id="main">__MAIN__</div>')
   .replace('<script src="/js/charts-page.js', '<script>window.BW_CHART_ID="__ID__"</script>\n<script src="/js/charts-page.js');
-const meta = {}, ids = [];
+const meta = {}, ids = [], PREV = {};
 // longer "What is it?" explainers for the most-searched indicators (data/explainers.json)
 let EXP = {}; try { EXP = JSON.parse(read('data/explainers.json')); } catch(e){ console.warn('no explainers'); }
 const HALVINGS = [['2012-11-28', '2012 to 2016'], ['2016-07-09', '2016 to 2020'], ['2020-05-11', '2020 to 2024'], ['2024-04-20', 'Since 2024']];
@@ -112,6 +112,25 @@ ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</su
     .replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n</head>`);
   fs.mkdirSync(path.join(ROOT, 'charts', c.id), {recursive: true});
   fs.writeFileSync(path.join(ROOT, 'charts', c.id, 'index.html'), html);
+  // small preview for hover cards elsewhere on the site: the main series, about 120 points over the chart's range
+  try {
+    if (spec && !spec.calc && !spec.table && !spec.catbars && spec.xType !== 'num' && sum && sum.latest.length){
+      const X = spec.X, ser = (spec.series || []).filter(x => x.name && Array.isArray(x.y) && (!x.x || x.x === X) && x.y.length === X.length && x.type !== 'events');
+      const tl = c.title.toLowerCase(), rank = x => (tl.includes(x.name.toLowerCase()) ? 0 : 2) + (/^(btc )?price$/i.test(x.name) ? 1 : 0) + (/\bv1\b/i.test(x.name) ? 4 : 0);
+      ser.sort((a, b) => rank(a) - rank(b));
+      const px = ser.find(x => /^(btc )?price$/i.test(x.name));
+      // band charts (several lines around price, none named in the title) preview best as price itself
+      const s0 = rank(ser[0]) >= 2 && px && ser.filter(x => x !== px).length >= 3 && /×|band|\bMA\b|model|σ|sd\b|ceiling|floor|fair value/i.test(ser[0].name) ? px : ser[0];
+      if (s0){
+        let a = 0; const xm = spec.xMin != null ? spec.xMin : -Infinity; while (a < X.length && (X[a] < xm || s0.y[a] == null)) a++;
+        const n = X.length - a, step = Math.max(1, Math.ceil(n / 120)), v = [];
+        for (let i = a; i < X.length; i += step){ let last = null; for (let j = i; j < Math.min(X.length, i + step); j++) if (s0.y[j] != null && isFinite(s0.y[j])) last = s0.y[j]; v.push(last == null ? null : +(+last).toPrecision(4)); }
+        const ax = s0.axis === 'right' ? spec.right : spec.left, lg = !!(ax && ax.log) && v.every(x => x == null || x > 0);
+        const lt = sum.latest.find(l => l.name === s0.name) || sum.latest[0];
+        if (v.filter(x => x != null).length > 5) PREV[c.id] = {title: c.title, name: s0.name, log: lg, v, t: lt.text};
+      }
+    }
+  } catch(e){}
   meta[c.id] = {title: c.title, section: c.section, desc: c.desc, latest: lat ? lat.map(l => ({name: l.name, value: +(+l.value).toPrecision(8), text: l.text})) : [], asof: lat ? new Date(lat[0].date).toISOString().slice(0, 10) : null};
   ids.push(c.id);
 }
@@ -124,5 +143,6 @@ for (const d of fs.readdirSync(path.join(ROOT, 'charts'))) if (!ids.includes(d))
   const ch = read('charts.html').replace(/<div id="main">(?:<!--static-->[\s\S]*?<!--\/static-->)?<\/div>/, () => `<div id="main">${block}</div>`);
   fs.writeFileSync(path.join(ROOT, 'charts.html'), ch);
 }
+fs.writeFileSync(path.join(ROOT, 'data/chart-previews.json'), JSON.stringify(PREV));
 fs.writeFileSync(path.join(ROOT, 'data/chart-meta.json'), JSON.stringify({updated: new Date().toISOString().slice(0, 10), charts: meta}));
 console.log(`built ${ids.length} chart pages, ${Object.values(meta).filter(m => m.latest.length).length} with latest values`);

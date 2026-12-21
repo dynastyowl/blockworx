@@ -22,7 +22,7 @@
   { const w = document.querySelector('.ticker .wrap'); if (w && window.MutationObserver) new MutationObserver(refit).observe(w, {subtree: true, characterData: true, childList: true}); }
   function price(){
     const live = !!L.price, C = window.BWCcy, r = C ? C.rate() || 1 : 1, sym = C ? C.sym() : '$', p = (L.price || FALLBACK()) * r;
-    setText('tPrice', sym + fmt(p));
+    if (window.BWRoll) BWRoll($('tPrice'), sym + fmt(p)); else setText('tPrice', sym + fmt(p));
     setText('tSats', fmt(1e8 / p));
     const sl = $('tSatsLbl'); if (sl) sl.textContent = `Sats per ${sym.trim()}1`;
     $('tDot').className = 'dot' + (live ? ' live' : '');

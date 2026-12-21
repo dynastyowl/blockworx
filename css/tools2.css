@@ -40,3 +40,18 @@
 .t2-chart .bwc-plot canvas{height:360px}
 .tool .bwshare button{background:var(--bg);color:var(--ink);border-color:var(--line)}
 .tool .bwshare-l{color:var(--mut)}
+/* halving flip clock (js/halving.js) */
+.fc{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 6px}
+.fc-u{text-align:center}.fc-l{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin-top:8px}
+.fc-ds{display:flex;gap:4px}
+.fc-d{position:relative;display:block;width:clamp(36px,6vw,52px);height:clamp(52px,8.6vw,74px);perspective:300px;font:800 clamp(30px,5vw,46px)/1 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fc-h,.fc-f{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;background:light-dark(#ececf0,#1d1d23);border-radius:8px 8px 0 0}
+.fc-h span,.fc-f span{display:flex;align-items:center;justify-content:center;height:200%}
+.fc-b{top:50%;border-radius:0 0 8px 8px;background:light-dark(#e4e4e9,#19191e)}
+.fc-b span{transform:translateY(-50%)}
+.fc-f{z-index:2;transform-origin:bottom;backface-visibility:hidden}
+.fc-f.go{animation:fc-flip .45s ease-in forwards}
+@keyframes fc-flip{to{transform:rotateX(-90deg)}}
+.fc-d::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:var(--card);z-index:3}
+.fc-blk{margin:4px 0 12px;color:var(--mut);font-size:15px}.fc-blk b{color:var(--ink);font-size:18px}
+@media (max-width:760px){.fc{gap:10px}.fc-ds{gap:3px}}

@@ -101,3 +101,15 @@ Make phone-only edits in those two files. Leave the other stylesheets for the de
 
 The last block of `js/site.js` (styles at the end of `css/site.css`, classes prefixed `mo-`) adds: a drifting field of orange blocks behind the homepage hero that moves away from the cursor, magnetic hero buttons, scroll reveal (selector list `RV`), count-up numbers (`CT`, waits for numbers filled in by other scripts and stops if a live value changes mid-count), a left-to-right sweep the first time each chart appears (`.bwc-plot`, `.hc-plot`), a cursor glow on hub, reading and menu cards (`GL`) and a tilt on the homepage "What brings you here?" cards. Nothing runs when the device asks for reduced motion; the glow, tilt, magnetic buttons and cursor push only run with a mouse. Elements already on screen at load are never hidden.
 
+
+Motion, part 2 (end of `js/site.js` and `css/site.css` unless noted):
+- Page transitions: `@view-transition {navigation: auto}` cross-fades between pages; the header and ticker (`.topbar`) stay put. Browsers without support change pages as before.
+- Rolling price: `BWRoll(el, text)` rolls each digit and flashes green or red on a move; the ticker price uses it.
+- New-block moment: on each live `bw:block` after page load, the cube in the ticker's block item drops in and a "Block N mined" note shows for four seconds.
+- Block strip (`js/blockstrip.js`): when a block is found every cube slides from its old place (the next block crosses the "now" line); mined cubes lift on hover.
+- Halving flip clock (`js/halving.js`, styles in `css/tools2.css`): days, hours, minutes and seconds to the estimated halving on flip cards.
+- Cycle Gauge dial (`js/originals.js`): the needle sweeps from 0 and the active zone glows the first time it is on screen.
+- Chart previews: `scripts/build_chart_pages.js` writes `data/chart-previews.json` (each chart's main series, ~120 points, plus its latest value); hovering or focusing any link to `/charts/<id>/` shows a sparkline card. Mouse and keyboard only. Add `class="cp-skip"` to a link's container to turn it off there.
+- Reading progress bar on pages with more than about 6,000 characters of `.prose`/`article` text.
+- Shimmer: any element whose whole text is "Loading…" (or "Connecting…") shows grey shimmer lines until the page's script replaces it.
+- "The story so far" scroll story on `history.html#story` (`js/story.js`, `css/story.css`), every caption priced from `data/btc-daily.json`.

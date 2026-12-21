@@ -1,0 +1,18 @@
+/* "The story so far" scroll story on the History page (js/story.js) */
+.sy{margin:10px 0 40px}
+.sy-head{max-width:760px;margin-bottom:8px}.sy-head p{color:var(--mut)}
+.sy-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.sy-stick{position:sticky;top:140px}
+.sy-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+#syChart{display:block;width:100%;height:auto}
+#syChart text{font-family:Inter,sans-serif}
+.sy-steps{display:flex;flex-direction:column;gap:42vh;padding:16vh 0 28vh}
+.sy-st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;opacity:.35;transition:opacity .4s,border-color .4s}
+.sy-st.on{opacity:1;border-color:rgba(247,147,26,.55)}
+.sy-st b{display:block;font-size:13px;color:var(--orD);font-weight:800;margin-bottom:4px}
+.sy-st h3{font-size:20px;margin:0 0 6px}
+.sy-st p{margin:0;color:var(--ink);opacity:.86}
+#syMk{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#syBand{transition:x .6s,width .6s}
+@media (max-width:820px){.sy-grid{grid-template-columns:minmax(0,1fr)}.sy-stick{top:64px;z-index:3}.sy-box{padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.35)}.sy-steps{gap:62vh;padding-top:6vh}}
+@media (prefers-reduced-motion:reduce){#syMk,#syBand{transition:none}.sy-st{transition:none}}

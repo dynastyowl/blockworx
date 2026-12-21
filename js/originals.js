@@ -21,9 +21,11 @@ function dial(g){
   const cx = 120, cy = 112, R = 92, arc = (a0, a1, c) => { const p = a => [cx + R * Math.cos(Math.PI * (1 - a / 100)), cy - R * Math.sin(Math.PI * (1 - a / 100))]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" stroke="${c}" stroke-width="18" fill="none"/>`; };
   const ang = Math.PI * (1 - g / 100), nx = cx + (R - 26) * Math.cos(ang), ny = cy - (R - 26) * Math.sin(ang), [w, c] = word(g);
   return `<svg viewBox="0 0 240 150" role="img" aria-label="Cycle Gauge ${g.toFixed(0)} out of 100, ${w}">
+    <defs><filter id="orGl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    ${[[0, 15, '#4da3ff'], [15.6, 35, '#8cc4ff'], [35.6, 65, '#55555f'], [65.6, 85, '#f7a64a'], [85.6, 100, '#ff5c5c']].map(([a, b, c]) => g >= a - .6 && g < b + .4 ? `<g class="or-zglow" filter="url(#orGl)">${arc(a, b, c)}</g>` : '').join('')}
     ${arc(0, 15, '#4da3ff')}${arc(15.6, 35, '#8cc4ff')}${arc(35.6, 65, '#55555f')}${arc(65.6, 85, '#f7a64a')}${arc(85.6, 100, '#ff5c5c')}
-    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/>
-    <text x="${cx}" y="${cy + 32}" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)" font-family="Inter,sans-serif">${g.toFixed(0)}</text>
+    <g class="or-ndl" data-deg="${(g * 1.8).toFixed(1)}" style="transform-origin:${cx}px ${cy}px;transform:rotate(${(g * 1.8).toFixed(1)}deg)"><line x1="${cx}" y1="${cy}" x2="${cx - R + 26}" y2="${cy}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/>
+    <text class="or-dnum" data-v="${g.toFixed(0)}" x="${cx}" y="${cy + 32}" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)" font-family="Inter,sans-serif">${g.toFixed(0)}</text>
     <text x="22" y="${cy + 20}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="Inter">0</text><text x="218" y="${cy + 20}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="Inter">100</text></svg>
     <div class="lab" style="text-align:center;margin-top:-4px;color:${c};font-size:15px">${w}</div>`;
 }
@@ -41,6 +43,14 @@ Promise.all([fetch('/data/originals-latest.json').then(r => r.json()), fetch('/d
     <a class="or-card" href="#hours"><span>Work-hours per bitcoin</span><b>${fmt(h.now)} hours</b><small>about ${h.weeks} weeks of full-time work at $${h.wage.toFixed(2)}/hr</small>${spark(h.spark, '#4da3ff', true)}</a>
     <a class="or-card" href="#gap"><span>Crowd Optimism Gap <em>Experimental</em></span><b>${x.now != null ? x.now.toFixed(1) + '×' : '—'}</b><small>${x.median ? `median open target ${usd(x.median)} vs. ${usd(l.price)}` : 'too few open calls today'}</small>${spark(x.spark, '#ff7eb6', true)}</a>
   </div>`;
+  // the needle sweeps up from 0 and the number counts up the first time the dial is on screen
+  (function(){ const n = document.querySelector('#orToday .or-ndl'), t = document.querySelector('#orToday .or-dnum'), z = document.querySelector('#orToday .or-zglow');
+    if (!n || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const deg = n.dataset.deg, v = +t.dataset.v; n.style.transition = 'none'; n.style.transform = 'rotate(0deg)'; if (z) z.style.opacity = 0; t.textContent = '0';
+    new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect();
+      requestAnimationFrame(() => { n.style.transition = 'transform 1.8s cubic-bezier(.2,1.1,.3,1)'; n.style.transform = `rotate(${deg}deg)`; if (z){ z.style.transition = 'opacity 1s 1.2s'; z.style.opacity = 1; } });
+      const s0 = performance.now(); (function tk(tm){ const p = Math.min(1, (tm - s0) / 1600); t.textContent = Math.round(v * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tk); })(s0);
+    }, {threshold: .5}).observe(n.closest('svg')); })();
   $('orToday').insertAdjacentHTML('afterend', `<p class="or-asof">As of the ${nice(l.asof)} close, bitcoin at ${usd(l.price)}. Updated every day.</p>`);
   // honest test: the locked row is live from the report cards; the tuned rows are the dated research result
   const gi = id => G && G.indicators.find(i => i.id === id), hot = gi('gauge-hot'), cold = gi('gauge-cold'), hot1 = gi('gauge1-hot'), cold1 = gi('gauge1-cold');

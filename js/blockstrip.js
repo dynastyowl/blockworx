@@ -29,6 +29,7 @@
   }
   window.BWFee = { color: color, txt: txt, legend: legend, STOPS: STOPS };
 
+  var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function ago(ts) {
@@ -47,7 +48,7 @@
   function cube(o) {
     // bright fronts get dark text, darker ones white, whichever reads better
     var dark = o.mined && lum(color(o.med)) > 0.2;
-    return '<div class="bs-c' + (o.mined ? ' mined' : ' next') + (dark ? ' ink' : '') + (o.enter ? ' enter' : '') + '">' +
+    return '<div class="bs-c' + (o.mined ? ' mined' : ' next') + (dark ? ' ink' : '') + (o.enter ? ' enter' : '') + '" data-k="' + o.key + '">' +
       (o.height ? '<a class="bs-h" href="https://mempool.space/block/' + o.height + '" target="_blank" rel="noopener">' + fmt(o.height) + '</a>' : '<span class="bs-h bs-hn">' + esc(o.label) + '</span>') +
       '<div class="bs-box"><i class="bs-tp"></i><i class="bs-sd"></i>' +
       '<div class="bs-fr" style="background:' + front(o.lo, o.med, o.hi) + '">' +
@@ -70,18 +71,34 @@
     function draw(proj, mined) {
       var p = proj.slice(0, nProj).reverse().map(function (b, i, arr) {
         var k = arr.length - i, r = b.feeRange || [b.medianFee, b.medianFee];
-        return cube({ lo: r[0], hi: r[r.length - 1], med: b.medianFee, fees: b.totalFees, tx: b.nTx,
+        return cube({ key: 'p' + k, lo: r[0], hi: r[r.length - 1], med: b.medianFee, fees: b.totalFees, tx: b.nTx,
           label: k === 1 ? 'Next block' : '+' + k, when: 'In ~' + (k * 10) + ' min' });
       });
       var top = mined[0] && mined[0].height;
       var m = mined.slice(0, nMined).map(function (b) {
         var x = b.extras || {}, r = x.feeRange || [x.medianFee || 0, x.medianFee || 0];
-        return cube({ mined: 1, height: b.height, lo: r[0], hi: r[r.length - 1], med: x.medianFee || 0,
+        return cube({ key: 'm' + b.height, mined: 1, height: b.height, lo: r[0], hi: r[r.length - 1], med: x.medianFee || 0,
           fees: x.totalFees || 0, tx: b.tx_count, when: ago(b.timestamp), pool: x.pool && x.pool.name,
           enter: lastTop !== null && b.height > lastTop });
       });
+      // When a block is found, slide every cube from where it was: the next block crosses the line,
+      // the waiting blocks move up one place and the mined blocks shift along.
+      var shifted = lastTop !== null && top > lastTop, old = {};
+      if (shifted && !REDUCED) Array.prototype.forEach.call(row.querySelectorAll('.bs-c'), function (c) { old[c.dataset.k] = c.getBoundingClientRect().left; });
       lastTop = top;
       row.innerHTML = p.join('') + '<div class="bs-now"><span>Now</span></div>' + m.join('');
+      if (shifted && !REDUCED) {
+        var moved = [];
+        Array.prototype.forEach.call(row.querySelectorAll('.bs-c'), function (c) {
+          var k = c.dataset.k, from = k.charAt(0) === 'p' ? old['p' + (+k.slice(1) + 1)] : (old[k] != null ? old[k] : old.p1);
+          if (from == null) return;
+          var dx = from - c.getBoundingClientRect().left; if (!dx) return;
+          c.classList.remove('enter'); c.style.transition = 'none'; c.style.transform = 'translateX(' + dx + 'px)'; moved.push(c);
+        });
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          moved.forEach(function (c) { c.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)'; c.style.transform = ''; });
+        }); });
+      }
       if (!centred && sc.scrollWidth > sc.clientWidth) {
         var now = row.querySelector('.bs-now');
         sc.scrollLeft = now.offsetLeft - sc.clientWidth / 2;
