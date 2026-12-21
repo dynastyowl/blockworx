@@ -76,6 +76,7 @@
 - [Fed Net Liquidity](https://blockworx.org/charts/net-liquidity/): The Fed’s balance sheet minus the Treasury’s cash and reverse repos.
 - [Financial Conditions (NFCI)](https://blockworx.org/charts/financial-conditions/): How tight or loose US credit is, from the Chicago Fed.
 - [Global M2 Money Supply](https://blockworx.org/charts/global-m2/): Money supply of the US, euro area, Japan and the UK, in dollars.
+- [Recession Risk](https://blockworx.org/charts/recession-risk/): Eight US signals that have turned before recessions, combined into one 0–100 reading.
 - [Stablecoin Supply](https://blockworx.org/charts/stablecoin-supply/): All US dollar stablecoins in circulation.
 - [US Dollar Devaluation](https://blockworx.org/charts/dollar-devaluation/): What one 2010 dollar buys today, against Bitcoin.
 - [US Dollar Index (Broad)](https://blockworx.org/charts/dollar-index/): The trade-weighted value of the dollar against major currencies.
@@ -115,6 +116,7 @@
 - [Mayer Multiple](https://blockworx.org/charts/mayer-multiple/): Price divided by its 200-day moving average.
 - [Pi Cycle Bottom](https://blockworx.org/charts/pi-cycle-bottom/): The 150-day EMA dropping below 0.745× the 471-day average.
 - [Pi Cycle Top](https://blockworx.org/charts/pi-cycle-top/): The 111-day average crossing above 2× the 350-day average.
+- [Short-Term Bubble Risk](https://blockworx.org/charts/bubble-risk/): How far price has run above or below its 20-week average, ranked against the last four years.
 ### On-chain
 - [Active Addresses](https://blockworx.org/charts/active-addresses/): Unique addresses sending or receiving each day.
 - [Addresses with a Balance](https://blockworx.org/charts/addresses-with-balance/): How many bitcoin addresses hold any bitcoin.
