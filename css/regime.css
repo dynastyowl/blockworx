@@ -42,3 +42,12 @@
 .rg-win b{font-size:20px}.rg-win.up{background:rgba(31,174,91,.12)}.rg-win.up b{color:#1fae5b}.rg-win.down{background:rgba(229,72,77,.1)}.rg-win.down b{color:#e5484d}
 .rg-form [hidden],.rg-map[hidden]{display:none!important}
 .rg-win.tie{background:rgba(127,127,127,.12)}
+.rg-mh{font-size:13px;font-weight:700;margin:4px 0 8px}
+.rg-mz{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+.rg-mz label{display:flex;flex-direction:column;gap:6px;font-size:13px}.rg-mz label>span{font-weight:600}
+.rg-mz .money input{width:100%}
+.rg-mp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 14px}
+.rg-mp button{min-height:36px;padding:0 12px;border-radius:999px;font-size:13.5px}
+.rg-now-buy{border-left:4px solid var(--or);background:var(--bg);border-radius:0 12px 12px 0;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.rg-now-buy:empty{display:none}
+.rg-card b.up{color:light-dark(#1a8a4a,#3ddc84)}.rg-card b.dn{color:light-dark(#c0392b,#ff6b6b)}

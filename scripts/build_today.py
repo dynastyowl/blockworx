@@ -341,7 +341,7 @@ def build():
         'energy': f'Price {mult(pcm)} cost to mine' if pcm else '',
         'originals': f'{gi} of 100: {tword.lower()}',
         'regime': f'{rg.get("regime", "")} since {nice_date(rg["since"])[:-6]}' if rg.get('since') else '',
-        'money': f'Fed at {fed_hi - 0.25:.2f}–{fed_hi:.2f}%' if fed_hi else '',
+        'money': (lambda rk: f'Recession risk {rk["now"]} of 100' if rk else (f'Fed at {fed_hi - 0.25:.2f}–{fed_hi:.2f}%' if fed_hi else ''))((load('risk-latest.json') or {}).get('rec')),
         'treasuries': f'{t.get("below")} of {t.get("n")} below 1× mNAV' if t.get('n') else '',
         'indicators': f'{len(firing)} signals firing' if inds else '',
         'scorecard': f'{cc.get("hit", 0)} of {graded} calls hit' if graded else '',

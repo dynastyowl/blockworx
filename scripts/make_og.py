@@ -38,6 +38,7 @@ CARDS = {
  'og-tradingview.png': ('TradingView scripts', 'Blockworx indicators as free Pine Script.'),
  'og-blocks.png': ('Block archaeology', 'The blocks that changed bitcoin, and what is inside them.'),
  'og-hodl.png': ('Can you beat just holding?', 'Trade real bitcoin history blind. Most people lose to the holder.'),
+ 'og-exit.png': ('Exit plan tester', 'Take profit in steps as the Cycle Gauge heats up, tested on every cycle.'),
  'og-research.png': ('Bitcoin research', 'Valuation, cycles, macro and track records, tested on real data.'),
  'og-sats-index.png': ('The sats index', 'What everyday things cost in bitcoin, then and now.'),
  'og-seasonality.png': ('Bitcoin seasonality', 'The best and worst months, by year of the halving cycle.'),

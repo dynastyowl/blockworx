@@ -1,0 +1,35 @@
+title: Bitcoin exit plan tester: take profit in steps as the Cycle Gauge heats up | Blockworx
+description: Set the Cycle Gauge levels where you would sell part of your bitcoin and test the plan on every past cycle: what you would have sold, at what price, and how many coins the cash could buy back at the bear-market low.
+h1: Exit plan tester
+lede: Most bitcoin tools help you decide when to buy. This one helps you plan when to take some profit. Pick the Cycle Gauge levels where you would sell part of your stack, and see how that plan would have played out in every past cycle.
+og: og-exit.png
+css: risk.css, exit-plan.css
+js: chart-engine.js, exit-plan.js
+---
+<section class="pg"><div class="wrap">
+<div class="ex-grid">
+  <form class="ex-box" id="exForm" onsubmit="return false">
+    <h2>Your plan</h2>
+    <label class="ex-f"><span>Stack at the start of each cycle (BTC)</span><input id="exStack" type="number" min="0.001" step="0.01" value="1" inputmode="decimal"></label>
+    <div class="ex-lv ex-lvh"><span>When the gauge reaches</span><span>Sell this % of the stack</span><span></span></div>
+    <div id="exLevels"></div>
+    <div class="ex-row"><button type="button" id="exAdd">Add a step</button><button type="button" id="exReset">Reset to default</button></div>
+    <p class="src">Each step fires once per cycle, on the first day the gauge reaches it. Default: 10% at 70, 15% at 80, 25% at 90. Your plan is saved in this browser.</p>
+    <h2>Today</h2>
+    <div id="exNow"><p class="src">Loading…</p></div>
+  </form>
+  <div>
+    <div class="rs-k" id="exKpis"></div>
+    <div class="rs-chart"><div id="exChart"></div></div>
+    <div class="scroll"><table class="tbl rs-t" id="exTable"></table></div>
+    <p class="src">Buy-back: the cash from that cycle’s sales divided by the lowest price after its top, compared with the coins sold. Above 1× means selling and buying back at the low would have grown your stack. The current cycle is still open, so its low may go lower. Prices are daily closes; taxes and fees are not included.</p>
+  </div>
+</div>
+
+<div class="prose">
+<h2 id="method">How the tester works</h2>
+<p>History is split into four cycles, each running from one bear-market low to the next: November 2011 to January 2015, January 2015 to December 2018, December 2018 to November 2022, and November 2022 to today. Each cycle starts with the same stack. On the first day the <a href="/originals.html">Cycle Gauge</a> reaches one of your levels, that step sells its share of the starting stack at that day’s close. A step can fire only once per cycle.</p>
+<p>The Cycle Gauge ranks each day against the previous four years, so it tends to reach 70 and 80 early in a bull market and 90 only near the hottest stretches. Plans that save their biggest sale for 90 or higher have sold closer to the tops.</p>
+<p>Want to plan your buying too? The <a href="/regime.html#dca">DCA tester</a> scales each buy by the same gauge.</p>
+</div>
+</div></section>

@@ -13,7 +13,8 @@ SERIES = {
   'APU0000703112': 'Ground beef, per lb',
   'DCOILWTICO': 'WTI crude oil, per barrel', 'APU0000709112': 'Whole milk, per gallon', 'APU0000702111': 'White bread, per lb',
   'APU0000717311': 'Ground coffee, per lb', 'APU0000706111': 'Whole chicken, per lb', 'APU000072610': 'Electricity, per kWh',
-  'CES0500000003': 'Average hourly earnings, private workers', 'MEHOINUSA646N': 'Median household income (annual)'}
+  'CES0500000003': 'Average hourly earnings, private workers', 'MEHOINUSA646N': 'Median household income (annual)',
+  'UNRATE': 'Unemployment rate (%)', 'ICSA': 'Initial jobless claims (weekly)'}
 LOG = []
 def log(*a):
     s = ' '.join(str(x) for x in a); print(s); LOG.append(s)

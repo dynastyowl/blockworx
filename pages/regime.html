@@ -5,8 +5,8 @@ lede: One master chart that combines cycle, trend, momentum and leverage into si
 og: og-regime.png
 crumb: <a href="originals.html">Blockworx Originals</a> / Regime map
 current: charts.html
-css: regime.css
-js: regime.js
+css: regime.css, risk.css
+js: chart-engine.js, regime.js, risk-ui.js
 depth: regime
 ---
 <section class="pg"><div class="wrap">
@@ -37,6 +37,16 @@ depth: regime
   <div class="rg-panel scroll"><h3>Every break since 2012</h3><table class="tbl"><thead><tr><th>Date</th><th>20-week average</th><th>Bigger trend</th><th>Result</th><th class="r">Price</th><th class="r">Next 90 days</th></tr></thead><tbody id="rgTrapT"></tbody></table><button type="button" class="rg-more" id="rgTrapMore">Show all</button></div>
 </div>
 
+<div class="rg-sec" id="bubble">
+  <h2 id="rsBubH">Short-term bubble risk</h2>
+  <p class="rg-lede">How far price has run above or below its 20-week average, ranked against the last four years. The top 10% of readings is froth that has usually cooled within weeks; the bottom 10% is a washout. Ranking against four years rather than all history keeps the lines useful as bitcoin’s swings shrink each cycle.</p>
+  <div id="rsBub" aria-live="polite"><div class="rs-k" id="rsBubK"><p class="src">Loading…</p></div></div>
+  <div class="rs-chart"><div class="rs-rng" id="rsBubR"></div><div id="rsBubC"></div></div>
+  <div class="rs-chart"><div id="rsBubC2"></div></div>
+  <div class="rg-panel scroll"><h3>Every froth peak, and what happened next</h3><table class="tbl rs-t"><thead><tr><th>Peak stretch</th><th class="r">Price</th><th class="r">Above 20-week average</th><th class="r">Deepest drop in next 90 days</th><th class="r">Price 90 days later</th></tr></thead><tbody id="rsBubT"></tbody></table>
+  <p class="src"><span id="rsBubS"></span> Full chart: <a href="/charts/bubble-risk/">Short-Term Bubble Risk</a>.</p></div>
+</div>
+
 <div class="rg-sec" id="funding">
   <h2>Funding and leverage</h2>
   <p class="rg-lede">Perpetual futures traders pay each other a funding rate every 8 hours. High positive funding means leveraged longs are crowded; negative means shorts are. It’s the classic tool for spotting squeezes, so we tested whether it predicts which breaks become traps.</p>
@@ -58,8 +68,14 @@ depth: regime
 
 <div class="rg-sec" id="dca">
   <h2>DCA tester</h2>
-  <p class="rg-lede">Does buying more when it’s cold and less when it’s hot beat plain dollar-cost averaging? Same weekly budget for both; anything not spent waits as cash.</p>
-  <div class="rg-panel"><form class="calc2" id="rgDcaForm" onsubmit="return false"></form><div class="rg-cards" id="rgDcaRes"></div></div>
+  <p class="rg-lede">Does buying more when it’s cold and less when it’s hot beat plain dollar-cost averaging? Set your own multiplier for each Cycle Gauge zone, or use a preset. Same budget for both plans; anything a rule doesn’t spend waits as cash and is spent later.</p>
+  <div class="rg-panel"><form class="calc2" id="rgDcaForm" onsubmit="return false"></form>
+    <div id="rgDcaMult" class="rg-mult"></div>
+    <div class="rg-now-buy" id="rgDcaNow" aria-live="polite"></div>
+    <div class="rg-cards" id="rgDcaRes"></div>
+    <div class="rs-chart"><div id="rgDcaChart"></div></div>
+    <div class="scroll"><table class="tbl rs-t"><thead><tr><th>Cycle Gauge zone</th><th class="r">Multiplier</th><th class="r">Buys</th><th class="r">Spent</th><th class="r">Average price paid</th></tr></thead><tbody id="rgDcaTbl"></tbody></table></div>
+  </div>
 </div>
 
 <div class="rg-sec prose">

@@ -186,22 +186,51 @@ function drawEq(c1, c2, a){
   svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
 }
 // ---------- DCA tester ----------
-let DC = {amt: 100, from: 2014, rule: 'gauge'};
+// Gauge zones match the words used across the site: very cold under 15, cold 15–35, neutral 35–65, warm 65–85, hot 85 and up.
+const ZONES = [[0, 15, 'Very cold (under 15)'], [15, 35, 'Cold (15–35)'], [35, 65, 'Neutral (35–65)'], [65, 85, 'Warm (65–85)'], [85, 101, 'Hot (85 and up)']];
+const DPRE = {steady: [3, 2, 1, 0.5, 0], aggressive: [5, 2, 1, 0, 0], gentle: [2, 1.5, 1, 1, 0.5]};
+const zoneOf = g => g == null ? 2 : ZONES.findIndex(z => g >= z[0] && g < z[1]);
+let DC = {amt: 100, from: 2014, rule: 'gauge', freq: 'w', m: DPRE.steady.slice()};
+try { const s = JSON.parse(localStorage.getItem('bw-dca')); if (s && Array.isArray(s.m) && s.m.length === 5) DC = Object.assign(DC, s); } catch(e){}
+let dChart;
 function dcaUI(){
   const yrs = []; for (let y = new Date(T[0]).getUTCFullYear() + 1; y <= 2025; y++) yrs.push(y);
-  $('rgDcaForm').innerHTML = `<label><span>Every week</span><div class="money"><b>$</b><input type="number" data-d="amt" min="5" step="5" value="${DC.amt}"></div></label>
+  $('rgDcaForm').innerHTML = `<label><span>Base buy</span><div class="money"><b>$</b><input type="number" data-d="amt" min="5" step="5" value="${DC.amt}"></div></label>
+    <label><span>How often</span><select data-d="freq"><option value="w"${DC.freq === 'w' ? ' selected' : ''}>Every week</option><option value="m"${DC.freq === 'm' ? ' selected' : ''}>Every month</option></select></label>
     <label><span>Starting</span><select data-d="from">${yrs.map(y => `<option value="${y}"${y === DC.from ? ' selected' : ''}>January ${y}</option>`).join('')}</select></label>
-    <label><span>Compare plain DCA with</span><select data-d="rule"><option value="gauge">Gauge-weighted</option><option value="regime">Regime-weighted</option></select></label>`;
-  $('rgDcaForm').addEventListener('input', e => { const k = e.target.dataset.d; if (!k) return; DC[k] = k === 'rule' ? e.target.value : +e.target.value; dca(); });
-  dca();
+    <label><span>Compare plain DCA with</span><select data-d="rule"><option value="gauge"${DC.rule === 'gauge' ? ' selected' : ''}>Cycle Gauge weights (yours)</option><option value="regime"${DC.rule === 'regime' ? ' selected' : ''}>Regime weights</option></select></label>`;
+  $('rgDcaForm').addEventListener('input', e => { const k = e.target.dataset.d; if (!k) return; DC[k] = k === 'rule' || k === 'freq' ? e.target.value : +e.target.value; multUI(); dca(); });
+  $('rgDcaMult').addEventListener('input', e => { const k = e.target.dataset.z; if (k == null) return; DC.m[+k] = Math.max(0, +e.target.value || 0); dca(); });
+  $('rgDcaMult').addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (!b) return; DC.m = DPRE[b.dataset.pre].slice(); multUI(); dca(); });
+  multUI(); dca();
+}
+function multUI(){
+  if (DC.rule !== 'gauge'){ $('rgDcaMult').innerHTML = '<p class="src">Regime weights: 2× in Accumulation and Recovery, 1× in Bull and Bear, nothing in Euphoria and Distribution.</p>'; return; }
+  $('rgDcaMult').innerHTML = `<p class="rg-mh">Multiply the base buy when the Cycle Gauge is…</p><div class="rg-mz">${ZONES.map((z, k) => `<label><span>${z[2]}</span><div class="money suf"><input type="number" data-z="${k}" min="0" step="0.25" value="${DC.m[k]}" aria-label="Multiplier when ${z[2]}"><b>×</b></div></label>`).join('')}</div>
+    <div class="rg-mp"><span class="src">Presets:</span>${Object.keys(DPRE).map(k => `<button type="button" data-pre="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>`;
 }
 function dca(){
-  const a = T.findIndex(t => t >= Date.UTC(DC.from, 0, 1)), L = T.length - 1;
-  const gm = g => g == null ? 1 : g <= 15 ? 3 : g <= 35 ? 2 : g < 65 ? 1 : g < 85 ? 0.5 : 0, rm = k => k == null ? 1 : [2, 2, 1, 0, 0, 1][k];
-  const sim = mult => { let cash = 0, btc = 0, put = 0; for (let i = a; i <= L; i++) if ((i - a) % 7 === 0){ cash += DC.amt; put += DC.amt; const sp = Math.min(cash, DC.amt * mult(i)); btc += sp * 0.995 / R.c[i]; cash -= sp; } return {put, btc, cash, val: btc * R.c[L] + cash, avg: btc ? (put - cash) / btc : 0}; };
+  try { localStorage.setItem('bw-dca', JSON.stringify(DC)); } catch(e){}
+  const a = T.findIndex(t => t >= Date.UTC(DC.from, 0, 1)), L = T.length - 1, mon = DC.freq === 'm';
+  const buyDays = []; for (let i = a; i <= L; i++){ if (mon ? new Date(T[i]).getUTCDate() === 1 : (i - a) % 7 === 0) buyDays.push(i); }
+  const gm = g => DC.m[zoneOf(g)], rm = k => k == null ? 1 : [2, 2, 1, 0, 0, 1][k];
+  const sim = mult => { let cash = 0, btc = 0, put = 0, j = 0; const held = new Array(T.length).fill(null), zone = ZONES.map(() => ({n: 0, sp: 0, btc: 0}));
+    for (let i = a; i <= L; i++){ if (buyDays[j] === i){ j++; cash += DC.amt; put += DC.amt; const sp = Math.min(cash, DC.amt * mult(i)); const got = sp * 0.995 / R.c[i]; btc += got; cash -= sp;
+        const z = zone[zoneOf(R.g[i])]; z.n++; z.sp += sp; z.btc += got; } held[i] = btc; }
+    return {put, btc, cash, val: btc * R.c[L] + cash, avg: btc ? (put - cash) / btc : 0, held, zone}; };
   const P = sim(() => 1), Q = sim(DC.rule === 'gauge' ? i => gm(R.g[i]) : i => rm(R.r[i]));
-  const lab = DC.rule === 'gauge' ? 'Gauge-weighted' : 'Regime-weighted', rule = DC.rule === 'gauge' ? '3× when very cold (15 or less), 2× cold, 1× neutral, ½× warm, nothing when hot' : '2× in Accumulation and Recovery, 1× in Bull and Bear, nothing in Euphoria and Distribution';
+  const per = mon ? 'month' : 'week', lab = DC.rule === 'gauge' ? 'Gauge-weighted' : 'Regime-weighted';
+  const rule = DC.rule === 'gauge' ? ZONES.map((z, k) => `${DC.m[k]}× ${z[2].split(' (')[0].toLowerCase()}`).join(', ') : '2× in Accumulation and Recovery, 1× in Bull and Bear, nothing in Euphoria and Distribution';
+  const more = (Q.btc / P.btc - 1) * 100;
   const card = (n, r, x, best) => `<div class="rg-card${best ? ' best' : ''}"><span>${n}</span><b>${usd(x.val)}</b><p>${x.btc.toFixed(x.btc < 1 ? 4 : 2)} BTC at an average ${usd(x.avg)}${x.cash > 1 ? ` + ${usd(x.cash)} unspent` : ''}</p><small>${r}</small></div>`;
-  $('rgDcaRes').innerHTML = card('Plain DCA', `${usd(DC.amt)} every week`, P, P.val >= Q.val) + card(lab, rule, Q, Q.val > P.val) + `<p class="src" style="grid-column:1/-1">${usd(P.put)} set aside in total for each. Money a rule doesn't spend waits as cash and is spent later. 0.5% buying cost.</p>`;
+  $('rgDcaRes').innerHTML = card('Plain DCA', `${usd(DC.amt)} every ${per}`, P, P.val >= Q.val) + card(lab, rule, Q, Q.val > P.val) +
+    `<div class="rg-card"><span>Difference in bitcoin</span><b class="${more >= 0 ? 'up' : 'dn'}">${more >= 0 ? '+' : '−'}${Math.abs(more).toFixed(1)}%</b><p>${lab} ended with ${Math.abs(Q.btc - P.btc).toFixed(4)} BTC ${more >= 0 ? 'more' : 'less'}.</p></div>` +
+    `<p class="src" style="grid-column:1/-1">${usd(P.put)} set aside in total for each. Money a rule doesn’t spend waits as cash and is spent later. 0.5% buying cost.</p>`;
+  const L2 = R.c.length - 1, gNow = R.g[L2], kNow = zoneOf(gNow);
+  $('rgDcaNow').innerHTML = DC.rule === 'gauge' ? `<b>This ${per}:</b> the Cycle Gauge is ${Math.round(gNow)}, ${ZONES[kNow][2].split(' (')[0].toLowerCase()}. Your plan buys <b>${usd(DC.amt * DC.m[kNow])}</b> (${DC.m[kNow]}× your base).` : '';
+  $('rgDcaTbl').innerHTML = DC.rule === 'gauge' ? ZONES.map((z, k) => { const x = Q.zone[k]; return `<tr><td>${z[2]}</td><td class="r">${DC.m[k]}×</td><td class="r">${x.n}</td><td class="r">${usd(x.sp)}</td><td class="r">${x.btc ? usd(x.sp * 0.995 / x.btc) : '—'}</td></tr>`; }).join('') : '<tr><td colspan="5" class="src">Zone breakdown shows for Cycle Gauge weights.</td></tr>';
+  const spec = {X: T, height: [320, 260], xMin: T[a], left: {label: 'Bitcoin held (BTC)', fmt: {dec: 3}}, right: {log: true, label: 'Price', fmt: {money: true}},
+    series: [{type: 'line', name: lab, y: Q.held, color: '#f7931a', width: 2.2, fmt: {dec: 4}}, {type: 'line', name: 'Plain DCA', y: P.held, color: '#4da3ff', width: 2, fmt: {dec: 4}}, {type: 'line', axis: 'right', name: 'BTC price', y: R.c, color: '#8a8a94', width: 1, fmt: {money: true}}]};
+  if (window.BWChart){ const first = !dChart; dChart = BWChart.create($('rgDcaChart'), spec); if (first) new ResizeObserver(() => dChart.draw()).observe($('rgDcaChart')); }
 }
 })();

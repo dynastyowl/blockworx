@@ -139,6 +139,13 @@ add('Moving Averages', 'mayer-bands', 'Mayer Bands', 'Price with bands at multip
   'Each band is the 200-day moving average times a fixed multiple (0.6×, 0.8×, 1×, 1.6×, 2.4×). Price touching the 2.4× band has historically lined up with cycle tops, and the 0.6–0.8× zone with deep bear-market lows.',
   D => { const s = sma(D.c, 200), ks = [[0.6, BLUE], [0.8, GREEN], [1, WHITE], [1.6, YELLOW], [2.4, RED]]; return {left: PRICE_AX,
     series: [priceLine(D, {color: ORANGE, width: 1.8}), ...ks.map(([k, c]) => ({type: 'line', name: `${k}× 200D MA`, y: mul(s, k), color: c, width: 1.1, fmt: MONEY}))]}; });
+const RISK = {needs: ['risk']};
+add('Moving Averages', 'bubble-risk', 'Short-Term Bubble Risk', 'How far price has run above or below its 20-week average, ranked against the last four years.',
+  'Each bar is how far the daily close sits above or below its 20-week (140-day) average. Bar colors and the dashed lines come from ranking that stretch against the previous four years: above the upper line is the top 10% (frothy), below the lower line the bottom 10% (washed out). Ranking against four years rather than all history keeps the lines useful as bitcoin’s swings shrink each cycle. Froth readings have usually cooled within weeks; washouts have often marked short-term lows. Built daily by Blockworx from the price history.',
+  D => { const e = D.rk('bub'), r = D.rk('bubRank'); return {left: {label: '% above or below the 20-week average', fmt: PCT}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1),
+    series: [{type: 'bars', name: 'Stretch vs 20-week average', y: e, base: 0, colorBy: r, fmt: PCT}, {type: 'line', name: 'Froth line (top 10%, last 4 years)', y: D.rk('bubHi'), color: RED, width: 1.2, dash: true, fmt: PCT},
+      {type: 'line', name: 'Washout line (bottom 10%)', y: D.rk('bubLo'), color: BLUE, width: 1.2, dash: true, fmt: PCT}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff99', width: 1, fmt: MONEY}],
+    refs: [{v: 0, color: GREY}]}; }, RISK);
 add('Moving Averages', 'pi-cycle-top', 'Pi Cycle Top', 'The 111-day average crossing above 2× the 350-day average.',
   'When the 111-day moving average crosses above twice the 350-day moving average, the indicator flags a likely cycle top (red markers). It caught the 2013, 2017 and 2021 peaks within days.',
   D => { const a = sma(D.c, 111), b = mul(sma(D.c, 350), 2); return {left: PRICE_AX,
@@ -648,6 +655,11 @@ const macroVsPrice = (D, y, name, fmt, extra = {}) => ({left: {label: name, fmt:
 add('Macro', 'cpi-inflation', 'CPI Inflation', 'US consumer price inflation, year over year.',
   'The 12-month change in the Consumer Price Index for all urban consumers. It is the standard measure of how fast the dollar is losing purchasing power.' + FRED,
   D => macroVsPrice(D, yoy(D.x('CPIAUCSL'), D), 'CPI, year over year', PCT, {refs: [{v: 2, label: 'Fed 2% target', color: GREEN}, {v: 0, color: GREY}]}), MAC);
+add('Macro', 'recession-risk', 'Recession Risk', 'Eight US signals that have turned before recessions, combined into one 0–100 reading.',
+  'The average of up to eight scores, each 0 to 100: the yield curve (highest just after an inversion ends), how fast the Fed is cutting, Chicago Fed financial conditions, the VIX, how far the Nasdaq is off its 1-year high, the 10-year real yield, the Sahm unemployment rule and the rise in weekly jobless claims. Each input is used only from the day it was published. Above 66 (red band) is high; below 33 (blue band) is low. The shaded stretch is the 2020 recession, the only one since bitcoin began trading. The Money vs bitcoin page breaks down today’s reading part by part.' + FRED,
+  D => ({left: {label: 'Recession risk (0–100)', fmt: {dec: 0}, min: 0, max: 100}, right: PRICE_AX, xMin: Date.UTC(2010, 6, 18),
+    zones: [{from: 66, to: 100, color: 'rgba(255,92,92,.10)'}, {from: 0, to: 33, color: 'rgba(77,163,255,.10)'}], shadeX: [[Date.UTC(2020, 1, 1), Date.UTC(2020, 3, 30)]],
+    series: [{type: 'line', name: 'Recession risk', y: D.rk('rec'), color: ORANGE, width: 2, fmt: {dec: 0}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff99', width: 1, fmt: MONEY}]}), {needs: ['risk']});
 add('Macro', 'm2-money-supply', 'US M2 Money Supply', 'Cash, deposits and money-market funds in the US.',
   'M2 is the broad money supply. Bitcoin’s fixed 21 million cap is often framed against the steady growth of dollars shown here. The readout also shows the year-over-year change.' + FRED,
   D => { const m = D.x('M2SL').map(T2); return {left: {label: 'M2 (USD trillions)', fmt: TRIL}, right: PRICE_AX, series: [{type: 'line', name: 'M2', y: m, color: ORANGE, width: 2, fmt: TRIL}, {type: 'line', axis: 'none', noLegend: true, name: 'M2 change, 1 year', y: yoy(m, D), color: GREY, fmt: PCT}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: '#ffffff99', width: 1, fmt: MONEY}]}; }, MAC);

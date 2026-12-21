@@ -51,6 +51,7 @@ jobs:
           node scripts/money.js
           node scripts/energy.js
           node scripts/valuation.js
+          node scripts/risk.js
           python scripts/update_froth.py || echo 'froth update failed'
           node scripts/grade_indicators.js
           node scripts/weekly_facts.js

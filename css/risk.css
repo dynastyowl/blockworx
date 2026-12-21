@@ -1,0 +1,26 @@
+/* Recession risk and short-term bubble risk sections (js/risk-ui.js) */
+.rs-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.rs-k>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.rs-k>div>span{display:block;font-size:13px;font-weight:700;color:var(--mut)}
+.rs-k>div>b{display:block;font-size:26px;font-weight:800;line-height:1.2;margin:2px 0;font-variant-numeric:tabular-nums}
+.rs-k>div>small{display:block;font-size:13px;color:var(--mut);line-height:1.45}
+.rs-k .hot{color:var(--orD)}.rs-k .bad,.rs-t .bad{color:light-dark(#c0392b,#ff6b6b)}.rs-t .hot{color:var(--orD)}
+.rs-p{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.rs-bar{display:block;height:6px;border-radius:3px;background:var(--line);margin:4px 0 8px}
+.rs-bar i{display:block;height:6px;border-radius:3px;background:#4da3ff}.rs-bar i.hot{background:var(--or)}.rs-bar i.bad{background:#ff6b6b}
+.rs-chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px 6px;margin-bottom:14px}
+.rs-rng{display:flex;gap:4px;justify-content:flex-end;padding:0 6px 4px}
+.rs-rng button{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.rs-rng button[aria-pressed=true]{background:var(--or);color:#111;border-color:var(--or)}
+.rs-chart .bwc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);padding:2px 6px 8px}
+.rs-chart .bwc-legend span{display:flex;align-items:center;gap:6px}
+.rs-chart .bwc-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.rs-chart .bwc-legend i.ln{width:16px;height:0;border-top:2px solid;border-radius:0}
+.rs-chart .bwc-plot{position:relative}
+.rs-chart .bwc-plot canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+.rs-chart .bwc-tip{position:absolute;pointer-events:none;background:#f3f3f6;color:#141416;border-radius:10px;padding:8px 12px;font-size:12px;min-width:170px;box-shadow:0 6px 20px #0008;z-index:2}
+.rs-chart .bwc-tip .h{display:block;font-weight:600;margin-bottom:4px}
+.rs-chart .bwc-tip div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rs-chart .bwc-tip div i{width:8px;height:8px;border-radius:50%;flex:none}
+.rs-chart .bwc-tip div b{margin-left:auto;padding-left:12px}
+.rs-t td,.rs-t th{font-variant-numeric:tabular-nums}

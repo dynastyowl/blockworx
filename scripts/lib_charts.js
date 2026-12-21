@@ -9,7 +9,7 @@ const CH = window.BW_CHARTS, SECS = window.BW_SECTIONS, E = window.BWChart;
 // ---- data, aligned the same way charts-page.js does it ----
 const j = JSON.parse(read('data/btc-daily.json')), t0 = Date.parse(j.start + 'T00:00:00Z');
 const base = () => { const D = {T: j.c.map((_, i) => t0 + i * 864e5), c: j.c.slice(), h: j.h.slice(), l: j.l.slice(), source: 'Bitstamp daily history'}; D.n = D.T.length; return D; };
-const extra = {}; ['onchain', 'fng', 'macro', 'originals', 'gold', 'derivs', 'liquidity', 'energy', 'consensus', 'froth', 'etfs', 'fx'].forEach(k => { try { extra[k] = JSON.parse(read(`data/${k}.json`)); } catch(e){} });
+const extra = {}; ['onchain', 'fng', 'macro', 'originals', 'gold', 'derivs', 'liquidity', 'energy', 'consensus', 'froth', 'etfs', 'fx', 'risk'].forEach(k => { try { extra[k] = JSON.parse(read(`data/${k}.json`)); } catch(e){} });
 function dataFor(c){
   const D = base();
   const align = (start, v, ff) => { const off = Math.round((Date.parse(start + 'T00:00:00Z') - D.T[0]) / 864e5), o = new Array(D.n).fill(null); let last = null; for (let i = 0; i < D.n; i++){ const k = i - off, x = k >= 0 && k < v.length ? v[k] : null; if (x != null) last = x; o[i] = x != null ? x : (ff && k >= 0 && last != null ? last : null); } return o; };
@@ -23,6 +23,7 @@ function dataFor(c){
     if (k === 'energy') D.en = key => { const a = key.startsWith('shut.') ? jj.shut[key.slice(5)] : jj[key]; return a ? align(jj.start, a, false) : new Array(D.n).fill(null); };
     if (k === 'consensus') D.cs = key => align(jj.start, jj[key], false);
     if (k === 'froth') D.fr = key => align(jj.start, jj[key], false);
+    if (k === 'risk') D.rk = key => align(jj.start, (key.startsWith('p.') ? (jj.parts || {})[key.slice(2)] : jj[key]) || [], false);
     if (k === 'originals') D.o = key => { const a = key.includes('.') ? jj[key.split('.')[0]][key.split('.')[1]] : jj[key]; return align(jj.start, a, false); };
     if (k === 'macro'){ const sparse = (id, ff) => { const s = jj.s[id], o = new Array(D.n).fill(null); if (!s) return o; let k2 = 0, last = null; const ts = s.d.map(d => Date.parse(d + 'T00:00:00Z')); for (let i = 0; i < D.n; i++){ let hit = null; while (k2 < ts.length && ts[k2] <= D.T[i]){ last = s.v[k2]; if (ts[k2] === D.T[i]) hit = s.v[k2]; k2++; } o[i] = ff ? (ts.length && D.T[i] >= ts[0] ? last : null) : hit; } return o; }; D.x = id => sparse(id, true); D.xRaw = id => sparse(id, false); } });
   return D;

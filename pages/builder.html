@@ -1,12 +1,12 @@
 title: Bitcoin chart builder: overlay any two series | Blockworx
-description: Put any series from 140+ bitcoin charts on one chart: price, on-chain, macro, mining, ETFs, sentiment and our own indicators. Save layouts and share links.
+description: Put any series from 140+ bitcoin charts on one chart, or write your own indicator as a formula: price, on-chain, macro, mining, ETFs, sentiment and our own indicators. Save layouts and share links.
 h1: Chart builder
-lede: Put any series from the chart library on one chart, on its own axis. Compare M2 with the Cycle Gauge, funding with price, or hashrate with miner revenue. Layouts save in this browser, and the link shares exactly what you see.
+lede: Put any series from the chart library on one chart, on its own axis, or <a href="#fml">build your own indicator with a formula</a>. Compare M2 with the Cycle Gauge, or chart price ÷ its 200-day average. Layouts save in this browser, and the link shares exactly what you see.
 og: og-builder.png
 crumb: <a href="tools.html">Tools</a> / Chart builder
 current: tools.html
 css: charts.css, builder.css
-js: chart-engine.js, chart-data.js, chart-defs.js, builder.js
+js: chart-engine.js, chart-data.js, chart-defs.js, builder.js, formula.js
 ---
 <section class="pg"><div class="wrap">
 <div class="bld" id="bld">
@@ -18,9 +18,25 @@ js: chart-engine.js, chart-data.js, chart-defs.js, builder.js
   <div class="cbox" id="bldChart"><p class="note">Loading the chart library…</p></div>
   <p class="note bld-note" id="bldNote"></p>
 </div>
+<div class="bld" id="fml">
+  <h2 class="fml-h">Formula mode: build your own indicator</h2>
+  <p class="note">Type a formula using any series below and a few functions. It’s charted against price with today’s reading and where it ranks in its own history. Start from a preset and change the numbers.</p>
+  <label class="fml-in"><span>Formula</span><input type="text" id="fmlF" value="price / sma(price, 200)" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="fmlErr"></label>
+  <p class="fml-err" id="fmlErr" role="status" hidden></p>
+  <div class="bld-acts"><label class="bld-chk"><input type="checkbox" id="fmlLog"> Log scale</label><label class="bld-chk"><input type="checkbox" id="fmlPx" checked> Show price</label>
+    <label class="bld-chk">Line at <input type="number" id="fmlRef" step="any" placeholder="none" class="fml-ref"></label><span class="bld-sp"></span>
+    <input type="text" id="fmlName" placeholder="Name this formula" maxlength="40" aria-label="Formula name"><button type="button" class="bld-btn" id="fmlSave">Save</button><button type="button" class="bld-btn" id="fmlShare">Copy link</button></div>
+  <div class="fml-chips" id="fmlPresets"></div>
+  <div class="bld-saved" id="fmlSaved"></div>
+  <div class="fml-k" id="fmlK"></div>
+  <div class="ctools"><div id="fmlRng"></div></div>
+  <div class="cbox" id="fmlChart"><p class="note">Loading…</p></div>
+  <details class="fml-ref-list"><summary>Series and functions you can use</summary>
+    <div class="fml-cols"><table><thead><tr><th>Series</th><th></th></tr></thead><tbody id="fmlVars"></tbody></table><table><thead><tr><th>Function</th><th></th></tr></thead><tbody id="fmlFns"></tbody></table></div></details>
+</div>
 <div class="prose">
 <h2>Tips</h2>
 <p>Put series with very different units on different axes: price on the right on a log scale, an oscillator like the Mayer Multiple on the left. Up to four series fit on one chart. Every series is drawn exactly as it is on its own chart page, so the method notes there apply here too.</p>
-<p>Saved layouts stay in this browser only; nothing is sent to us. To keep one elsewhere or send it to someone, use “Copy link”.</p>
+<p>Formulas use daily values; monthly and weekly series (M2, CPI, financial conditions) are carried forward until their next release, and windows are counted in days. Saved layouts and formulas stay in this browser only; nothing is sent to us. To keep one elsewhere or send it to someone, use “Copy link”.</p>
 </div>
 </div></section>

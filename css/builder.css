@@ -22,3 +22,21 @@
 .bld-note{margin-top:8px}
 @media(max-width:760px){.bld{padding:12px;margin-inline:-8px}.bld-row select[data-f=c],.bld-row select[data-f=s]{flex-basis:100%;max-width:none}}
 #bldName{width:220px;flex:0 1 220px}
+.fml-h{font-size:22px;margin:0 0 4px;color:#fff}
+.fml-in{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#c9c9d1;margin:12px 0 6px}
+.fml-in input{height:48px;border-radius:10px;border:1px solid #2a2a31;background:#141418;color:#fff;font:500 16px ui-monospace,Menlo,Consolas,monospace;padding:0 12px}
+.fml-in input:focus,.fml-ref:focus{outline:2px solid #f7931a;outline-offset:1px}
+.fml-err{color:#ff8a8a;font-size:14px;margin:0 0 8px}
+.fml-ref{width:96px;height:40px;border-radius:10px;border:1px solid #2a2a31;background:#141418;color:#e9e9ee;font:500 14px Inter,sans-serif;padding:0 8px}
+.fml-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.fml-chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2a2a31;background:#141418;color:#e9e9ee;font:600 13px Inter,sans-serif;cursor:pointer}
+.fml-chip:hover{border-color:#f7931a}
+.fml-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0 4px}
+.fml-k>div{background:#141418;border:1px solid #2a2a31;border-radius:12px;padding:10px 12px}
+.fml-k span{display:block;font-size:12.5px;font-weight:600;color:#a7a7b1}.fml-k b{display:block;font-size:22px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}.fml-k small{font-size:12.5px;color:#a7a7b1}
+.fml-ref-list{margin-top:12px;font-size:14px}.fml-ref-list summary{cursor:pointer;font-weight:700;padding:8px 0}
+.fml-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.fml-cols table{width:100%;border-collapse:collapse}.fml-cols th,.fml-cols td{text-align:left;padding:6px 8px;border-bottom:1px solid #2a2a31;vertical-align:top}.fml-cols th{font-size:12px;color:#a7a7b1}
+.fml-cols code{color:#ffad4d}
+.bld-chk input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:#f7931a;flex:none}
+#fmlName{width:220px;flex:0 1 220px}

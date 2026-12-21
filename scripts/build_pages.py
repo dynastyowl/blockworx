@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p48'  # cache-busting version for shared assets on built pages
+V = 'p49'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -36,9 +36,10 @@ MENU = {
                                       ('/hodl.html', 'HODL simulator', 'Can you beat just holding?', ''),
                                       ('/fees.html', 'Fee estimator', 'What a payment costs right now', '')]),
         ('Plan and test', [('/regime.html#tester', 'Strategy and DCA tester', 'Back-test a plan on real history', ''),
+                           ('/exit-plan.html', 'Exit plan tester', 'Take profit in steps, tested', ''),
                            ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', ''),
                            ('/custody.html', 'Self-custody planner', 'Pick a setup that fits', '')]),
-        ('Build your own', [('/builder.html', 'Chart builder', 'Overlay any two series', ''),
+        ('Build your own', [('/builder.html', 'Chart builder', 'Overlay series or write a formula', ''),
                             ('/stack.html', 'Stack tracker', 'Your buys, privately', ''),
                             ('/tradingview.html', 'TradingView scripts', 'Our indicators, free', ''),
                             ('/data.html', 'Open data', 'Free JSON files', '')]),
@@ -77,7 +78,7 @@ SEC = {
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
     'tools.html': ('tools', ''), 'sats-to-usd.html': ('tools', 'Sats converter'), 'bitcoin-investment-calculator.html': ('tools', 'Investment calculator'),
     'halving.html': ('tools', 'Halving countdown'), 'price-history.html': ('tools', 'Price on any date'), 'sats-index.html': ('tools', 'Sats index'), 'hodl.html': ('tools', 'HODL simulator'),
-    'fees.html': ('tools', 'Fee estimator'), 'builder.html': ('tools', 'Chart builder'), 'stack.html': ('tools', 'Stack tracker'),
+    'fees.html': ('tools', 'Fee estimator'), 'exit-plan.html': ('tools', 'Exit plan tester'), 'builder.html': ('tools', 'Chart builder'), 'stack.html': ('tools', 'Stack tracker'),
     'tradingview.html': ('tools', 'TradingView scripts'), 'data.html': ('tools', 'Open data'),
     'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
     'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),

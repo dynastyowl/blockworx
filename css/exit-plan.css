@@ -1,0 +1,16 @@
+.ex-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start;margin-bottom:30px}
+@media(max-width:900px){.ex-grid{grid-template-columns:minmax(0,1fr)}}
+.ex-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ex-box h2{font-size:17px;margin:0 0 12px}.ex-box h2:not(:first-child){margin-top:20px}
+.ex-f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;margin-bottom:14px}
+.ex-box input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ex-lv{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-bottom:8px;align-items:end}
+.ex-lvh span{font-size:12.5px;font-weight:700;color:var(--mut)}
+.ex-lv button{padding:0;min-height:44px}
+.ex-row{display:flex;gap:8px;flex-wrap:wrap}
+.ex-box button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.ex-now td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.ex-now{width:100%;border-collapse:collapse;margin-top:8px}
+.rs-t .good{color:light-dark(#1a8a4a,#3ddc84)}
+.rs-chart .bwc-plot canvas{height:420px}
+@media(max-width:700px){.rs-chart .bwc-plot canvas{height:320px}}

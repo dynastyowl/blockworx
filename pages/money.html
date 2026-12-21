@@ -5,12 +5,23 @@ lede: Does money printing move bitcoin? We tested the monetary measures people c
 og: og-money.png
 crumb: <a href="charts.html#macro">Macro</a> / Money vs bitcoin
 current: charts.html
-css: money.css
-js: money.js
+css: money.css, risk.css
+js: chart-engine.js, money.js, risk-ui.js
 depth: money
 ---
 <section class="pg"><div class="wrap">
 <div class="mn-kpis" id="mnKpis" aria-live="polite"><p class="src">Loading…</p></div>
+
+<div class="mn-sec" id="recession">
+  <h2 id="rsRecH">Recession risk</h2>
+  <p class="mn-lede">Eight US signals that have tended to turn before recessions, each scored 0 to 100 and averaged into one reading: the yield curve, Fed rate cuts, financial conditions, the VIX, stocks off their high, real interest rates, the Sahm unemployment rule and weekly jobless claims. Each input counts only from the day it was published.</p>
+  <div id="rsRec" aria-live="polite"><div class="rs-k" id="rsRecK"><p class="src">Loading…</p></div></div>
+  <div class="rs-chart"><div class="rs-rng" id="rsRecR"></div><div id="rsRecC"></div></div>
+  <div class="rs-k rs-p" id="rsRecP"></div>
+  <h3>What bitcoin did next</h3>
+  <div class="mn-panel scroll"><table class="tbl rs-t"><thead><tr><th>Recession risk</th><th class="r">Share of days since 2012</th><th class="r">BTC 3 months later (median)</th><th class="r">BTC 12 months later (median)</th><th class="r">Up after 12 months</th></tr></thead><tbody id="rsRecT"></tbody></table>
+  <p class="src"><span id="rsRecM"></span> The shaded stretch on the chart is the 2020 recession, the only one since bitcoin began trading. Full chart: <a href="/charts/recession-risk/">Recession Risk</a>.</p></div>
+</div>
 
 <div class="mn-sec" id="report">
   <h2>The report card</h2>
