@@ -213,3 +213,100 @@ window.BWShare = (function(){
   }
   return {bar};
 })();
+
+/* ---------- Motion: block field and magnetic buttons (homepage), scroll reveal, cursor glow, tilt cards,
+   count-up numbers and chart draw-in. Off for reduced motion; mouse-only effects are off on touch screens. ---------- */
+(function(){
+  if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const start = () => {
+    const vh = innerHeight;
+    // 1. Scroll reveal: blocks below the fold ease in the first time they come into view, siblings one after another.
+    const RV = 'main h2, .prose > h2, .prose > h3, .hm-head, .hm-grid > a, .hm-chg-row > a, .hm-pick, .hm-pp:not([hidden]), .rh-c, .th-c, .rs-k > div, .rs-chart, .rg-card, .rg-panel, .mn-panel, .or-card, .ex-box, .bld, table.tbl, .cbox, .ch-card, .tool-card, .wk-card, .callout';
+    const seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('mo-in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
+    const reveal = el => { if (seen.has(el) || el.closest('header, footer, nav, .mn-p, .bwc-tip, [hidden]') || (el.parentElement && el.parentElement.closest('.mo-rv'))) return; seen.add(el);
+      if (el.getBoundingClientRect().top < vh * .92) return;               // already on screen: never hide it
+      const sib = [...el.parentElement.children].filter(x => seen.has(x)), k = Math.min(5, sib.indexOf(el) % 6);
+      el.style.transitionDelay = (k * 70) + 'ms'; el.classList.add('mo-rv'); io.observe(el);
+      el.addEventListener('transitionend', () => { el.style.transitionDelay = ''; }, {once: true}); };
+    document.querySelectorAll(RV).forEach(reveal);
+
+    // 2. Count-up: numbers in reading cards tick up to their value when first seen (waits for numbers filled in by script).
+    const CT = '.stats b, .hm-r > b, .hm-c > b, .rs-k > div > b, .rh-kpis b, .mn-kpis b, .or-big, .kp b';
+    const NUM = /-?\d[\d,]*\.?\d*/;
+    const count = el => { const txt = el.textContent, m = NUM.exec(txt); if (!m || el.dataset.moC) return; el.dataset.moC = 1;
+      const raw = m[0], end = parseFloat(raw.replace(/,/g, '')), dec = (raw.split('.')[1] || '').length, comma = raw.includes(','), pre = txt.slice(0, m.index), post = txt.slice(m.index + raw.length);
+      if (!isFinite(end) || end === 0) return;
+      const fmt = v => pre + (comma ? v.toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec}) : v.toFixed(dec)) + post;
+      const t0 = performance.now(), D = 1200; el.style.fontVariantNumeric = 'tabular-nums';
+      let wrote = txt;   // if another script changes the number mid-count (live prices), stop and leave its value
+      (function tick(t){ if (el.textContent !== wrote) return; const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = wrote = p < 1 ? fmt(end * e) : txt; if (p < 1) requestAnimationFrame(tick); })(t0); };
+    const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const el = e.target;
+      if (NUM.test(el.textContent)){ cio.unobserve(el); count(el); }
+      else { const mo = new MutationObserver(() => { if (NUM.test(el.textContent)){ mo.disconnect(); cio.unobserve(el); if (el.getBoundingClientRect().top < innerHeight) count(el); } }); mo.observe(el, {childList: true, characterData: true, subtree: true}); } }), {threshold: .6});
+    const watchCounts = root => root.querySelectorAll(CT).forEach(el => { if (!el.dataset.moW && !el.closest('.tk, header')){ el.dataset.moW = 1; cio.observe(el); } });
+    watchCounts(document);
+
+    // 3. Chart draw-in: each chart sweeps in from the left the first time it scrolls into view.
+    const dio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const p = e.target.querySelector(':scope > .mo-draw, .bwc-plot.mo-draw, .hc-plot.mo-draw'); if (p) p.classList.add('mo-in'); dio.unobserve(e.target); }), {threshold: .3});
+    const drawIn = el => { const box = el.parentElement; if (!box || box.dataset.moD) return; box.dataset.moD = 1; el.classList.add('mo-draw'); dio.observe(box); el.addEventListener('transitionend', () => el.classList.remove('mo-draw', 'mo-in'), {once: true}); };
+    document.querySelectorAll('.bwc-plot, .hc-plot').forEach(drawIn);
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return;
+      if (n.matches('.bwc-plot')) drawIn(n); else n.querySelectorAll && n.querySelectorAll('.bwc-plot').forEach(drawIn);
+      if (n.querySelectorAll){ watchCounts(n.parentElement || n); n.querySelectorAll(RV).forEach(reveal); } }))).observe(document.body, {childList: true, subtree: true});
+
+    if (!fine) return;
+    // 4. Cursor glow on hub, reading and path cards, and in the dropdown menus.
+    const GL = '.th-c, .rh-c, .hm-r, .hm-c, .hm-ppg > a, .rg-card, .rs-k > div, .ex-box, .mn-p .mn-g a';
+    const groups = new Set();
+    document.querySelectorAll(GL).forEach(el => { el.classList.add('mo-glow'); if (!el.closest('.mn-p')) el.classList.add('mo-edge'); groups.add(el.parentElement); });
+    let raf = 0, last;
+    document.addEventListener('pointermove', e => { last = e; if (raf) return; raf = requestAnimationFrame(() => { raf = 0;
+      const g = last.target.closest && [...groups].find(p => p.contains(last.target));
+      groups.forEach(p => p.querySelectorAll(':scope > .mo-glow, :scope .mo-glow').forEach(c => {
+        if (p !== g){ if (c.style.getPropertyValue('--mo') !== '0') c.style.setProperty('--mo', 0); return; }
+        const r = c.getBoundingClientRect(); c.style.setProperty('--mx', last.clientX - r.left + 'px'); c.style.setProperty('--my', last.clientY - r.top + 'px'); c.style.setProperty('--mo', 1); })); }); }, {passive: true});
+
+    // 5. Tilt: the homepage "pick your path" cards lean toward the cursor.
+    document.querySelectorAll('.hm-pick > button').forEach(c => { c.classList.add('mo-tilt'); c.parentElement.classList.add('mo-tiltp');
+      c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.transform = `rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 11).toFixed(2)}deg) translateY(-2px)`; c.classList.add('mo-on'); });
+      c.addEventListener('pointerleave', () => { c.style.transform = ''; c.classList.remove('mo-on'); }); });
+
+    // 6. Homepage: magnetic buttons and the animated block field behind the headline.
+    document.querySelectorAll('.hero .cta, .hero .hm-ghost').forEach(b => { b.classList.add('mo-mag');
+      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * .22).toFixed(1)}px,${((e.clientY - r.top - r.height / 2) * .3).toFixed(1)}px)`; });
+      b.addEventListener('pointerleave', () => { b.style.transform = ''; }); });
+  };
+  // Block field: drifts on every screen size (no mouse needed), reacts to the cursor where there is one.
+  const field = () => {
+    const hero = document.querySelector('.hero#top'); if (!hero || !hero.querySelector('.hm-lead')) return;
+    const cv = document.createElement('canvas'); cv.className = 'mo-field'; cv.setAttribute('aria-hidden', 'true'); hero.classList.add('mo-hasfield'); hero.prepend(cv);
+    const cx = cv.getContext('2d'); let W, H, B = [], mx = -1e4, my = -1e4, tx = 0, ty = 0, vis = true, raf = 0;
+    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+      B = Array.from({length: Math.round(W * H / 19000)}, () => { const z = Math.random(); return {x: Math.random() * W, y: Math.random() * H, z, s: 7 + z * 18, vx: (Math.random() - .5) * .1, vy: -.04 - z * .15, ox: 0, oy: 0, hot: Math.random() < .12}; }).sort((a, b) => a.z - b.z); };
+    const face = (pts, c) => { cx.fillStyle = c; cx.beginPath(); cx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) cx.lineTo(pts[i], pts[i + 1]); cx.closePath(); cx.fill(); };
+    const fineP = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const frame = () => { raf = 0; cx.clearRect(0, 0, W, H);
+      const px = mx > -1e3 ? mx / W - .5 : 0, py = my > -1e3 ? my / H - .5 : 0; tx += (px - tx) * .05; ty += (py - ty) * .05;
+      for (const b of B){ b.x += b.vx; b.y += b.vy; if (b.y < -40){ b.y = H + 40; b.x = Math.random() * W; } if (b.x < -40) b.x = W + 40; if (b.x > W + 40) b.x = -40;
+        const dx = b.x - mx, dy = b.y - my, d = Math.hypot(dx, dy) || 1, push = fineP && d < 130 ? (1 - d / 130) * 36 * (.4 + b.z) : 0;
+        b.ox += (dx / d * push - b.ox) * .12; b.oy += (dy / d * push - b.oy) * .12;
+        const x = b.x + b.ox - tx * 50 * b.z, y = b.y + b.oy - ty * 34 * b.z, s = b.s, h = s * .98;
+        // fade out behind the headline (left) so the text stays easy to read
+        cx.globalAlpha = (.06 + b.z * .3) * Math.min(1, Math.max(.25, (x / W - .2) * 2.2)) * (b.hot ? 1.25 : 1);
+        face([x, y - s, x + h, y - s * .5, x, y, x - h, y - s * .5], b.hot ? '#ffb347' : '#f7931a');
+        face([x - h, y - s * .5, x, y, x, y + s, x - h, y + s * .5], b.hot ? '#e2741a' : '#b85f0a');
+        face([x + h, y - s * .5, x, y, x, y + s, x + h, y + s * .5], b.hot ? '#c25a10' : '#7a3e06'); }
+      cx.globalAlpha = 1; if (vis && !document.hidden) raf = requestAnimationFrame(frame); };
+    size(); frame();
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (!raf) frame(); }, 150); });
+    hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }, {passive: true});
+    hero.addEventListener('pointerleave', () => { mx = my = -1e4; });
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf) frame(); }).observe(hero);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && vis && !raf) frame(); });
+  };
+  const go = () => { try { field(); start(); } catch(e){ console.error(e); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();

@@ -96,3 +96,8 @@ Make phone-only edits in those two files. Leave the other stylesheets for the de
 - `data/ownership.json` is hand-kept: review the government, company, Satoshi and lost-coin figures and their dates now and then.
 - `scripts/build_pine.js` writes the TradingView scripts in `tradingview/`; `scripts/build_data_docs.py` writes `data/catalog.json` and `llms.txt`.
 - New pages: `etfs.html`, `who-owns.html`, `builder.html`, `stack.html`, `data.html`, `tradingview.html`.
+
+## Motion
+
+The last block of `js/site.js` (styles at the end of `css/site.css`, classes prefixed `mo-`) adds: a drifting field of orange blocks behind the homepage hero that moves away from the cursor, magnetic hero buttons, scroll reveal (selector list `RV`), count-up numbers (`CT`, waits for numbers filled in by other scripts and stops if a live value changes mid-count), a left-to-right sweep the first time each chart appears (`.bwc-plot`, `.hc-plot`), a cursor glow on hub, reading and menu cards (`GL`) and a tilt on the homepage "What brings you here?" cards. Nothing runs when the device asks for reduced motion; the glow, tilt, magnetic buttons and cursor push only run with a mouse. Elements already on screen at load are never hidden.
+
