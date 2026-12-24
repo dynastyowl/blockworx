@@ -1,18 +1,18 @@
-2026-12-23T06:08:54.459536+00:00
-coinmetrics CapMrktCurUSD 6002
-coinmetrics CapMVRVCur 6002
-coinmetrics SplyCur 6563
-coinmetrics HashRate 6557
-coinmetrics BlkCnt 6563
-coinmetrics TxCnt 6563
-coinmetrics AdrActCnt 6563
-coinmetrics FeeTotNtv 6563
-coinmetrics IssTotNtv 6557
-coinmetrics IssTotUSD 6002
-coinmetrics SplyExNtv 219 new days
-coinmetrics FlowInExNtv 219 new days
-coinmetrics FlowOutExNtv 219 new days
-coinmetrics AdrBalCnt 219 new days
+2026-12-24T06:15:04.728281+00:00
+coinmetrics CapMrktCurUSD 6003
+coinmetrics CapMVRVCur 6003
+coinmetrics SplyCur 6564
+coinmetrics HashRate 6558
+coinmetrics BlkCnt 6564
+coinmetrics TxCnt 6564
+coinmetrics AdrActCnt 6564
+coinmetrics FeeTotNtv 6564
+coinmetrics IssTotNtv 6558
+coinmetrics IssTotUSD 6003
+coinmetrics SplyExNtv 220 new days
+coinmetrics FlowInExNtv 220 new days
+coinmetrics FlowOutExNtv 220 new days
+coinmetrics AdrBalCnt 220 new days
 blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
@@ -22,15 +22,15 @@ blockchain.com n-transactions 6532 newest 2026-12-08
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-12
-miner revenue: filled 14 recent days from Coin Metrics
-tx volume: estimated 14 recent days from transaction count, 0.326 BTC per transaction
+miner revenue: filled 15 recent days from Coin Metrics
+tx volume: estimated 15 recent days from transaction count, 0.326 BTC per transaction
 newest UTXOCnt 2026-12-09
-newest bc_minerrev 2026-12-22
-newest bc_txvolusd 2026-12-22
-newest DiffMean 2026-12-22
-newest SplyExNtv 2026-12-22
-newest FlowInExNtv 2026-12-22
-newest FlowOutExNtv 2026-12-22
-newest AdrBalCnt 2026-12-22
+newest bc_minerrev 2026-12-23
+newest bc_txvolusd 2026-12-23
+newest DiffMean 2026-12-23
+newest SplyExNtv 2026-12-23
+newest FlowInExNtv 2026-12-23
+newest FlowOutExNtv 2026-12-23
+newest AdrBalCnt 2026-12-23
 wrote onchain.json with 18 metrics
-wrote fng.json 3248 days
+wrote fng.json 3249 days
