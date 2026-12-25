@@ -1,36 +1,37 @@
-2026-12-24T06:15:04.728281+00:00
-coinmetrics CapMrktCurUSD 6003
-coinmetrics CapMVRVCur 6003
-coinmetrics SplyCur 6564
-coinmetrics HashRate 6558
-coinmetrics BlkCnt 6564
-coinmetrics TxCnt 6564
-coinmetrics AdrActCnt 6564
-coinmetrics FeeTotNtv 6564
-coinmetrics IssTotNtv 6558
-coinmetrics IssTotUSD 6003
-coinmetrics SplyExNtv 220 new days
-coinmetrics FlowInExNtv 220 new days
-coinmetrics FlowOutExNtv 220 new days
-coinmetrics AdrBalCnt 220 new days
-blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
+2026-12-25T06:12:58.043841+00:00
+coinmetrics CapMrktCurUSD 6004
+coinmetrics CapMVRVCur 6004
+coinmetrics SplyCur 6565
+coinmetrics HashRate 6559
+coinmetrics BlkCnt 6565
+coinmetrics TxCnt 6565
+coinmetrics AdrActCnt 6565
+coinmetrics FeeTotNtv 6565
+coinmetrics IssTotNtv 6559
+coinmetrics IssTotUSD 6004
+coinmetrics SplyExNtv 221 new days
+coinmetrics FlowInExNtv 221 new days
+coinmetrics FlowOutExNtv 221 new days
+coinmetrics AdrBalCnt 221 new days
+blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
+blockchain.com estimated-transaction-volume-usd 60days FAILED https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-12
-miner revenue: filled 15 recent days from Coin Metrics
-tx volume: estimated 15 recent days from transaction count, 0.326 BTC per transaction
+miner revenue: filled 16 recent days from Coin Metrics
+tx volume: estimated 16 recent days from transaction count, 0.326 BTC per transaction
 newest UTXOCnt 2026-12-09
-newest bc_minerrev 2026-12-23
-newest bc_txvolusd 2026-12-23
-newest DiffMean 2026-12-23
-newest SplyExNtv 2026-12-23
-newest FlowInExNtv 2026-12-23
-newest FlowOutExNtv 2026-12-23
-newest AdrBalCnt 2026-12-23
+newest bc_minerrev 2026-12-24
+newest bc_txvolusd 2026-12-24
+newest DiffMean 2026-12-24
+newest SplyExNtv 2026-12-24
+newest FlowInExNtv 2026-12-24
+newest FlowOutExNtv 2026-12-24
+newest AdrBalCnt 2026-12-24
 wrote onchain.json with 18 metrics
-wrote fng.json 3249 days
+wrote fng.json 3250 days
