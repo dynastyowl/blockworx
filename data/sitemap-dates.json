@@ -1,11 +1,11 @@
 {
 "https://blockworx.org/": [
-"f9872bfe31ac0fb1",
+"67933d7fe424a062",
 "2026-12-26"
 ],
 "https://blockworx.org/about.html": [
-"9808637ff0d226ca",
-"2026-12-21"
+"ed51ee82be887bb0",
+"2026-12-26"
 ],
 "https://blockworx.org/bitcoin-investment-calculator.html": [
 "fdd71a03dffb9e2f",
@@ -368,7 +368,7 @@
 "2026-12-26"
 ],
 "https://blockworx.org/charts/funding-rate/": [
-"4a5bb20c3f28a57c",
+"a3bf81c6cda3b7c6",
 "2026-12-26"
 ],
 "https://blockworx.org/charts/futures-basis/": [
@@ -540,7 +540,7 @@
 "2026-12-26"
 ],
 "https://blockworx.org/charts/open-interest/": [
-"c18f54df65dd901b",
+"529db0da40deddf5",
 "2026-12-26"
 ],
 "https://blockworx.org/charts/optimism-gap/": [
@@ -600,7 +600,7 @@
 "2026-12-26"
 ],
 "https://blockworx.org/charts/put-call-ratio/": [
-"9d4847b9f21fc151",
+"3adf401e8c2c3089",
 "2026-12-26"
 ],
 "https://blockworx.org/charts/quarterly-returns/": [
@@ -744,11 +744,11 @@
 "2026-12-26"
 ],
 "https://blockworx.org/custody.html": [
-"742904f75e79db67",
-"2026-12-21"
+"66cc1476c6406810",
+"2026-12-26"
 ],
 "https://blockworx.org/data.html": [
-"2892cbed064a6ef6",
+"31f96f9d592ac15e",
 "2026-12-26"
 ],
 "https://blockworx.org/energy.html": [
@@ -784,8 +784,8 @@
 "2026-12-21"
 ],
 "https://blockworx.org/hodl.html": [
-"70e6a5fcc3d81b64",
-"2026-12-21"
+"b141a502971f7cea",
+"2026-12-26"
 ],
 "https://blockworx.org/indicators.html": [
 "bdffa11192bb1559",
@@ -800,12 +800,12 @@
 "2026-12-21"
 ],
 "https://blockworx.org/money.html": [
-"30ab39f5f25296d9",
+"42be4f09510b591c",
 "2026-12-26"
 ],
 "https://blockworx.org/network.html": [
-"2c518a38979b5fcd",
-"2026-12-21"
+"67b56d71d98bba84",
+"2026-12-26"
 ],
 "https://blockworx.org/originals.html": [
 "71c1bddf05aca6f8",
@@ -832,8 +832,8 @@
 "2026-12-21"
 ],
 "https://blockworx.org/sats-index.html": [
-"916a17e6fa5b7a50",
-"2026-12-21"
+"519ebd4b7b9e38ac",
+"2026-12-26"
 ],
 "https://blockworx.org/sats-to-usd.html": [
 "9495df9d2a431711",
@@ -929,6 +929,10 @@
 ],
 "https://blockworx.org/who-owns.html": [
 "e4ab493d7ade2d00",
+"2026-12-26"
+],
+"https://blockworx.org/why-bitcoin-only.html": [
+"d2827b1572a253da",
 "2026-12-26"
 ]
 }

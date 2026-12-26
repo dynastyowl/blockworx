@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p52'  # cache-busting version for shared assets on built pages
+V = 'p53'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -159,7 +159,7 @@ def _ft_col(key):
 FOOTER = '''<footer><div class="wrap">
 <div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.webp" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
 <div class="ft-cols ft-cols5">''' + _ft_col('research') + _ft_col('tools') + _ft_col('learn') + _ft_col('military') + '''
-<div><h4>About</h4><a href="/about.html">About Blockworx</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+<div><h4>About</h4><a href="/about.html">About Blockworx</a><a href="/why-bitcoin-only.html">Why Bitcoin only</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
 <p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
 <p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
@@ -337,6 +337,7 @@ def page(meta, body, slug):
     cr = crumb(slug) if slug in SEC else meta.get('crumb', '')
     hero = ''
     jnav = ''
+    body, _, after = body.partition('<!--after-->')  # shown under every depth tab
     if slug in RESEARCH:
         body, jnav = jump_links(body)
     if meta.get('h1'):
@@ -374,7 +375,7 @@ def page(meta, body, slug):
 
 {topbar(sec_slug)}
 
-{hero}{depth(meta.get('depth', ''), jnav + body)}
+{hero}{depth(meta.get('depth', ''), jnav + body)}{after}
 {related(slug)}
 {FOOTER}
 
@@ -533,7 +534,21 @@ def chart_counts():
     return len(ids) - tools, tools
 
 
+def fill_prices(s):
+    """Today's money supply and beef price for the slogan sections and the manifesto."""
+    def put(k, v):
+        nonlocal s
+        s = re.sub(rf'<!--n:{k}-->.*?<!--/n:{k}-->', f'<!--n:{k}-->{v}<!--/n:{k}-->', s)
+    try:
+        put('m2', f"${json.load(open('data/money-latest.json'))['now']['usM2'] / 1000:.1f}T")
+        put('beef', f"${[v for v in json.load(open('data/everyday.json'))['s']['APU0000703112']['v'] if v][-1]:.2f}")
+    except Exception:
+        pass
+    return s
+
+
 def fill_counts(s):
+    s = fill_prices(s)
     n, k = chart_counts()
     if not n: return s
     s = re.sub(r'<!--n:charts-->.*?<!--/n:charts-->', f'<!--n:charts-->{n}<!--/n:charts-->', s)

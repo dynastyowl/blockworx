@@ -5,8 +5,8 @@ lede: Blocks waiting to be mined and the latest ones found, what a payment costs
 og: og-network.png
 crumb: <a href="learn.html">Learn</a> / The network right now
 current: learn.html
-css: blockstrip.css, network.css
-js: blockstrip.js, network.js
+css: blockstrip.css, network.css, slogans.css
+js: blockstrip.js, network.js, slogans.js
 ---
 <section class="pg"><div class="wrap">
 <p class="nw-live" id="nwLive"><span class="dl live">Live</span><i></i><span class="nw-st">Connecting to mempool.space…</span></p>
@@ -16,6 +16,9 @@ js: blockstrip.js, network.js
   <div id="nwStrip"></div>
   <p class="note nw-fail" id="nwStripFail" hidden>The live block feed isn't reachable right now. It retries every 30 seconds.</p>
 </div>
+
+<div class="sl sl-tick"><div><p class="sl-t"><span>Kill me if you must.</span><span class="sl-tt">Tick tock, next block.</span></p><p class="sl-since" hidden><b></b><span></span></p></div>
+<svg class="sl-clock" viewBox="0 0 240 240" aria-hidden="true"><g class="sl-marks"></g><circle class="sl-ring" cx="120" cy="120" r="84"/><g class="sl-cube"><path d="M120 64l48.5 28.0-48.5 28.0-48.5-28.0z" fill="#ffc06b"/><path d="M71.5 92.0l48.5 28.0v56l-48.5-28.0z" fill="#f7931a"/><path d="M168.5 92.0l-48.5 28.0v56l48.5-28.0z" fill="#c56a08"/></g></svg></div>
 
 <div class="card nw-fees">
   <div class="nw-hd"><h2>What a payment costs now</h2><p class="note">Fee rates miners are accepting, and the cost of a typical payment (one input, two outputs, about 140 vB). <a href="fees.html">Fee estimator for your wallet →</a></p></div>

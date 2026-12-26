@@ -6,6 +6,7 @@ def font(name, size):
     return ImageFont.truetype(path, size)
 CARDS = {
  'og-about.png': ('About Blockworx', 'Free, independent, bitcoin-only. Sourced data, no ads.'),
+ 'og-why.png': ('Why Bitcoin only', 'Give me hard money, or give me death.'),
  'og-charts.png': ('100+ bitcoin charts', 'Price, valuation, mining, on-chain and macro. Updated daily.'),
  'og-service.png': ('Bitcoin for service members', 'Pay calculator, deployment plan, TSP, clearances and taxes.'),
  'og-tsp.png': ('TSP vs. bitcoin', 'Your TSP contributions against the same dollars in bitcoin.'),

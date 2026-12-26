@@ -83,6 +83,8 @@ function newGame(fixed){
   draw();
 }
 const priceNow = () => P[g.s0 + g.t];
+// shown on the result screen only when the player never sold
+const BURY = `<div class="sl sl-bury"><p class="sl-t">Bury me with my keys.</p><svg viewBox="0 0 230 230" aria-hidden="true"><path d="M0 150h230v80H0z" fill="#26262d"/><g class="sl-k"><g transform="translate(25 164) scale(.41)" color="#ffb95c"><path d="M88 14a62 62 0 1 0 59 81h150v36h40V95h30v52h40V95h33V53H147A62 62 0 0 0 88 14zm0 36a26 26 0 1 1 0 52 26 26 0 0 1 0-52z" fill="currentColor" fill-rule="evenodd"/></g></g><path d="M0 150h230" stroke="#6b6b75" stroke-width="3"/><g class="sl-b" style="--d:1.15s"><path d="M82 92l32.9 19.0-32.9 19.0-32.9-19.0z" fill="#ffc06b"/><path d="M49.1 111.0l32.9 19.0v38l-32.9-19.0z" fill="#f7931a"/><path d="M114.9 111.0l-32.9 19.0v38l32.9-19.0z" fill="#c56a08"/></g><g class="sl-b" style="--d:1.3s"><path d="M148 92l32.9 19.0-32.9 19.0-32.9-19.0z" fill="#ffc06b"/><path d="M115.1 111.0l32.9 19.0v38l-32.9-19.0z" fill="#f7931a"/><path d="M180.9 111.0l-32.9 19.0v38l32.9-19.0z" fill="#c56a08"/></g><g class="sl-b" style="--d:1.5s"><path d="M115 73l32.9 19.0-32.9 19.0-32.9-19.0z" fill="#ffc06b"/><path d="M82.1 92.0l32.9 19.0v38l-32.9-19.0z" fill="#f7931a"/><path d="M147.9 92.0l-32.9 19.0v38l32.9-19.0z" fill="#c56a08"/></g></svg></div>`;
 const value = () => g.cash + g.btc * priceNow();
 const hodlVal = () => g.hodlBtc * priceNow();
 const shown = p => cfg.hide ? (p / P[g.s0] * 100) : p;
@@ -153,7 +155,7 @@ function finish(){
   const after = tr => { const ch = end / tr.p - 1; return `Bitcoin finished ${pctS(ch).slice(1)} ${ch >= 0 ? 'above' : 'below'} that price.`; };
   $('#hsActs').hidden = true;
   $('#hsEnd').hidden = false;
-  $('#hsEnd').innerHTML = `
+  $('#hsEnd').innerHTML = (g.btc > 1e-10 && !g.trades.some(tr => tr.a === 'sell') ? BURY : '') + `
     <div class="hs-end-h"><span class="hs-badge ${win ? 'win' : tie ? 'tie' : 'lose'}">${win ? 'You beat the holder' : tie ? 'A tie: you never traded' : 'The holder wins'}</span><h3>${esc(dLabel(g.s0))} to ${esc(dLabel(g.s0 + g.L))}</h3>
     <p>Bitcoin went from ${usd(P[g.s0])} to ${usd(end)} (${pctS(end / P[g.s0] - 1)}) over ${cfg.years} year${cfg.years > 1 ? 's' : ''}.</p></div>
     <div class="hs-end-grid">
@@ -164,6 +166,7 @@ function finish(){
     <p class="hs-dca"><b>For reference:</b> spreading the same ${usd(a)} evenly over every ${STEPS[cfg.step][1]} instead (dollar-cost averaging) would have ended at <b>${usd(dca)}</b>, ${dca >= hold ? 'more' : 'less'} than putting it all in on day one. That isn’t part of the game; it shows what a steady, no-timing plan would have done over the same stretch.</p>
     ${g.trades.length > 1 ? `<div class="hs-moves"><p><b>Best move:</b> ${esc(tlabel(best))}. ${esc(after(best))}</p><p><b>Costliest move:</b> ${esc(tlabel(worst))}. ${esc(after(worst))}</p></div>` : ''}
     <div class="hs-end-act"><button type="button" class="pri" id="hsAgain">Play again</button><button type="button" id="hsSame">Replay this period</button><button type="button" id="hsShare">Share my result</button></div>`;
+  if (window.BWSlogans) BWSlogans.mount($('#hsEnd'));
   $('#hsAgain').onclick = () => newGame();
   $('#hsShare').onclick = () => shareCard({you, hold, a, win, tie, from: dLabel(g.s0), to: dLabel(g.s0 + g.L), trades: g.trades.length, hist: g.hist.slice()});
   $('#hsSame').onclick = () => { newGame(g.s0); msg('Same period, second try.' + (cfg.hide ? ' The dates are hidden again.' : '')); };
