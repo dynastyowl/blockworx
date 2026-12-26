@@ -3,12 +3,12 @@ deribit: 6 days
 binance failed after 0 days: HTTPError: HTTP Error 451: 
 okx: 34 days
 kraken PI_XBTUSD: 7612 rates
-kraken PF_XBTUSD: 8947 rates
-kraken: 374 days
+kraken PF_XBTUSD: 8971 rates
+kraken: 375 days
 hyperliquid: 6 days
 open interest bitmex failed: HTTPError
 open interest binance failed: HTTPError
-futures basis: 90-day 2.33% a year from 9 Deribit expiries
-options: Deribit open interest 294000 BTC calls, 202918 BTC puts
-okx history: 188 days of open interest, 80 days of put/call
-saved funding for 2550 days (2020-01-01 to 2026-12-24); open interest today $4.93B from ['deribit', 'hyperliquid', 'kraken', 'okx']
+futures basis: 90-day 3.29% a year from 8 Deribit expiries
+options: Deribit open interest 177981 BTC calls, 139436 BTC puts
+okx history: 189 days of open interest, 81 days of put/call
+saved funding for 2551 days (2020-01-01 to 2026-12-25); open interest today $4.87B from ['deribit', 'hyperliquid', 'kraken', 'okx']
