@@ -69,6 +69,13 @@ jobs:
           python scripts/mobile_layer.py
           python scripts/build_sitemap.py
         continue-on-error: true
+      - name: Post new signal alerts to Telegram (does nothing until the secrets are set)
+        if: github.ref == 'refs/heads/main'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+        run: python scripts/send_alerts.py
+        continue-on-error: true
       - name: Check data freshness
         id: fresh
         run: python scripts/check_stale.py

@@ -141,3 +141,6 @@ fs.writeFileSync(path.join(ROOT, 'data/consensus.json'), JSON.stringify({start: 
 console.log('consensus now: bottom', cons.bottom[N - 1], 'top', cons.top[N - 1]);
 console.log('tops', out.tops.map(t => t.date).join(' '), '| bottoms', out.bottoms.map(t => t.date).join(' '));
 res.forEach(r => console.log(r.kind.padEnd(6), r.grade.padEnd(3), r.name.padEnd(30), `caught ${r.caught}/${r.turns}`, `signals ${r.hits}/${r.graded} (+${r.pending} pending)`, `lead ${r.medianLead}`, `12m ${r.median12m}%`, r.firing ? 'FIRING' : ''));
+
+// signal alerts (page, feed and Telegram) are built from the grades just written
+try { const a = require('./alerts')(); console.log('alerts: live', a.live.length, 'replay', a.replay.length, 'zone', a.now.zone); } catch(e){ console.warn('alerts not updated:', e.message); }

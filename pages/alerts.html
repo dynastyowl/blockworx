@@ -1,0 +1,31 @@
+title: Bitcoin signal alerts: when the cycle turns | Blockworx
+description: Free alerts when the Blockworx Cycle Gauge changes zone or an A or B graded bitcoin signal fires. About ten a year, with every past alert and what bitcoin did next.
+og: og-alerts.png
+h1: Signal alerts
+lede: Bitcoin is noisy. These alerts aren’t. You hear from us only when the Cycle Gauge changes zone or one of our best-graded signals fires, about ten times a year.
+css: charts.css, alerts.css
+js: chart-data.js, chart-engine.js, alerts.js
+---
+<section class="pg al"><div class="wrap">
+<div class="al-top">
+  <div class="al-now"><div class="al-bell"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></div><div id="alNow"><p class="al-k">Right now</p><p>Loading today’s status…</p></div></div>
+  <div class="al-get"><h2>Get the alerts</h2><p>Free. Sent once a day at most, after the daily close.</p>
+    <div class="al-btns"><a class="cta" id="alTg" href="#" rel="noopener" hidden>Join on Telegram</a><button type="button" class="al-b" id="alCopy">Copy the feed address</button><a class="al-b" href="/data/alerts.xml">Open the RSS feed</a></div>
+    <p class="note">Paste the feed address into any feed reader, such as Feedly or Inoreader, and it tells you when something new arrives. We never see who you are.</p></div>
+</div>
+<h2>Every alert on one chart</h2>
+<p class="al-l">Each marker is a day these rules would have sent an alert. Blue points to the cold end of the cycle, red to the hot end and gray to the middle.</p>
+<div class="al-f" id="alF" role="group" aria-label="Show"></div>
+<div class="cbox" id="alChart"><p class="loading">Loading price history…</p></div>
+<h2>What bitcoin did after each kind</h2>
+<p class="al-l">How often bitcoin was higher a year later. On any day since 2012, it was <b id="alAny">70%</b>, marked by the line on each bar. Hot alerts often came early, so bitcoin was still higher a year after most of them. These are small samples.</p>
+<div class="al-r" id="alRec"></div>
+<h2>The alert log</h2>
+<div class="al-log" id="alLog"></div>
+<button type="button" class="al-b" id="alMore" hidden>Show older alerts</button>
+<div class="al-how"><h2>How the alerts work</h2>
+<p><b>Gauge zones.</b> The <a href="/originals.html#gauge">Cycle Gauge</a> has five zones. To count as a move, it must close in the new zone three days running and end at least 2 points past the line. That keeps a wobble at the edge from sending an alert.</p>
+<p><b>Signals.</b> We watch only the signals that hold an A or B on the <a href="/indicators.html">report cards</a>. Several firing on one day make one alert. A few of them measure nearly the same thing, so they often fire together.</p>
+<p><b>The log.</b> Alerts before December 27, 2026 are a replay of these rules, using the grades of that day. That flatters the signals, because the grades came from the same history. From that date on, the log is live and nothing in it is ever removed.</p>
+<p class="note">Educational only, not financial advice.</p></div>
+</div></section>

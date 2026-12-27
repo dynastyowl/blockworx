@@ -222,7 +222,7 @@ window.BWShare = (function(){
   const start = () => {
     const vh = innerHeight;
     // 1. Scroll reveal: blocks below the fold ease in the first time they come into view, siblings one after another.
-    const RV = 'main h2, .prose > h2, .prose > h3, .hm-head, .hm-grid > a, .hm-chg-row > a, .hm-pick, .hm-pp:not([hidden]), .rh-c, .th-c, .rs-k > div, .rs-chart, .rg-card, .rg-panel, .mn-panel, .or-card, .ex-box, .bld, table.tbl, .cbox, .ch-card, .tool-card, .wk-card, .callout, .gu h2, .gu-b > div, .gu-k > div, .ctr-c > div > div, .ctr-s, .or-tr';
+    const RV = 'main h2, .prose > h2, .prose > h3, .hm-head, .hm-grid > a, .hm-chg-row > a, .hm-pick, .hm-pp:not([hidden]), .rh-c, .th-c, .rs-k > div, .rs-chart, .rg-card, .rg-panel, .mn-panel, .or-card, .ex-box, .bld, table.tbl, .cbox, .ch-card, .tool-card, .wk-card, .callout, .gu h2, .gu-b > div, .gu-k > div, .ctr-c > div > div, .ctr-s, .or-tr, .al h2, .al-now, .al-get';
     const seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('mo-in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
     const reveal = el => { if (seen.has(el) || el.closest('header, footer, nav, .mn-p, .bwc-tip, [hidden]') || (el.parentElement && el.parentElement.closest('.mo-rv'))) return; seen.add(el);
       if (el.getBoundingClientRect().top < vh * .92) return;               // already on screen: never hide it

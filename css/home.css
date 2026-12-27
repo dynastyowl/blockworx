@@ -104,3 +104,11 @@
 @media (max-width:760px){.hm-gd{flex-direction:column;align-items:flex-start;gap:6px}.hm-dial{width:104px;margin:2px 0 0}}
 
 .hm-next{margin-top:14px}
+
+/* latest signal alert, under the daily changes */
+.hm-al{margin-top:10px}.hm-al i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--or) 18%,transparent);color:var(--orD)}.hm-al svg{width:22px;height:22px;transform-origin:50% 12%}
+.hm-al b small{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--mut)}
+.hm-al.on{background:var(--or);border-color:var(--or);color:#141416}.hm-al.on i{background:#141416;color:var(--or)}.hm-al.on b small,.hm-al.on span{color:#141416}
+.hm-al:hover svg{animation:hm-ring .7s ease-in-out}@keyframes hm-ring{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}}
+@media(max-width:640px){.hm-al b{flex:1 1 0;order:0;font-size:15px}.hm-al span{flex-basis:100%;padding-left:50px}}
+@media(prefers-reduced-motion:reduce){.hm-al:hover svg{animation:none}}

@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p57'  # cache-busting version for shared assets on built pages
+V = 'p58'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -22,6 +22,7 @@ MENU = {
                             ('/etfs.html', 'Spot ETFs', 'Holdings and flows from SEC filings', ''),
                             ('/who-owns.html', 'Who owns bitcoin?', 'All 21 million, by holder', '')]),
         ('Who got it right?', [('/indicators.html', 'Indicator report cards', 'Every signal graded A to F', 'indicators'),
+                               ('/alerts.html', 'Signal alerts', 'Hear when the cycle turns, free', ''),
                                ('/scorecard.html', 'Prediction scorecard', 'Public price calls, checked', 'scorecard'),
                                ('/calls/', 'Pundit track records', 'Each caller’s full record', '')]),
         ('Chart library', [('/charts.html', 'All charts', 'Every chart, searchable', ''),
@@ -76,7 +77,7 @@ SEC = {
     'valuation.html': ('research', 'Valuation models'), 'energy.html': ('research', 'Energy and cost to mine'),
     'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'what-happened-next.html': ('research', 'What happened next'), 'growing-up.html': ('research', 'Bitcoin is growing up'), 'seasonality.html': ('research', 'Seasonality for traders'),
     'money.html': ('research', 'Money vs bitcoin'), 'treasuries.html': ('research', 'Treasury companies'),
-    'indicators.html': ('research', 'Indicator report cards'), 'scorecard.html': ('research', 'Prediction scorecard'),
+    'indicators.html': ('research', 'Indicator report cards'), 'alerts.html': ('research', 'Signal alerts'), 'scorecard.html': ('research', 'Prediction scorecard'),
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
     'tools.html': ('tools', ''), 'sats-to-usd.html': ('tools', 'Sats converter'), 'bitcoin-investment-calculator.html': ('tools', 'Investment calculator'),
     'halving.html': ('tools', 'Halving countdown'), 'price-history.html': ('tools', 'Price on any date'), 'sats-index.html': ('tools', 'Sats index'), 'hodl.html': ('tools', 'HODL simulator'),
@@ -192,7 +193,8 @@ RELATED = {
     'growing-up.html': ['/what-happened-next.html', '/originals.html', '/valuation.html', '/who-owns.html'],
     'what-happened-next.html': ['/growing-up.html', '/originals.html', '/regime.html', '/exit-plan.html'],
     'regime.html': ['/what-happened-next.html', '/originals.html', '/seasonality.html', '/indicators.html'],
-    'indicators.html': ['/scorecard.html', '/originals.html', '/regime.html', '/calls/'],
+    'alerts.html': ['/indicators.html', '/originals.html', '/what-happened-next.html', '/exit-plan.html'],
+    'indicators.html': ['/alerts.html', '/originals.html', '/regime.html', '/calls/'],
     'scorecard.html': ['/calls/', '/indicators.html', '/valuation.html', '/originals.html'],
     'seasonality.html': ['/regime.html', '/originals.html', '/indicators.html', '/charts.html#cycles-halvings'],
     'etfs.html': ['/who-owns.html', '/treasuries.html', '/money.html', '/charts.html#etfs'],
@@ -370,6 +372,7 @@ def page(meta, body, slug):
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Blockworx signal alerts" href="https://blockworx.org/data/alerts.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v={V}">
@@ -435,6 +438,15 @@ def home_inject(s):
     put('orig', originals_cards(t))
     put('chg', ''.join(f'<a class="hm-c hm-c{"up" if c["dir"] > 0 else "dn" if c["dir"] < 0 else "eq"}" href="/{c["href"]}"><span>{e(c["l"])}</span><b>{e(c["v"])}</b><em>{e(c["d"])}</em></a>'
                        for c in t.get('changes', [])))
+    try:  # the newest alert; it lights up for a week after a live one
+        import datetime as _dt
+        j = json.load(open('data/alerts.json', encoding='utf-8'))
+        a = (j['live'] or j['replay'])[-1]
+        d = _dt.date.fromisoformat(a['d'])
+        new = bool(j['live']) and (_dt.date.fromisoformat(j['updated']) - d).days <= 7
+        put('alert', f'<a class="wk-strip hm-al{" on" if new else ""}" href="/alerts.html"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><b><small>{"New alert" if new else "Latest signal change"} · {d.strftime("%b")} {d.day}</small>{e("; ".join(i["t"] for i in a["items"]))}</b><span>Get alerts &rarr;</span></a>')
+    except Exception:
+        pass
     w = t.get('weekly') or {}
     if w.get('week'):
         put('wktitle', e(w['title']))
