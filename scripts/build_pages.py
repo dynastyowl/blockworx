@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p53'  # cache-busting version for shared assets on built pages
+V = 'p54'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -13,6 +13,7 @@ MENU = {
         ('Is bitcoin cheap?', [('/valuation.html', 'Valuation models', 'Ten ways to value it, run daily', 'valuation'),
                                ('/energy.html', 'Energy and cost to mine', 'What a coin costs in electricity', 'energy')]),
         ('Where in the cycle?', [('/originals.html', 'Cycle Gauge and Originals', 'Our own indicators, tested', 'originals'),
+                                 ('/what-happened-next.html', 'What happened next', 'The odds from days like today', ''),
                                  ('/regime.html', 'Regime map', 'Trend, traps and a strategy tester', 'regime'),
                                  ('/seasonality.html', 'Seasonality for traders', 'Best months for longs and shorts', 'seasonality')]),
         ('What moves it?', [('/money.html', 'Money vs bitcoin', 'M2, liquidity and the Fed, tested', 'money'),
@@ -72,7 +73,7 @@ ORDER = [('today', 'Today', '/'), ('research', None, None),
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
     'valuation.html': ('research', 'Valuation models'), 'energy.html': ('research', 'Energy and cost to mine'),
-    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'seasonality.html': ('research', 'Seasonality for traders'),
+    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'what-happened-next.html': ('research', 'What happened next'), 'seasonality.html': ('research', 'Seasonality for traders'),
     'money.html': ('research', 'Money vs bitcoin'), 'treasuries.html': ('research', 'Treasury companies'),
     'indicators.html': ('research', 'Indicator report cards'), 'scorecard.html': ('research', 'Prediction scorecard'),
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
@@ -187,7 +188,8 @@ RELATED = {
     'energy.html': ['/valuation.html', '/originals.html', '/network.html', '/charts.html#mining'],
     'money.html': ['/valuation.html', '/regime.html', '/treasuries.html', '/charts.html#macro'],
     'treasuries.html': ['/etfs.html', '/who-owns.html', '/money.html', '/originals.html'],
-    'regime.html': ['/originals.html', '/seasonality.html', '/indicators.html', '/hodl.html'],
+    'what-happened-next.html': ['/originals.html', '/regime.html', '/valuation.html', '/exit-plan.html'],
+    'regime.html': ['/what-happened-next.html', '/originals.html', '/seasonality.html', '/indicators.html'],
     'indicators.html': ['/scorecard.html', '/originals.html', '/regime.html', '/calls/'],
     'scorecard.html': ['/calls/', '/indicators.html', '/valuation.html', '/originals.html'],
     'seasonality.html': ['/regime.html', '/originals.html', '/indicators.html', '/charts.html#cycles-halvings'],
@@ -534,11 +536,30 @@ def chart_counts():
     return len(ids) - tools, tools
 
 
+_NEXT = None
+
+
+def next_odds():
+    """Headline odds for What happened next (also writes data/next.json, once per build)."""
+    global _NEXT
+    if _NEXT is None:
+        try:
+            import build_next
+            _NEXT = build_next.build()
+        except Exception as e:
+            print('what happened next: not updated,', e)
+            _NEXT = {}
+    return _NEXT
+
+
 def fill_prices(s):
     """Today's money supply and beef price for the slogan sections and the manifesto."""
     def put(k, v):
         nonlocal s
         s = re.sub(rf'<!--n:{k}-->.*?<!--/n:{k}-->', f'<!--n:{k}-->{v}<!--/n:{k}-->', s)
+    x = next_odds()
+    if x:
+        put('nxup', x['up']); put('nxany', x['any']); put('nxday', f"{x['won']} of {x['of']}")
     try:
         put('m2', f"${json.load(open('data/money-latest.json'))['now']['usM2'] / 1000:.1f}T")
         put('beef', f"${[v for v in json.load(open('data/everyday.json'))['s']['APU0000703112']['v'] if v][-1]:.2f}")
@@ -574,7 +595,7 @@ def build():
         s = s.replace('<a class="logo" href="#top"', '<a class="logo" href="/"').replace('<img src="assets/wordmark.webp" alt="Blockworx" width="139"', '<img src="/assets/wordmark.webp" alt="Blockworx" width="139"')
         s = re.sub(r'<footer>.*?</footer>', lambda m: FOOTER, s, count=1, flags=re.S)
         s = re.sub(r'\?v=p\d+', f'?v={V}', s)
-        if f == 'index.html': s = home_inject(s)
+        if f == 'index.html': s = fill_prices(home_inject(s))
         if 'application/rss+xml' not in s: s = s.replace('<link rel="manifest" href="site.webmanifest">', '<link rel="manifest" href="site.webmanifest">\n<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">', 1)
         if 'js/site.js' not in s: s = s.replace('<script src="js/ticker.js', SITE_JS.format(V=V) + '\n<script src="js/ticker.js', 1)
         open(f, 'w', encoding='utf-8').write(s)
