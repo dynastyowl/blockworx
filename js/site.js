@@ -222,7 +222,7 @@ window.BWShare = (function(){
   const start = () => {
     const vh = innerHeight;
     // 1. Scroll reveal: blocks below the fold ease in the first time they come into view, siblings one after another.
-    const RV = 'main h2, .prose > h2, .prose > h3, .hm-head, .hm-grid > a, .hm-chg-row > a, .hm-pick, .hm-pp:not([hidden]), .rh-c, .th-c, .rs-k > div, .rs-chart, .rg-card, .rg-panel, .mn-panel, .or-card, .ex-box, .bld, table.tbl, .cbox, .ch-card, .tool-card, .wk-card, .callout';
+    const RV = 'main h2, .prose > h2, .prose > h3, .hm-head, .hm-grid > a, .hm-chg-row > a, .hm-pick, .hm-pp:not([hidden]), .rh-c, .th-c, .rs-k > div, .rs-chart, .rg-card, .rg-panel, .mn-panel, .or-card, .ex-box, .bld, table.tbl, .cbox, .ch-card, .tool-card, .wk-card, .callout, .gu h2, .gu-b > div, .gu-k > div';
     const seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('mo-in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
     const reveal = el => { if (seen.has(el) || el.closest('header, footer, nav, .mn-p, .bwc-tip, [hidden]') || (el.parentElement && el.parentElement.closest('.mo-rv'))) return; seen.add(el);
       if (el.getBoundingClientRect().top < vh * .92) return;               // already on screen: never hide it
@@ -232,7 +232,7 @@ window.BWShare = (function(){
     document.querySelectorAll(RV).forEach(reveal);
 
     // 2. Count-up: numbers in reading cards tick up to their value when first seen (waits for numbers filled in by script).
-    const CT = '.stats b, .hm-r > b, .hm-c > b, .rs-k > div > b, .rh-kpis b, .mn-kpis b, .or-big, .kp b';
+    const CT = '.stats b, .hm-r > b, .hm-c > b, .rs-k > div > b, .rh-kpis b, .mn-kpis b, .or-big, .kp b, .gu-v b, .gu-k b, .gu-x strong';
     const NUM = /-?\d[\d,]*\.?\d*/;
     const count = el => { const txt = el.textContent, m = NUM.exec(txt); if (!m || el.dataset.moC) return; el.dataset.moC = 1;
       const raw = m[0], end = parseFloat(raw.replace(/,/g, '')), dec = (raw.split('.')[1] || '').length, comma = raw.includes(','), pre = txt.slice(0, m.index), post = txt.slice(m.index + raw.length);
@@ -251,14 +251,14 @@ window.BWShare = (function(){
     // 3. Chart draw-in: each chart sweeps in from the left the first time it scrolls into view.
     const dio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const p = e.target.querySelector(':scope > .mo-draw, .bwc-plot.mo-draw, .hc-plot.mo-draw'); if (p) p.classList.add('mo-in'); dio.unobserve(e.target); }), {threshold: .3});
     const drawIn = el => { const box = el.parentElement; if (!box || box.dataset.moD) return; box.dataset.moD = 1; el.classList.add('mo-draw'); dio.observe(box); el.addEventListener('transitionend', () => el.classList.remove('mo-draw', 'mo-in'), {once: true}); };
-    document.querySelectorAll('.bwc-plot, .hc-plot').forEach(drawIn);
+    document.querySelectorAll('.bwc-plot, .hc-plot, .gu-g > svg').forEach(drawIn);
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return;
       if (n.matches('.bwc-plot')) drawIn(n); else n.querySelectorAll && n.querySelectorAll('.bwc-plot').forEach(drawIn);
       if (n.querySelectorAll){ watchCounts(n.parentElement || n); n.querySelectorAll(RV).forEach(reveal); } }))).observe(document.body, {childList: true, subtree: true});
 
     if (!fine) return;
     // 4. Cursor glow on hub, reading and path cards, and in the dropdown menus.
-    const GL = '.th-c, .rh-c, .hm-r, .hm-c, .hm-ppg > a, .rg-card, .rs-k > div, .ex-box, .mn-p .mn-g a';
+    const GL = '.th-c, .rh-c, .hm-r, .hm-c, .hm-ppg > a, .rg-card, .rs-k > div, .ex-box, .gu-b > div, .mn-p .mn-g a';
     const groups = new Set();
     document.querySelectorAll(GL).forEach(el => { el.classList.add('mo-glow'); if (!el.closest('.mn-p')) el.classList.add('mo-edge'); groups.add(el.parentElement); });
     let raf = 0, last;

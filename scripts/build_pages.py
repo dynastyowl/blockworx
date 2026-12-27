@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p55'  # cache-busting version for shared assets on built pages
+V = 'p56'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -14,6 +14,7 @@ MENU = {
                                ('/energy.html', 'Energy and cost to mine', 'What a coin costs in electricity', 'energy')]),
         ('Where in the cycle?', [('/originals.html', 'Cycle Gauge and Originals', 'Our own indicators, tested', 'originals'),
                                  ('/what-happened-next.html', 'What happened next', 'The odds from days like today', ''),
+                                 ('/growing-up.html', 'Bitcoin is growing up', 'Smaller crashes, calmer swings', ''),
                                  ('/regime.html', 'Regime map', 'Trend, traps and a strategy tester', 'regime'),
                                  ('/seasonality.html', 'Seasonality for traders', 'Best months for longs and shorts', 'seasonality')]),
         ('What moves it?', [('/money.html', 'Money vs bitcoin', 'M2, liquidity and the Fed, tested', 'money'),
@@ -73,7 +74,7 @@ ORDER = [('today', 'Today', '/'), ('research', None, None),
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
     'valuation.html': ('research', 'Valuation models'), 'energy.html': ('research', 'Energy and cost to mine'),
-    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'what-happened-next.html': ('research', 'What happened next'), 'seasonality.html': ('research', 'Seasonality for traders'),
+    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'what-happened-next.html': ('research', 'What happened next'), 'growing-up.html': ('research', 'Bitcoin is growing up'), 'seasonality.html': ('research', 'Seasonality for traders'),
     'money.html': ('research', 'Money vs bitcoin'), 'treasuries.html': ('research', 'Treasury companies'),
     'indicators.html': ('research', 'Indicator report cards'), 'scorecard.html': ('research', 'Prediction scorecard'),
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
@@ -188,7 +189,8 @@ RELATED = {
     'energy.html': ['/valuation.html', '/originals.html', '/network.html', '/charts.html#mining'],
     'money.html': ['/valuation.html', '/regime.html', '/treasuries.html', '/charts.html#macro'],
     'treasuries.html': ['/etfs.html', '/who-owns.html', '/money.html', '/originals.html'],
-    'what-happened-next.html': ['/originals.html', '/regime.html', '/valuation.html', '/exit-plan.html'],
+    'growing-up.html': ['/what-happened-next.html', '/originals.html', '/valuation.html', '/who-owns.html'],
+    'what-happened-next.html': ['/growing-up.html', '/originals.html', '/regime.html', '/exit-plan.html'],
     'regime.html': ['/what-happened-next.html', '/originals.html', '/seasonality.html', '/indicators.html'],
     'indicators.html': ['/scorecard.html', '/originals.html', '/regime.html', '/calls/'],
     'scorecard.html': ['/calls/', '/indicators.html', '/valuation.html', '/originals.html'],
@@ -549,6 +551,11 @@ def next_odds():
         except Exception as e:
             print('what happened next: not updated,', e)
             _NEXT = {}
+        try:
+            import build_growing
+            build_growing.build()
+        except Exception as e:
+            print('bitcoin is growing up: not updated,', e)
     return _NEXT
 
 

@@ -1,0 +1,36 @@
+/* Bitcoin is growing up (growing-up.html). Reveals, count-ups, chart sweeps and card glow come from js/site.js. */
+.gu{--dn:light-dark(#c02828,#ff6b6b);--up:light-dark(#0f7a3e,#3ddc84);--c0:light-dark(#b9b9c2,#55555f);--c1:light-dark(#85858f,#85858f);--c2:light-dark(#4c4c55,#c3c3cc)}
+.gu .w{max-width:1240px;margin:0 auto;padding:0 20px}.gu section{padding:60px 0;border:0}
+.gu h1,.gu h2,.gu h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0 0 .4em}.gu h2{font-size:clamp(28px,3.8vw,42px);letter-spacing:-.01em}
+.gu p{margin:0 0 1em}.gu .ld{color:var(--mut);max-width:66ch;font-size:17px}.gu .note{font-size:14px;color:var(--mut);margin:0}
+.gu button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer}
+.gu :focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.gu .gu-h{background:var(--dk);color:#fff;padding:48px 0 0}
+.gu h1{font-size:clamp(40px,6vw,76px);letter-spacing:-.025em;margin-bottom:16px;color:#fff}.gu .crumb{font-size:13px;margin:0 0 12px}.gu .crumb a{color:#c9c9d1;text-underline-offset:2px}
+.gu .gu-h .ld{color:#c9c9d1;font-size:19px;margin-bottom:26px}
+.gu-s{position:relative}.gu-s canvas{display:block;width:100%;height:330px;cursor:crosshair;touch-action:pan-y}
+.gu-r{display:flex;justify-content:space-between;gap:16px;color:#a3a3ad;font-size:14px;padding-block:0 12px;min-height:34px;font-variant-numeric:tabular-nums}.gu-r b{color:#fff}
+.gu-y{display:flex;justify-content:space-between;color:#a3a3ad;font-size:13px;padding-block:8px 22px}
+.gu-b{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.gu-b>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 16px}.gu-b h3{font-size:21px;margin-bottom:4px}.gu-b .note{min-height:42px}
+.gu-v{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:290px;align-items:end;margin-top:14px}
+.gu-v div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;color:var(--mut)}
+.gu-v b{font:800 clamp(19px,2vw,26px)/1.2 Archivo,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+/* bars are 3D blocks, like the logo */
+.gu-v i{--s:11px;display:block;position:relative;margin:17px var(--s) 9px 0;height:var(--h);background:var(--f);transform-origin:0 100%}
+.gu-v i::before,.gu-v i::after{content:"";position:absolute;background:inherit}
+.gu-v i::before{left:0;right:0;bottom:100%;height:var(--s);transform:skewX(-45deg);transform-origin:0 100%;filter:brightness(1.28)}
+.gu-v i::after{left:100%;top:0;bottom:0;width:var(--s);transform:skewY(-45deg);transform-origin:0 0;filter:brightness(.72)}
+.gu-js .gu-v i{transform:scaleY(0)}.gu-js .gu-in .gu-v i{transform:none;transition:transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n)*120ms)}
+.gu .gu-c{background:var(--card)}.gu-t{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.gu-t button{background:var(--bg)}.gu-t [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gu-g{position:relative}.gu-g svg{display:block;width:100%;height:430px;cursor:crosshair;touch-action:pan-y}
+.gu-g text{font:600 13px Inter,sans-serif;fill:var(--mut)}.gu-g .g{stroke:var(--line)}.gu-g .z{stroke:var(--mut)}.gu-g path{fill:none;stroke-linejoin:round;stroke-width:2.4}
+.gu-p{position:absolute;top:6px;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 13px;font-size:13px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}.gu-p b{display:block}
+.gu .gu-m{background:var(--or);color:#141416}.gu-m h2{color:#141416}.gu-m .ld{color:#141416}
+.gu-k{display:grid;grid-template-columns:repeat(4,1fr);gap:0 30px;margin-top:30px}.gu-k div{border-top:4px solid #141416;padding-top:12px}.gu-k span{font-weight:600}
+.gu-k b{display:block;font:800 clamp(27px,3.2vw,42px)/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums;margin-top:10px}.gu-k small{font-size:14px}
+.gu-q{display:grid;grid-template-columns:1fr 1.5fr;gap:28px 60px;align-items:center}
+.gu .gu-x{background:var(--dk);color:#fff;position:relative;overflow:hidden;isolation:isolate}.gu-x h2{color:#fff}.gu-x::before{content:"";position:absolute;z-index:-1;width:760px;aspect-ratio:1;left:-160px;top:50%;margin-top:-380px;border-radius:50%;background:radial-gradient(closest-side,#f7931a4d,#f7931a00)}.gu-x .note,.gu-x .ld{color:#b9b9c3}.gu-x a{color:#ffad4d}
+.gu-x strong{display:block;font:800 clamp(56px,9vw,120px)/.9 Archivo,sans-serif;letter-spacing:-.04em;color:var(--or);margin-bottom:14px;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.gu section{padding:46px 0}.gu .gu-h{padding-top:34px}.gu-b,.gu-q{grid-template-columns:minmax(0,1fr)}.gu-b .note{min-height:0}.gu-v{height:210px}.gu-k{grid-template-columns:1fr 1fr;gap:26px 18px}.gu-s canvas{height:240px}.gu-g svg{height:350px}.gu-r{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.gu *{animation:none!important;transition:none!important}}
