@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-27",
- "checked_at": "2026-12-27T19:15:51Z",
+ "checked_at": "2026-12-27T23:37:20Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -409,8 +409,8 @@
   },
   {
    "feed": "Gold daily price",
-   "newest": "2026-12-24",
-   "age_days": 3,
+   "newest": "2026-12-27",
+   "age_days": 0,
    "allowed_days": 6,
    "ok": true,
    "minor": false
@@ -449,8 +449,8 @@
   },
   {
    "feed": "Treasury stock price JPY=X",
-   "newest": "2026-12-25",
-   "age_days": 2,
+   "newest": "2026-12-27",
+   "age_days": 0,
    "allowed_days": 5,
    "ok": true,
    "minor": false
