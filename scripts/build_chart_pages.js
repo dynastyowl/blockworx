@@ -45,9 +45,9 @@ const meta = {}, ids = [], PREV = {};
 let EXP = {}; try { EXP = JSON.parse(read('data/explainers.json')); } catch(e){ console.warn('no explainers'); }
 const HALVINGS = [['2012-11-28', '2012 to 2016'], ['2016-07-09', '2016 to 2020'], ['2020-05-11', '2020 to 2024'], ['2024-04-20', 'Since 2024']];
 // each halving cycle's highest and lowest reading of the chart's main (non-price) series
-function cycleTable(spec){
+function cycleTable(spec, main){
   if (!spec || spec.calc || spec.table || spec.catbars || spec.xType === 'num' || !spec.X) return '';
-  const X = spec.X, ser = (spec.series || []).filter(x => x.name && Array.isArray(x.y) && (!x.x || x.x === X) && x.y.length === X.length && !/^(btc )?price$/i.test(x.name))[0];
+  const X = spec.X, ser = (spec.series || []).filter(x => x.name && Array.isArray(x.y) && (!x.x || x.x === X) && x.y.length === X.length && !/^(btc )?price$/i.test(x.name) && (!main || x.name === main))[0];
   if (!ser) return '';
   const f = ser.fmt || (ser.axis === 'right' ? spec.right && spec.right.fmt : spec.left && spec.left.fmt) || {};
   const rows = [];
@@ -60,6 +60,26 @@ function cycleTable(spec){
   return rows.length ? `<div class="tscroll"><table class="cyc"><caption>${esc(ser.name)}: highest and lowest daily reading in each halving cycle</caption><thead><tr><th scope="col">Cycle</th><th scope="col">Highest</th><th scope="col">Lowest</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '';
 }
 let GRADES = []; try { GRADES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/indicator-grades.json'), 'utf8')).indicators; } catch(e){ console.warn('no indicator grades'); }
+// track records for the in-house charts (scripts/track_record.js)
+let TR = {}, STURDY = null; try { TR = require('./track_record')(); STURDY = JSON.parse(read('data/track-record.json')).sturdy; } catch(e){ console.warn('no track records:', e.message); }
+const sgn = v => (v >= 0 ? '+' : '−') + Math.abs(v) + '%', when = d => `${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+function trackBlock(id){
+  const t = TR[id]; if (!t) return '';
+  const bar = (name, note, up, cls, tag) => `<div class="ctr-r${cls ? ' ' + cls : ''}"><span>${name}${tag || ''}<small>${note}</small></span><i><u style="width:${up == null ? 0 : up}%"></u></i><b>${up == null ? '–' : up + '%'}</b></div>`;
+  const head = (p, lab) => `<section class="cabout ctr ckeep" id="track"><div class="ctr-h"><h2>Track record</h2><em class="ctr-l ${t.verdict}">${lab || t.label}</em></div><p>${p}</p>`;
+  if (t.rhyme){ const r = t.rhyme;
+    return head('We replayed this chart through past cycles, one week at a time. Each week it picked its best match using only earlier cycles. Did bitcoin then go the same way over the next year as that match had?') +
+      `<div class="ctr-g">${bar('The best match pointed the right way', `${r.n} weeks tested`, r.same, 'hot')}${bar('Always guessing the common direction', 'The bar to beat', t.naive)}${r.per.map(x => bar(`In the ${x.cycle} cycle`, `${x.weeks} weeks`, x.same, 'thin')).join('')}</div><p class="note">Weeks in a row overlap, so this is really ${r.per.length} tests, one per cycle.${id === 'cycle-rhyme' ? ' It also counts from each cycle’s high, which is only certain in hindsight.' : ''} It scores direction only, not how far price moved.</p></section>`; }
+  const st = (z, dirWord) => z.up == null ? (z.stretches || z.now ? 'No finished year yet' : 'Hasn’t happened yet') : `${z.stretches} separate stretch${z.stretches === 1 ? '' : 'es'} · typical year ${sgn(z.med)}`;
+  const tag = (z, ok, dir) => (z.now ? '<em class="ctr-now">Now</em>' : '') + (ok ? `<em class="ctr-ok">${dir === 'up' ? 'Paid off' : 'Warned well'}</em>` : '');
+  const chips = k => t.turns.filter(x => x.k === k).map(x => `<div><small>${when(x.d)}${x.open ? ' (so far)' : ''}</small><b>${x.t}</b>${t.rank ? (x.p == null ? '<i class="no"></i>' : `<i title="${x.p} out of 100 against its past four years"><u style="left:${x.p}%"></u></i>`) : `<i><u style="left:${x.p}%"></u></i>`}</div>`).join('');
+  const parts = t.partsAt ? `<h3>Every part at each turn</h3><div class="tscroll"><table class="ctr-t"><thead><tr><th scope="col">Turn</th>${t.parts.map(p => `<th scope="col">${p}</th>`).join('')}</tr></thead><tbody>${t.partsAt.map(x => `<tr><th scope="row">${x.k === 'top' ? '▼ Top' : '▲ Low'} <small>${when(x.d)}</small></th>${x.v.map(v => v == null ? '<td class="na">–</td>' : `<td style="--p:${v}%;--c:${v >= 50 ? '255,92,92' : '77,163,255'};--a:${(Math.abs(v - 50) / 50 * .55).toFixed(2)}">${Math.round(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<h3>What it read at every cycle turn</h3><div class="ctr-c"><b>Tops</b><div>${chips('top')}</div><b>Lows</b><div>${chips('low')}</div></div>${t.rank ? '<p class="note">The marker shows where each reading sat within its past four years, from lowest (left) to highest (right).</p>' : ''}`;
+  return head(`How often bitcoin was higher a year later, since ${t.since.slice(0, 4)}.${t.of ? ' These are the results for the gauge the parts add up to.' : ''}`) +
+    `<div class="ctr-g">${bar(t.hiT, st(t.hi), t.hi.up, 'hi', tag(t.hi, t.hiWorked, t.hiDir))}${bar(t.loT, st(t.lo), t.lo.up, 'lo', tag(t.lo, t.loWorked, t.loDir))}${bar('Any day', `typical year ${sgn(t.all.med)}`, t.all.up)}</div>
+${id.startsWith('cycle-gauge') && STURDY ? `<div class="ctr-s"><b>${STURDY.lo}–${STURDY.hi}</b><p><strong>How sturdy is today’s ${Math.round(STURDY.now)}?</strong> We built the same gauge nine other ways: with 3, 5 and 6-year windows, and with each part left out in turn. Today they all read between ${STURDY.lo} and ${STURDY.hi}.</p></div>` : ''}
+${parts}
+<details class="ctr-d"><summary>How we judge this</summary><p>A reading “paid off” if bitcoin was higher a year later at least 10 points more often than on any day. It “warned well” if that happened at least 10 points less often. Either way it needs 3 or more separate stretches. A new stretch starts after at least 90 days out of the zone. ${t.rank ? 'This chart drifts over time, so “high” and “low” mean the top and bottom fifth of its own past four years, using only data from before each day. ' : ''}${id === 'signal-consensus' ? 'The signals are weighted by grades earned on this same history, which flatters these results. ' : ''}The rules were set on December 27, 2026 and are the same for every in-house chart. Updated daily.</p></details></section>`;
+}
 const O = SECS.flatMap(s => CH.filter(c => c.section === s));
 for (const c of CH){
   let sum = null, spec = null;
@@ -84,7 +104,7 @@ for (const c of CH){
   const X1 = EXP[c.id], byId = id => CH.find(x => x.id === id);
   const expBlock = X1 ? `<section class="cabout cexp ckeep" id="explained"><h2>${esc(X1.q)}</h2>${X1.p.map(t => `<p>${t}</p>`).join('')}
 <h3>How it's calculated</h3><p class="cexp-f">${X1.calc}</p>
-<h3>What past readings looked like</h3><p>${X1.uses}</p>${cycleTable(spec)}
+<h3>What past readings looked like</h3><p>${X1.uses}</p>${cycleTable(spec, X1.series)}
 ${(X1.related || []).filter(byId).length ? `<h3>Related charts</h3><p class="cexp-rel">${X1.related.filter(byId).map(id => `<a href="/charts/${id}/">${esc(byId(id).title)}</a>`).join('')}</p>` : ''}</section>` : '';
   // report-card grades for any signal built on this chart
   const RC = GRADES.filter(x => x.chart === c.id);
@@ -100,6 +120,7 @@ ${(X1.related || []).filter(byId).length ? `<h3>Related charts</h3><p class="cex
 ${lat ? `<div class="kpis">${lat.map(l => `<div><span>${esc(l.name)}</span><b>${esc(l.text)}</b></div>`).join('')}</div><p class="note">${(c.needs || []).includes('macro') ? 'Latest published values.' : `As of ${day(lat[0].date)} close.`}</p>` : ''}
 <div class="cbox" id="cbox"><p class="loading">Loading the interactive chart…</p></div>
 <div class="cabout"><h2>How to read it</h2><p>${esc(c.about)}</p></div>
+${trackBlock(c.id)}
 ${expBlock}
 ${SEASON[c.id] || ''}
 ${rcBlock}

@@ -203,3 +203,34 @@ body.cindex .side,body.cindex .pickwrap{display:none}
 .cstatic{columns:3 220px;margin:6px 0 18px;padding-left:18px;color:#c4c4cc}.cstatic a{color:#c4c4cc}
 .cexp table.cyc th,.cexp table.cyc td{border-bottom:0!important;border-top:1px solid #1f1f25}
 .cexp table.cyc tbody th{color:#e6e6ea;font-weight:500;background:none;position:static}
+
+/* track record panels on the in-house charts (scripts/track_record.js) */
+.ctr-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}.ctr-h h2{margin:0}
+.ctr-l{font:700 13px/1 Inter,sans-serif;font-style:normal;border-radius:99px;padding:8px 13px;background:#24242b;color:#d9d9e0}
+.ctr-l.good{background:rgba(61,220,132,.16);color:#3ddc84}.ctr-l.part{background:rgba(247,147,26,.18);color:#ffad4d}.ctr-l.early{background:rgba(90,200,250,.14);color:#8fd6fb}
+.ctr-g{display:grid;gap:14px;margin:18px 0 6px;max-width:860px}
+.ctr-r{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 74px;gap:6px 18px;align-items:center}
+.ctr-r span{font-weight:600;color:#f1f1f3;line-height:1.35}.ctr-r small{display:block;color:#a3a3ad;font-weight:400;font-size:13px;margin-top:2px}
+.ctr-r i{height:22px;border-radius:6px;background:#1e1e24;overflow:hidden}.ctr-r u{display:block;height:100%;border-radius:6px;background:#6e6e79}
+.ctr-r.hi u,.ctr-r.hot u{background:var(--or)}.ctr-r.lo u{background:#4da3ff}.ctr-r.thin i{height:12px}
+.ctr-r b{font:800 30px/1 Archivo,Inter,sans-serif;text-align:right;color:#fff;font-variant-numeric:tabular-nums}.ctr-r.thin b{font-size:20px}
+.ctr-r em{font:700 11px/1 Inter,sans-serif;font-style:normal;border-radius:99px;padding:4px 8px;margin-left:8px;white-space:nowrap;vertical-align:1px}
+.ctr-now{background:var(--or);color:#141416}.ctr-ok{background:rgba(61,220,132,.16);color:#3ddc84}
+.ctr h3{font-size:17px;margin:28px 0 12px}
+.ctr-s{display:flex;gap:22px;align-items:center;margin:24px 0 0;padding:18px 22px;border-radius:14px;background:rgba(247,147,26,.1);border:1px solid rgba(247,147,26,.32)}
+.ctr-s>b{flex:none;font:800 40px/1 Archivo,Inter,sans-serif;color:var(--or);white-space:nowrap}.ctr-s p{margin:0}.ctr-s strong{color:#fff}
+.ctr-c{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px 10px;align-items:start}.ctr-c>b{color:#a3a3ad;font-size:14px;padding-top:10px}
+.ctr-c>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.ctr-c>div>div{background:#17171c;border:1px solid #26262d;border-radius:12px;padding:10px 12px 14px}
+.ctr-c small{display:block;color:#a3a3ad;font-size:12.5px;white-space:nowrap}.ctr-c div b{display:block;font:800 20px/1.3 Archivo,Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.ctr-c i{display:block;position:relative;height:5px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,#4da3ff,#55555f 50%,#ff5c5c)}.ctr-c i.no{background:#26262d}
+.ctr-c i u{position:absolute;top:-3px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:#fff}
+table.ctr-t{width:100%;border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}.ctr-t th{font-size:13px;font-weight:600;color:#c9c9d1;text-align:center;padding:7px 6px;background:none;position:static}
+.ctr-t tbody th{text-align:left;white-space:nowrap}.ctr-t small{color:#a3a3ad;font-weight:400}.ctr-t td{text-align:center;color:#fff;font-weight:600;border-radius:7px;padding:8px 6px;background:rgba(var(--c),var(--a))}.ctr-t td.na{color:#6e6e79;background:#17171c}
+.ctr-d{margin-top:20px}.ctr-d summary{cursor:pointer;color:#c9c9d1;font-weight:600;min-height:32px}.ctr-d p{margin-top:8px;font-size:14px;color:#a3a3ad}
+.ctr.ctr-js .ctr-r u{transform:scaleX(0);transform-origin:0 50%}.ctr.ctr-js.ctr-in .ctr-r u{transform:none;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.ctr.ctr-in .ctr-r:nth-child(2) u{transition-delay:.12s!important}.ctr.ctr-in .ctr-r:nth-child(3) u{transition-delay:.24s!important}
+@media(max-width:760px){.ctr-r{grid-template-columns:minmax(0,1fr) auto}.ctr-r i{grid-column:1/-1;grid-row:2;height:16px}.ctr-r b{font-size:26px}.ctr-s{flex-direction:column;align-items:flex-start;gap:10px}.ctr-c{grid-template-columns:minmax(0,1fr);gap:6px}.ctr-c>b{padding:8px 0 0}.ctr-c>div{grid-template-columns:1fr 1fr 1fr}.ctr-c div b{font-size:17px}.ctr-c>div>div{padding:9px 9px 13px}}
+
+.ctr .tscroll{max-height:none}table.ctr-t th,table.ctr-t td{border:0!important}
+.ctr-c small{white-space:normal}

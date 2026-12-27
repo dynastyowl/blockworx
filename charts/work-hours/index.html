@@ -17,10 +17,10 @@
 <link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=p56">
-<link rel="stylesheet" href="/css/charts.css?v=p56">
+<link rel="stylesheet" href="/css/site.css?v=p57">
+<link rel="stylesheet" href="/css/charts.css?v=p57">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Work-Hours per Bitcoin Chart | Blockworx","description":"Bitcoin priced in hours of the average U.S. wage. Latest: Work-hours 1,294 (Dec 26, 2026). Free, updated daily.","url":"https://blockworx.org/charts/work-hours/","isPartOf":{"@type":"WebSite","name":"Blockworx","url":"https://blockworx.org/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Research","item":"https://blockworx.org/research.html"},{"@type":"ListItem","position":2,"name":"Chart library","item":"https://blockworx.org/charts.html"},{"@type":"ListItem","position":3,"name":"Blockworx Originals","item":"https://blockworx.org/charts.html#blockworx-originals"},{"@type":"ListItem","position":4,"name":"Work-Hours per Bitcoin"}]}}</script>
-<link rel="stylesheet" href="/css/mobile.css?v=p56" media="(max-width: 760px)" data-mobile>
+<link rel="stylesheet" href="/css/mobile.css?v=p57" media="(max-width: 760px)" data-mobile>
 </head>
 <body class="charts">
 <div class="topbar">
@@ -47,7 +47,14 @@
 <div class="kpis"><div><span>Work-hours</span><b>1,294</b></div><div><span>BTC price</span><b>$49,306</b></div></div><p class="note">As of Dec 26, 2026 close.</p>
 <div class="cbox" id="cbox"><p class="loading">Loading the interactive chart…</p></div>
 <div class="cabout"><h2>How to read it</h2><p>Bitcoin’s price divided by average hourly earnings of all U.S. private-sector employees (BLS series CES0500000003, monthly, via FRED). Wages rise every year, so this compares cycles without inflation getting in the way. 2,080 hours is one year of full-time work. A Blockworx original: the method is public in scripts/originals.js on GitHub, and nothing in it looks at the future.</p></div>
+<section class="cabout ctr ckeep" id="track"><div class="ctr-h"><h2>Track record</h2><em class="ctr-l part">High readings have warned well so far</em></div><p>How often bitcoin was higher a year later, since 2011.</p><div class="ctr-g"><div class="ctr-r hi"><span>Costly for its past four years<em class="ctr-ok">Warned well</em><small>5 separate stretches · typical year +27%</small></span><i><u style="width:58%"></u></i><b>58%</b></div><div class="ctr-r lo"><span>Cheap for its past four years<small>Hasn’t happened yet</small></span><i><u style="width:0%"></u></i><b>–</b></div><div class="ctr-r"><span>Any day<small>typical year +86%</small></span><i><u style="width:71%"></u></i><b>71%</b></div></div>
 
+<h3>What it read at every cycle turn</h3><div class="ctr-c"><b>Tops</b><div><div><small>Jun 2011</small><b>1 h</b><i class="no"></i></div><div><small>Apr 2013</small><b>10 h</b><i title="100 out of 100 against its past four years"><u style="left:100%"></u></i></div><div><small>Dec 2013</small><b>47 h</b><i title="100 out of 100 against its past four years"><u style="left:100%"></u></i></div><div><small>Dec 2017</small><b>721 h</b><i title="100 out of 100 against its past four years"><u style="left:100%"></u></i></div><div><small>Nov 2021</small><b>2163 h</b><i title="100 out of 100 against its past four years"><u style="left:100%"></u></i></div><div><small>Oct 2025</small><b>3385 h</b><i title="100 out of 100 against its past four years"><u style="left:100%"></u></i></div></div><b>Lows</b><div><div><small>Oct 2011</small><b>0 h</b><i title="62 out of 100 against its past four years"><u style="left:62%"></u></i></div><div><small>Jul 2013</small><b>3 h</b><i title="90 out of 100 against its past four years"><u style="left:90%"></u></i></div><div><small>Jan 2015</small><b>7 h</b><i title="69 out of 100 against its past four years"><u style="left:69%"></u></i></div><div><small>Dec 2018</small><b>115 h</b><i title="66 out of 100 against its past four years"><u style="left:66%"></u></i></div><div><small>Nov 2022</small><b>480 h</b><i title="49 out of 100 against its past four years"><u style="left:49%"></u></i></div><div><small>Dec 2026 (so far)</small><b>1129 h</b><i title="25 out of 100 against its past four years"><u style="left:25%"></u></i></div></div></div><p class="note">The marker shows where each reading sat within its past four years, from lowest (left) to highest (right).</p>
+<details class="ctr-d"><summary>How we judge this</summary><p>A reading “paid off” if bitcoin was higher a year later at least 10 points more often than on any day. It “warned well” if that happened at least 10 points less often. Either way it needs 3 or more separate stretches. A new stretch starts after at least 90 days out of the zone. This chart drifts over time, so “high” and “low” mean the top and bottom fifth of its own past four years, using only data from before each day. The rules were set on December 27, 2026 and are the same for every in-house chart. Updated daily.</p></details></section>
+<section class="cabout cexp ckeep" id="explained"><h2>What are work-hours per bitcoin?</h2><p>This is the number of hours an average American worker needs to work, before tax, to earn one bitcoin. It uses the average hourly wage across private employers from the Bureau of Labor Statistics.</p><p>Because wages rise with inflation, hours are a fairer yardstick than dollars when comparing one cycle with another.</p>
+<h3>How it's calculated</h3><p class="cexp-f">Work-hours = bitcoin price ÷ average hourly earnings</p>
+<h3>What past readings looked like</h3><p>A full year of full-time work is 2,080 hours. Bitcoin first cost more than that near its 2021 high, and the table shows each cycle’s range.</p><div class="tscroll"><table class="cyc"><caption>Work-hours: highest and lowest daily reading in each halving cycle</caption><thead><tr><th scope="col">Cycle</th><th scope="col">Highest</th><th scope="col">Lowest</th></tr></thead><tbody><tr><th scope="row">2012 to 2016</th><td><b>47</b> <small>Nov 29, 2013</small></td><td><b>1</b> <small>Nov 28, 2012</small></td></tr><tr><th scope="row">2016 to 2020</th><td><b>721</b> <small>Dec 16, 2017</small></td><td><b>21</b> <small>Aug 2, 2016</small></td></tr><tr><th scope="row">2020 to 2024</th><td><b>2,163</b> <small>Nov 8, 2021</small></td><td><b>288</b> <small>May 11, 2020</small></td></tr><tr><th scope="row">Since 2024 (so far)</th><td><b>3,385</b> <small>Oct 6, 2025</small></td><td><b>1,129</b> <small>Dec 5, 2026</small></td></tr></tbody></table></div>
+<h3>Related charts</h3><p class="cexp-rel"><a href="/charts/paycheck-multiple/">Paycheck Multiple</a><a href="/charts/sats-per-dollar/">Satoshis per Dollar</a><a href="/charts/all-time-high/">All-Time High</a></p></section>
 
 
 <details class="stable"><summary>Year-end values</summary><div class="tscroll"><table><thead><tr><th>Year</th><th>Work-hours</th><th>BTC price</th></tr></thead><tbody><tr><td>2026</td><td>1,294</td><td>$49,306</td></tr><tr><td>2025</td><td>2,363</td><td>$87,496</td></tr><tr><td>2024</td><td>2,616</td><td>$93,381</td></tr><tr><td>2023</td><td>1,232</td><td>$42,258</td></tr><tr><td>2022</td><td>502</td><td>$16,528</td></tr><tr><td>2021</td><td>1,472</td><td>$46,214</td></tr><tr><td>2020</td><td>969</td><td>$28,993</td></tr><tr><td>2019</td><td>253</td><td>$7,168</td></tr><tr><td>2018</td><td>134</td><td>$3,693</td></tr><tr><td>2017</td><td>521</td><td>$13,880</td></tr><tr><td>2016</td><td>37</td><td>$966</td></tr><tr><td>2015</td><td>17</td><td>$431</td></tr><tr><td>2014</td><td>13</td><td>$321</td></tr><tr><td>2013</td><td>30</td><td>$732</td></tr><tr><td>2012</td><td>1</td><td>$13.24</td></tr><tr><td>2011</td><td>0</td><td>$4.58</td></tr><tr><td>2010</td><td>0</td><td>$0.30</td></tr></tbody></table></div><p class="note">Last daily value of each year. The current year shows the latest value.</p></details>
@@ -63,16 +70,16 @@
 <p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
-<script src="/js/data.js?v=p56"></script>
-<script src="/js/live.js?v=p56"></script>
-<script src="/js/site.js?v=p56"></script>
-<script src="/js/ticker.js?v=p56"></script>
-<script src="/js/chart-engine.js?v=p56"></script>
-<script src="/js/chart-data.js?v=p56"></script>
-<script src="/js/chart-defs.js?v=p56"></script>
+<script src="/js/data.js?v=p57"></script>
+<script src="/js/live.js?v=p57"></script>
+<script src="/js/site.js?v=p57"></script>
+<script src="/js/ticker.js?v=p57"></script>
+<script src="/js/chart-engine.js?v=p57"></script>
+<script src="/js/chart-data.js?v=p57"></script>
+<script src="/js/chart-defs.js?v=p57"></script>
 <script>window.BW_CHART_ID="work-hours"</script>
-<script src="/js/charts-page.js?v=p56"></script>
+<script src="/js/charts-page.js?v=p57"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="/js/mobile.js?v=p56" defer data-mobile></script>
+<script src="/js/mobile.js?v=p57" defer data-mobile></script>
 </body>
 </html>

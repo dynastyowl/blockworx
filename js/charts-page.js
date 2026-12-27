@@ -102,6 +102,7 @@ if (!cur){
     <div class="cmore" style="--c:${meta(cur.section)[0]}"><h2>${icon(cur.section)}More in ${esc(cur.section)}</h2><div class="cards">${inSec(cur.section).filter(c => c.id !== cur.id).map(c => card(c)).join('')}</div></div>
     <nav class="cnext" aria-label="Previous and next chart">${(() => { const O = SECS.flatMap(inSec), k = O.indexOf(cur), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length]; return `<a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a>`; })()}</nav>`;
   if (keep.length) $('main').querySelector('.cabout').after(...keep);
+  { const tr = $('main').querySelector('.ctr'); if (tr && window.IntersectionObserver && !matchMedia('(prefers-reduced-motion: reduce)').matches){ tr.classList.add('ctr-js'); const io = new IntersectionObserver(e => { if (e[0].isIntersecting){ tr.classList.add('ctr-in'); io.disconnect(); } }, {threshold: .25}); io.observe(tr); } }
   let FX = null;
   const fxLoad = BWCcy.ready.then(() => BWCcy.code === 'USD' ? null : fetch(`/data/fx.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.ok ? r.json() : null).catch(() => null)).then(j => { FX = j; });
   const day = new Date().toISOString().slice(0, 10);
@@ -122,10 +123,12 @@ if (!cur){
     if (built.empty){ $('cbox').innerHTML = `<div class="cempty"><b>Not enough data yet</b><p>${esc(built.empty)}</p></div>`; $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; $('embBtn').hidden = true; return; }
     if (built.table && built.plain){ $('tblBtn').hidden = true; $('rng').innerHTML = ''; $('cbox').innerHTML = `<div class="scroll"><table class="ptbl"><thead><tr><th>Expiry</th>${built.table.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${built.table.rows.map(([k, r]) => `<tr><th>${esc(k)}</th>${r.map(v => `<td>${esc(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; $('csv').onclick = () => download(cur.id + '.csv', [['label', ...built.table.cols].join(','), ...built.table.rows.map(([k, r]) => [k, ...r].join(','))].join('\n')); return; }
     if (built.table || built.catbars){ $('tblBtn').hidden = true; $('embBtn').hidden = true; }
+    if (built.table || built.catbars){ const b = document.createElement('button'); b.type = 'button'; b.className = 'tbtn'; b.textContent = 'Save image'; $('csv').before(b); b.onclick = () => BWChart.saveFrom(b, () => flatImage(built)); }
     if (built.table) return drawTable(built.table);
     if (built.catbars) return drawBars(built);
     built.X = built.X || D.T;
     $('cbox').innerHTML = '';
+    built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id};
     const ch = BWChart.create($('cbox'), built);
     const last = built.X[built.X.length - 1];
     if (built.xType !== 'num' && last){
@@ -213,6 +216,17 @@ function drawTable(t){
   $('cbox').innerHTML = `<div class="scroll"><table class="heat"><thead><tr><th>Year</th>${t.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(([y, r]) => `<tr><th>${y}</th>${r.map((v, k) => isP(y, k) && v != null ? cell(v).replace('<td', `<td data-part title="So far, through ${P.through}"`).replace('</td>', '*</td>') : cell(v)).join('')}</tr>`).join('')}</tbody><tfoot><tr><th>Average</th>${avg.map(cell).join('')}</tr><tr><th>Median</th>${med.map(cell).join('')}</tr></tfoot></table></div>${P ? `<p class="heat-note">* ${t.cols[P.idx]} ${P.year} is still in progress: the figure is so far, through ${new Date(P.through + 'T00:00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'})}, and isn’t counted in the average or median.</p>` : ''}`;
   $('rng').innerHTML = '';
   $('csv').onclick = () => download(cur.id + '.csv', ['year,' + t.cols.join(','), ...t.rows.map(([y, r]) => [y, ...r.map(v => v == null ? '' : v.toFixed(2))].join(','))].join('\n'));
+}
+// the same image frame for heat tables and bar lists, which are HTML on the page
+function flatImage(b){
+  const o = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, sub: cur.desc};
+  if (b.table){
+    const t = b.table, rows = t.rows, rh = Math.min(30, Math.max(22, 560 / rows.length));
+    return BWChart.frame({...o, h: (rows.length + 1) * rh + 6, paint(g, w){ const c0 = 58, cw = (w - c0) / t.cols.length; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 12px Inter, sans-serif'; g.fillStyle = '#a3a3ad'; t.cols.forEach((c, i) => g.fillText(c, c0 + cw * (i + .5), rh / 2));
+      rows.forEach(([y, r], k) => { const yy = (k + 1) * rh; g.fillStyle = '#c9c9d1'; g.font = '600 12px Inter, sans-serif'; g.fillText(y, c0 / 2, yy + rh / 2); r.forEach((v, i) => { if (v == null) return; const a = Math.min(Math.abs(v) / 60, 1); g.fillStyle = v >= 0 ? `rgba(61,220,132,${.12 + a * .6})` : `rgba(255,92,92,${.12 + a * .6})`; g.fillRect(c0 + cw * i + 1, yy + 1, cw - 2, rh - 2); g.fillStyle = '#fff'; g.font = '500 12px Inter, sans-serif'; g.fillText((v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%', c0 + cw * (i + .5), yy + rh / 2 + .5); }); }); }});
+  }
+  const els = [...document.querySelectorAll('#cbox .cbar')].map(e => ({l: e.querySelector('span').textContent, v: e.querySelector('b').textContent, w: parseFloat(e.querySelector('i').style.width), up: e.querySelector('i').classList.contains('up'), mid: e.querySelector('.trk').classList.contains('mid')})), rh = Math.min(38, Math.max(20, 520 / els.length));
+  return BWChart.frame({...o, h: els.length * rh + 6, paint(g, w){ const a = 150, z = w - 120, W = z - a; g.textBaseline = 'middle'; els.forEach((e, k) => { const y = k * rh, m = y + rh / 2; g.font = '500 13px Inter, sans-serif'; g.fillStyle = '#c9c9d1'; g.textAlign = 'left'; g.fillText(e.l, 8, m); g.fillStyle = '#1c1c22'; g.fillRect(a, m - rh * .28, W, rh * .56); const bw = W * e.w / 100, x = e.mid ? (e.up ? a + W / 2 : a + W / 2 - bw) : a; g.fillStyle = e.up ? '#3ddc84' : '#ff5c5c'; if (!e.mid) g.fillStyle = '#f7931a'; g.fillRect(x, m - rh * .28, Math.max(2, bw), rh * .56); g.fillStyle = '#fff'; g.font = '600 13px Inter, sans-serif'; g.fillText(e.v, z + 14, m); }); }});
 }
 function drawBars(b){
   const mag = v => b.log ? Math.log10(Math.max(v, 1)) : b.growth ? Math.abs(Math.log10(Math.max(1 + v / 100, 1e-3))) : Math.abs(v);   // growth: bar length by multiple, so -50% and +100% are equal

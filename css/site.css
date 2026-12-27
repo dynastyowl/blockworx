@@ -315,3 +315,18 @@ footer .ft-cols h4 a{display:inline;padding:0;font:inherit;color:inherit}
 .cp-tip svg{display:block;width:100%;height:96px}
 .cp-now{margin-top:6px;color:#a3a3ad}.cp-now b{color:#ffad4d}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.sk-l{animation:none}.ro-up,.ro-dn{animation:none}}
+
+/* chart toolbar: legend on the left, zoom and image buttons on the right (js/chart-engine.js) */
+.bwc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 16px;padding-bottom:6px}
+.bwc-tools{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none;font:500 12.5px/1 Inter,system-ui,sans-serif;color:#a3a3ad}
+.bwc-hint{white-space:nowrap}.bwc-hint.on{color:#f7931a;font-weight:600;font-variant-numeric:tabular-nums}
+.bwc-z{display:flex;border:1px solid rgba(138,138,148,.38);border-radius:9px;overflow:hidden}
+.bwc-tools button{min-height:34px;min-width:36px;padding:0 10px;border:0;border-radius:0;background:none;color:#a3a3ad;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.bwc-z button{font-size:17px}.bwc-z button[data-z=reset]{font-size:13px;background:var(--or);color:#141416}
+.bwc-z button+button{border-left:1px solid rgba(138,138,148,.38)}
+.bwc-tools button:hover:not(:disabled):not([data-z=reset]){background:rgba(247,147,26,.16);color:var(--or)}
+.bwc-tools button:disabled{opacity:.38;cursor:default}
+.bwc-tools .bwc-img{display:flex;align-items:center;gap:6px;border:1px solid rgba(138,138,148,.38);border-radius:9px}.bwc-tools .bwc-img:hover{border-color:var(--or)}
+.bwc-img svg{width:16px;height:16px}
+.bwc-tools button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
+@media(max-width:760px){.bwc-top{flex-direction:column-reverse}.bwc-tools{width:100%;margin:0;flex-wrap:wrap}.bwc-hint{margin-right:auto}.bwc-hint.on{flex:0 0 100%;font-size:14px;padding:2px 0}.bwc-hint.on+.bwc-z{margin-right:auto}.bwc-tools button{min-height:40px;min-width:42px}}

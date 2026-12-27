@@ -68,6 +68,15 @@ const gLo = T.map((_, i) => gauge[i] == null ? null : Math.min(...PARTS.map(([l]
 const gHi = T.map((_, i) => gauge[i] == null ? null : Math.max(...PARTS.map(([l]) => parts[l][i]).filter(x => x != null)));
 const agree = T.map((_, i) => { if (gauge[i] == null) return null; const v = PARTS.map(([l]) => parts[l][i]).filter(x => x != null), z = zone(gauge[i]); return Math.round(v.filter(x => zone(x) === z).length / v.length * 100); });
 
+// ---- Sturdiness: the same gauge built nine other ways (3, 5 and 6-year windows, and leaving out each part in turn).
+// The lowest and highest of the ten readings each day show how much the number depends on our choices.
+const buildGauge = (W, skip) => { const R = (y, m = 365) => rankWin(y, m, W);
+  const p = W === WIN ? parts : {Valuation: R(RAW.nupl), Trend: avgOf([R(RAW.mayer), R(RAW.rsi)]), Miners: avgOf([R(RAW.puell), R(RAW.pcm)]), Sentiment: R(RAW.fg), Leverage: R(fund14, 180), Liquidity: R(RAW.m2)}, l = Object.keys(p).filter(k => k !== skip);
+  return T.map((_, i) => { const v = l.map(k => p[k][i]).filter(x => x != null); return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null; }); };
+const OTHER = [...[3, 5, 6].map(y => buildGauge(Math.round(365.25 * y))), ...Object.keys(parts).map(k => buildGauge(WIN, k))];
+const stLo = T.map((_, i) => gauge[i] == null ? null : Math.min(gauge[i], ...OTHER.map(g => g[i]).filter(x => x != null)));
+const stHi = T.map((_, i) => gauge[i] == null ? null : Math.max(gauge[i], ...OTHER.map(g => g[i]).filter(x => x != null)));
+
 // ---- 1a. Confirmed turns: an extreme gauge reading, then money flow turning (added Dec 27, 2026) ----
 // Tested against version 2 with rules locked beforehand. Version 3 (half valuation, half trend, miners, sentiment and
 // leverage) called tops better and bottoms worse, so version 2 stays the live gauge. Pairing 3 for tops with 2 for
@@ -124,6 +133,7 @@ const firstOf = a => a.findIndex(v => v != null);
 fs.writeFileSync(path.join(ROOT, 'data/originals.json'), JSON.stringify({start: iso(T[0]), updated: iso(T[N - 1]),
   gauge: gauge.map(v => r(v, 1)), parts: Object.fromEntries(Object.entries(parts).map(([l, a]) => [l, a.map(v => r(v, 0))])),
   gaugeLo: gLo.map(v => r(v, 0)), gaugeHi: gHi.map(v => r(v, 0)), agree: agree,
+  sturdyLo: stLo.map(v => r(v, 0)), sturdyHi: stHi.map(v => r(v, 0)),
   gauge3: gauge3.map(v => r(v, 1)), confTop, confBottom,
   gauge1: gauge1.map(v => r(v, 1)), parts1: Object.fromEntries(Object.entries(parts1).map(([l, a]) => [l, a.map(v => r(v, 0))])),
   stress: stress.map(v => r(v, 1)), stressParts: Object.fromEntries(Object.entries(stressParts).map(([l, a]) => [l, a.map(v => r(v, 0))])),

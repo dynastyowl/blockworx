@@ -65,10 +65,11 @@ window.BWChart = (() => {
   const nearest = (arr, x) => { const i = lb(arr, x); return i > 0 && Math.abs(arr[i - 1] - x) <= Math.abs(arr[i] - x) ? i - 1 : i; };
 
   function create(wrap, spec){
-    wrap.innerHTML = '<div class="bwc-legend"></div><div class="bwc-plot"><canvas></canvas><div class="bwc-tip" hidden></div></div>';
-    const cv = wrap.querySelector('canvas'), tip = wrap.querySelector('.bwc-tip'), ctx = cv.getContext('2d');
+    wrap.innerHTML = '<div class="bwc-top"><div class="bwc-legend"></div><div class="bwc-tools"></div></div><div class="bwc-plot"><canvas></canvas><div class="bwc-tip" hidden></div></div>';
+    const cv = wrap.querySelector('canvas'), tip = wrap.querySelector('.bwc-tip'), screen = cv.getContext('2d');
+    let ctx = screen;
     const legend = wrap.querySelector('.bwc-legend');
-    const S = {spec, from: -Infinity, to: Infinity, hover: null, geo: null};
+    const S = {spec, from: -Infinity, to: Infinity, hover: null, geo: null, base: [-Infinity, Infinity], zoomed: false, sel: null};
     const X = spec.X;
     if (spec.height){ const setH = () => { cv.style.height = (window.innerWidth < 900 ? spec.height[1] : spec.height[0]) + 'px'; }; setH(); window.addEventListener('resize', setH); }
     if (spec.lanes) legend.style.display = 'none';
@@ -97,10 +98,12 @@ window.BWChart = (() => {
       return [sp.min != null ? lo : lo - pad, sp.max != null ? hi : hi + pad];
     }
 
-    function draw(){
+    // out: {ctx, w, h} draws the chart at that size on another canvas (saved images) instead of on screen
+    function draw(out){
+      const off = out && out.ctx ? out : null; ctx = off ? off.ctx : screen;
       SYM = spec.ccySym || '$';
-      const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const dpr = window.devicePixelRatio || 1, W = off ? off.w : cv.clientWidth, H = off ? off.h : cv.clientHeight; if (!W) return;
+      if (!off){ cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); }
       const small = W < 560;
       const pl = (small ? 46 : 64) + (spec.left && spec.left.growth ? (small ? 6 : 8) : 0), pr = spec.right ? (small ? 50 : 70) + (spec.colorbar ? 34 : 0) : 16 + (spec.colorbar ? 34 : 0), pt = (spec.vmarks || []).some(m => m.label) ? 32 : 14, pb = 34;   // labelled marks get their own strip above the plot
       const pw = W - pl - pr, ph = H - pt - pb;
@@ -121,7 +124,7 @@ window.BWChart = (() => {
         let top = pt;
         spec.lanes.forEach(l => { const h = avail * (l.weight || 1) / wsum, t = top, ih = h - 22; lanes.push({...l, t, h, y: v => t + 20 + (1 - Math.max(0, Math.min(100, v)) / 100) * ih}); top += h + gap; });
       }
-      S.geo = {sx, ax, pl, pt, pw, ph, x0, x1};
+      if (!off) S.geo = {sx, ax, pl, pt, pw, ph, x0, x1};
       ctx.font = '12px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
       // zones
       if (!spec.lanes) (spec.zones || []).forEach(z => { const A = ax[z.axis || 'left']; const ya = A.y(Math.min(z.to, A.hi)), yb = A.y(Math.max(z.from, A.lo)); ctx.fillStyle = z.color; ctx.fillRect(pl, ya, pw, yb - ya); });
@@ -207,8 +210,10 @@ window.BWChart = (() => {
         if (y - 15 < pt || clash(ty - 6)){ ty = y + 3; base = 'top'; if (clash(ty + 6)){ ty = y - 3; base = 'bottom'; } }
         refBoxes.push(base === 'bottom' ? ty - 6 : ty + 6);
         ctx.textBaseline = base; ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(14,14,18,.8)'; ctx.lineWidth = 3.5; ctx.strokeText(r.label, pl + 6, ty); ctx.restore(); ctx.fillText(r.label, pl + 6, ty); } });
+      // zoom selection
+      if (S.sel && !off){ const a = Math.min(...S.sel), b = Math.max(...S.sel); ctx.fillStyle = 'rgba(247,147,26,.16)'; ctx.fillRect(a, pt, b - a, ph); ctx.fillStyle = 'rgba(247,147,26,.9)'; ctx.fillRect(a, pt, 1.5, ph); ctx.fillRect(b - 1.5, pt, 1.5, ph); }
       // hover
-      if (S.hover != null){ const x = sx(S.hover); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); }
+      if (S.hover != null && !off){ const x = sx(S.hover); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); }
       ctx.restore();
       // labels for vertical marks sit in the strip above the plot, so no line can run through them
       let lastR = -Infinity;
@@ -237,7 +242,7 @@ window.BWChart = (() => {
         ctx.fillText('100', pl - 6, L.y(100)); ctx.fillText('50', pl - 6, L.y(50)); ctx.fillText('0', pl - 6, L.y(0));
       });
       // credit, top left of the plot area (beside the first lane label on lane charts)
-      if (!spec.noCredit){
+      if (!spec.noCredit && !off){
         let cx = pl + 8, cy = pt + 10;
         // step down past any reference-line label drawn at the left edge (text spans y-15..y-3)
         // refBoxes holds the vertical centre of each reference label (about 12px tall)
@@ -278,9 +283,114 @@ window.BWChart = (() => {
       tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '10px';
     }
     function hide(){ S.hover = null; tip.hidden = true; draw(); }
-    cv.addEventListener('pointermove', showTip); cv.addEventListener('pointerdown', showTip); cv.addEventListener('pointerleave', hide);
-    new ResizeObserver(draw).observe(cv);
-    return {draw, setRange(from, to){ S.from = from; S.to = to == null ? Infinity : to; draw(); }, state: S};
+    // ---- zoom: drag across on a computer, pinch on a touch screen, or use the buttons ----
+    const first = Math.max(X[0], spec.xMin != null ? spec.xMin : -Infinity), last = X[X.length - 1];
+    const minSpan = Math.min((last - first) / 2, spec.xType === 'num' ? 12 : 14 * DAY);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const win = () => [Math.max(S.from, first), Math.min(S.to, last)];
+    let anim = 0;
+    function clampWin(a, b){
+      if (b - a < minSpan){ const m = (a + b) / 2; a = m - minSpan / 2; b = m + minSpan / 2; }
+      if (a < first){ b += first - a; a = first; } if (b > last){ a -= b - last; b = last; }
+      return [Math.max(a, first), Math.min(b, last)];
+    }
+    function zoomTo(a, b, now){
+      [a, b] = clampWin(a, b); cancelAnimationFrame(anim); S.zoomed = true; S.hover = null; tip.hidden = true;
+      const [a0, b0] = win(), t0 = performance.now(), end = () => { S.from = a; S.to = b; draw(); paintTools(); };
+      if (now || calm || !cv.clientWidth) return end();
+      (function step(t){ const p = Math.min(1, Math.max(0, t - t0) / 340), e = 1 - Math.pow(1 - p, 3);
+        if (p >= 1) return end(); S.from = a0 + (a - a0) * e; S.to = b0 + (b - b0) * e; draw(); anim = requestAnimationFrame(step); })(t0);
+      paintTools();
+    }
+    function reset(){
+      const [ba, bb] = S.base; zoomTo(Math.max(ba, first), Math.min(bb, last));
+      const done = () => { S.from = ba; S.to = bb; S.zoomed = false; draw(); paintTools(); };
+      calm ? done() : setTimeout(() => { if (S.zoomed) done(); }, 360);
+    }
+    const by = k => { const [a, b] = win(), m = (a + b) / 2, h = (b - a) / 2 * k; zoomTo(m - h, m + h); };
+    const lab = v => { if (spec.xType === 'num') return (spec.xName || 'Day') + ' ' + Math.round(v); const d = new Date(v); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+    const span = () => { const g = S.geo; return g ? `${lab(g.x0)} to ${lab(g.x1)}` : ''; };
+
+    const tools = wrap.querySelector('.bwc-tools');
+    tools.innerHTML = `<span class="bwc-hint"></span><div class="bwc-z" role="group" aria-label="Zoom"><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="reset" hidden>Reset</button></div><button type="button" data-z="img" class="bwc-img"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg><span>Image</span></button>`;
+    const hint = tools.querySelector('.bwc-hint'), rBtn = tools.querySelector('[data-z="reset"]'), touch = matchMedia('(hover: none)').matches;
+    function paintTools(){
+      const [a, b] = win(), full = a <= first && b >= last;
+      const mini = v => spec.xType === 'num' || b - a < 400 * DAY ? lab(v) : MON[new Date(v).getUTCMonth()] + ' ' + new Date(v).getUTCFullYear();
+      hint.textContent = S.zoomed ? (S.from > -Infinity ? `${mini(a)} to ${mini(b)}` : '') : touch ? 'Pinch to zoom' : 'Drag to zoom'; hint.classList.toggle('on', S.zoomed);
+      rBtn.hidden = !S.zoomed; tools.querySelector('[data-z="out"]').disabled = full; tools.querySelector('[data-z="in"]').disabled = b - a <= minSpan * 1.02;
+    }
+    tools.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const k = t.dataset.z;
+      if (k === 'in') by(.5); else if (k === 'out') by(2); else if (k === 'reset') reset(); else if (k === 'img') saveFrom(t, () => image(api, spec.image || {})); });
+
+    const xAt = px => { const g = S.geo; return g.x0 + (Math.max(g.pl, Math.min(g.pl + g.pw, px)) - g.pl) / g.pw * (g.x1 - g.x0); };
+    const pts = new Map(); let drag = null, pinch = null;
+    const px = e => e.clientX - cv.getBoundingClientRect().left;
+    cv.addEventListener('pointerdown', e => {
+      pts.set(e.pointerId, px(e));
+      if (e.pointerType !== 'touch' && e.button === 0 && S.geo){ const x = px(e), g = S.geo; if (x >= g.pl && x <= g.pl + g.pw){ drag = {x}; cv.setPointerCapture(e.pointerId); } }
+      if (e.pointerType === 'touch' && pts.size === 2 && S.geo){ const v = [...pts.values()]; pinch = {ids: [...pts.keys()], d: v.map(xAt)}; S.hover = null; tip.hidden = true; return; }
+      if (!pinch) showTip(e);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, px(e));
+      if (pinch && pts.size >= 2){ // keep the two dates that were touched under the two fingers
+        const g = S.geo, [p0, p1] = pinch.ids.map(i => pts.get(i)); if (p0 == null || p1 == null || Math.abs(p1 - p0) < 24 || (p1 - p0) * (pinch.d[1] - pinch.d[0]) <= 0) return;
+        const k = (pinch.d[1] - pinch.d[0]) / (p1 - p0), a = pinch.d[0] - (p0 - g.pl) * k; zoomTo(a, a + g.pw * k, true); return; }
+      if (drag){ const x = px(e); if (drag.on || Math.abs(x - drag.x) > 8){ drag.on = true; const g = S.geo, c = v => Math.max(g.pl, Math.min(g.pl + g.pw, v)); S.sel = [c(drag.x), c(x)]; S.hover = null; tip.hidden = true; draw(); return; } }
+      showTip(e);
+    });
+    const up = e => { pts.delete(e.pointerId); if (pinch && pts.size < 2) pinch = null;
+      if (drag){ const s = S.sel; drag = null; S.sel = null; if (s && e.type === 'pointerup' && Math.abs(s[1] - s[0]) > 8) zoomTo(xAt(Math.min(...s)), xAt(Math.max(...s))); else if (s) draw(); } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { up(e); hide(); });
+    cv.addEventListener('pointerleave', e => { if (!drag){ pts.delete(e.pointerId); hide(); } });
+    cv.addEventListener('dblclick', () => { if (S.zoomed) reset(); });
+    new ResizeObserver(() => draw()).observe(cv);
+    const api = {draw: () => draw(), drawTo: draw, wrap, span, zoomTo, reset, setRange(from, to){ cancelAnimationFrame(anim); S.from = from; S.to = to == null ? Infinity : to; S.base = [S.from, S.to]; S.zoomed = false; draw(); paintTools(); }, state: S};
+    paintTools();
+    return api;
   }
-  return {create, fmt, fmtFull, ramp, percentiles, DAY, MON};
+
+  // ---- saved images: title, legend, the chart as shown (zoom included), logo and address ----
+  const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const clean = t => (t || '').replace(/\s+/g, ' ').trim();
+  async function frame(o){
+    // o: {title, sub, legend: [{name, color, colors}], h, url, file, paint(ctx, w, h)}
+    try { await Promise.all(['800 30px Archivo', '600 13px Inter', '400 13px Inter'].map(f => document.fonts.load(f))); } catch(e){}
+    const logo = await loadImg('/assets/wordmark.webp'), W = 1080, P = 28, k = 2, m = document.createElement('canvas').getContext('2d');
+    m.font = '800 30px Archivo, Inter, sans-serif'; const lines = [''];
+    clean(o.title).split(' ').forEach(w => { const t = (lines[lines.length - 1] + ' ' + w).trim(); if (m.measureText(t).width > W - 2 * P && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
+    m.font = '500 13px Inter, system-ui, sans-serif'; const items = []; let x = P, row = 0;
+    (o.legend || []).forEach(l => { const w = m.measureText(l.name).width + 42; if (x + w > W - P && x > P){ x = P; row++; } items.push({...l, x, row}); x += w; });
+    const top = 30 + lines.length * 36 + (o.sub ? 24 : 0), lh = items.length ? (row + 1) * 22 + 8 : 10, ch = o.h || 500, H = top + lh + ch + 62;
+    const cv = document.createElement('canvas'); cv.width = W * k; cv.height = H * k; const g = cv.getContext('2d'); g.scale(k, k);
+    g.fillStyle = '#0e0e10'; g.fillRect(0, 0, W, H); g.fillStyle = '#f7931a'; g.fillRect(0, 0, W, 5);
+    g.fillStyle = '#fff'; g.font = '800 30px Archivo, Inter, sans-serif'; g.textBaseline = 'alphabetic'; lines.forEach((t, i) => g.fillText(t, P, 50 + i * 36));
+    if (o.sub){ g.fillStyle = '#a3a3ad'; g.font = '400 14px Inter, system-ui, sans-serif'; g.fillText(o.sub, P, top - 6); }
+    items.forEach(l => { const y = top + 16 + l.row * 22; if (l.colors){ const q = g.createLinearGradient(l.x, 0, l.x + 16, 0); l.colors.forEach((c, i) => q.addColorStop(i / (l.colors.length - 1), c)); g.fillStyle = q; } else g.fillStyle = l.color; l.line ? g.fillRect(l.x, y - 1, 16, 3) : g.fillRect(l.x, y - 6, 12, 12); g.fillStyle = '#c9c9d1'; g.font = '500 13px Inter, system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText(l.name, l.x + 22, y + .5); });
+    g.save(); g.translate(P - 8, top + lh); o.paint(g, W - 2 * P + 16, ch); g.restore();
+    if (logo){ const h = 32; g.drawImage(logo, P, H - 46, logo.width / logo.height * h, h); }
+    g.fillStyle = '#a3a3ad'; g.font = '600 14px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(o.url || 'blockworx.org', W - P, H - 29);
+    return {cv, file: o.file};
+  }
+  function image(ch, o){
+    const sp = ch.state.spec, own = ch.wrap.closest('section, .or-sec, .hc-frame, .cmain, main, body');
+    const near = own && own.querySelector('h1, h2, h3'), title = clean(o.title || (near && near.textContent) || document.title.split('|')[0]);
+    const legend = sp.lanes ? [] : sp.series.filter(s => s.name && !s.noLegend).map(s => s.type === 'dots' ? {name: s.name, colors: s.colorBy ? [ramp(0), ramp(.25), ramp(.5), ramp(.75), ramp(1)] : [s.color, s.color]} : {name: s.name, color: s.type === 'band' ? s.fill.replace(/([\d.]+)\)$/, (m, v) => Math.max(+v, .3) + ')') : s.up || s.color, line: s.type === 'line'});
+    return frame({title, sub: [o.sub, ch.span()].filter(Boolean).join(' · '), legend, h: sp.lanes ? 860 : 500, url: o.url || 'blockworx.org' + (/^\/(index\.html|embed\.html)?$/.test(location.pathname) ? '' : location.pathname.replace(/index\.html$/, '')), file: o.file || title, paint: (c, w, h) => ch.drawTo({ctx: c, w, h})});
+  }
+  // phones get the share sheet (save to photos, send, post); computers download the file
+  async function saveFrom(btn, make){
+    const t = btn.querySelector('span') || btn, was = t.textContent; if (btn.disabled) return; btn.disabled = true; t.textContent = 'Saving…';
+    let done = 'Saved';
+    try {
+      const {cv, file} = await make(), blob = await new Promise(ok => cv.toBlob(ok, 'image/png')), name = 'blockworx-' + file.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '.png';
+      const f = new File([blob], name, {type: 'image/png'});
+      let shared = false;
+      if (matchMedia('(hover: none)').matches && navigator.canShare && navigator.canShare({files: [f]})){ try { await navigator.share({files: [f]}); shared = true; } catch(e){ if (e.name === 'AbortError'){ shared = true; done = was; } } }
+      if (!shared){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+    } catch(e){ console.error(e); done = 'Try again'; }
+    t.textContent = done; btn.disabled = false; setTimeout(() => { t.textContent = was; }, 1800);
+  }
+  return {create, fmt, fmtFull, ramp, percentiles, DAY, MON, frame, image, saveFrom};
 })();

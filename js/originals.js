@@ -130,4 +130,10 @@ $('orShare') && $('orShare').addEventListener('click', () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, 'image/png');
 });
+// track record line under each heading (data/track-record.json)
+fetch('/data/track-record.json').then(r => r.json()).then(j => document.querySelectorAll('.or-tr').forEach(a => {
+  const t = j.charts[a.dataset.tr]; if (!t) return; const z = (n, x) => x.up == null ? '' : `<span><b>${x.up}%</b>${n}</span>`;
+  a.innerHTML = `<em class="${t.verdict}">${esc(t.label)}</em>` + (t.rhyme ? `<span><b>${t.rhyme.same}%</b>of weeks the match pointed the right way</span><span><b>${t.naive}%</b>by always guessing the common direction</span>`
+    : z('higher a year after: ' + esc(t.hiT.replace(/ for its past four years/, '').toLowerCase()), t.hi) + z('after: ' + esc(t.loT.replace(/ for its past four years/, '').toLowerCase()), t.lo) + z('after any day', t.all)) + (a.dataset.tr === 'cycle-gauge' && j.sturdy ? `<span><b>${j.sturdy.lo}–${j.sturdy.hi}</b>today’s range, built nine other ways</span>` : '') + '<i>Track record →</i>';
+  a.hidden = false; })).catch(() => {});
 })();

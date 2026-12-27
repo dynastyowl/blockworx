@@ -222,7 +222,7 @@ window.BWShare = (function(){
   const start = () => {
     const vh = innerHeight;
     // 1. Scroll reveal: blocks below the fold ease in the first time they come into view, siblings one after another.
-    const RV = 'main h2, .prose > h2, .prose > h3, .hm-head, .hm-grid > a, .hm-chg-row > a, .hm-pick, .hm-pp:not([hidden]), .rh-c, .th-c, .rs-k > div, .rs-chart, .rg-card, .rg-panel, .mn-panel, .or-card, .ex-box, .bld, table.tbl, .cbox, .ch-card, .tool-card, .wk-card, .callout, .gu h2, .gu-b > div, .gu-k > div';
+    const RV = 'main h2, .prose > h2, .prose > h3, .hm-head, .hm-grid > a, .hm-chg-row > a, .hm-pick, .hm-pp:not([hidden]), .rh-c, .th-c, .rs-k > div, .rs-chart, .rg-card, .rg-panel, .mn-panel, .or-card, .ex-box, .bld, table.tbl, .cbox, .ch-card, .tool-card, .wk-card, .callout, .gu h2, .gu-b > div, .gu-k > div, .ctr-c > div > div, .ctr-s, .or-tr';
     const seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('mo-in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
     const reveal = el => { if (seen.has(el) || el.closest('header, footer, nav, .mn-p, .bwc-tip, [hidden]') || (el.parentElement && el.parentElement.closest('.mo-rv'))) return; seen.add(el);
       if (el.getBoundingClientRect().top < vh * .92) return;               // already on screen: never hide it
@@ -232,7 +232,7 @@ window.BWShare = (function(){
     document.querySelectorAll(RV).forEach(reveal);
 
     // 2. Count-up: numbers in reading cards tick up to their value when first seen (waits for numbers filled in by script).
-    const CT = '.stats b, .hm-r > b, .hm-c > b, .rs-k > div > b, .rh-kpis b, .mn-kpis b, .or-big, .kp b, .gu-v b, .gu-k b, .gu-x strong';
+    const CT = '.stats b, .hm-r > b, .hm-c > b, .rs-k > div > b, .rh-kpis b, .mn-kpis b, .or-big, .kp b, .gu-v b, .gu-k b, .gu-x strong, .ctr-r b';
     const NUM = /-?\d[\d,]*\.?\d*/;
     const count = el => { const txt = el.textContent, m = NUM.exec(txt); if (!m || el.dataset.moC) return; el.dataset.moC = 1;
       const raw = m[0], end = parseFloat(raw.replace(/,/g, '')), dec = (raw.split('.')[1] || '').length, comma = raw.includes(','), pre = txt.slice(0, m.index), post = txt.slice(m.index + raw.length);

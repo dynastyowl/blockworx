@@ -17,10 +17,10 @@
 <link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=p56">
-<link rel="stylesheet" href="/css/charts.css?v=p56">
+<link rel="stylesheet" href="/css/site.css?v=p57">
+<link rel="stylesheet" href="/css/charts.css?v=p57">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Cycle Rhyme Score: From the Halving Chart | Blockworx","description":"The same comparison, with every cycle lined up on its halving day. Free, updated daily.","url":"https://blockworx.org/charts/cycle-rhyme-halving/","isPartOf":{"@type":"WebSite","name":"Blockworx","url":"https://blockworx.org/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Research","item":"https://blockworx.org/research.html"},{"@type":"ListItem","position":2,"name":"Chart library","item":"https://blockworx.org/charts.html"},{"@type":"ListItem","position":3,"name":"Blockworx Originals","item":"https://blockworx.org/charts.html#blockworx-originals"},{"@type":"ListItem","position":4,"name":"Cycle Rhyme Score: From the Halving"}]}}</script>
-<link rel="stylesheet" href="/css/mobile.css?v=p56" media="(max-width: 760px)" data-mobile>
+<link rel="stylesheet" href="/css/mobile.css?v=p57" media="(max-width: 760px)" data-mobile>
 </head>
 <body class="charts">
 <div class="topbar">
@@ -47,7 +47,11 @@
 
 <div class="cbox" id="cbox"><p class="loading">Loading the interactive chart…</p></div>
 <div class="cabout"><h2>How to read it</h2><p>Each line starts at 1× on a halving day and tracks the price multiple after it. The current cycle is orange. The rhyme score (0–100) measures how closely the shape of each past cycle’s path over the same number of days matches this one (shape, not size), and the best match is drawn bold, continuing a year past today. Read it next to the version counted from the cycle high: when both point to the same past cycle, the comparison is stronger. A Blockworx original: the method is public in scripts/originals.js on GitHub, and nothing in it looks at the future.</p></div>
-
+<section class="cabout ctr ckeep" id="track"><div class="ctr-h"><h2>Track record</h2><em class="ctr-l good">The best match has led well so far</em></div><p>We replayed this chart through past cycles, one week at a time. Each week it picked its best match using only earlier cycles. Did bitcoin then go the same way over the next year as that match had?</p><div class="ctr-g"><div class="ctr-r hot"><span>The best match pointed the right way<small>470 weeks tested</small></span><i><u style="width:83%"></u></i><b>83%</b></div><div class="ctr-r"><span>Always guessing the common direction<small>The bar to beat</small></span><i><u style="width:65%"></u></i><b>65%</b></div><div class="ctr-r thin"><span>In the 2016 cycle<small>192 weeks</small></span><i><u style="width:84%"></u></i><b>84%</b></div><div class="ctr-r thin"><span>In the 2020 cycle<small>198 weeks</small></span><i><u style="width:79%"></u></i><b>79%</b></div><div class="ctr-r thin"><span>In the 2024 cycle<small>80 weeks</small></span><i><u style="width:89%"></u></i><b>89%</b></div></div><p class="note">Weeks in a row overlap, so this is really 3 tests, one per cycle. It scores direction only, not how far price moved.</p></section>
+<section class="cabout cexp ckeep" id="explained"><h2>How is this different from the other Rhyme chart?</h2><p>The method is the same. The starting line is different: here every cycle begins on its halving day, a date fixed by bitcoin’s code, instead of on the day price peaked.</p><p>A halving date is known in advance, while a cycle high is only certain in hindsight. That makes this version the cleaner test.</p>
+<h3>How it's calculated</h3><p class="cexp-f">Rhyme score = correlation between two cycles’ price paths (on a log scale) since their halvings, from 0 to 100</p>
+<h3>What past readings looked like</h3><p>When this chart and the version counted from the high both point to the same past cycle, the comparison is stronger. When they disagree, history isn’t giving a clear answer.</p>
+<h3>Related charts</h3><p class="cexp-rel"><a href="/charts/cycle-rhyme/">Cycle Rhyme Score</a><a href="/charts/halving-cycles/">Halving Cycles</a><a href="/charts/price-after-halving/">Price After Halving</a></p></section>
 
 
 
@@ -63,16 +67,16 @@
 <p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
-<script src="/js/data.js?v=p56"></script>
-<script src="/js/live.js?v=p56"></script>
-<script src="/js/site.js?v=p56"></script>
-<script src="/js/ticker.js?v=p56"></script>
-<script src="/js/chart-engine.js?v=p56"></script>
-<script src="/js/chart-data.js?v=p56"></script>
-<script src="/js/chart-defs.js?v=p56"></script>
+<script src="/js/data.js?v=p57"></script>
+<script src="/js/live.js?v=p57"></script>
+<script src="/js/site.js?v=p57"></script>
+<script src="/js/ticker.js?v=p57"></script>
+<script src="/js/chart-engine.js?v=p57"></script>
+<script src="/js/chart-data.js?v=p57"></script>
+<script src="/js/chart-defs.js?v=p57"></script>
 <script>window.BW_CHART_ID="cycle-rhyme-halving"</script>
-<script src="/js/charts-page.js?v=p56"></script>
+<script src="/js/charts-page.js?v=p57"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="/js/mobile.js?v=p56" defer data-mobile></script>
+<script src="/js/mobile.js?v=p57" defer data-mobile></script>
 </body>
 </html>

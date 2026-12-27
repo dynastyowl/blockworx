@@ -58,3 +58,12 @@
 .or-list{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 #orConsensus h4,#orRhyme h4{margin:14px 0 4px;font-size:14px}
 #orHeat svg{width:100%;height:70px}
+
+/* track record line under each indicator's heading */
+.or-tr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin:4px 0 20px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--mut);font-size:14px;text-decoration:none;transition:border-color .2s}
+.or-tr[hidden]{display:none}.or-tr:hover{border-color:var(--or)}
+.or-tr em{font:700 13px/1 Inter,sans-serif;font-style:normal;border-radius:99px;padding:8px 13px;background:color-mix(in srgb,var(--mut) 18%,transparent);color:var(--ink)}
+.or-tr em.good{background:color-mix(in srgb,#1f9d55 20%,transparent)}.or-tr em.part{background:color-mix(in srgb,#f7931a 26%,transparent)}.or-tr em.early{background:color-mix(in srgb,#4da3ff 22%,transparent)}
+.or-tr span{display:flex;align-items:baseline;gap:7px}.or-tr b{font:800 20px/1 Archivo,Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.or-tr i{margin-left:auto;font-style:normal;font-weight:700;color:var(--orD);white-space:nowrap}
+@media(max-width:760px){.or-tr{flex-direction:column;align-items:flex-start;gap:9px}.or-tr i{margin:0}}
