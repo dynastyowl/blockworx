@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-27",
- "checked_at": "2026-12-27T07:16:42Z",
+ "checked_at": "2026-12-27T18:30:20Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -529,8 +529,8 @@
   },
   {
    "feed": "Funding rates",
-   "newest": "2026-12-25",
-   "age_days": 2,
+   "newest": "2026-12-26",
+   "age_days": 1,
    "allowed_days": 4,
    "ok": true,
    "minor": false
@@ -569,16 +569,16 @@
   },
   {
    "feed": "Liquidity: DFEDTARU",
-   "newest": "2026-12-26",
-   "age_days": 1,
+   "newest": "2026-12-27",
+   "age_days": 0,
    "allowed_days": 32,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: DFEDTARL",
-   "newest": "2026-12-26",
-   "age_days": 1,
+   "newest": "2026-12-27",
+   "age_days": 0,
    "allowed_days": 32,
    "ok": true,
    "minor": false
