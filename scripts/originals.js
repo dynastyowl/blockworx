@@ -68,6 +68,20 @@ const gLo = T.map((_, i) => gauge[i] == null ? null : Math.min(...PARTS.map(([l]
 const gHi = T.map((_, i) => gauge[i] == null ? null : Math.max(...PARTS.map(([l]) => parts[l][i]).filter(x => x != null)));
 const agree = T.map((_, i) => { if (gauge[i] == null) return null; const v = PARTS.map(([l]) => parts[l][i]).filter(x => x != null), z = zone(gauge[i]); return Math.round(v.filter(x => zone(x) === z).length / v.length * 100); });
 
+// ---- 1a. Confirmed turns: an extreme gauge reading, then money flow turning (added Dec 27, 2026) ----
+// Tested against version 2 with rules locked beforehand. Version 3 (half valuation, half trend, miners, sentiment and
+// leverage) called tops better and bottoms worse, so version 2 stays the live gauge. Pairing 3 for tops with 2 for
+// bottoms was chosen after seeing that test, so earlier signals are a backtest and only later ones are a live record.
+const ma = (y, w, m) => y.map((_, i) => { let s = 0, n = 0; for (let k = Math.max(0, i - w + 1); k <= i; k++) if (y[k] != null){ s += y[k]; n++; } return n >= m ? s / n : null; });
+const val3 = avgOf([rankWin(RAW.nupl), rankWin(ma(C, 1400, 1000).map((v, i) => v ? C[i] / v : null))]);
+const gauge3 = T.map((_, i) => { const a = ['Trend', 'Miners', 'Sentiment', 'Leverage'].map(l => parts[l][i]).filter(x => x != null); return val3[i] == null || a.length < 2 ? null : (val3[i] + a.reduce((x, y) => x + y, 0) / a.length) / 2; });
+const onM = JSON.parse(read('data/onchain.json')).m;
+const onDaily = k => { const o = onM[k], s = Math.round((Date.parse(o.start) - T[0]) / DAY), y = new Array(N).fill(null); o.v.forEach((v, i) => { if (i + s >= 0 && i + s < N) y[i + s] = v; }); for (let i = 1; i < N; i++) if (y[i] == null) y[i] = y[i - 1]; return y; };
+const capUSD = onDaily('CapMrktCurUSD'), mvrv = onDaily('CapMVRVCur'), rcap = capUSD.map((v, i) => v && mvrv[i] ? v / mvrv[i] : null);
+const flow30 = rcap.map((v, i) => i >= 30 && v && rcap[i - 30] ? v / rcap[i - 30] - 1 : null), flow90 = ma(flow30, 90, 60);
+const confirmed = (on, up) => { let last = -1e9; return T.map((_, i) => { if (on(i)) last = i; return i - last <= 90 && flow30[i] != null && flow90[i] != null && (up ? flow30[i] > flow90[i] : flow30[i] < flow90[i]) ? 1 : 0; }); };
+const confBottom = confirmed(i => gauge[i] != null && gauge[i] <= 20, true), confTop = confirmed(i => gauge3[i] != null && gauge3[i] >= 80, false);
+
 // ---- 1b. Miner Stress Index: 0 = miners comfortable, 100 = miners squeezed ----
 const hp = series('hash-price', '7D average'), dif = series('difficulty', 'Difficulty');
 const chg60 = y => y.map((v, i) => i >= 60 && v != null && y[i - 60] ? (v / y[i - 60] - 1) * 100 : null);
@@ -110,6 +124,7 @@ const firstOf = a => a.findIndex(v => v != null);
 fs.writeFileSync(path.join(ROOT, 'data/originals.json'), JSON.stringify({start: iso(T[0]), updated: iso(T[N - 1]),
   gauge: gauge.map(v => r(v, 1)), parts: Object.fromEntries(Object.entries(parts).map(([l, a]) => [l, a.map(v => r(v, 0))])),
   gaugeLo: gLo.map(v => r(v, 0)), gaugeHi: gHi.map(v => r(v, 0)), agree: agree,
+  gauge3: gauge3.map(v => r(v, 1)), confTop, confBottom,
   gauge1: gauge1.map(v => r(v, 1)), parts1: Object.fromEntries(Object.entries(parts1).map(([l, a]) => [l, a.map(v => r(v, 0))])),
   stress: stress.map(v => r(v, 1)), stressParts: Object.fromEntries(Object.entries(stressParts).map(([l, a]) => [l, a.map(v => r(v, 0))])),
   heat: heat.map(v => r(v, 1)), funding14: fund14.map(v => r(v, 4)),

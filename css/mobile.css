@@ -210,3 +210,7 @@ code{overflow-wrap:anywhere}
 /* explainer cycle table on chart pages: date under the value so all three columns fit */
 .cexp table.cyc td small{display:block;margin:2px 0 0}
 .cexp table.cyc th,.cexp table.cyc td{padding:7px 8px;white-space:normal}
+
+/* Originals: the gauge test rows get their title on its own line */
+.or-test{display:flex;flex-wrap:wrap;gap:8px 14px}
+.or-test > b,.or-test > small{flex:0 0 100%}

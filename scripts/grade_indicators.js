@@ -31,6 +31,9 @@ const ser = (spec, name) => { const s = spec.series.find(x => x.name === name); 
 const evs = (spec, up) => (spec.series.find(x => x.type === 'events') || {events: []}).events.filter(e => up == null || !!e.up === up).map(e => e.x);
 const above = (name, v) => s => ser(s, name).map(x => x != null && x >= v);
 const below = (name, v) => s => ser(s, name).map(x => x != null && x <= v);
+const ORIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/originals.json'), 'utf8'));
+const own = k => (s, D) => { const off = Math.round((s.X[0] - Date.parse(ORIG.start)) / DAY); return s.X.map((_, i) => ORIG[k][i + off] === 1); };
+const ADDED = {'gauge-conf-top': '2026-12-27', 'gauge-conf-bottom': '2026-12-27'};   // signals before this date are a backtest
 const SIG = [
   // [id, kind, name, chart, rule text, function(spec, D) -> boolean[] or event times]
   ['pi-cycle-top', 'top', 'Pi Cycle Top', 'pi-cycle-top', 'The 111-day average crosses above 2× the 350-day average', s => evs(s)],
@@ -40,6 +43,7 @@ const SIG = [
   ['puell-high', 'top', 'Puell Multiple above 4', 'puell-multiple', 'Miner revenue at least 4× its yearly average', above('Puell Multiple', 4)],
   ['rsi-high', 'top', 'Weekly RSI above 90', 'rsi-weekly', 'Weekly RSI at 90 or higher', above('Weekly RSI', 90)],
   ['gauge-hot', 'top', 'Blockworx Cycle Gauge 80+', 'cycle-gauge', 'Our own composite reading 80 or higher (version 2; same thresholds as version 1, locked before testing)', above('Cycle Gauge', 80)],
+  ['gauge-conf-top', 'top', 'Blockworx Confirmed Top', 'cycle-gauge', 'A valuation-heavy version of our gauge at 80 or higher in the past 90 days, then money flowing into bitcoin slows (30-day realized cap growth below its 90-day average)', own('confTop')],
   ['gauge1-hot', 'top', 'Cycle Gauge version 1, 80+', 'cycle-gauge', 'The original five-part gauge ranked against all history, kept for comparison', above('Cycle Gauge v1', 80)],
   ['fg-high', 'top', 'Extreme greed (90+)', 'fear-greed', 'Fear & Greed Index at 90 or higher', above('Fear & Greed', 90)],
   ['pi-cycle-bottom', 'bottom', 'Pi Cycle Bottom', 'pi-cycle-bottom', 'The 150-day EMA crosses below 0.745× the 471-day average', s => evs(s)],
@@ -53,6 +57,7 @@ const SIG = [
   ['hash-ribbons', 'bottom', 'Hash Ribbons buy signal', 'hash-ribbons', 'Hashrate recovers after a miner capitulation', s => evs(s, true)],
   ['rsi-low', 'bottom', 'Weekly RSI below 30', 'rsi-weekly', 'Weekly RSI at 30 or lower', below('Weekly RSI', 30)],
   ['gauge-cold', 'bottom', 'Blockworx Cycle Gauge 20 or less', 'cycle-gauge', 'Our own composite reading 20 or lower (version 2; same thresholds as version 1, locked before testing)', below('Cycle Gauge', 20)],
+  ['gauge-conf-bottom', 'bottom', 'Blockworx Confirmed Bottom', 'cycle-gauge', 'Cycle Gauge at 20 or lower in the past 90 days, then money flowing into bitcoin picks up (30-day realized cap growth above its 90-day average)', own('confBottom')],
   ['gauge1-cold', 'bottom', 'Cycle Gauge version 1, 20 or less', 'cycle-gauge', 'The original five-part gauge ranked against all history, kept for comparison', below('Cycle Gauge v1', 20)],
   ['fg-low', 'bottom', 'Extreme fear (10 or less)', 'fear-greed', 'Fear & Greed Index at 10 or lower', below('Fear & Greed', 10)]
 ];
@@ -109,7 +114,7 @@ for (const [id, kind, name, chart, rule, fn] of SIG){
   const leads = hits.map(s => s.lead).sort((a, b) => a - b), r12 = graded.map(s => s.r12).filter(v => v != null).sort((a, b) => a - b);
   const med = a => a.length ? a[Math.floor((a.length - 1) / 2)] : null;
   const lastEp = eps[eps.length - 1], firing = !!lastEp && LAST - lastEp.end <= 2 * DAY;
-  res.push({id, kind, name, chart, rule, grade, score: score == null ? null : +score.toFixed(3), caught: caught.length, turns: judged.length,
+  res.push({id, kind, name, chart, rule, ...(ADDED[id] ? {added: ADDED[id]} : {}), grade, score: score == null ? null : +score.toFixed(3), caught: caught.length, turns: judged.length,
     missedTurns: judged.filter(e => !caught.includes(e)).map(iso), hits: hits.length, graded: graded.length, pending: signals.length - graded.length, ontrack: signals.filter(s => s.status === 'ontrack').length,
     medianLead: med(leads), median12m: med(r12), firing, since: iso(firstVal), signals});
 }

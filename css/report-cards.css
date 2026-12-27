@@ -35,3 +35,7 @@
 .rc-how p{margin:8px 0 0;max-width:820px}
 .rc-how b{color:var(--ink)}
 .st-ontrack{color:#1f9d55}
+
+/* our own signals added after launch: show what is backtest and what is live record */
+.rc-new{margin-left:auto;flex:none;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#141416;background:var(--or);border-radius:99px;padding:4px 10px;align-self:flex-start}
+.rc-add{margin:0;font-size:13px;color:var(--mut)}.rc-add b{color:var(--ink)}

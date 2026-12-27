@@ -32,7 +32,7 @@ function render(){
   draw(ind);
   root.querySelector('#rcGrid').innerHTML = G.indicators.filter(x => x.kind === kind).map(x => `
   <article class="rc-card${x.id === sel ? ' sel' : ''}">
-    <div class="rc-head"><div class="rc-grade" style="--g:${GC[x.grade]}">${x.grade}</div><div><h3>${esc(x.name)}</h3><p>${esc(x.rule)}</p></div>${x.firing ? '<em class="rc-live">Firing now</em>' : ''}</div>
+    <div class="rc-head"><div class="rc-grade" style="--g:${GC[x.grade]}">${x.grade}</div><div><h3>${esc(x.name)}</h3><p>${esc(x.rule)}</p></div>${x.firing ? '<em class="rc-live">Firing now</em>' : x.added ? '<em class="rc-new">New</em>' : ''}</div>
     <div class="rc-stats">
       <div><b>${x.caught} of ${x.turns}</b><span>cycle ${kind === 'top' ? 'tops' : 'bottoms'} caught</span></div>
       <div><b>${x.hits} of ${x.graded}</b><span>signals were right${x.pending ? ` <i>+${x.pending} not yet graded${x.ontrack ? `, ${x.ontrack} on track` : ''}</i>` : ''}</span></div>
@@ -40,6 +40,7 @@ function render(){
       <div><b class="${x.median12m == null ? '' : (kind === 'bottom' ? x.median12m >= 0 : x.median12m < 0) ? 'pos' : 'neg'}">${pct(x.median12m)}</b><span>median price change 1 year later</span></div>
     </div>
     ${x.missedTurns.length ? `<p class="rc-miss">Missed: ${x.missedTurns.map(d => d.slice(0, 7).replace('-', '/')).join(', ')}</p>` : ''}
+    ${x.added ? (n => `<p class="rc-add"><b>Live since ${dl(x.added)}:</b> ${n ? `${n} signal${n === 1 ? '' : 's'} so far` : 'no signals yet'}. Earlier signals are a backtest.</p>`)(x.signals.filter(s => s.date >= x.added).length) : ''}
     <div class="rc-actions"><button type="button" data-pick="${x.id}">${x.id === sel ? 'Shown on chart' : 'Show on chart'}</button><a href="/charts/${x.chart}/">Open chart →</a></div>
     <details class="rc-emb"><summary>Embed this grade</summary><img src="/badges/indicator-${x.id}.svg" alt="${esc(x.name)}: Blockworx grade ${x.grade}" height="20"><input readonly onclick="this.select()" value='&lt;a href="https://blockworx.org/indicators.html"&gt;&lt;img src="https://blockworx.org/badges/indicator-${x.id}.svg" alt="${esc(x.name)}: Blockworx grade ${x.grade}"&gt;&lt;/a&gt;'></details>
     <details><summary>All ${x.signals.length} signals</summary><div class="tscroll2"><table class="tbl"><thead><tr><th>Signal</th><th>Price</th><th>Result</th><th>1 year later</th></tr></thead><tbody>${x.signals.slice().reverse().map(s => `<tr><td>${dl(s.date)}</td><td>${usd(s.price)}</td><td class="st-${s.status}">${s.status === 'hit' ? (s.lead === 0 ? 'Right, same day' : `Right, ${Math.abs(s.lead)}d ${s.lead > 0 ? 'early' : 'late'}`) : s.status === 'miss' ? 'Wrong' : s.status === 'ontrack' ? 'On track' : 'Too early'}</td><td>${pct(s.r12)}</td></tr>`).join('')}</tbody></table></div></details>

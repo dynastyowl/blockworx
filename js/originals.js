@@ -53,10 +53,11 @@ Promise.all([fetch('/data/originals-latest.json').then(r => r.json()), fetch('/d
     }, {threshold: .5}).observe(n.closest('svg')); })();
   $('orToday').insertAdjacentHTML('afterend', `<p class="or-asof">As of the ${nice(l.asof)} close, bitcoin at ${usd(l.price)}. Updated every day.</p>`);
   // honest test: the locked row is live from the report cards; the tuned rows are the dated research result
-  const gi = id => G && G.indicators.find(i => i.id === id), hot = gi('gauge-hot'), cold = gi('gauge-cold'), hot1 = gi('gauge1-hot'), cold1 = gi('gauge1-cold');
+  const gi = id => G && G.indicators.find(i => i.id === id), hot = gi('gauge-hot'), cold = gi('gauge-cold'), hot1 = gi('gauge1-hot'), cold1 = gi('gauge1-cold'), ct = gi('gauge-conf-top'), cb = gi('gauge-conf-bottom');
   const chip = (lab, gr, s) => `<span class="or-g"><i style="background:${GC[gr]}">${gr}</i>${lab}${s ? ': ' + s : ''}</span>`;
   const row = (t, a, b, note) => `<div class="or-test"><b>${t}</b>${a}${b}<small>${note}</small></div>`;
   $('orTests').innerHTML =
+    (ct && cb ? row('Confirmed signals: wait for money flow to turn', chip('Tops', ct.grade, `${ct.caught}/${ct.turns} caught`), chip('Bottoms', cb.grade, `${cb.caught}/${cb.turns} caught`), `${ct.hits} of ${ct.graded} top signals and ${cb.hits} of ${cb.graded} bottom signals were right. Added December 27, 2026; everything before that is a backtest.`) : '') +
     (hot1 && cold1 ? row('Version 1, same thresholds', chip('Tops', hot1.grade, `${hot1.caught}/${hot1.turns} caught`), chip('Bottoms', cold1.grade, `${cold1.caught}/${cold1.turns} caught`), `${hot1.hits} of ${hot1.graded} hot signals and ${cold1.hits} of ${cold1.graded} cold signals were right.`) : '') +
     '' ;
   $('orTests').innerHTML = (hot && cold ? row('Version 2: hot at 80+, cold at 20 or less', chip('Tops', hot.grade, `${hot.caught}/${hot.turns} caught`), chip('Bottoms', cold.grade, `${cold.caught}/${cold.turns} caught`), `Graded daily on the <a href="indicators.html">report cards</a>. ${hot.hits} of ${hot.graded} hot signals and ${cold.hits} of ${cold.graded} cold signals were right${cold.pending ? `; ${cold.pending} recent cold signals are still pending` : ''}.`) : '') +
