@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-29",
- "checked_at": "2026-12-29T01:33:44Z",
+ "checked_at": "2026-12-29T01:48:29Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -49,8 +49,8 @@
   },
   {
    "feed": "On-chain: HashRate",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -89,8 +89,8 @@
   },
   {
    "feed": "On-chain: IssTotNtv",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
