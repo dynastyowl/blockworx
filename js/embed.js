@@ -31,7 +31,8 @@
     if (built.calc || built.empty || built.table || built.catbars) return fail('This one works best on its own page.');
     if ((cur.needs || []).indexOf('onchain') >= 0 && built.xType !== 'num' && built.xMin == null && !built.X) built.xMin = Date.UTC(2011, 0, 1);
     built.X = built.X || D.T;
-    built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id};
+    var rd = window.BWRead ? BWRead.read(cur, built) : {marks: []}; built.marks = rd.marks;
+    built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, find: rd.find, source: rd.source};
     var ch = BWChart.create($('cbox'), built);
     var last = built.X[built.X.length - 1];
     if (built.xType !== 'num' && last) { var d = new Date(last); $('emAsOf').textContent = 'Data through ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(); }

@@ -94,6 +94,7 @@ for (const c of CH){
     }
     spec = c.build(D); spec.X = spec.X || D.T; sum = summarize(spec, (c.needs || []).includes('macro'));
   } catch(e){ console.warn('skip values for', c.id, e.message); }
+  const rd = spec ? window.BWRead.read(c, spec) : null;   // today's one-line finding
   const ocList = [...used].filter(k => OC.m[k]);
   const VV = (tpl.match(/\?v=(p\d+)/) || [, 'p1'])[1];
   const ssBlock = unit => `<section class="cabout ssx ckeep"><h2>Seasonality for traders</h2><p>The same ${unit === 'q' ? 'quarters' : 'months'}, split by year of the halving cycle: which have most often paid longs, which have paid shorts, and what usually comes next.</p>
@@ -117,7 +118,8 @@ ${(X1.related || []).filter(byId).length ? `<h3>Related charts</h3><p class="cex
   const desc = c.desc.replace(/\.?$/, '.') + (lat ? ` Latest: ${lat[0].name} ${lat[0].text}${(c.needs || []).includes('macro') ? '' : ` (${day(lat[0].date)})`}.` : '') + ' Free, updated daily.';
   const k = O.indexOf(c), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length];
   const main = `<div class="chead"><div><p class="crumb"><a href="/research.html">Research</a> / <a href="/charts.html">Chart library</a> / <a href="/charts.html#${slug(c.section)}">${esc(c.section)}</a></p><h1>${esc(c.title)}</h1><p class="lede">${esc(c.desc)}</p></div></div>
-${lat ? `<div class="kpis">${lat.map(l => `<div><span>${esc(l.name)}</span><b>${esc(l.text)}</b></div>`).join('')}</div><p class="note">${(c.needs || []).includes('macro') ? 'Latest published values.' : `As of ${day(lat[0].date)} close.`}</p>` : ''}
+${rd ? window.BWRead.html(rd) : ''}
+${lat ? ` <p class="note">${(c.needs || []).includes('macro') ? 'Latest published values.' : `As of ${day(lat[0].date)} close.`}</p>` : ''}
 <div class="cbox" id="cbox"><p class="loading">Loading the interactive chart…</p></div>
 <div class="cabout"><h2>How to read it</h2><p>${esc(c.about)}</p></div>
 ${trackBlock(c.id)}
@@ -152,7 +154,7 @@ ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</su
       }
     }
   } catch(e){}
-  meta[c.id] = {title: c.title, section: c.section, desc: c.desc, latest: lat ? lat.map(l => ({name: l.name, value: +(+l.value).toPrecision(8), text: l.text})) : [], asof: lat ? new Date(lat[0].date).toISOString().slice(0, 10) : null};
+  meta[c.id] = {title: c.title, section: c.section, desc: c.desc, find: rd ? rd.find : '', latest: lat ? lat.map(l => ({name: l.name, value: +(+l.value).toPrecision(8), text: l.text})) : [], asof: lat ? new Date(lat[0].date).toISOString().slice(0, 10) : null};
   ids.push(c.id);
 }
 // remove pages for charts that no longer exist

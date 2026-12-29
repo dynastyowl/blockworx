@@ -328,5 +328,8 @@ footer .ft-cols h4 a{display:inline;padding:0;font:inherit;color:inherit}
 .bwc-tools button:disabled{opacity:.38;cursor:default}
 .bwc-tools .bwc-img{display:flex;align-items:center;gap:6px;border:1px solid rgba(138,138,148,.38);border-radius:9px}.bwc-tools .bwc-img:hover{border-color:var(--or)}
 .bwc-img svg{width:16px;height:16px}
+.bwc-legend[hidden]{display:none}.bwc-legend b{font-weight:600;font-variant-numeric:tabular-nums;color:#f1f1f5}
+.bwc-rain i{width:16px;height:12px;border-radius:3px;background:linear-gradient(90deg,#283cff,#14c878,#ffd21e,#e61e1e);opacity:.55}.bwc-tools .bwc-rain[aria-pressed=true]{border-color:var(--or);color:var(--or)}.bwc-rain[aria-pressed=true] i{opacity:1}
+@media(max-width:760px){.bwc-rain span{display:none}}
 .bwc-tools button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 @media(max-width:760px){.bwc-top{flex-direction:column-reverse}.bwc-tools{width:100%;margin:0;flex-wrap:wrap}.bwc-hint{margin-right:auto}.bwc-hint.on{flex:0 0 100%;font-size:14px;padding:2px 0}.bwc-hint.on+.bwc-z{margin-right:auto}.bwc-tools button{min-height:40px;min-width:42px}}

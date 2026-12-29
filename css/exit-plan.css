@@ -14,3 +14,7 @@
 .rs-t .good{color:light-dark(#1a8a4a,#3ddc84)}
 .rs-chart .bwc-plot canvas{height:420px}
 @media(max-width:700px){.rs-chart .bwc-plot canvas{height:320px}}
+
+/* the chart engine draws for a dark panel, in both themes */
+#exChart{background:#121216;border:1px solid #232329;border-radius:16px;padding:14px;color:#b9b9c3}
+#exChart .bwc-legend,#exChart .bwc-legend span{color:#c4c4cc}

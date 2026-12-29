@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 global.window = {}; global.document = {createElement: () => ({getContext: () => ({})})};
-eval(read('js/chart-engine.js')); eval(read('js/chart-defs.js'));
+eval(read('js/chart-engine.js')); eval(read('js/chart-defs.js')); eval(read('js/chart-read.js'));
 const CH = window.BW_CHARTS, SECS = window.BW_SECTIONS, E = window.BWChart;
 
 // ---- data, aligned the same way charts-page.js does it ----

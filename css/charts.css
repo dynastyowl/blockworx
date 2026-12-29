@@ -234,3 +234,13 @@ table.ctr-t{width:100%;border-collapse:separate;border-spacing:3px;font-variant-
 
 .ctr .tscroll{max-height:none}table.ctr-t th,table.ctr-t td{border:0!important}
 .ctr-c small{white-space:normal}
+
+/* ---- today's finding above each chart ---- */
+.cread{display:flex;align-items:center;gap:14px 28px;margin:0 0 14px;padding:16px 20px;background:#141418;border:1px solid #232329;border-left:4px solid var(--or);border-radius:14px}
+.cread-v{flex:none}.cread-v span{display:block;font-size:13px;color:#a3a3ad;margin-bottom:2px}
+.cread-v b{font:800 32px/1.1 Archivo,Inter,sans-serif;color:#fff;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cread-v em{display:inline-block;vertical-align:6px;margin-left:10px;padding:4px 10px;border-radius:999px;background:#26262d;color:#e4e4ea;font:600 13px/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cread-v em small{font:400 12px Inter,sans-serif;opacity:.8}.cread-v em.up{background:rgba(61,220,132,.15);color:#3ddc84}.cread-v em.dn{background:rgba(255,92,92,.15);color:#ff7a7a}
+.cread p{margin:0;font:800 clamp(19px,1.9vw,25px)/1.25 Archivo,Inter,sans-serif;color:#fff;text-wrap:balance}
+.cread-v+p{padding-left:28px;border-left:1px solid #2a2a32}
+@media(max-width:760px){.cread{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 16px}.cread-v b{font-size:28px}.cread-v em{vertical-align:4px}.cread-v+p{padding:0;border:0}.cread p{font-size:19px}}

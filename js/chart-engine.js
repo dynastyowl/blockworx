@@ -41,7 +41,7 @@ window.BWChart = (() => {
   }
   function fmtFull(v, o = {}){
     if (v == null || !isFinite(v)) return '–';
-    if (o.money) return SYM + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
+    if (o.money) return SYM + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)) + (o.suffix || '');
     if (o.pct) return v.toFixed(1) + '%';
     const a = Math.abs(v), d = o.dec != null ? o.dec : a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 3 : 4;
     return v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) + (o.suffix || '');
@@ -61,6 +61,11 @@ window.BWChart = (() => {
     }
     const step = Math.ceil(t.length / maxN); return t.filter((_, i) => i % step === 0);
   }
+  // short form for labels: full value when it fits, compact when it is long ($991B, 2.4M BTC)
+  const brief = (v, f) => { const t = fmtFull(v, f); return t.length > 13 ? fmt(v, Object.assign({}, f, {dec: undefined})) : t; };
+  const CALM = '#9a9aa6';   // price line beside an indicator when the rainbow is off
+  const solid = c => /^#f{6}[0-9a-f]{2}$/i.test(c) ? '#b4b4be' : /^#[0-9a-f]{8}$/i.test(c) ? c.slice(0, 7) : c;   // full-strength ink for a see-through line
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } };
   const lb = (arr, x) => { let lo = 0, hi = arr.length - 1; while (lo < hi){ const m = (lo + hi) >> 1; if (arr[m] < x) lo = m + 1; else hi = m; } return lo; };
   const nearest = (arr, x) => { const i = lb(arr, x); return i > 0 && Math.abs(arr[i - 1] - x) <= Math.abs(arr[i] - x) ? i - 1 : i; };
 
@@ -74,10 +79,29 @@ window.BWChart = (() => {
     if (spec.height){ const setH = () => { cv.style.height = (window.innerWidth < 900 ? spec.height[1] : spec.height[0]) + 'px'; }; setH(); window.addEventListener('resize', setH); }
     if (spec.lanes) legend.style.display = 'none';
     spec.series.forEach(s => { s.x = s.x || X; if (s.colorBy && !s._pc) s._pc = percentiles(s.colorBy); });
-    legend.innerHTML = spec.series.filter(s => s.name && !s.noLegend).map(s => {
-      const sw = s.type === 'dots' ? `<i style="background:linear-gradient(90deg,${ramp(0)},${ramp(.5)},${ramp(1)})"></i>` : s.type === 'bars' ? `<i style="background:${s.up || s.color}"></i>` : s.type === 'band' ? `<i style="background:${s.fill}"></i>` : `<i class="ln" style="border-color:${s.color}${s.dash ? ';border-top-style:dashed' : ''}"></i>`;
-      return `<span>${sw}${s.name}</span>`;
-    }).join('');
+    // price drawn as rainbow dots beside an indicator starts as a quiet gray line; the Color price button brings the rainbow back
+    const rainS = spec.colorbar && !spec.keepRainbow ? spec.series.find(s => s.type === 'dots' && s.colorBy && s.axis === 'right') : null;
+    const setRain = on => { if (!rainS) return; S.rain = on; rainS.type = on ? 'dots' : 'line'; rainS.color = CALM; rainS.width = 1.3; spec.colorbar = on; };
+    setRain(store('bw-rainbow') === '1');
+    // ---- names and latest values at the line ends (wide charts with up to six lines); the rest stay in the legend ----
+    const endName = s => s.name.replace(/\s*\([^)]*\)/g, '').trim();
+    function ended(W){
+      if (W < 620 || spec.lanes || spec.noEnds) return [];
+      const c = spec.series.filter(s => s.name && !s.noLegend && ['line', 'dots', 'bars'].includes(s.type) && spec[s.axis || 'left']);
+      return c.length > 6 || c.some(s => s.name.includes(' · ')) ? [] : c;
+    }
+    const legendFor = W => { const e = ended(W); return spec.lanes ? [] : spec.series.filter(s => s.name && !s.noLegend && !(e.includes(s) && endName(s) === s.name)); };
+    const lastVal = (s, x1) => { const y = s.type === 'candles' ? s.c : s.y; if (!y) return -1; let i = Math.min(s.x.length - 1, lb(s.x, x1)); if (s.x[i] > x1) i--; while (i >= 0 && (y[i] == null || !isFinite(y[i]))) i--; return i; };
+    let legKey = '';
+    function paintLegend(W, x1){
+      const L = legendFor(W), small = W < 620, vals = L.map(s => { if (!small || s.type === 'band' || !spec[s.axis || 'left']) return ''; const i = lastVal(s, x1); return i < 0 ? '' : brief((s.y || s.c)[i], s.fmt || spec[s.axis || 'left'].fmt); });
+      const key = L.map((s, i) => s.name + s.type + vals[i]).join('|') + S.rain; if (key === legKey) return; legKey = key;
+      legend.hidden = !L.length;
+      legend.innerHTML = L.map((s, i) => {
+        const sw = s.type === 'dots' && s.colorBy ? `<i style="background:linear-gradient(90deg,${ramp(0)},${ramp(.5)},${ramp(1)})"></i>` : s.type === 'bars' ? `<i style="background:${s.up || s.color || ramp(.7)}"></i>` : s.type === 'band' ? `<i style="background:${s.fill}"></i>` : `<i class="ln" style="border-color:${s.color}${s.dash ? ';border-top-style:dashed' : ''}"></i>`;
+        return `<span>${sw}${s.name}${vals[i] ? ` <b>${vals[i]}</b>` : ''}</span>`;
+      }).join('');
+    }
 
     function extent(axis){
       const sp = spec[axis]; if (!sp) return null;
@@ -92,12 +116,14 @@ window.BWChart = (() => {
       (spec.refs || []).filter(r => (r.axis || 'left') === axis && r.inScale !== false).forEach(r => { lo = Math.min(lo, r.v); hi = Math.max(hi, r.v); });
       if (sp.min != null) lo = sp.min; if (sp.max != null) hi = sp.max;
       if (!isFinite(lo)) { lo = sp.log ? 1 : 0; hi = sp.log ? 10 : 1; }
-      if (sp.log){ lo = Math.max(lo, 1e-9); return [lo / 1.15, hi * 1.15]; }
+      const room = (spec.marks || []).some(m => (m.axis || 'left') === axis && m.x >= S.from && m.x <= S.to);   // space above and below for callouts
+      if (sp.log){ lo = Math.max(lo, 1e-9); const k = room ? Math.pow(hi / lo, .09) : 1.15; return [lo / (room ? Math.max(1.15, Math.sqrt(k)) : k), hi * Math.max(1.15, k)]; }
       if (sp.growth){ const g = v => (1 + v / 100); lo = Math.max(lo, -99); return [(g(lo) / 1.15 - 1) * 100, (g(hi) * 1.15 - 1) * 100]; }
-      const pad = (hi - lo) * 0.05 || Math.abs(hi) * 0.1 || 1;
+      const pad = (hi - lo) * (room ? 0.1 : 0.05) || Math.abs(hi) * 0.1 || 1;
       return [sp.min != null ? lo : lo - pad, sp.max != null ? hi : hi + pad];
     }
 
+    const paintNow = (W, x1, off) => { if (!off) paintLegend(W, x1); };
     // out: {ctx, w, h} draws the chart at that size on another canvas (saved images) instead of on screen
     function draw(out){
       const off = out && out.ctx ? out : null; ctx = off ? off.ctx : screen;
@@ -105,18 +131,34 @@ window.BWChart = (() => {
       const dpr = window.devicePixelRatio || 1, W = off ? off.w : cv.clientWidth, H = off ? off.h : cv.clientHeight; if (!W) return;
       if (!off){ cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); }
       const small = W < 560;
-      const pl = (small ? 46 : 64) + (spec.left && spec.left.growth ? (small ? 6 : 8) : 0), pr = spec.right ? (small ? 50 : 70) + (spec.colorbar ? 34 : 0) : 16 + (spec.colorbar ? 34 : 0), pt = (spec.vmarks || []).some(m => m.label) ? 32 : 14, pb = 34;   // labelled marks get their own strip above the plot
-      const pw = W - pl - pr, ph = H - pt - pb;
+      const pt = (spec.vmarks || []).some(m => m.label) ? 32 : 14, pb = 34, ph = H - pt - pb;   // labelled marks get their own strip above the plot
       const xs = X.filter(x => x >= S.from && x <= S.to);
       const x0 = Math.max(spec.xMin != null ? spec.xMin : -Infinity, xs.length ? xs[0] : X[0]), x1 = xs.length ? xs[xs.length - 1] : X[X.length - 1];
-      const sx = x => pl + (x - x0) / (x1 - x0 || 1) * pw;
       const ax = {};
+      ctx.font = '12px Inter, system-ui, sans-serif';
       for (const a of ['left', 'right']){
         const sp = spec[a]; if (!sp) continue;
         const [lo, hi] = extent(a);
         const f = sp.log ? Math.log10 : sp.growth ? v => Math.log10(Math.max(1 + v / 100, 1e-4)) : v => v, flo = f(lo), fhi = f(hi);
-        ax[a] = {sp, lo, hi, y: v => pt + (1 - (f(Math.max(v, sp.log ? 1e-12 : -Infinity)) - flo) / (fhi - flo || 1)) * ph};
+        const A = ax[a] = {sp, lo, hi, y: v => pt + (1 - (f(Math.max(v, sp.log ? 1e-12 : -Infinity)) - flo) / (fhi - flo || 1)) * ph};
+        let t = sp.ticks ? sp.ticks.filter(v => v >= lo && v <= hi) : sp.log ? (hi / lo < 4 ? niceTicks(lo, hi, small ? 4 : 6).filter(v => v > 0) : logTicks(lo, hi, small ? 6 : 9)) : niceTicks(lo, hi, small ? 5 : 7);
+        if (sp.ticks && small && t.length > 6) t = t.filter((v, i) => v === 0 || i % 2 === 0);
+        A.ticks = t.map(v => [v, fmt(v, small && sp.growth ? Object.assign({}, sp.fmt, {compact: true}) : sp.fmt)]).filter(([v]) => { const y = A.y(v); return y >= pt - 1 && y <= pt + ph + 1; });
+        A.w = spec.lanes ? 0 : Math.max(0, ...A.ticks.map(q => ctx.measureText(q[1]).width));   // the margin fits the widest number, so nothing overlaps or gets cut off
+        // with two axes, numbers take the color of the one line they belong to
+        const own = spec.left && spec.right && !spec.lanes ? spec.series.filter(s => s.name && !s.noLegend && s.type !== 'band' && s.type !== 'events' && (s.axis || 'left') === a) : [];
+        A.ink = own.length === 1 && own[0].type === 'line' && /^#[0-9a-f]{6}/i.test(own[0].color) ? solid(own[0].color) : '#8a8a94';
       }
+      const pl = Math.max(small ? 40 : 56, ax.left ? ax.left.w + (small ? 12 : spec.left.label ? 32 : 14) : 0), cb = spec.colorbar ? 34 : 0;
+      const pr = ax.right ? Math.max(small ? 40 : 56, ax.right.w + (small ? 10 : spec.right.label ? 30 : 12)) + cb : 16 + cb, pw = W - pl - pr;
+      // room at the right end of the plot for the line-end labels
+      const wrapName = t => { const o = ['']; t.split(' ').forEach(w => { const q = (o[o.length - 1] + ' ' + w).trim(); if (o[o.length - 1] && ctx.measureText(q).width > 92) o.push(w); else o[o.length - 1] = q; }); return o; };
+      ctx.font = '600 12px Inter, system-ui, sans-serif';
+      const ends = ended(W).map(s => { const i = lastVal(s, x1); if (i < 0 || s.x[i] < x0) return null; const v = s.y[i], A = ax[s.axis || 'left'], t = wrapName(endName(s)), val = brief(v, s.fmt || A.sp.fmt);
+        return {s, x: s.x[i], y: A.y(v), t, val, w: Math.max(ctx.measureText(val).width, ...t.map(q => ctx.measureText(q).width)), h: t.length * 14 + 14, c: s.type === 'bars' ? (s.colorBy ? '#d9d9e0' : v >= (s.base || 0) ? s.up || s.color : s.down || s.color) : s.type === 'dots' ? '#d9d9e0' : s.color}; }).filter(Boolean);
+      const gut = ends.some(e => (e.x - x0) / (x1 - x0 || 1) > .97) ? Math.min(130, Math.max(...ends.map(e => e.w)) + 16) : 0, dw = pw - gut;
+      const sx = x => pl + (x - x0) / (x1 - x0 || 1) * dw;
+      paintNow(W, x1, off);
       // lanes: each series with lane:k gets its own 0-100 strip stacked top to bottom
       const lanes = [];
       if (spec.lanes){
@@ -124,20 +166,18 @@ window.BWChart = (() => {
         let top = pt;
         spec.lanes.forEach(l => { const h = avail * (l.weight || 1) / wsum, t = top, ih = h - 22; lanes.push({...l, t, h, y: v => t + 20 + (1 - Math.max(0, Math.min(100, v)) / 100) * ih}); top += h + gap; });
       }
-      if (!off) S.geo = {sx, ax, pl, pt, pw, ph, x0, x1};
+      if (!off) S.geo = {sx, ax, pl, pt, pw: dw, ph, x0, x1};
       ctx.font = '12px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
       // zones
       if (!spec.lanes) (spec.zones || []).forEach(z => { const A = ax[z.axis || 'left']; const ya = A.y(Math.min(z.to, A.hi)), yb = A.y(Math.max(z.from, A.lo)); ctx.fillStyle = z.color; ctx.fillRect(pl, ya, pw, yb - ya); });
       // y grid + labels
       for (const a of ['left', 'right']){
         const A = ax[a]; if (!A || spec.lanes) continue;
-        let ticks = A.sp.ticks ? A.sp.ticks.filter(v => v >= A.lo && v <= A.hi) : A.sp.log ? (A.hi / A.lo < 4 ? niceTicks(A.lo, A.hi, small ? 4 : 6).filter(v => v > 0) : logTicks(A.lo, A.hi, small ? 6 : 9)) : niceTicks(A.lo, A.hi, small ? 5 : 7);
-        if (A.sp.ticks && small && ticks.length > 6) ticks = ticks.filter((v, i) => v === 0 || i % 2 === 0);
-        ctx.fillStyle = '#8a8a94'; ctx.textAlign = a === 'left' ? 'right' : 'left';
-        ticks.forEach(v => {
-          const y = A.y(v); if (y < pt - 1 || y > pt + ph + 1) return;
+        ctx.textAlign = a === 'left' ? 'right' : 'left';
+        A.ticks.forEach(([v, t]) => {
+          const y = A.y(v);
           if (a === 'left' || !ax.left){ ctx.strokeStyle = '#24242b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(pl + pw, y); ctx.stroke(); }
-          ctx.fillText(fmt(v, small && A.sp.growth ? Object.assign({}, A.sp.fmt, {compact: true}) : A.sp.fmt), a === 'left' ? pl - 8 : pl + pw + 8, y);
+          ctx.fillStyle = A.ink; ctx.fillText(t, a === 'left' ? pl - 8 : pl + pw + 8, y);
         });
       }
       // x labels
@@ -179,10 +219,10 @@ window.BWChart = (() => {
             ctx.beginPath(); ctx.moveTo(sx(s.x[i]), A.y(a0)); ctx.lineTo(sx(s.x[i + 1]), A.y(a1)); ctx.lineTo(sx(s.x[i + 1]), A.y(b1)); ctx.lineTo(sx(s.x[i]), A.y(b0)); ctx.closePath(); ctx.fill();
           }
         } else if (s.type === 'bars'){
-          const n = Math.max(1, i1 - i0), bw = Math.max(1, pw / n * (s.widthK || 1)), base = s.base != null ? s.base : 0, yb = A.y(base);
+          const n = Math.max(1, i1 - i0), bw = Math.max(1, dw / n * (s.widthK || 1)), base = s.base != null ? s.base : 0, yb = A.y(base);
           for (let i = i0; i <= i1; i++){ const v = s.y[i]; if (v == null || !isFinite(v)) continue; const y = A.y(v); ctx.fillStyle = s.colorBy ? ramp(s._pc[i]) : v >= base ? (s.up || s.color) : (s.down || s.color); ctx.fillRect(sx(s.x[i]) - bw / 2, Math.min(y, yb), bw, Math.max(1, Math.abs(yb - y))); }
         } else if (s.type === 'candles'){
-          const n = Math.max(1, i1 - i0 + 1), bw = Math.max(3, pw / n * 0.6);
+          const n = Math.max(1, i1 - i0 + 1), bw = Math.max(3, dw / n * 0.6);
           for (let i = i0; i <= i1; i++){ const up = s.c[i] >= s.o[i]; ctx.strokeStyle = ctx.fillStyle = up ? '#3ddc84' : '#ff5c5c'; const x = sx(s.x[i]); ctx.beginPath(); ctx.moveTo(x, A.y(s.h[i])); ctx.lineTo(x, A.y(s.l[i])); ctx.stroke(); const ya = A.y(Math.max(s.o[i], s.c[i])), yb2 = A.y(Math.min(s.o[i], s.c[i])); ctx.fillRect(x - bw / 2, ya, bw, Math.max(1, yb2 - ya)); }
         } else if (s.type === 'dots'){
           const n = i1 - i0, r = s.r || (n > 3000 ? 1.6 : n > 800 ? 2.2 : 3);
@@ -228,6 +268,38 @@ window.BWChart = (() => {
         ctx.strokeStyle = m.color || '#55555f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, pt - 6); ctx.lineTo(x, pt); ctx.stroke(); ctx.setLineDash([]);
         lastR = lx + w;
       });
+      // line-end labels: pushed apart so they never overlap, with a short lead when moved
+      const inG = ends.filter(e => gut && (e.x - x0) / (x1 - x0 || 1) > .97).sort((a, b) => a.y - b.y);
+      inG.forEach(e => { e.y = Math.max(pt, Math.min(pt + ph, e.y)); e.c0 = e.y; });
+      for (let k = 0; k < 60; k++){ let mv = false; inG.forEach((e, i) => { const p = inG[i - 1]; if (p){ const need = (p.h + e.h) / 2 + 3 - (e.c0 - p.c0); if (need > .5){ p.c0 -= need / 2; e.c0 += need / 2; mv = true; } } e.c0 = Math.max(pt + e.h / 2, Math.min(pt + ph - e.h / 2, e.c0)); }); if (!mv) break; }
+      ctx.save(); ctx.lineJoin = 'round'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      
+      ends.forEach(e => { const g = inG.includes(e), px = sx(e.x), c = solid(e.c), tx = g ? pl + dw + 11 : px + 8, cy = g ? e.c0 : Math.max(pt + e.h / 2, Math.min(pt + ph - e.h / 2, e.y));
+        if (!g && tx + e.w > pl + pw) return;
+        if (g && Math.abs(cy - e.y) > 9){ ctx.strokeStyle = c; ctx.globalAlpha = .45; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + 3, e.y); ctx.lineTo(tx - 3, cy); ctx.stroke(); ctx.globalAlpha = 1; }
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px, e.y, 3, 0, 6.2832); ctx.fill();
+        ctx.strokeStyle = 'rgba(14,14,18,.85)'; ctx.lineWidth = 4;
+        [...e.t.map(t => [t, 600, c]), [e.val, 700, '#f1f1f5']].forEach(([t, w, col], i) => { const y = cy - e.h / 2 + 7 + i * 14; ctx.font = w + ' 12px Inter, system-ui, sans-serif'; ctx.strokeText(t, tx, y); ctx.fillStyle = col; ctx.fillText(t, tx, y); }); });
+      // callouts: a few key moments explained on the plot, placed where they cover the least of the lines
+      const mk = (spec.marks || []).filter(m => m.x >= x0 && m.x <= x1 && ax[m.axis || 'left']).slice(0, small ? 1 : 3);
+      if (mk.length && !lanes.length){
+        ctx.font = `600 ${small ? 11 : 12.5}px Inter, system-ui, sans-serif`;
+        const key = [W, H, x0, x1, S.rain, mk.length, gut].join();
+        if (!S.mk || S.mk.key !== key){
+          const P = [];
+          spec.series.forEach(s => { const A = ax[s.axis || 'left']; if (!A || !s.y || s.type === 'events') return; const a = Math.max(0, lb(s.x, x0)), b = Math.min(s.x.length - 1, lb(s.x, x1)), st = Math.max(1, Math.floor((b - a) / 2500)); for (let i = a; i <= b; i += st){ const v = s.y[i]; if (v != null && isFinite(v)) P.push([sx(s.x[i]), A.y(v)]); } });
+          const used = refBoxes.map(y => [pl, y - 8, 130, 16]).concat([[pl, pt, 150, 24]]), hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+          S.mk = {key, at: mk.map(m => { const px = sx(m.x), py = ax[m.axis || 'left'].y(m.y), w = ctx.measureText(m.t).width + 8, h = 18; let best = null;
+            for (const dy of [-24, 24, -40, 40, -60, 60, -84, 84, -112, 112]) for (const k of [-1.15, -.85, -.5, -.15, .15]){ const b = [px + w * k + (k > 0 ? 6 : k < -1 ? -6 : 0), py + dy - h / 2, w, h]; if (b[0] < pl + 4 || b[0] + w > pl + dw - 2 || b[1] < pt + 2 || b[1] + h > pt + ph - 2) continue;
+              let sc = Math.abs(dy) * .4 + Math.abs(k + .5) * 4 + (m.up == null || m.up === dy < 0 ? 0 : 14); for (const q of P) if (q[0] > b[0] - 3 && q[0] < b[0] + w + 3 && q[1] > b[1] - 3 && q[1] < b[1] + h + 3) sc += 1.5; if (used.some(u => hit(u, b))) sc += 5000; if (!best || sc < best.sc) best = {sc, b}; }
+            if (!best || best.sc >= 5000) return null; used.push(best.b); return {px, py, b: best.b, t: m.t}; })};
+        }
+        S.mk.at.forEach(m => { if (!m) return; const [bx, by, w, h] = m.b, up = by + h / 2 < m.py, ex = Math.max(bx + 6, Math.min(bx + w - 6, m.px)), ey = up ? by + h : by;
+          ctx.strokeStyle = 'rgba(232,232,238,.65)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.quadraticCurveTo(ex, (ey + m.py) / 2, m.px, m.py + (up ? -5 : 5)); ctx.stroke();
+          ctx.beginPath(); ctx.arc(m.px, m.py, 4, 0, 6.2832); ctx.fillStyle = '#121216'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+          ctx.strokeStyle = 'rgba(14,14,18,.9)'; ctx.lineWidth = 5; ctx.strokeText(m.t, bx + 4, by + h / 2); ctx.fillStyle = '#fff'; ctx.fillText(m.t, bx + 4, by + h / 2); });
+      }
+      ctx.restore();
       // lane labels
       lanes.forEach((L, k) => {
         const s = spec.series.find(q => q.lane === k); if (!s) return;
@@ -312,7 +384,7 @@ window.BWChart = (() => {
     const span = () => { const g = S.geo; return g ? `${lab(g.x0)} to ${lab(g.x1)}` : ''; };
 
     const tools = wrap.querySelector('.bwc-tools');
-    tools.innerHTML = `<span class="bwc-hint"></span><div class="bwc-z" role="group" aria-label="Zoom"><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="reset" hidden>Reset</button></div><button type="button" data-z="img" class="bwc-img"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg><span>Image</span></button>`;
+    tools.innerHTML = `<span class="bwc-hint"></span><div class="bwc-z" role="group" aria-label="Zoom"><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="reset" hidden>Reset</button></div>${rainS ? `<button type="button" data-z="rain" class="bwc-img bwc-rain" aria-pressed="${!!S.rain}" title="Color the price line by this indicator"><i></i><span>Color price</span></button>` : ''}<button type="button" data-z="img" class="bwc-img"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg><span>Image</span></button>`;
     const hint = tools.querySelector('.bwc-hint'), rBtn = tools.querySelector('[data-z="reset"]'), touch = matchMedia('(hover: none)').matches;
     function paintTools(){
       const [a, b] = win(), full = a <= first && b >= last;
@@ -321,7 +393,7 @@ window.BWChart = (() => {
       rBtn.hidden = !S.zoomed; tools.querySelector('[data-z="out"]').disabled = full; tools.querySelector('[data-z="in"]').disabled = b - a <= minSpan * 1.02;
     }
     tools.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const k = t.dataset.z;
-      if (k === 'in') by(.5); else if (k === 'out') by(2); else if (k === 'reset') reset(); else if (k === 'img') saveFrom(t, () => image(api, spec.image || {})); });
+      if (k === 'in') by(.5); else if (k === 'out') by(2); else if (k === 'reset') reset(); else if (k === 'rain'){ setRain(!S.rain); store('bw-rainbow', S.rain ? '1' : '0'); t.setAttribute('aria-pressed', S.rain); draw(); } else if (k === 'img') saveFrom(t, () => image(api, spec.image || {})); });
 
     const xAt = px => { const g = S.geo; return g.x0 + (Math.max(g.pl, Math.min(g.pl + g.pw, px)) - g.pl) / g.pw * (g.x1 - g.x0); };
     const pts = new Map(); let drag = null, pinch = null;
@@ -346,7 +418,8 @@ window.BWChart = (() => {
     cv.addEventListener('pointerleave', e => { if (!drag){ pts.delete(e.pointerId); hide(); } });
     cv.addEventListener('dblclick', () => { if (S.zoomed) reset(); });
     new ResizeObserver(() => draw()).observe(cv);
-    const api = {draw: () => draw(), drawTo: draw, wrap, span, zoomTo, reset, setRange(from, to){ cancelAnimationFrame(anim); S.from = from; S.to = to == null ? Infinity : to; S.base = [S.from, S.to]; S.zoomed = false; draw(); paintTools(); }, state: S};
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { S.mk = null; draw(); });
+    const api = {legendFor, draw: () => draw(), drawTo: draw, wrap, span, zoomTo, reset, setRange(from, to){ cancelAnimationFrame(anim); S.from = from; S.to = to == null ? Infinity : to; S.base = [S.from, S.to]; S.zoomed = false; draw(); paintTools(); }, state: S};
     paintTools();
     return api;
   }
@@ -370,14 +443,17 @@ window.BWChart = (() => {
     items.forEach(l => { const y = top + 16 + l.row * 22; if (l.colors){ const q = g.createLinearGradient(l.x, 0, l.x + 16, 0); l.colors.forEach((c, i) => q.addColorStop(i / (l.colors.length - 1), c)); g.fillStyle = q; } else g.fillStyle = l.color; l.line ? g.fillRect(l.x, y - 1, 16, 3) : g.fillRect(l.x, y - 6, 12, 12); g.fillStyle = '#c9c9d1'; g.font = '500 13px Inter, system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText(l.name, l.x + 22, y + .5); });
     g.save(); g.translate(P - 8, top + lh); o.paint(g, W - 2 * P + 16, ch); g.restore();
     if (logo){ const h = 32; g.drawImage(logo, P, H - 46, logo.width / logo.height * h, h); }
-    g.fillStyle = '#a3a3ad'; g.font = '600 14px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(o.url || 'blockworx.org', W - P, H - 29);
+    g.fillStyle = '#a3a3ad'; g.font = '600 14px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(o.url || 'blockworx.org', W - P, H - (o.source ? 39 : 29));
+    if (o.source){ g.font = '400 12px Inter, system-ui, sans-serif'; g.fillStyle = '#8a8a94'; g.fillText('Source: ' + o.source, W - P, H - 19); }
     return {cv, file: o.file};
   }
   function image(ch, o){
     const sp = ch.state.spec, own = ch.wrap.closest('section, .or-sec, .hc-frame, .cmain, main, body');
     const near = own && own.querySelector('h1, h2, h3'), title = clean(o.title || (near && near.textContent) || document.title.split('|')[0]);
-    const legend = sp.lanes ? [] : sp.series.filter(s => s.name && !s.noLegend).map(s => s.type === 'dots' ? {name: s.name, colors: s.colorBy ? [ramp(0), ramp(.25), ramp(.5), ramp(.75), ramp(1)] : [s.color, s.color]} : {name: s.name, color: s.type === 'band' ? s.fill.replace(/([\d.]+)\)$/, (m, v) => Math.max(+v, .3) + ')') : s.up || s.color, line: s.type === 'line'});
-    return frame({title, sub: [o.sub, ch.span()].filter(Boolean).join(' · '), legend, h: sp.lanes ? 860 : 500, url: o.url || 'blockworx.org' + (/^\/(index\.html|embed\.html)?$/.test(location.pathname) ? '' : location.pathname.replace(/index\.html$/, '')), file: o.file || title, paint: (c, w, h) => ch.drawTo({ctx: c, w, h})});
+    const legend = ch.legendFor(1040).map(s => s.type === 'dots' ? {name: s.name, colors: s.colorBy ? [ramp(0), ramp(.25), ramp(.5), ramp(.75), ramp(1)] : [s.color, s.color]} : {name: s.name, color: s.type === 'band' ? s.fill.replace(/([\d.]+)\)$/, (m, v) => Math.max(+v, .3) + ')') : s.up || s.color, line: s.type === 'line'});
+    // the finding is about today, so it heads the picture only when the picture runs to today
+    const g0 = ch.state.geo, find = o.find && g0 && (sp.xType === 'num' || g0.x1 >= sp.X[sp.X.length - 1] - 2 * DAY) ? o.find : '';
+    return frame({title: find || title, source: o.source, sub: [find ? title : '', o.sub, ch.span()].filter(Boolean).join(' · '), legend, h: sp.lanes ? 860 : 500, url: o.url || 'blockworx.org' + (/^\/(index\.html|embed\.html)?$/.test(location.pathname) ? '' : location.pathname.replace(/index\.html$/, '')), file: o.file || title, paint: (c, w, h) => ch.drawTo({ctx: c, w, h})});
   }
   // phones get the share sheet (save to photos, send, post); computers download the file
   async function saveFrom(btn, make){
@@ -392,5 +468,5 @@ window.BWChart = (() => {
     } catch(e){ console.error(e); done = 'Try again'; }
     t.textContent = done; btn.disabled = false; setTimeout(() => { t.textContent = was; }, 1800);
   }
-  return {create, fmt, fmtFull, ramp, percentiles, DAY, MON, frame, image, saveFrom};
+  return {create, fmt, fmtFull, brief, setSym: s => { SYM = s || '$'; }, ramp, percentiles, DAY, MON, frame, image, saveFrom};
 })();

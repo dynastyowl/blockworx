@@ -95,8 +95,10 @@ if (!cur){
   document.title = cur.title + ' | Blockworx Charts';
   const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', cur.desc);
   const keep = [...$('main').querySelectorAll('.ckeep')];   // server-rendered extras (e.g. seasonality) survive the redraw
+  const read0 = ($('main').querySelector('.cread') || {}).outerHTML || '';   // today's finding from the static page, refreshed below with the live price
   $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="/research.html">Research</a> / <a href="/charts.html">Chart library</a> / <a href="/charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
     <div class="ctools"><div id="rng"></div><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button><button class="tbtn" id="embBtn" aria-expanded="false" aria-controls="embBox">Embed</button></div></div>
+    ${read0}
     <div class="cbox" id="cbox"><p class="loading">Loading price history…</p></div>
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>
     <div class="cmore" style="--c:${meta(cur.section)[0]}"><h2>${icon(cur.section)}More in ${esc(cur.section)}</h2><div class="cards">${inSec(cur.section).filter(c => c.id !== cur.id).map(c => card(c)).join('')}</div></div>
@@ -117,6 +119,10 @@ if (!cur){
     if (BWCcy.code !== 'USD' && FX) toCcy(built, D, FX);
     if ((cur.needs || []).includes('onchain') && built.xType !== 'num' && built.xMin == null && !built.X) built.xMin = Date.UTC(2011, 0, 1);
     if ((cur.needs || []).includes('fng')){ const at = document.createElement('p'); at.className = 'note attrib'; at.innerHTML = 'Fear &amp; Greed data: <a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me Crypto Fear &amp; Greed Index</a>'; $('cbox').after(at); }
+    built.X = built.X || D.T;
+    const rd = window.BWRead ? BWRead.read(cur, built) : {marks: []}, rh = window.BWRead ? BWRead.html(rd) : '', re = $('main').querySelector('.cread');
+    if (re && rh){ const t = document.createElement('div'); t.innerHTML = rh; re.innerHTML = t.firstChild.innerHTML; } else if (re) re.remove(); else if (rh) $('cbox').insertAdjacentHTML('beforebegin', rh);
+    built.marks = rd.marks; built.source = rd.source; built.find = rd.find;
     if (built.kpis){ const kp = document.createElement('div'); kp.className = 'kpis live-kpis'; kp.innerHTML = '<div><span>Live estimate</span><b>Loading…</b></div>'; $('cbox').before(kp); built.kpis().then(rows => { kp.innerHTML = rows.map(([l, v, c]) => `<div><span>${esc(l)}</span><b class="${c || ''}">${esc(v)}</b></div>`).join(''); }).catch(() => kp.remove()); }
     $('src').textContent = `Data: ${D.source}. Daily closes in UTC, last point is today’s live price. Educational only, not financial advice.`;
     if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; $('embBtn').hidden = true; return; }
@@ -126,9 +132,8 @@ if (!cur){
     if (built.table || built.catbars){ const b = document.createElement('button'); b.type = 'button'; b.className = 'tbtn'; b.textContent = 'Save image'; $('csv').before(b); b.onclick = () => BWChart.saveFrom(b, () => flatImage(built)); }
     if (built.table) return drawTable(built.table);
     if (built.catbars) return drawBars(built);
-    built.X = built.X || D.T;
     $('cbox').innerHTML = '';
-    built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id};
+    built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, find: built.find, source: built.source};
     const ch = BWChart.create($('cbox'), built);
     const last = built.X[built.X.length - 1];
     if (built.xType !== 'num' && last){
@@ -219,7 +224,7 @@ function drawTable(t){
 }
 // the same image frame for heat tables and bar lists, which are HTML on the page
 function flatImage(b){
-  const o = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, sub: cur.desc};
+  const o = {title: b.find || cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, sub: b.find ? cur.title + ' · ' + cur.desc : cur.desc, source: b.source};
   if (b.table){
     const t = b.table, rows = t.rows, rh = Math.min(30, Math.max(22, 560 / rows.length));
     return BWChart.frame({...o, h: (rows.length + 1) * rh + 6, paint(g, w){ const c0 = 58, cw = (w - c0) / t.cols.length; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 12px Inter, sans-serif'; g.fillStyle = '#a3a3ad'; t.cols.forEach((c, i) => g.fillText(c, c0 + cw * (i + .5), rh / 2));
