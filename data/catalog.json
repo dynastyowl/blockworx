@@ -1,5 +1,5 @@
 {
- "built": "2026-12-29T01:49Z",
+ "built": "2026-12-29T01:54Z",
  "note": "Free JSON files behind every Blockworx chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.",
  "files": [
   {
@@ -134,7 +134,7 @@
    "title": "On-chain metrics",
    "holds": "Market cap, MVRV, supply, hashrate, blocks, transactions, addresses, fees, exchange balances and flows, daily.",
    "terms": "Built on Coin Metrics community data (CC BY-NC 4.0: non-commercial use, with attribution). Blockchain.com for some series.",
-   "kb": 986,
+   "kb": 1046,
    "newest": "2026-12-29"
   },
   {
