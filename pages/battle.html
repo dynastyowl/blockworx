@@ -1,0 +1,31 @@
+title: Battle of the Blocks: live bitcoin buyers vs sellers | Blockworx
+description: Watch bitcoin buyers and sellers fight over the price in 3D. Live order book walls, trades, liquidations and new blocks, in your browser.
+h1: Battle of the Blocks
+lede: Bitcoin's live order book as two walls of blocks. Every trade takes a swing at the price.
+og: og-battle.png
+css: battle.css
+js: vendor/three.min.js, battle.js
+---
+<div class="bt-stage" id="btStage" role="group" aria-label="Live 3D view of buyers and sellers around the bitcoin price">
+<div class="bt-hud bt-price"><p class="bt-live"><i id="btDot"></i><span id="btState">Connecting to Coinbase</span></p><b id="btPrice">$ –</b><span id="btRound"></span></div>
+<div class="bt-hud bt-push"><div class="bt-lab"><span id="btPB">Buyers</span><span id="btPS">Sellers</span></div><div class="bt-bar"><i id="btPBar"></i></div><small>Who is trading harder, last 60 seconds</small></div>
+<div class="bt-hud bt-score"><div><i id="btB">0</i> : <em id="btS">0</em></div>Rounds won this visit</div>
+<div class="bt-cams" role="group" aria-label="Camera and sound"><button type="button" data-cam="wide" class="on">Wide</button><button type="button" data-cam="front">Front line</button><button type="button" data-cam="top">Above</button><button type="button" id="btSnd" aria-pressed="false">Sound off</button></div>
+<div class="bt-hud bt-say" id="btSay"></div>
+<div class="bt-hud bt-depth"><canvas id="btDepth" role="img" aria-label="Total bitcoin waiting to be bought and sold at each distance from the price"></canvas><span id="btDTxt"></span></div>
+<div class="bt-hud bt-feed"><ul id="btFeed" aria-label="Big trades, liquidations and new blocks"></ul></div>
+<div class="bt-win" id="btWin"><b id="btWinT"></b><span id="btWinS"></span></div>
+<p class="bt-msg" id="btWait">Loading the live order book</p>
+<p class="bt-msg" id="btNo3d" style="top:62%" hidden>This browser can't draw the 3D view, but the live numbers still work.</p>
+</div>
+<section class="pg bt-how"><div class="wrap"><h2>How to read the battle</h2>
+<dl>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#7df0ae"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#3ddc84"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#1f9455"/></svg>Green wall: buyers waiting</dt><dd>Real offers to buy bitcoin below the price. Each block is <span id="btUnit">0.25 bitcoin</span>. A tall stack is a buy wall.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ff9a9a"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#ff5c5c"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#a83232"/></svg>Red wall: sellers waiting</dt><dd>Real offers to sell above the price. To rise, the price has to get through these, or sellers have to pull them.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffc06b"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#f7931a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#c56a08"/></svg>Orange line: the price</dt><dd>The front between both sides. Push it <span id="btRange">$125</span> from where the round began and that side wins.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#7df0ae"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#3ddc84"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#1f9455"/></svg>Thrown blocks: trades</dt><dd>Each block is a trade that just happened, thrown by whoever was in the bigger hurry. Bigger trade, bigger block.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffe9c7"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#ffd08a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#f7931a"/></svg>Blocks from the sky: liquidations</dt><dd>Borrowed bets being force-closed on futures exchanges. Closed shorts have to buy, so they land on sellers. Closed longs land on buyers.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffc06b"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#f7931a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#c56a08"/></svg>The chain at the back</dt><dd>The latest real bitcoin blocks, with their heights. A new one lands about every ten minutes, whoever is winning.</dd></div>
+</dl>
+<p class="src">Order book and trades: <a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" target="_blank" rel="noopener">Coinbase Exchange</a>, BTC-USD. Liquidations: <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken Futures</a> and <a href="https://www.okx.com/docs-v5/en/" target="_blank" rel="noopener">OKX</a>, where your connection can reach them. Blocks: <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a>. All of it loads live in your browser. Coinbase is one exchange, so its walls are part of the whole market.</p>
+</div></section>
