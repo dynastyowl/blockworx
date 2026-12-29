@@ -19,11 +19,11 @@
 <link rel="alternate" type="application/rss+xml" title="Blockworx signal alerts" href="https://blockworx.org/data/alerts.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=p60">
-<link rel="stylesheet" href="css/page.css?v=p60">
-<link rel="stylesheet" href="css/battle.css?v=p60">
+<link rel="stylesheet" href="css/site.css?v=p61">
+<link rel="stylesheet" href="css/page.css?v=p61">
+<link rel="stylesheet" href="css/battle.css?v=p61">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blockworx", "item": "https://blockworx.org/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://blockworx.org/research.html"}, {"@type": "ListItem", "position": 3, "name": "Battle of the Blocks"}]}</script>
-<link rel="stylesheet" href="/css/mobile.css?v=p60" media="(max-width: 760px)" data-mobile>
+<link rel="stylesheet" href="/css/mobile.css?v=p61" media="(max-width: 760px)" data-mobile>
 </head>
 <body>
 
@@ -51,7 +51,7 @@
 
 </div></section>
 <div class="bt-stage" id="btStage" role="group" aria-label="Live 3D view of buyers and sellers around the bitcoin price">
-<div class="bt-hud bt-price"><p class="bt-live"><i id="btDot"></i><span id="btState">Connecting to Coinbase</span></p><b id="btPrice">$ –</b><span id="btRound"></span></div>
+<div class="bt-hud bt-price"><p class="bt-live"><i id="btDot"></i><span id="btState">Connecting to the exchanges</span></p><b id="btPrice">$ –</b><span id="btRound"></span></div>
 <div class="bt-hud bt-push"><div class="bt-lab"><span id="btPB">Buyers</span><span id="btPS">Sellers</span></div><div class="bt-bar"><i id="btPBar"></i></div><small>Who is trading harder, last 60 seconds</small></div>
 <div class="bt-hud bt-score"><div><i id="btB">0</i> : <em id="btS">0</em></div>Rounds won this visit</div>
 <div class="bt-cams" role="group" aria-label="Camera and sound"><button type="button" data-cam="wide" class="on">Wide</button><button type="button" data-cam="front">Front line</button><button type="button" data-cam="top">Above</button><button type="button" id="btSnd" aria-pressed="false">Sound off</button></div>
@@ -71,7 +71,7 @@
 <div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffe9c7"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#ffd08a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#f7931a"/></svg>Blocks from the sky: liquidations</dt><dd>Borrowed bets being force-closed on futures exchanges. Closed shorts have to buy, so they land on sellers. Closed longs land on buyers.</dd></div>
 <div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffc06b"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#f7931a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#c56a08"/></svg>The chain at the back</dt><dd>The latest real bitcoin blocks, with their heights. A new one lands about every ten minutes, whoever is winning.</dd></div>
 </dl>
-<p class="src">Order book and trades: <a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" target="_blank" rel="noopener">Coinbase Exchange</a>, BTC-USD. Liquidations: <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken Futures</a> and <a href="https://www.okx.com/docs-v5/en/" target="_blank" rel="noopener">OKX</a>, where your connection can reach them. Blocks: <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a>. All of it loads live in your browser. Coinbase is one exchange, so its walls are part of the whole market.</p>
+<p class="src">Order books: <a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" target="_blank" rel="noopener">Coinbase Exchange</a> and <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken</a>, BTC-USD, added together. Price and trades: Coinbase. Liquidations: <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken Futures</a> and <a href="https://www.okx.com/docs-v5/en/" target="_blank" rel="noopener">OKX</a>, where your connection can reach them. Blocks: <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a>. All of it loads live in your browser. Other exchanges have walls of their own, so this is part of the whole market.</p>
 </div></section>
 <section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards"><a href="/network.html"><b>The network right now</b><span>Live blocks, fees and the mempool</span></a><a href="/regime.html"><b>Regime map</b><span>Trend, traps and a strategy tester</span></a><a href="/money.html"><b>Money vs bitcoin</b><span>M2, liquidity and the Fed, tested</span></a><a href="/charts.html#on-chain"><b>On-chain charts</b><span>Addresses, supply and activity</span></a></div></div></section>
 
@@ -85,13 +85,13 @@
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
 
-<script src="js/data.js?v=p60"></script>
-<script src="js/live.js?v=p60"></script>
-<script src="js/ticker.js?v=p60"></script>
-<script src="js/site.js?v=p60"></script>
-<script src="js/vendor/three.min.js?v=p60"></script>
-<script src="js/battle.js?v=p60"></script>
+<script src="js/data.js?v=p61"></script>
+<script src="js/live.js?v=p61"></script>
+<script src="js/ticker.js?v=p61"></script>
+<script src="js/site.js?v=p61"></script>
+<script src="js/vendor/three.min.js?v=p61"></script>
+<script src="js/battle.js?v=p61"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="/js/mobile.js?v=p60" defer data-mobile></script>
+<script src="/js/mobile.js?v=p61" defer data-mobile></script>
 </body>
 </html>

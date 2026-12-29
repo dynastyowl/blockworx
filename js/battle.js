@@ -1,6 +1,7 @@
 // Battle of the Blocks (battle.html): the live bitcoin order book as two walls of blocks.
 // Everything on screen is real market data, read straight from public feeds in the visitor's browser (no keys):
-//   Coinbase Exchange  level2_batch (order book), matches (trades), ticker (best bid and ask)
+//   Coinbase Exchange  matches (trades) and ticker (best bid and ask) on one socket, level2_batch (order book) on another
+//   Kraken             book, 1,000 levels a side. The walls add both books together; either one alone is enough
 //   Kraken Futures     trade feed, type "liquidation"      OKX  liquidation-orders (perpetual swaps)
 //   mempool.space      new blocks, through js/live.js ('bw:block')
 // The scene is drawn with three.js r160 (js/vendor/three.min.js, MIT). Without WebGL the readouts still run.
@@ -15,14 +16,14 @@ const HALF = 25, N = HALF * 2, ROW = 8, LAYERS = 13, CAP = ROW * LAYERS;
 
 /* ---------- order book, grouped into price steps ---------- */
 let STEP = 5, UNIT = .25, mid = 0, center = 0, front = 0, ready = false, over = 0, now = 0, wins = [0, 0];
-const lv = {buy: new Map(), sell: new Map()}, bins = new Map(), tape = [];
+const books = {Coinbase: {buy: new Map(), sell: new Map(), on: false}, Kraken: {buy: new Map(), sell: new Map(), on: false}}, bins = new Map(), tape = [];
 const binOf = p => Math.floor(p / STEP + 1e-7);
 const Q = b => Math.max(0, bins.get(b) || 0);
-function level(side, p, s) {
-  const m = lv[side], old = m.get(p) || 0; if (s > 0) m.set(p, s); else m.delete(p);
+function level(bk, side, p, s) {
+  const m = bk[side], old = m.get(p) || 0; if (s > 0) m.set(p, s); else m.delete(p);
   const b = binOf(p); bins.set(b, (bins.get(b) || 0) + s - old);
 }
-function regroup() { bins.clear(); for (const m of [lv.buy, lv.sell]) for (const [p, s] of m) { const b = binOf(p); bins.set(b, (bins.get(b) || 0) + s); } }
+function regroup() { bins.clear(); for (const k in books) for (const m of [books[k].buy, books[k].sell]) for (const [p, s] of m) { const b = binOf(p); bins.set(b, (bins.get(b) || 0) + s); } }
 const median = () => { const a = []; for (let b = center - HALF; b < center + HALF; b++) a.push(Q(b)); a.sort((x, y) => x - y); return a[HALF]; };
 function setRound() {               // price step and block size follow the market, so the walls stay readable at any price
   const s = mid < 25e3 ? 2 : mid < 75e3 ? 5 : mid < 15e4 ? 10 : mid < 4e5 ? 25 : 50;
@@ -36,36 +37,48 @@ function setMid(p) {
   front = Math.round(mid / STEP); if (!over && Math.abs(mid / STEP - center) >= HALF) win(mid / STEP > center ? 1 : -1);
 }
 
-/* ---------- Coinbase: book, trades, best bid and ask ---------- */
-let ws = null, retry = 1000, retryT = 0, lastMsg = 0, asleep = false, pend = null;
-const status = (t, live) => { $('btState').textContent = t; $('btDot').className = live ? 'on' : ''; };
-function connect() {
-  clearTimeout(retryT); if (asleep || ws) return;
-  let s; try { s = new WebSocket('wss://ws-feed.exchange.coinbase.com'); } catch (e) { return; }
-  ws = s; lastMsg = wall();
-  s.onopen = () => s.send(JSON.stringify({type: 'subscribe', product_ids: ['BTC-USD'], channels: ['level2_batch', 'matches', 'ticker']}));
-  s.onmessage = e => {
-    if (s !== ws) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } lastMsg = wall();
-    if (m.type === 'l2update') { if (ready) for (const [side, p, z] of m.changes) level(side, +p, +z); }
-    else if (m.type === 'match') onMatch(m);
-    else if (m.type === 'ticker') { const a = +m.best_bid, b = +m.best_ask; setMid(a && b ? (a + b) / 2 : +m.price); }
-    else if (m.type === 'snapshot') {
-      lv.buy.clear(); lv.sell.clear(); bins.clear();
-      if (!m.bids.length || !m.asks.length) return;
-      mid = (+m.bids[0][0] + +m.asks[0][0]) / 2;
-      for (const [p, z] of m.bids) if (+p > mid * .8) lv.buy.set(+p, +z);
-      for (const [p, z] of m.asks) if (+p < mid * 1.2) lv.sell.set(+p, +z);
-      regroup(); const first = !center; ready = true; retry = 1000;
-      if (first) { setRound(); labels(); } else setMid(mid);
-      $('btWait').hidden = true; status('Live from Coinbase', true);
-    }
-    else if (m.type === 'error') console.warn('Coinbase feed:', m.message, m.reason || '');
+/* ---------- sockets: each one reconnects on its own ---------- */
+let asleep = false, pend = null, firstBook = 0;
+const socks = [], names = () => Object.keys(books).filter(k => books[k].on);
+function sock(o) {                  // o: {urls, hello, on(message), lost(), quiet (seconds of silence before redialing), ping}
+  let s = null, i = 0, wait = 1000, t = 0, pt = 0, last = 0;
+  o.open = () => {
+    clearTimeout(t); if (asleep || s) return;
+    let w, ok = false; try { w = new WebSocket(o.urls[i % o.urls.length]); } catch (e) { return; } s = w; last = wall();
+    w.onopen = () => { ok = true; w.send(JSON.stringify(o.hello)); if (o.ping) pt = setInterval(() => w.readyState === 1 && w.send(o.ping), 25000); };
+    w.onmessage = e => { if (w !== s) return; last = wall(); let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (o.on(m)) wait = 1000; };
+    w.onerror = () => w.close();
+    w.onclose = () => { if (w !== s) return; s = null; clearInterval(pt); if (o.lost) o.lost(); if (asleep) return; if (!ok) i++; wait = Math.min(wait * 2, 6e4); t = setTimeout(o.open, wait); };
   };
-  s.onerror = () => s.close();
-  s.onclose = () => { if (s !== ws) return; ws = null; ready = false; if (asleep) return; status('Reconnecting to Coinbase'); retry = Math.min(retry * 2, 3e4); retryT = setTimeout(connect, retry); };
+  o.close = () => { const w = s; s = null; clearTimeout(t); clearInterval(pt); if (w) w.close(); if (o.lost) o.lost(); };
+  if (o.quiet) setInterval(() => { if (s && !asleep && wall() - last > o.quiet) { o.close(); o.open(); } }, 5000);
+  socks.push(o); return o;
 }
-const hangUp = () => { const s = ws; ws = null; ready = false; if (s) s.close(); };
-setInterval(() => { if (!asleep && ws && wall() - lastMsg > 20) { hangUp(); status('Reconnecting to Coinbase'); connect(); } }, 5000);
+function status() { const n = names(); ready = !!(n.length && mid); $('btState').textContent = ready ? 'Live from ' + n.join(' and ') : center ? 'Reconnecting' : 'Connecting to the exchanges'; $('btDot').className = ready ? 'on' : ''; }
+function loaded(k, bids, asks) {    // a full book arrived: bids and asks as [price, size] pairs
+  const b = books[k]; b.buy.clear(); b.sell.clear(); if (!bids.length || !asks.length) return false;
+  const m = (+bids[0][0] + +asks[0][0]) / 2; if (!mid) mid = m;
+  for (const [p, z] of bids) if (+p > m * .8) b.buy.set(+p, +z);
+  for (const [p, z] of asks) if (+p < m * 1.2) b.sell.set(+p, +z);
+  b.on = true; regroup(); status(); begin(); return true;
+}
+function begin() {                  // give the second book a moment to arrive, so the block size suits both
+  if (center || !ready) return; if (!firstBook) { firstBook = wall(); setTimeout(begin, 2500); }
+  if (names().length < 2 && wall() - firstBook < 2.4) return;
+  setRound(); labels(); $('btWait').hidden = true;
+}
+const lost = k => () => { const b = books[k]; b.on = false; b.buy.clear(); b.sell.clear(); regroup(); status(); };
+sock({urls: ['wss://ws-feed.exchange.coinbase.com'], hello: {type: 'subscribe', product_ids: ['BTC-USD'], channels: ['matches', 'ticker']}, quiet: 25, on(m) {
+  if (m.type === 'match') onMatch(m); else if (m.type === 'ticker') { const a = +m.best_bid, b = +m.best_ask, was = mid; setMid(a && b ? (a + b) / 2 : +m.price); if (!was) { status(); begin(); } return true; } }});
+if (!(navigator.connection && navigator.connection.saveData)) sock({urls: ['wss://ws-feed.exchange.coinbase.com'], hello: {type: 'subscribe', product_ids: ['BTC-USD'], channels: ['level2_batch']}, quiet: 25, lost: lost('Coinbase'), on(m) {
+  if (m.type === 'l2update') { if (books.Coinbase.on) for (const [side, p, z] of m.changes) level(books.Coinbase, side, +p, +z); }
+  else if (m.type === 'snapshot') return loaded('Coinbase', m.bids, m.asks); }});
+sock({urls: ['wss://ws.kraken.com/v2'], hello: {method: 'subscribe', params: {channel: 'book', symbol: ['BTC/USD'], depth: 1000}}, quiet: 25, lost: lost('Kraken'), on(m) {
+  if (m.channel !== 'book' || !m.data) return; const d = m.data[0], b = books.Kraken;
+  if (m.type === 'snapshot') return loaded('Kraken', d.bids.map(x => [x.price, x.qty]), d.asks.map(x => [x.price, x.qty]));
+  if (b.on) { for (const x of d.bids) level(b, 'buy', x.price, x.qty); for (const x of d.asks) level(b, 'sell', x.price, x.qty); } }});
+// Kraken stops updating levels that fall outside the best 1,000, so drop them. The regroup also clears any rounding drift.
+setInterval(() => { const b = books.Kraken; if (!b.on) return; for (const [m, d] of [[b.buy, -1], [b.sell, 1]]) if (m.size > 1000) [...m.keys()].sort((x, y) => d * (x - y)).slice(1000).forEach(p => m.delete(p)); regroup(); }, 5000);
 setTimeout(() => { if (!center) $('btWait').textContent = 'The live order book isn’t reachable from here right now. This page keeps trying.'; }, 12000);
 // One order often fills in many small pieces; add them back together before throwing a block.
 function onMatch(m) {
@@ -86,19 +99,12 @@ function liquidated(side, btc, p, where) {          // side 1 = shorts forced to
   throwBlock(side, btc, 'liq');
   if (v >= 1e4) feed(side > 0 ? 'Shorts liquidated' : 'Longs liquidated', `${big(v)} on ${where}`, '#ffad4d');
 }
-const extra = [
-  {url: ['wss://futures.kraken.com/ws/v1'], hello: {event: 'subscribe', feed: 'trade', product_ids: ['PF_XBTUSD']},
-   on: m => { if (m.feed === 'trade' && m.type === 'liquidation' && m.product_id === 'PF_XBTUSD') liquidated(m.side === 'buy' ? 1 : -1, +m.qty, +m.price, 'Kraken'); }},
-  {url: ['wss://ws.okx.com:8443/ws/v5/public', 'wss://wsus.okx.com:8443/ws/v5/public'], hello: {op: 'subscribe', args: [{channel: 'liquidation-orders', instType: 'SWAP'}]}, ping: 'ping',
-   on: m => { if (!m.data || !m.arg || m.arg.channel !== 'liquidation-orders') return;
-     for (const d of m.data) { const lin = d.instId === 'BTC-USDT-SWAP', inv = d.instId === 'BTC-USD-SWAP'; if (!lin && !inv) continue;   // contracts are 0.01 BTC and $100
-       for (const x of d.details || []) { const p = +x.bkPx; if (p > 0) liquidated(x.side === 'buy' ? 1 : -1, lin ? x.sz * .01 : x.sz * 100 / p, p, 'OKX'); } } }}];
-for (const f of extra) { f.i = 0; f.wait = 2000; f.open = () => {
-  if (asleep || f.ws) return; let s, ok = false, pt = 0; try { s = new WebSocket(f.url[f.i % f.url.length]); } catch (e) { return; } f.ws = s;
-  s.onopen = () => { ok = true; f.wait = 2000; s.send(JSON.stringify(f.hello)); if (f.ping) pt = setInterval(() => s.readyState === 1 && s.send(f.ping), 25000); };
-  s.onmessage = e => { if (e.data === 'pong') return; try { f.on(JSON.parse(e.data)); } catch (x) {} };
-  s.onerror = () => s.close();
-  s.onclose = () => { clearInterval(pt); f.ws = null; if (asleep) return; if (!ok) f.i++; f.wait = Math.min(f.wait * 2, 3e5); setTimeout(f.open, f.wait); }; }; }
+sock({urls: ['wss://futures.kraken.com/ws/v1'], hello: {event: 'subscribe', feed: 'trade', product_ids: ['PF_XBTUSD']}, on(m) {
+  if (m.feed === 'trade' && m.type === 'liquidation' && m.product_id === 'PF_XBTUSD') liquidated(m.side === 'buy' ? 1 : -1, +m.qty, +m.price, 'Kraken'); return m.event === 'subscribed'; }});
+sock({urls: ['wss://ws.okx.com:8443/ws/v5/public', 'wss://wsus.okx.com:8443/ws/v5/public'], hello: {op: 'subscribe', args: [{channel: 'liquidation-orders', instType: 'SWAP'}]}, ping: 'ping', on(m) {
+  if (m.event === 'subscribe') return true; if (!m.data || !m.arg || m.arg.channel !== 'liquidation-orders') return;
+  for (const d of m.data) { const lin = d.instId === 'BTC-USDT-SWAP', inv = d.instId === 'BTC-USD-SWAP'; if (!lin && !inv) continue;   // contracts are 0.01 BTC and $100
+    for (const x of d.details || []) { const p = +x.bkPx; if (p > 0) liquidated(x.side === 'buy' ? 1 : -1, lin ? x.sz * .01 : x.sz * 100 / p, p, 'OKX'); } } }});
 
 /* ---------- rounds ---------- */
 function win(side) {
@@ -296,11 +302,11 @@ const wake = () => { if (!raf && vis && !document.hidden) { last = performance.n
 new IntersectionObserver(e => { vis = e[e.length - 1].isIntersecting; wake(); }).observe(stage);
 document.addEventListener('visibilitychange', () => {
   clearTimeout(napT);
-  if (document.hidden) napT = setTimeout(() => { asleep = true; hangUp(); extra.forEach(f => f.ws && f.ws.close()); }, 12e4);
-  else { if (asleep) { asleep = false; status('Reconnecting to Coinbase'); connect(); extra.forEach(f => f.open()); } wake(); }
+  if (document.hidden) napT = setTimeout(() => { asleep = true; socks.forEach(o => o.close()); }, 12e4);
+  else { if (asleep) { asleep = false; socks.forEach(o => o.open()); } wake(); }
 });
 new ResizeObserver(size).observe(view);
 if (document.fonts) document.fonts.load('800 64px Archivo').then(() => { labels(); links.forEach((g, i) => topH && tag(g, topH - (links.length - 1 - i))); }).catch(() => {});
 window.addEventListener('bw:block', e => onBlock(e.detail)); if (window.BWLive && BWLive.block) onBlock(BWLive.block);
-size(); wake(); connect(); extra.forEach(f => f.open());
+size(); wake(); socks.forEach(o => o.open());
 }
