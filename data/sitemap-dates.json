@@ -1,38 +1,42 @@
 {
 "https://blockworx.org/": [
-"3adad317ab767cf5",
+"1e29062b1a45fed1",
 "2026-12-29"
 ],
 "https://blockworx.org/about.html": [
-"127e693e7f82dc31",
+"09be34bf8bc69077",
 "2026-12-29"
 ],
 "https://blockworx.org/alerts.html": [
-"e2924f7410b9f286",
+"5893a6efd8d70767",
 "2026-12-29"
 ],
 "https://blockworx.org/battle.html": [
-"84756243eda1497b",
+"fbe84e99f9c3c595",
 "2026-12-29"
 ],
 "https://blockworx.org/bitcoin-investment-calculator.html": [
-"60fc9164ef5a347a",
+"18c19a865b1cc47f",
 "2026-12-29"
 ],
 "https://blockworx.org/blocks.html": [
-"70e1f4bc79dcc376",
+"dd33396a5ede31b9",
+"2026-12-29"
+],
+"https://blockworx.org/boredom-meter.html": [
+"3cddb5ceac7d3efe",
 "2026-12-29"
 ],
 "https://blockworx.org/brief-clearance.html": [
-"a40d98050475d95a",
+"6d13a8c8275d83ef",
 "2026-12-29"
 ],
 "https://blockworx.org/brief-tsp.html": [
-"206797f3ca89dbc9",
+"fbb777563d756e62",
 "2026-12-29"
 ],
 "https://blockworx.org/builder.html": [
-"0a59b0407ed9c74c",
+"cee285b6984caa8f",
 "2026-12-29"
 ],
 "https://blockworx.org/calls/": [
@@ -156,751 +160,755 @@
 "2026-12-29"
 ],
 "https://blockworx.org/career.html": [
-"84dfccce6df592e0",
+"4fceb519b9716c27",
 "2026-12-29"
 ],
 "https://blockworx.org/charts.html": [
-"3efe1bea56d4cade",
+"aeeecb2e09f24026",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/active-addresses/": [
-"9241042388909660",
+"09829a1045dd4b7e",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/addresses-with-balance/": [
-"d8515ad44c0674ca",
+"7ae67c27593c7caa",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/all-time-high/": [
-"a224dd3a25556e45",
+"372085ea1c679e99",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/bear-markets/": [
-"85f6a32b4013fb66",
+"7e131e22c485d788",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/beef-in-btc/": [
-"d04ad1c6bffc8b54",
+"e01d93db10325823",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/block-subsidy/": [
-"55fa38764756fdc1",
+"8ee048f1f88507a4",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/block-time/": [
-"721ff4881a557696",
+"3ab91b24939d1dd2",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/blocks-per-day/": [
-"56b571a5746787e3",
+"d126267914c650e2",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/bollinger-bands/": [
-"72e863511c16508d",
+"7c630b817f8ff6b6",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/btc-equity-correlation/": [
-"4b854d6989fde10a",
+"cd80864bc25f0408",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/btc-in-gold/": [
-"ec8386131ab542d0",
+"69835aeddd4be70c",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/btc-price/": [
-"fd054c4dd42da55f",
+"44fa6b120314e21d",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/btc-share-of-m2/": [
-"fe9b6d7c89321dc7",
+"2f5c51f7e3a180a4",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/btc-vs-gdp/": [
-"a2cafd51451d1657",
+"c125734370b4c028",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/btc-vs-gold-mcap/": [
-"c44e0e0405956c96",
+"180f9cca75d98cc7",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/btc-vs-gold/": [
-"12040f8871276a9f",
+"20d46247b0e05e07",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/bubble-risk/": [
-"7e3632edc3807245",
+"6838e63703cccdec",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/cagr-calculator/": [
-"4b02f56fe6f16a89",
+"85db37bd460b1e5f",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/circulating-supply/": [
-"bc02e6e4e9657303",
+"bbf4a49344884653",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/compare-bull-markets/": [
-"c4a6cc64774bb548",
+"08cd65816a51a9db",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/cost-to-mine/": [
-"0fa3e90a418603df",
+"5b6c4f9783aaf6f2",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/cpi-inflation/": [
-"0947c0699f66aa65",
+"fbc94e6623345f14",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/cycle-gauge-parts/": [
-"0380d7634c0b5b14",
+"7421ea05aee48047",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/cycle-gauge/": [
-"b3ee3c04aa22aa1a",
+"9e949ba298149891",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/cycle-rhyme-halving/": [
-"37fcd9f4279755ba",
+"f55d2cca23da6221",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/cycle-rhyme/": [
-"a75e1dfa55a36efc",
+"d7ad3be91828e114",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/daily-returns/": [
-"0403c5b82860e2fa",
+"d8c7f7ba871042f3",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/days-higher/": [
-"77e5cfdc53a683a8",
+"cec8a5e76014518d",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/days-since-high/": [
-"f5b32e2af802a4e5",
+"c9d015e545040946",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/dca-calculator/": [
-"6e7d9eb423a721a1",
+"d144b64296c0878f",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/difficulty-adjustments/": [
-"806a90df13d3ec60",
+"d4462a0349648146",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/difficulty/": [
-"e13aca0801cfafe0",
+"d59e3be7d546ecf7",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/dollar-devaluation/": [
-"82214e44819c42dc",
+"5ecfced2f665e301",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/dollar-index/": [
-"aed492a81b37a48a",
+"f4f36cb3a2226de8",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/drawdown/": [
-"1f246ac418df93a2",
+"8325d3e4e60fa460",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/dxy/": [
-"67b7eb8032f84f87",
+"b3b77f74584e9dab",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/eggs-in-btc/": [
-"46bc7ccc160dc0e1",
+"5ab00a92d0955dde",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/energy-per-bitcoin/": [
-"e31e27d6ed38f7fb",
+"c5ecbded0e6f76a2",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/etf-flows/": [
-"fcfa09c0fa4bb763",
+"b4d738fa4fe7431f",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/etf-holdings/": [
-"afb7732ba77ebede",
+"96e14995ce38dcc4",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/etf-volume/": [
-"db7d9c3ed533ebaf",
+"4148999abb3e8cfe",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/exchange-balance/": [
-"13882ff8fddbf79d",
+"d3e4a4913b4ae56d",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/exchange-netflow/": [
-"41e9504b0de66972",
+"43fa46acf4604ab2",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/fear-greed-100d/": [
-"83c261daf723b2ba",
+"f37829f4f76af688",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/fear-greed-returns/": [
-"935c12a425ac28e3",
+"d91d7ad29fab3f89",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/fear-greed/": [
-"fb0e362ddbcc88a9",
+"86f4ecefff299acb",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/fed-balance-sheet/": [
-"d31cc5a0c8e858b4",
+"2fe3d3a86fdcf6c8",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/fed-funds-rate/": [
-"8edb648892b6d8ac",
+"97b982b8cd34d499",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/fee-share/": [
-"89daa7cf29a8e6a3",
+"ba5088d677c3b46f",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/fees-per-block/": [
-"3dd28f2603efb453",
+"b5dcdb1ada58db95",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/fees-per-day/": [
-"9e363aeaa80639b7",
+"3abbac458e901a1e",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/financial-conditions/": [
-"a03caf4fc6d55471",
+"4c4a0d4a7b4fdf2c",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/four-year-multiple/": [
-"491da825d03b4214",
+"18ecee83488fcb36",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/funding-rate/": [
-"0380ddde31f1c94a",
+"ee82631513ffe404",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/futures-basis/": [
-"ab0be69759b6f4e5",
+"ace040a309e18776",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/gas-in-btc/": [
-"80837c3f19ed7df5",
+"286c82182189335e",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/gbtc-premium/": [
-"719f5eb844e9a9da",
+"9c9e2f38ed727fd4",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/global-m2/": [
-"84ae4a224d7326c2",
+"f7d756d23fe760b5",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/gold-in-sats/": [
-"ce4b3c78098c8d71",
+"9cc89929342ce669",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/golden-ratio-multiplier/": [
-"ef89f45c720d3288",
+"f0661bfde6f23e2f",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/halving-cycles/": [
-"e9b973c8fe975b09",
+"40fab3b9bea0990e",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/hash-price/": [
-"b72ff73f3cf66a7e",
+"d5b5fd3f09d02171",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/hash-ribbons/": [
-"fd75180ba297104b",
+"1d23dd3a276407fa",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/hashrate/": [
-"3c91acb0a0f93de6",
+"1972872ec6d7f5e9",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/house-in-btc/": [
-"4b2c98ab90e4ab08",
+"645b01e4a2c0e46f",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/ichimoku/": [
-"e2b8378f42d7f428",
+"305bab95b80b24f4",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/leverage-heat/": [
-"22c195ce3b4e2aae",
+"81e97059944c1cbf",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/leveraged-etf-decay/": [
-"9a09ee4d48408a8e",
+"65c2de27bd13aa79",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/leveraged-etf-volume/": [
-"bdba7df3a155f60c",
+"8db44b2196f9863f",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/loan-calculator/": [
-"c5d77389ffb78955",
+"eab16158f548c3e7",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/lump-sum-vs-dca/": [
-"c89107c396e5217a",
+"abf1cac8ca6436e7",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/m1-money-supply/": [
-"9cbde956e7bb13e7",
+"18d82be8bb415b7a",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/m2-money-supply/": [
-"f1783f12c66bf1e7",
+"796dc5df0fe4b86e",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/ma-1458-heatmap/": [
-"ea988413ab3e36df",
+"9458210c86bdeadb",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/ma-200w/": [
-"878627efe22e729a",
+"8fb86594348c76b4",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/ma-300w/": [
-"76b281259aff6349",
+"20474ca66fc2f5f1",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/ma-50-200/": [
-"ee225e99b17f5cb5",
+"ebba0befc7f66b8f",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/ma-50w/": [
-"6a51ebfb069718de",
+"bc502f94c6fc1168",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/macd/": [
-"5d82667edcb42c98",
+"4b7ea062ea46cbdb",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/market-vs-realized-cap/": [
-"ec8248534bcd69f7",
+"28117ce8aaec0700",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/mayer-bands/": [
-"d00617568db61cdb",
+"0b54100b8f69889d",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/mayer-multiple/": [
-"4ce413efd4101008",
+"027b207c5f6e785c",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/miner-revenue/": [
-"3a34554df6652124",
+"3b02bd25d8e16686",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/miner-stress/": [
-"99cb684e5e6de0f8",
+"8632fe98681f0121",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/monthly-returns/": [
-"567333ddd362eb42",
+"469b2acaa707721c",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/mortgage-rate/": [
-"3ed1e47e7f901978",
+"45c28aefecfd8912",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/mvrv-bands/": [
-"be6ab1359f14ceae",
+"c9d891d656ced890",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/mvrv-z-score/": [
-"e5ed5ff1fa672844",
+"57a2cc1b64d1e866",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/mvrv/": [
-"bcaed79ff72c2347",
+"1350ccf59cbd3b23",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/nasdaq-in-btc/": [
-"c312e3cab0d39fcb",
+"888a6194ae8690eb",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/net-liquidity/": [
-"db691a63e5299f01",
+"e16acc5c4e3395ba",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/network-power/": [
-"008a2327ac409157",
+"a5d4f71c5da313a7",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/never-look-back/": [
-"1579851b739bea48",
+"9f13d5d9333c8373",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/ninety-day-multiple/": [
-"5a92174d0fc9c3e5",
+"d42ec1f9b5642825",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/nupl/": [
-"629a6ca3d4d7fded",
+"6a5c6aad095e1c7c",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/nvt/": [
-"b685590796ae1c74",
+"5ea21c9aba2cd534",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/open-interest/": [
-"d22dbe7823914fe3",
+"4076797d4f92a4dc",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/optimism-gap/": [
-"7f12250344b1f52b",
+"fcb525e230ff9b66",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/paycheck-multiple/": [
-"78ebed29cbab3834",
+"24d6236085a45190",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/pi-cycle-bottom/": [
-"9391f6de99fe1f74",
+"510880a6fdda499b",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/pi-cycle-top/": [
-"bcc2c497b5af60c8",
+"03d2aac982050eaa",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/power-law-4y-ma/": [
-"4a62479a9ab66fd1",
+"c141cccc188c8848",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/power-law-oscillator/": [
-"d92e8b76a6ae7115",
+"9546ff88bbc481aa",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/power-law-rainbow/": [
-"3853b0dc4888ac96",
+"163b5cdffcc9a8ed",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/power-law/": [
-"75357c2918ec2b1c",
+"61ef4e8d9396e489",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/price-after-halving/": [
-"389b379ec9f92d43",
+"24d8b449bc62ca1e",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/price-models-combo/": [
-"f1b5d3d173e5670f",
+"2672f0dae2c98187",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/price-on-this-date/": [
-"5a8d680e571b9099",
+"dd18bc1c62780b35",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/production-cost-multiple/": [
-"f14fa88caeb43b56",
+"e012240710e480c3",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/profitable-days/": [
-"76cc29ac5b33b648",
+"384fb148042fd220",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/puell-multiple/": [
-"080bf93704abc0ab",
+"be752cf31f12a0ff",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/put-call-ratio/": [
-"1486a4fca56aaf5a",
+"ef6da116a3472528",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/quarterly-returns/": [
-"587ba499f7272888",
+"c52e091cc786afb2",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/real-yield/": [
-"ec8e801894de9380",
+"b57e71c4361f97eb",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/realized-price/": [
-"7dcd3cdad3d1e695",
+"3a2c159b9c2c4136",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/recession-risk/": [
-"cf06d2f5e6f3c37c",
+"bda8a7ae807a7858",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/retirement-calculator/": [
-"7c8ac559d7928b39",
+"adb11c287275af7b",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/rsi-daily/": [
-"7cda5e6e97a7da53",
+"cd87f40e4b87f20c",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/rsi-weekly/": [
-"83e41efc1691ac84",
+"e28e6e3d8f8d6b87",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/s2f-10-vs-463/": [
-"f1eb6b71cb9411c0",
+"075983a8a5fff9fe",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/s2f-bands/": [
-"88cb71a598b7b546",
+"af6644f570de6ad8",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/s2f-multiple/": [
-"19a210ec1c5a4c09",
+"4498a49e8124bdb1",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/s2f-power-law-average/": [
-"017fa752518b5a6a",
+"ca5f159e1b0cf339",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/s2f-rainbow/": [
-"0930e24aa9af3351",
+"23712cd1b15554c6",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/s2f-ratio/": [
-"4bd7e77e59121a9a",
+"d876223bddb90948",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/sats-per-dollar/": [
-"ed37fd857e9e079a",
+"2438eb77eae18bfb",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/sharpe-ratio/": [
-"2cd839c70d3355e9",
+"10b624cb359ae156",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/shutdown-prices/": [
-"91a30a581e45c755",
+"5e95b040f7eecc59",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/signal-consensus/": [
-"e589663a301c35ea",
+"fd5ef6b0b60697d7",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/sma-1458-multiple/": [
-"884a7a9fb372ff5b",
+"7550b85113fb3211",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/sp500-in-btc/": [
-"f1aa92f6ec58fd5d",
+"7db68570ed03c000",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/stablecoin-supply/": [
-"f4891ac548a82166",
+"439a60dcd9298d94",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/stock-to-flow/": [
-"96d2bd220732e13a",
+"e9512c96c5ad5b54",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/stocks-vs-btc/": [
-"d69782dd5b7188d2",
+"405b254e64027580",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/supply-schedule/": [
-"be700fc8d7f50007",
+"e0342deca1a3f7ea",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/thermocap-multiple/": [
-"25ddecadef354082",
+"9d3bcbf0a1c1e8f9",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/transaction-volume/": [
-"b72d0e0a442f8e57",
+"17d4c96a5aa8dd75",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/transactions/": [
-"4b32170acb8fb248",
+"deee3117ab1a5f41",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/treasury-froth/": [
-"90ed478f089e361f",
+"3eba55f25bf3b429",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/treasury-yields/": [
-"3d5ded882ea1f89c",
+"944a68fb422f2648",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/utxo-count/": [
-"5fc8a2d2bd583be6",
+"17a6794470627f64",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/vix/": [
-"4e22049887c1f61a",
+"78a1c75ac9117f93",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/weekday-returns/": [
-"db8ef41d2b93c3d8",
+"fbc810c5e77e117e",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/work-hours/": [
-"c768df646c20dd43",
+"e74c4eefe51759f8",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/yearly-candles/": [
-"a59e2c94f86453f6",
+"0a7f5ee560969d01",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/yearly-roi/": [
-"8dbf12a1d4b070a6",
+"a3f66c5ffbfff7dd",
 "2026-12-29"
 ],
 "https://blockworx.org/charts/yoy-change/": [
-"b01237b28fca4d85",
+"82ea3cafafc6130f",
 "2026-12-29"
 ],
 "https://blockworx.org/custody.html": [
-"c9a926bb42a91a68",
+"0076b26633d5978b",
 "2026-12-29"
 ],
 "https://blockworx.org/data.html": [
-"1a15160fb56aabc2",
+"e6d78ce0a14f79c7",
 "2026-12-29"
 ],
 "https://blockworx.org/energy.html": [
-"f8d585cfe867067f",
+"cd9d660e0d274920",
 "2026-12-29"
 ],
 "https://blockworx.org/etfs.html": [
-"83a1916f11130882",
+"e7cfc99107050ebb",
 "2026-12-29"
 ],
 "https://blockworx.org/exit-plan.html": [
-"d599ed67582f7520",
+"be26e1bfb2dc68bf",
 "2026-12-29"
 ],
 "https://blockworx.org/family-kit.html": [
-"fc583546cd51d20b",
+"7f0f5387eb60255a",
 "2026-12-29"
 ],
 "https://blockworx.org/fees.html": [
-"cd8a6cfe0175f2f5",
+"d1fecf6f2e826ba6",
 "2026-12-29"
 ],
 "https://blockworx.org/glossary.html": [
-"5ee59b212e5dec1d",
+"5b62d5f4e61af52a",
 "2026-12-29"
 ],
 "https://blockworx.org/growing-up.html": [
-"ffcf2481d85bd913",
+"726021cbf34d2376",
 "2026-12-29"
 ],
 "https://blockworx.org/halving.html": [
-"2a80f6110b03ccba",
+"b0489d9a2b377b94",
 "2026-12-29"
 ],
 "https://blockworx.org/history.html": [
-"f4af045cfa883d45",
+"82ca6d78c220949f",
 "2026-12-29"
 ],
 "https://blockworx.org/hodl.html": [
-"d905651445bc6e81",
+"f6693b01f205dcf9",
 "2026-12-29"
 ],
 "https://blockworx.org/indicators.html": [
-"0950976a6d9670a6",
+"699a6dc596541edc",
 "2026-12-29"
 ],
 "https://blockworx.org/learn.html": [
-"7d73600ca7bf2835",
+"403858e1012c5da2",
 "2026-12-29"
 ],
 "https://blockworx.org/legal.html": [
-"cd4d4899d9d7b057",
+"b4387b6f887bd55a",
 "2026-12-29"
 ],
 "https://blockworx.org/money.html": [
-"b3b0090c151715fc",
+"3c073ee553dcd6d2",
 "2026-12-29"
 ],
 "https://blockworx.org/network.html": [
-"079fec904d76e0f8",
+"41cd87090835d663",
 "2026-12-29"
 ],
 "https://blockworx.org/originals.html": [
-"69d016c8f8be4843",
+"eab235e55fce3a55",
 "2026-12-29"
 ],
 "https://blockworx.org/pcs.html": [
-"340fb7bba83f68ae",
+"be0de5e78bd5b322",
 "2026-12-29"
 ],
 "https://blockworx.org/price-history.html": [
-"2a265ee31667f0d7",
+"5c0273a528f06172",
+"2026-12-29"
+],
+"https://blockworx.org/quiet-markets.html": [
+"1b268209cf11c1ac",
 "2026-12-29"
 ],
 "https://blockworx.org/regime.html": [
-"d4fcecf5dfc04e7b",
+"8f2bfaa454854cc0",
 "2026-12-29"
 ],
 "https://blockworx.org/research.html": [
-"30888a2ba347ad6b",
+"36216316fec18ffe",
 "2026-12-29"
 ],
 "https://blockworx.org/satoshi.html": [
-"da600f82e3a41697",
+"2883c0951cc4b0d6",
 "2026-12-29"
 ],
 "https://blockworx.org/sats-index.html": [
-"f6d432d6de068b69",
+"9c5b35146c967706",
 "2026-12-29"
 ],
 "https://blockworx.org/sats-to-usd.html": [
-"44a391fb7225fe28",
+"e13d41713d72564f",
 "2026-12-29"
 ],
 "https://blockworx.org/scams.html": [
-"fb43aed769fb8695",
+"20062c7d3818992e",
 "2026-12-29"
 ],
 "https://blockworx.org/scorecard.html": [
-"e978ae56e8dd82a7",
+"7b9ed3e36ec86954",
 "2026-12-29"
 ],
 "https://blockworx.org/sdp.html": [
-"c0d1fff063c9db56",
+"d31cecc7241a8602",
 "2026-12-29"
 ],
 "https://blockworx.org/seasonality.html": [
-"3fb8243648525de8",
+"0fffb895b7784979",
 "2026-12-29"
 ],
 "https://blockworx.org/service-members.html": [
-"7a09cbee9133aca8",
+"9446c70e63086792",
 "2026-12-29"
 ],
 "https://blockworx.org/sources.html": [
-"95c2151e2b958de2",
+"b29855ef9fcb21e2",
 "2026-12-29"
 ],
 "https://blockworx.org/stack.html": [
-"30b900e0a6505f24",
+"a5db5a79508e4c99",
 "2026-12-29"
 ],
 "https://blockworx.org/status.html": [
-"4838ba74cc7ea138",
+"ba6c0eba152d909e",
 "2026-12-29"
 ],
 "https://blockworx.org/tools.html": [
-"54dac69512730f94",
+"3de39012a59d00b6",
 "2026-12-29"
 ],
 "https://blockworx.org/tradingview.html": [
-"1d0275561d99b124",
+"bf5b63c3735956f5",
 "2026-12-29"
 ],
 "https://blockworx.org/treasuries.html": [
-"d52881700548878d",
+"2434974b18013b5c",
 "2026-12-29"
 ],
 "https://blockworx.org/tsp-vs-bitcoin.html": [
-"92605d21f9335b7f",
+"5b74e329030a046a",
 "2026-12-29"
 ],
 "https://blockworx.org/valuation.html": [
-"fbe5b381cb5d3e08",
+"e8a158612cf65429",
 "2026-12-29"
 ],
 "https://blockworx.org/weekly/": [
@@ -940,15 +948,15 @@
 "2026-12-29"
 ],
 "https://blockworx.org/what-happened-next.html": [
-"54c6266959364556",
+"280bcf2f66935f2a",
 "2026-12-29"
 ],
 "https://blockworx.org/who-owns.html": [
-"d414ad3e67d8e7ea",
+"595501a63748f112",
 "2026-12-29"
 ],
 "https://blockworx.org/why-bitcoin-only.html": [
-"b35ddc446fcfcfe3",
+"5450f258717e6dff",
 "2026-12-29"
 ]
 }

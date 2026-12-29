@@ -1,5 +1,5 @@
 {
- "built": "2026-12-29T01:48Z",
+ "built": "2026-12-29T01:49Z",
  "note": "Free JSON files behind every Blockworx chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.",
  "files": [
   {
@@ -55,6 +55,24 @@
    "terms": "Blockworx. Free to use with a link to blockworx.org.",
    "kb": 29,
    "newest": "2026-12-28"
+  },
+  {
+   "file": "boredom.json",
+   "url": "https://blockworx.org/data/boredom.json",
+   "title": "Boredom Meter",
+   "holds": "Daily market quietness score from 0 (wild) to 100 (bored) since July 2012, with price, daily range and today\u2019s readings.",
+   "terms": "Built on Coin Metrics community data (CC BY-NC 4.0: non-commercial use, with attribution).",
+   "kb": 78,
+   "newest": "2026-12-28"
+  },
+  {
+   "file": "boredom-backtest.json",
+   "url": "https://blockworx.org/data/boredom-backtest.json",
+   "title": "Boredom Meter backtest",
+   "holds": "Frozen test through December 27, 2026: what followed each zone, and every Buy the Quiet signal.",
+   "terms": "Built on Coin Metrics community data (CC BY-NC 4.0: non-commercial use, with attribution).",
+   "kb": 4,
+   "newest": null
   },
   {
    "file": "consensus.json",

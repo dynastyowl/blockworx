@@ -60,6 +60,7 @@ def build():
     ig = load('indicator-grades.json') or {}
     cg = load('calls-graded.json') or {}
     daily = load('btc-daily.json') or {}
+    bo = load('boredom.json') or {}
 
     price = va.get('price') or o.get('price')
     asof = va.get('d') or o.get('asof')
@@ -128,6 +129,10 @@ def build():
          'tone': 'cheap' if t.get('mnav', 2) < 1 else 'neutral' if t.get('mnav', 2) < 1.5 else 'rich',
          'word': 'No premium' if t.get('mnav', 2) < 1.2 else 'Premium', 'href': 'treasuries.html'},
     ]
+    if bo.get('now') is not None:
+        readings.append({'id': 'boredom', 'label': 'Boredom Meter', 'value': f'{int(bo["now"] + 0.5)}/100',
+                         'note': f'How quiet it is. Busier than {bo["wilderThan"]}% of days since 2012',
+                         'tone': 'neutral', 'word': bo['zone'], 'href': 'boredom-meter.html'})
 
     # ---- per-page quick takes -----------------------------------------------------------
     pages = {}
@@ -347,6 +352,19 @@ def build():
         'scorecard': f'{cc.get("hit", 0)} of {graded} calls hit' if graded else '',
         'seasonality': (lambda p: f'{p["metrics"][2]["s"].split(":")[0][:-1]}: {p["metrics"][2]["v"]} best for longs' if p else '')(pages.get('seasonality')),
     }
+
+    if bo.get('now') is not None:
+        met = sum(1 for c in bo['checks'] if c[0])
+        menu['boredom'] = f'{int(bo["now"] + 0.5)} of 100: {bo["zone"].lower()}'
+        pages['boredom'] = {
+            'tone': 'neutral',
+            'answer': f'The Boredom Meter reads {int(bo["now"] + 0.5)} of 100: {bo["zone"].lower()}, busier than {bo["wilderThan"]}% of days since 2012.',
+            'metrics': [
+                {'l': 'Boredom Meter', 'v': f'{int(bo["now"] + 0.5)}/100', 's': bo['zone'], 't': 'neutral'},
+                {'l': 'Buy the Quiet conditions met', 'v': f'{met} of 3', 's': 'Weak grade experiment', 't': 'neutral'},
+            ],
+            'more': 'The full page has the history since 2012 and the backtest.',
+        }
 
     out = {
         'asof': asof, 'built': date.today().isoformat(), 'price': price,

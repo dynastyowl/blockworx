@@ -14,6 +14,8 @@ FILES = {
     'originals.json': ('Blockworx originals, history', 'Cycle Gauge (and its six parts), Signal Consensus, Cycle Rhyme Score, Miner Stress, Leverage Heat and more, one value per day.', OWN),
     'originals-latest.json': ('Blockworx originals, today', 'Today’s value of every original indicator.', OWN),
     'indicator-grades.json': ('Indicator report cards', 'Every graded top and bottom signal, the dates it fired, whether each was right, and the grade.', OWN),
+    'boredom.json': ('Boredom Meter', 'Daily market quietness score from 0 (wild) to 100 (bored) since July 2012, with price, daily range and today’s readings.', CM),
+    'boredom-backtest.json': ('Boredom Meter backtest', 'Frozen test through December 27, 2026: what followed each zone, and every Buy the Quiet signal.', CM),
     'consensus.json': ('Signal Consensus', 'How many graded signals agree, by day.', OWN),
     'regime.json': ('Market regime', 'Daily regime (accumulation, uptrend, distribution, downtrend) and the inputs behind it.', OWN),
     'seasonality.json': ('Seasonality', 'Returns by month and quarter, split by year of the halving cycle.', OWN),

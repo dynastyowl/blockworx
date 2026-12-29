@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p59'  # cache-busting version for shared assets on built pages
+V = 'p60'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -15,6 +15,7 @@ MENU = {
         ('Where in the cycle?', [('/originals.html', 'Cycle Gauge and Originals', 'Our own indicators, tested', 'originals'),
                                  ('/what-happened-next.html', 'What happened next', 'The odds from days like today', ''),
                                  ('/growing-up.html', 'Bitcoin is growing up', 'Smaller crashes, calmer swings', ''),
+                                 ('/boredom-meter.html', 'Boredom Meter', 'How quiet the market is today', 'boredom'),
                                  ('/regime.html', 'Regime map', 'Trend, traps and a strategy tester', 'regime'),
                                  ('/seasonality.html', 'Seasonality for traders', 'Best months for longs and shorts', 'seasonality')]),
         ('What moves it?', [('/battle.html', 'Battle of the Blocks', 'Buyers vs sellers, live in 3D', ''),
@@ -76,7 +77,7 @@ ORDER = [('today', 'Today', '/'), ('research', None, None),
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
     'valuation.html': ('research', 'Valuation models'), 'energy.html': ('research', 'Energy and cost to mine'),
-    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'what-happened-next.html': ('research', 'What happened next'), 'growing-up.html': ('research', 'Bitcoin is growing up'), 'seasonality.html': ('research', 'Seasonality for traders'),
+    'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'what-happened-next.html': ('research', 'What happened next'), 'growing-up.html': ('research', 'Bitcoin is growing up'), 'boredom-meter.html': ('research', 'Boredom Meter'), 'quiet-markets.html': ('research', 'Do quiet markets lead to big moves?'), 'seasonality.html': ('research', 'Seasonality for traders'),
     'money.html': ('research', 'Money vs bitcoin'), 'treasuries.html': ('research', 'Treasury companies'),
     'indicators.html': ('research', 'Indicator report cards'), 'alerts.html': ('research', 'Signal alerts'), 'scorecard.html': ('research', 'Prediction scorecard'),
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
@@ -191,6 +192,8 @@ RELATED = {
     'energy.html': ['/valuation.html', '/originals.html', '/network.html', '/charts.html#mining'],
     'money.html': ['/valuation.html', '/regime.html', '/treasuries.html', '/charts.html#macro'],
     'treasuries.html': ['/etfs.html', '/who-owns.html', '/money.html', '/originals.html'],
+    'boredom-meter.html': ['/quiet-markets.html', '/originals.html', '/indicators.html', '/what-happened-next.html'],
+    'quiet-markets.html': ['/boredom-meter.html', '/regime.html', '/growing-up.html', '/indicators.html'],
     'growing-up.html': ['/what-happened-next.html', '/originals.html', '/valuation.html', '/who-owns.html'],
     'what-happened-next.html': ['/growing-up.html', '/originals.html', '/regime.html', '/exit-plan.html'],
     'regime.html': ['/what-happened-next.html', '/originals.html', '/seasonality.html', '/indicators.html'],
@@ -203,7 +206,8 @@ RELATED = {
     'battle.html': ['/network.html', '/regime.html', '/money.html', '/charts.html#on-chain'],
     'network.html': ['/fees.html', '/blocks.html', '/energy.html', '/charts.html#mining'],
 }
-EXTRA_LINKS = {'/charts.html#mining': ('Mining charts', 'Hashrate, difficulty, miner revenue'),
+EXTRA_LINKS = {'/quiet-markets.html': ('Do quiet markets lead to big moves?', 'We checked 5,267 days'),
+               '/charts.html#mining': ('Mining charts', 'Hashrate, difficulty, miner revenue'),
                '/charts.html#macro': ('Macro charts', 'M2, rates, credit and the dollar'),
                '/charts.html#etfs': ('ETF charts', 'Holdings, flows and volume over time'),
                '/charts.html#on-chain': ('On-chain charts', 'Addresses, supply and activity'),
@@ -581,6 +585,11 @@ def fill_prices(s):
     x = next_odds()
     if x:
         put('nxup', x['up']); put('nxany', x['any']); put('nxday', f"{x['won']} of {x['of']}")
+    try:
+        b = json.load(open('data/boredom.json'))
+        put('bored', f"{int(b['now'] + 0.5)} of 100, {b['zone'].lower()}")
+    except Exception:
+        pass
     try:
         put('m2', f"${json.load(open('data/money-latest.json'))['now']['usM2'] / 1000:.1f}T")
         put('beef', f"${[v for v in json.load(open('data/everyday.json'))['s']['APU0000703112']['v'] if v][-1]:.2f}")

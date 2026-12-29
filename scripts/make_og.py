@@ -10,6 +10,8 @@ CARDS = {
  'og-why.png': ('Why Bitcoin only', 'Give me hard money, or give me death.'),
  'og-alerts.png': ('Signal alerts', 'Hear when the bitcoin cycle turns. About ten a year.'),
  'og-growing.png': ('Bitcoin is growing up', 'Every cycle has crashed less than the one before.'),
+ 'og-boredom.png': ('Boredom Meter', 'How quiet is bitcoin today? Scored from 0 (wild) to 100 (bored).'),
+ 'og-quiet.png': ('Do quiet markets lead to big moves?', 'We checked 5,267 days of bitcoin.'),
  'og-next.png': ('What happened next', 'What bitcoin did after every past day that looked like today.'),
  'og-charts.png': ('100+ bitcoin charts', 'Price, valuation, mining, on-chain and macro. Updated daily.'),
  'og-service.png': ('Bitcoin for service members', 'Pay calculator, deployment plan, TSP, clearances and taxes.'),

@@ -144,3 +144,6 @@ res.forEach(r => console.log(r.kind.padEnd(6), r.grade.padEnd(3), r.name.padEnd(
 
 // signal alerts (page, feed and Telegram) are built from the grades just written
 try { const a = require('./alerts')(); console.log('alerts: live', a.live.length, 'replay', a.replay.length, 'zone', a.now.zone); } catch(e){ console.warn('alerts not updated:', e.message); }
+
+// Boredom Meter: daily quietness reading (data/boredom.json)
+try { const b = require('./boredom')(); console.log('boredom:', b.now, b.zone); } catch(e){ console.warn('boredom not updated:', e.message); }
