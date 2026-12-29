@@ -33,7 +33,7 @@ function setRound() {               // price step and block size follow the mark
   $('btUnit').textContent = UNIT === 1 ? '1 bitcoin' : UNIT + ' bitcoin'; $('btRange').textContent = usd(HALF * STEP);
 }
 function setMid(p) {
-  if (!(p > 0)) return; mid = p; if (!ready) return;
+  if (!(p > 0)) return; mid = p; if (!ready || !center) return;
   front = Math.round(mid / STEP); if (!over && Math.abs(mid / STEP - center) >= HALF) win(mid / STEP > center ? 1 : -1);
 }
 
@@ -101,7 +101,7 @@ function liquidated(side, btc, p, where) {          // side 1 = shorts forced to
 }
 sock({urls: ['wss://futures.kraken.com/ws/v1'], hello: {event: 'subscribe', feed: 'trade', product_ids: ['PF_XBTUSD']}, on(m) {
   if (m.feed === 'trade' && m.type === 'liquidation' && m.product_id === 'PF_XBTUSD') liquidated(m.side === 'buy' ? 1 : -1, +m.qty, +m.price, 'Kraken'); return m.event === 'subscribed'; }});
-sock({urls: ['wss://ws.okx.com:8443/ws/v5/public', 'wss://wsus.okx.com:8443/ws/v5/public'], hello: {op: 'subscribe', args: [{channel: 'liquidation-orders', instType: 'SWAP'}]}, ping: 'ping', on(m) {
+sock({urls: ['wss://ws.okx.com/ws/v5/public', 'wss://wsus.okx.com/ws/v5/public'], hello: {op: 'subscribe', args: [{channel: 'liquidation-orders', instType: 'SWAP'}]}, ping: 'ping', on(m) {
   if (m.event === 'subscribe') return true; if (!m.data || !m.arg || m.arg.channel !== 'liquidation-orders') return;
   for (const d of m.data) { const lin = d.instId === 'BTC-USDT-SWAP', inv = d.instId === 'BTC-USD-SWAP'; if (!lin && !inv) continue;   // contracts are 0.01 BTC and $100
     for (const x of d.details || []) { const p = +x.bkPx; if (p > 0) liquidated(x.side === 'buy' ? 1 : -1, lin ? x.sz * .01 : x.sz * 100 / p, p, 'OKX'); } } }});
@@ -151,7 +151,7 @@ const marks = new T.Group(); scene.add(marks);
 function labels() {
   [...marks.children].forEach(drop);
   if (!center) return;
-  for (let k = -20; k <= 20; k += coarse ? 10 : 5) { const l = label(usd((center + k) * STEP), '#c9c9d1', 1.05); l.position.set(k, .3, 7.6); marks.add(l); }
+  const every = coarse ? 10 : 5; for (let b = Math.ceil((center - HALF + 2) / every) * every; b <= center + HALF - 2; b += every) { const l = label(usd(b * STEP), '#c9c9d1', 1.05); l.position.set(b - center, .3, 7.6); marks.add(l); }
   const a = label(usd((center + HALF) * STEP), '#3ddc84', 1.5), b = label(usd((center - HALF) * STEP), '#ff5c5c', 1.5);
   a.position.set(HALF, 8.6, 0); b.position.set(-HALF, 8.6, 0); marks.add(a, b);
 }
