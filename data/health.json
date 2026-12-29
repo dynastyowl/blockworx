@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-29",
- "checked_at": "2026-12-29T01:57:18Z",
+ "checked_at": "2026-12-29T07:19:03Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -25,24 +25,24 @@
   },
   {
    "feed": "On-chain: CapMrktCurUSD",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: CapMVRVCur",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: SplyCur",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -97,40 +97,40 @@
   },
   {
    "feed": "On-chain: IssTotUSD",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: SplyExNtv",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: FlowInExNtv",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: FlowOutExNtv",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: AdrBalCnt",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -145,16 +145,16 @@
   },
   {
    "feed": "On-chain: bc_minerrev",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: bc_txvolusd",
-   "newest": "2026-12-27",
-   "age_days": 2,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -265,8 +265,8 @@
   },
   {
    "feed": "FRED: NASDAQCOM",
-   "newest": "2026-12-24",
-   "age_days": 5,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true,
    "minor": false
@@ -417,8 +417,8 @@
   },
   {
    "feed": "Strategy (MSTR) share price",
-   "newest": "2026-12-24",
-   "age_days": 5,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
