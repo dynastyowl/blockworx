@@ -1,15 +1,15 @@
 {
- "checked": "2026-12-28",
- "checked_at": "2026-12-28T06:48:13Z",
+ "checked": "2026-12-29",
+ "checked_at": "2026-12-29T01:33:44Z",
  "ok": true,
  "stale": [],
  "minor": [
-  "On-chain: UTXOCnt: newest data 2026-12-09 (19 days old, allowed 7)"
+  "On-chain: UTXOCnt: newest data 2026-12-09 (20 days old, allowed 7)"
  ],
  "feeds": [
   {
    "feed": "Bitcoin daily price",
-   "newest": "2026-12-27",
+   "newest": "2026-12-28",
    "age_days": 1,
    "allowed_days": 3,
    "ok": true,
@@ -17,7 +17,7 @@
   },
   {
    "feed": "Fear & Greed index",
-   "newest": "2026-12-28",
+   "newest": "2026-12-29",
    "age_days": 0,
    "allowed_days": 5,
    "ok": true,
@@ -26,7 +26,7 @@
   {
    "feed": "On-chain: CapMrktCurUSD",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -34,7 +34,7 @@
   {
    "feed": "On-chain: CapMVRVCur",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -42,7 +42,7 @@
   {
    "feed": "On-chain: SplyCur",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -50,14 +50,14 @@
   {
    "feed": "On-chain: HashRate",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: BlkCnt",
-   "newest": "2026-12-27",
+   "newest": "2026-12-28",
    "age_days": 1,
    "allowed_days": 7,
    "ok": true,
@@ -66,14 +66,14 @@
   {
    "feed": "On-chain: TxCnt",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: AdrActCnt",
-   "newest": "2026-12-27",
+   "newest": "2026-12-28",
    "age_days": 1,
    "allowed_days": 7,
    "ok": true,
@@ -81,7 +81,7 @@
   },
   {
    "feed": "On-chain: FeeTotNtv",
-   "newest": "2026-12-27",
+   "newest": "2026-12-28",
    "age_days": 1,
    "allowed_days": 7,
    "ok": true,
@@ -90,7 +90,7 @@
   {
    "feed": "On-chain: IssTotNtv",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -98,7 +98,7 @@
   {
    "feed": "On-chain: IssTotUSD",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -106,7 +106,7 @@
   {
    "feed": "On-chain: SplyExNtv",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -114,7 +114,7 @@
   {
    "feed": "On-chain: FlowInExNtv",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -122,7 +122,7 @@
   {
    "feed": "On-chain: FlowOutExNtv",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -130,7 +130,7 @@
   {
    "feed": "On-chain: AdrBalCnt",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -138,7 +138,7 @@
   {
    "feed": "On-chain: UTXOCnt",
    "newest": "2026-12-09",
-   "age_days": 19,
+   "age_days": 20,
    "allowed_days": 7,
    "ok": false,
    "minor": true
@@ -146,7 +146,7 @@
   {
    "feed": "On-chain: bc_minerrev",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -154,14 +154,14 @@
   {
    "feed": "On-chain: bc_txvolusd",
    "newest": "2026-12-27",
-   "age_days": 1,
+   "age_days": 2,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: DiffMean",
-   "newest": "2026-12-27",
+   "newest": "2026-12-28",
    "age_days": 1,
    "allowed_days": 7,
    "ok": true,
@@ -170,7 +170,7 @@
   {
    "feed": "FRED: CPIAUCSL",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -178,7 +178,7 @@
   {
    "feed": "FRED: M2SL",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -186,39 +186,39 @@
   {
    "feed": "FRED: M1SL",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: WALCL",
-   "newest": "2026-12-16",
-   "age_days": 12,
+   "newest": "2026-12-23",
+   "age_days": 6,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: DFF",
-   "newest": "2026-12-22",
-   "age_days": 6,
+   "newest": "2026-12-25",
+   "age_days": 4,
    "allowed_days": 32,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: DGS10",
-   "newest": "2026-12-22",
-   "age_days": 6,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 32,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: DGS2",
-   "newest": "2026-12-22",
-   "age_days": 6,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 32,
    "ok": true,
    "minor": false
@@ -226,14 +226,14 @@
   {
    "feed": "FRED: MORTGAGE30US",
    "newest": "2026-12-24",
-   "age_days": 4,
+   "age_days": 5,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: VIXCLS",
-   "newest": "2026-12-23",
+   "newest": "2026-12-24",
    "age_days": 5,
    "allowed_days": 32,
    "ok": true,
@@ -242,22 +242,22 @@
   {
    "feed": "FRED: GDP",
    "newest": "2026-07-01",
-   "age_days": 180,
+   "age_days": 181,
    "allowed_days": 212,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: DTWEXBGS",
-   "newest": "2026-12-18",
-   "age_days": 10,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 32,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: SP500",
-   "newest": "2026-12-23",
+   "newest": "2026-12-24",
    "age_days": 5,
    "allowed_days": 32,
    "ok": true,
@@ -266,7 +266,7 @@
   {
    "feed": "FRED: NASDAQCOM",
    "newest": "2026-12-24",
-   "age_days": 4,
+   "age_days": 5,
    "allowed_days": 32,
    "ok": true,
    "minor": false
@@ -274,7 +274,7 @@
   {
    "feed": "FRED: APU0000708111",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -282,7 +282,7 @@
   {
    "feed": "FRED: GASREGW",
    "newest": "2026-12-21",
-   "age_days": 7,
+   "age_days": 8,
    "allowed_days": 44,
    "ok": true,
    "minor": false
@@ -290,7 +290,7 @@
   {
    "feed": "FRED: MSPUS",
    "newest": "2026-07-01",
-   "age_days": 180,
+   "age_days": 181,
    "allowed_days": 212,
    "ok": true,
    "minor": false
@@ -298,7 +298,7 @@
   {
    "feed": "FRED: APU0000703112",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -306,7 +306,7 @@
   {
    "feed": "FRED: DCOILWTICO",
    "newest": "2026-12-22",
-   "age_days": 6,
+   "age_days": 7,
    "allowed_days": 32,
    "ok": true,
    "minor": false
@@ -314,7 +314,7 @@
   {
    "feed": "FRED: APU0000709112",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -322,7 +322,7 @@
   {
    "feed": "FRED: APU0000702111",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -330,7 +330,7 @@
   {
    "feed": "FRED: APU0000717311",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -338,7 +338,7 @@
   {
    "feed": "FRED: APU0000706111",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -346,7 +346,7 @@
   {
    "feed": "FRED: APU000072610",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -354,7 +354,7 @@
   {
    "feed": "FRED: CES0500000003",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -362,7 +362,7 @@
   {
    "feed": "FRED: MEHOINUSA646N",
    "newest": "2025-01-01",
-   "age_days": 726,
+   "age_days": 727,
    "allowed_days": 760,
    "ok": true,
    "minor": false
@@ -370,7 +370,7 @@
   {
    "feed": "FRED: UNRATE",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -378,15 +378,15 @@
   {
    "feed": "FRED: ICSA",
    "newest": "2026-12-19",
-   "age_days": 9,
+   "age_days": 10,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: DXY",
-   "newest": "2026-12-18",
-   "age_days": 10,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 32,
    "ok": true,
    "minor": false
@@ -394,7 +394,7 @@
   {
    "feed": "Prices: gold",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -402,14 +402,14 @@
   {
    "feed": "Prices: bigmac",
    "newest": "2026-07-01",
-   "age_days": 180,
+   "age_days": 181,
    "allowed_days": 398,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Gold daily price",
-   "newest": "2026-12-28",
+   "newest": "2026-12-29",
    "age_days": 0,
    "allowed_days": 6,
    "ok": true,
@@ -418,14 +418,14 @@
   {
    "feed": "Strategy (MSTR) share price",
    "newest": "2026-12-24",
-   "age_days": 4,
+   "age_days": 5,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Options implied volatility (OKX)",
-   "newest": "2026-12-28",
+   "newest": "2026-12-29",
    "age_days": 0,
    "allowed_days": 4,
    "ok": true,
@@ -433,7 +433,7 @@
   },
   {
    "feed": "Treasury stock price 3350.T",
-   "newest": "2026-12-28",
+   "newest": "2026-12-29",
    "age_days": 0,
    "allowed_days": 5,
    "ok": true,
@@ -441,15 +441,15 @@
   },
   {
    "feed": "Treasury stock price ASST",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price JPY=X",
-   "newest": "2026-12-28",
+   "newest": "2026-12-29",
    "age_days": 0,
    "allowed_days": 5,
    "ok": true,
@@ -457,79 +457,79 @@
   },
   {
    "feed": "Treasury stock price MSTR",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price NAKA",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price SATA",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price SATS",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price STRC",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price STRD",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price STRF",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price STRK",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Treasury stock price XXI",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 5,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Funding rates",
-   "newest": "2026-12-26",
+   "newest": "2026-12-27",
    "age_days": 2,
    "allowed_days": 4,
    "ok": true,
@@ -537,24 +537,24 @@
   },
   {
    "feed": "Liquidity: WTREGEN",
-   "newest": "2026-12-16",
-   "age_days": 12,
+   "newest": "2026-12-23",
+   "age_days": 6,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: RRPONTSYD",
-   "newest": "2026-12-24",
-   "age_days": 4,
+   "newest": "2026-12-28",
+   "age_days": 1,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: DFII10",
-   "newest": "2026-12-22",
-   "age_days": 6,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 44,
    "ok": true,
    "minor": false
@@ -562,14 +562,14 @@
   {
    "feed": "Liquidity: NFCI",
    "newest": "2026-12-18",
-   "age_days": 10,
+   "age_days": 11,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: DFEDTARU",
-   "newest": "2026-12-27",
+   "newest": "2026-12-28",
    "age_days": 1,
    "allowed_days": 32,
    "ok": true,
@@ -577,7 +577,7 @@
   },
   {
    "feed": "Liquidity: DFEDTARL",
-   "newest": "2026-12-27",
+   "newest": "2026-12-28",
    "age_days": 1,
    "allowed_days": 32,
    "ok": true,
@@ -585,39 +585,39 @@
   },
   {
    "feed": "Liquidity: DEXUSEU",
-   "newest": "2026-12-18",
-   "age_days": 10,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: DEXJPUS",
-   "newest": "2026-12-18",
-   "age_days": 10,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: DEXUSUK",
-   "newest": "2026-12-18",
-   "age_days": 10,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: DEXCHUS",
-   "newest": "2026-12-18",
-   "age_days": 10,
+   "newest": "2026-12-24",
+   "age_days": 5,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: STABLES",
-   "newest": "2026-12-28",
+   "newest": "2026-12-29",
    "age_days": 0,
    "allowed_days": 44,
    "ok": true,
@@ -626,7 +626,7 @@
   {
    "feed": "Liquidity: EZ_M2",
    "newest": "2026-10-01",
-   "age_days": 88,
+   "age_days": 89,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -634,7 +634,7 @@
   {
    "feed": "Liquidity: JP_M2",
    "newest": "2026-11-01",
-   "age_days": 57,
+   "age_days": 58,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -642,7 +642,7 @@
   {
    "feed": "Liquidity: UK_M4",
    "newest": "2026-10-01",
-   "age_days": 88,
+   "age_days": 89,
    "allowed_days": 92,
    "ok": true,
    "minor": false
@@ -650,7 +650,7 @@
   {
    "feed": "TSP share prices",
    "newest": "2026-12-01",
-   "age_days": 27,
+   "age_days": 28,
    "allowed_days": 45,
    "ok": true,
    "minor": false
