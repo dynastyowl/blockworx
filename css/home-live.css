@@ -1,0 +1,30 @@
+/* "The market right now" on the homepage (js/home-live.js, js/battle.js with data-mini). Dark in both themes, continuing the hero. */
+.lv{background:#0b0b0d;color:#f1f1f3;border-top:1px solid #222228;padding:44px 0 48px}
+.lv .dl{color:#c9c9d1;border-color:#3a3a42}.lv p{margin:0}
+.lv a{color:#ffad4d;font-weight:700;text-decoration:none}.lv a:hover{text-decoration:underline}
+.lv-say{font-size:18px;color:#d9d9de;margin:8px 0 20px!important;min-height:1.55em}
+.lv-g{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:20px}
+.lv-b,.lv-r{border:1px solid #232329;border-radius:20px;background:#121215;overflow:hidden}
+.lv-b{display:flex;flex-direction:column}
+.lv-stage{position:relative;flex:1;height:390px;min-height:390px;background:#0b0b0d;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.lv-stage.drag{cursor:grabbing}
+.lv-stage>.bt-view{position:absolute;inset:0;width:100%;height:100%;display:block}.lv-stage [hidden]{display:none!important}
+.lv-sc,.lv-px{position:absolute;top:14px;font-size:13px;color:#c9c9d1;text-shadow:0 1px 6px #000;pointer-events:none}.lv-sc{right:18px;text-align:right}.lv-px{left:18px}
+.lv-sc b,.lv-px b{display:block;font:800 26px/1.1 Archivo,sans-serif;color:#77777f;font-variant-numeric:tabular-nums}.lv-px b{color:#f1f1f3}.lv-px b.up{color:#3ddc84}.lv-px b.dn{color:#ff5c5c}
+.lv-sc i{font-style:normal;color:#3ddc84}.lv-sc em{font-style:normal;color:#ff5c5c}
+.lv-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80%;text-align:center;font-weight:600;pointer-events:none}
+.lv .bt-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lv .bt-boss,.lv .bt-verdict{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:13px;text-align:center}
+.lv .bt-boss{background:#0b0b0de0;border:1px solid var(--c);border-radius:8px;padding:3px 8px 6px}.lv .bt-boss span{display:block}.lv .bt-boss div{height:5px;border-radius:3px;background:#3a3a42;overflow:hidden;margin-top:2px}.lv .bt-boss i{display:block;height:100%;background:var(--c)}
+.lv .bt-verdict{text-shadow:0 1px 8px #000,0 0 2px #000}.lv .bt-verdict b{display:block;font:800 22px/1 Archivo,sans-serif;color:var(--c)}
+.lv-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px 18px;border-top:1px solid #232329}
+.lv-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.lv-pick b{margin-right:6px}
+.lv-pick button{min-width:92px;background:#17171b;color:#f1f1f3}#btPickB{border-color:#3ddc84}#btPickS{border-color:#ff5c5c}.lv #btPickB.on{background:#3ddc84;color:#08140d}.lv #btPickS.on{background:#ff5c5c;color:#1a0606}
+.lv-r{display:flex;flex-direction:column;padding:24px}
+.lv-k{font-weight:600;color:#c9c9d1}.lv-v{font:800 clamp(26px,2.5vw,33px)/1.15 Archivo,sans-serif;letter-spacing:-.02em;color:#ffb861;margin-top:6px!important;font-variant-numeric:tabular-nums}.lv-n{color:#a3a3ad;font-size:15px;margin-top:6px!important}
+.lv-bar{position:relative;height:18px;border-radius:9px;background:#f7931a33;border:1px solid #f7931a;margin-top:34px}
+.lv-bar u{position:absolute;top:-9px;bottom:-9px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;transition:left .4s}
+.lv-bar i{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;border-radius:3px;transition:left .4s}.lv-bar .s{background:#ff5c5c}.lv-bar .b{background:#3ddc84}
+.lv-ends{display:flex;justify-content:space-between;font-size:14px;color:#a3a3ad;margin-top:12px;font-variant-numeric:tabular-nums}.lv-bar[hidden],.lv-ends[hidden]{display:none}
+.lv-r dl{margin:auto 0 20px;padding-top:22px}.lv-r dl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #232329;font-size:15px}.lv-r dt{color:#a3a3ad}.lv-r dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:940px){.lv-g{grid-template-columns:minmax(0,1fr)}.lv-r{order:-1}.lv-r dl{margin-top:0}}
+@media(max-width:760px){.lv{padding:32px 0}.lv-say{font-size:16px;min-height:3.1em}.lv-stage{height:300px;min-height:300px}.lv-r{padding:18px}.lv-pick b{flex:1 0 100%}.lv-pick,.lv-pick button{flex:1}.lv-pick{flex-basis:100%}.lv-sc b,.lv-px b{font-size:21px}.lv-r dl div{font-size:14.5px}.lv-sc,.lv-px{top:10px}.lv-sc{right:12px}.lv-px{left:12px}.lv-px span{display:none}}

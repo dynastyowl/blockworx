@@ -7,7 +7,11 @@
 //   mempool.space      new blocks, through js/live.js ('bw:block')
 // The scene is drawn with three.js r160 (js/vendor/three.min.js, MIT). Without WebGL a 2D view of the same battle is drawn instead.
 {
-const $ = i => document.getElementById(i), T = window.THREE;
+// The homepage shows a small version (data-mini on the stage): same engine, fewer parts. Parts a page leaves out get a stand-in, so nothing here has to check.
+const spare = {}, $ = i => document.getElementById(i) || (spare[i] = spare[i] || document.createElement('div'));
+// Phones on the homepage skip the 3D library and draw the 2D view, so without it every 3D object is a do-nothing stand-in.
+const blank = () => new Proxy(function () {}, {get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : k !== 'name' && k !== 'length' && k in t && k !== 'prototype' ? t[k] : blank(), apply: blank, construct: blank}), T = window.THREE || blank();
+const mini = document.getElementById('btStage').dataset.mini !== undefined;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, coarse = matchMedia('(pointer:coarse)').matches;
 const usd = v => '$' + Math.round(v).toLocaleString('en-US');
 const big = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : '$' + Math.round(v / 1e3) + 'K';
@@ -68,12 +72,12 @@ function loaded(k, bids, asks) {    // a full book arrived: bids and asks as [pr
 function begin() {                  // give the second book a moment to arrive, so the block size suits both
   if (center || !ready) return; if (!firstBook) { firstBook = wall(); setTimeout(begin, 2500); }
   if ((names().length < 2 || !days) && wall() - firstBook < 2.4) return;
-  setRound(); labels(); drawPick(); $('btWait').hidden = true;
+  setRound(); resume(); labels(); drawPick(); $('btWait').hidden = true;
 }
 const lost = k => () => { const b = books[k]; b.on = false; b.buy.clear(); b.sell.clear(); walled.clear(); regroup(); status(); };
 sock({urls: ['wss://ws-feed.exchange.coinbase.com'], hello: {type: 'subscribe', product_ids: ['BTC-USD'], channels: ['matches', 'ticker']}, quiet: 25, on(m) {
   if (m.type === 'match') onMatch(m); else if (m.type === 'ticker') { const a = +m.best_bid, b = +m.best_ask, was = mid; setMid(a && b ? (a + b) / 2 : +m.price); if (!was) { status(); begin(); } return true; } }});
-if (!(navigator.connection && navigator.connection.saveData)) sock({urls: ['wss://ws-feed.exchange.coinbase.com'], hello: {type: 'subscribe', product_ids: ['BTC-USD'], channels: ['level2_batch']}, quiet: 25, lost: lost('Coinbase'), on(m) {
+if (!(navigator.connection && navigator.connection.saveData) && !(mini && !window.THREE)) sock({urls: ['wss://ws-feed.exchange.coinbase.com'], hello: {type: 'subscribe', product_ids: ['BTC-USD'], channels: ['level2_batch']}, quiet: 25, lost: lost('Coinbase'), on(m) {
   if (m.type === 'l2update') { if (books.Coinbase.on) for (const [side, p, z] of m.changes) level(books.Coinbase, side, +p, +z); }
   else if (m.type === 'snapshot') return loaded('Coinbase', m.bids, m.asks); }});
 sock({urls: ['wss://ws.kraken.com/v2'], hello: [{method: 'subscribe', params: {channel: 'book', symbol: ['BTC/USD'], depth: 1000}}, {method: 'subscribe', params: {channel: 'trade', symbol: ['BTC/USD'], snapshot: false}}], quiet: 25, lost: lost('Kraken'), on(m) {
@@ -106,7 +110,7 @@ function trade(side, btc, p) {
 /* ---------- whales: any single order of $1M or more gets slow motion and its own camera shot ---------- */
 let slowT = 0, slow = 1, callT = 0;
 function whale(side, btc, v) {
-  if (over || !center) return; slowT = 1.5; cutTo('whale', 3.2, side); callout(`${big(v)} ${side > 0 ? 'buy' : 'sell'}`, 'A whale just stepped in', side);
+  if (over || !center) return; if (!mini) slowT = 1.5; cutTo('whale', 3.2, side); callout(`${big(v)} ${side > 0 ? 'buy' : 'sell'}`, 'A whale just stepped in', side);
   throwBlock(side, btc, 'whale', () => { shake = still ? 0 : 1.3; thump(1); });
 }
 function callout(a, b, side) { $('btCallT').textContent = a; $('btCallS').textContent = b; $('btCall').style.setProperty('--c', side > 0 ? '#3ddc84' : '#ff5c5c'); $('btCall').classList.add('on'); clearTimeout(callT); callT = setTimeout(() => $('btCall').classList.remove('on'), 2600); }
@@ -200,7 +204,7 @@ function drawPick() {
   $('btMe').textContent = me.total ? `Your streak ${me.streak}, best ${me.best}. ${me.right} of ${me.total} right.` : 'Calls lock once the price is a third of the way there.';
 }
 function win(side) {
-  if (over) return; push = 0; over = now + 7; const col = side > 0 ? '#3ddc84' : '#ff5c5c', s = Math.round(wall() - round.t);
+  if (over) return; push = 0; over = now + (mini ? 4 : 7); forget(); const col = side > 0 ? '#3ddc84' : '#ff5c5c', s = Math.round(wall() - round.t);
   past.push({s: side, t: Date.now() / 1e3, live: true}); tally(); stage.classList.remove('push');
   $('btWinT').textContent = side > 0 ? 'Buyers win' : 'Sellers win'; $('btWinT').style.color = col; $('btWinS').textContent = `They pushed bitcoin through ${usd((center + side * HALF) * STEP)}`;
   const facts = [['Time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`], ['Biggest trade', `${btcT(round.big)} BTC ${round.bigSide > 0 ? 'buy' : 'sell'}`], ['Bought', btcT(round.buy) + ' BTC'], ['Sold', btcT(round.sell) + ' BTC'], ['Walls smashed', round.smashed], ['Walls pulled', round.pulled]];
@@ -221,8 +225,18 @@ function finalPush(dt) {               // the last fifth of the way to a goal
   for (const k of [-1, 1]) goals[k].emissiveIntensity = push === k ? 1.6 + (still ? 0 : Math.sin(now * 9) * 1.1) : .8;
 }
 
+/* ---------- keep a round going from the homepage to the full page, or through a refresh ---------- */
+const KEEP = 'bw-battle-round';
+function forget() { try { sessionStorage.removeItem(KEEP); } catch (e) {} }
+function remember() { if (!center || over || !(pick || queued)) return; try { sessionStorage.setItem(KEEP, JSON.stringify({at: Date.now(), step: STEP, center, pick, queued, age: wall() - round.t, r: round})); } catch (e) {} }
+function resume() {
+  let k = null; try { k = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {} if (!k || !(Date.now() - k.at < 3e5) || !(k.step > 0) || Math.abs(mid / k.step - k.center) >= HALF) return forget();
+  if (k.step !== STEP) { STEP = k.step; regroup(); if (days) recount(); $('btRange').textContent = $('btRange2').textContent = usd(HALF * STEP); }
+  center = k.center; front = Math.round(mid / STEP); pick = k.pick; queued = k.queued; round = {...k.r, t: wall() - k.age - (Date.now() - k.at) / 1e3};
+}
+
 /* ---------- action camera: cuts to the moment, then gives your view back ---------- */
-let action = true, handsOn = -99, shot = null;
+let action = !mini, handsOn = -99, shot = null;
 function cutTo(kind, secs, side) { shot = {kind, side, end: wall() + secs}; }
 function shotCam() {
   if (!action || still || wall() - handsOn < 6) return aim;
@@ -233,7 +247,7 @@ function shotCam() {
 
 /* ---------- 3D scene ---------- */
 const stage = $('btStage'); let ren = null;
-try { ren = new T.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); } catch (e) {  }
+if (window.THREE) try { ren = new T.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); } catch (e) {  }
 const view = ren ? ren.domElement : document.createElement('canvas'); let flat2 = !ren; view.className = 'bt-view'; view.setAttribute('aria-hidden', 'true');
 if (ren) { ren.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2)); ren.shadowMap.enabled = !coarse; ren.shadowMap.type = T.PCFSoftShadowMap; }
 stage.prepend(view);
@@ -352,10 +366,10 @@ let az = -.16, pol = 1.13, zoom = 1, fol = .35, aim = [...CAMS.wide], tx = 0, W 
 function size() { W = view.clientWidth || 1; H = view.clientHeight || 1; if (ren) ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); const d2 = Math.min(2, devicePixelRatio || 1); plan.width = Math.round(W * d2); plan.height = Math.round(H * d2); depthChart(); }
 function moveCam(dt, t) {
   const k = Math.min(1, dt * 3.5), aim = shotCam(); az += (aim[0] - az) * k; pol += (aim[1] - pol) * k; zoom += (aim[2] - zoom) * k; fol += (aim[3] - fol) * k;
-  const narrow = cam.aspect < 1.15; tx += (pos() * (narrow ? 1 : fol) - tx) * Math.min(1, dt * 2);
-  const d = (narrow ? 43 : Math.min(80, 50 * Math.max(1, 1.95 / cam.aspect))) * zoom, a = az + (still ? 0 : Math.sin(t * .12) * .07);
+  const narrow = cam.aspect < 1.15; tx += (pos() * (narrow ? 1 : mini ? .1 : fol) - tx) * Math.min(1, dt * 2);
+  const d = (narrow ? 43 : Math.min(80, 50 * Math.max(1, 1.95 / cam.aspect))) * zoom * (mini ? .9 : 1), a = az + (still ? 0 : Math.sin(t * .12) * .07);
   shake = Math.max(0, shake - dt * 2.4); const j = still ? 0 : shake * shake * .5;
-  cam.position.set(tx + Math.sin(a) * Math.sin(pol) * d + rnd(-j, j), 2 + Math.cos(pol) * d + rnd(-j, j), Math.cos(a) * Math.sin(pol) * d); cam.lookAt(tx, narrow ? 3.6 : 1, -1);
+  cam.position.set(tx + Math.sin(a) * Math.sin(pol) * d + rnd(-j, j), 2 + Math.cos(pol) * d + rnd(-j, j), Math.cos(a) * Math.sin(pol) * d); cam.lookAt(tx, narrow ? 3.6 : mini ? 4 : 1, -1);
 }
 stage.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { aim = [...CAMS[b.dataset.cam]]; if (ren) setFlat(false); stage.querySelectorAll('[data-cam]').forEach(x => x.classList.toggle('on', x === b)); });
 let dragX = null, dragY = 0;
@@ -396,7 +410,12 @@ function readouts() {
   $('btRound').textContent = `Round started at ${usd(center * STEP)}`;
   let b = 0, s = 0; for (const x of tape) x[1] > 0 ? b += x[2] : s += x[2]; const pc = b + s ? Math.round(b / (b + s) * 100) : 50;
   $('btPB').textContent = `Buyers ${pc}%`; $('btPS').textContent = `${100 - pc}% Sellers`; $('btPBar').style.width = pc + '%';
-  depthChart(); $('btDTxt').textContent = `Within ${usd(HALF * STEP)}: ${btcT(sumB)} BTC to buy, ${btcT(sumA)} BTC to sell`; $('btSay').textContent = over ? '' : push ? `Final push: ${push > 0 ? 'buyers' : 'sellers'} are ${usd(Math.max(1, HALF * STEP - Math.abs(mid - center * STEP)))} from winning.` : say(b, s); drawPick();
+  depthChart(); $('btDTxt').textContent = `Within ${usd(HALF * STEP)}: ${btcT(sumB)} BTC to buy, ${btcT(sumA)} BTC to sell`; $('btSay').textContent = over ? '' : push ? `Final push: ${push > 0 ? 'buyers' : 'sellers'} are ${usd(Math.max(1, HALF * STEP - Math.abs(mid - center * STEP)))} from winning.` : say(b, s); drawPick(); remember();
+  if (mini) {                        // the homepage's range card shows the nearest big walls and this sentence
+    const top = s => { let best = 0, at = 0; for (let b = s > 0 ? front : front - 1, n = 0; n < 60; n++, b += s) if (sideQ(s, b) > best) { best = sideQ(s, b); at = b; } return best ? {btc: btcT(best), p: at * STEP} : null; };
+    if (over) $('btSay').textContent = `${$('btWinT').textContent.replace('win', 'won')} the round. ${$('btYou').textContent}`;
+    window.dispatchEvent(new CustomEvent('bw:battle', {detail: {price: mid, sell: top(1), buy: top(-1)}}));
+  }
 }
 
 
@@ -413,7 +432,7 @@ function place(b, y) {                             // screen position of a price
   V.set(b - center + .5, y, 0).project(cam); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H];
 }
 const topOf = b => Math.min(LAYERS, Math.ceil(Q(b) / UNIT / ROW)) * .94;
-function put(e, b, y) { const hw = e.offsetWidth / 2 + 8, [px, py] = place(b, y), top = W < 700 ? 190 : 140; e.style.transform = `translate(${Math.max(hw, Math.min(W - hw, px))}px,${Math.max(top, Math.min(H - 60, py - 8))}px) translate(-50%,-100%)`; }
+function put(e, b, y) { const hw = e.offsetWidth / 2 + 8, [px, py] = place(b, y), top = mini ? 104 : W < 700 ? 190 : 140; e.style.transform = `translate(${Math.max(hw, Math.min(W - hw, px))}px,${Math.max(top, Math.min(H - (mini ? 20 : 60), py - 8))}px) translate(-50%,-100%)`; }
 const said = [];
 function verdict(w, txt, col) { const e = document.createElement('div'); e.className = 'bt-verdict'; e.style.setProperty('--c', col); const b = document.createElement('b'); b.textContent = txt; e.append(b, `${btcT(w.peak)} BTC ${w.side > 0 ? 'sell' : 'buy'} wall`); $('btTags').append(e); said.push({e, b: w.b, y: Math.min(11, w.peak / UNIT / ROW * .94), end: now + 2.6}); }
 function drawTags() {
@@ -427,7 +446,7 @@ function drawTags() {
 }
 
 /* ---------- 2D view: the same battle for browsers that can't draw 3D ---------- */
-function grid() { const pad = W < 700 ? 10 : 40, w = (W - pad * 2) / N, y0 = H * (W < 700 ? .9 : .62); return {x0: pad, w, y0, h: Math.min(w * 1.15, (y0 - (W < 700 ? 180 : 140)) / LAYERS)}; }
+function grid() { const pad = W < 700 ? 10 : 40, w = (W - pad * 2) / N, y0 = mini ? H - 34 : H * (W < 700 ? .9 : .62); return {x0: pad, w, y0, h: Math.min(w * (mini ? 2 : 1.15), (y0 - (mini ? 108 : W < 700 ? 180 : 140)) / LAYERS)}; }
 function draw2d(dt) {
   const c = plan.getContext('2d'), k = plan.width / W, g = grid(); c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, W, H); if (!center) return;
   const fx = g.x0 + (pos() + HALF) * g.w, end = g.x0 + N * g.w, top = g.y0 - LAYERS * g.h - 8;

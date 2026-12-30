@@ -4,7 +4,7 @@
 //   Kraken             sockets: book (1,000 levels a side) and trade
 // The range and the odds come from js/range-model.js with the frozen coefficients in data/market-model.json.
 {
-const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches, R = window.BWRange;
+const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches, R = window.BWRangeModel;
 const HN = {1: 'hour', 4: '4 hours', 24: '24 hours', 168: '7 days'}, API = 'https://api.exchange.coinbase.com/products/BTC-USD/';
 const usd = v => '$' + Math.round(v).toLocaleString('en-US'), big = v => v >= 999500 ? '$' + (v / 1e6).toFixed(1) + 'M' : '$' + Math.round(v / 1e3) + 'K';
 const time = t => new Date(t * 1e3).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}), day = t => new Date(t * 1e3).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});

@@ -20,5 +20,5 @@ function odds(M, s, p, K, H){
   const i = z.findIndex(v => v > d), a = i ? z[i - 1] : 0, f = (d - a) / ((z[i] - a) || 1); return Math.min(1, 1 - (i - 1 + f) / 200);
 }
 const api = {sigma, range, odds};
-if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BWRange = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BWRangeModel = api;
 })(typeof window !== 'undefined' ? window : this);
