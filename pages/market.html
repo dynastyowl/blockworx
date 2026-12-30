@@ -1,0 +1,35 @@
+title: Live bitcoin market: expected range, order walls and price odds | Blockworx
+description: Live bitcoin price with an expected range for the next hour, day or week, big buy and sell walls, large trades as they happen, and the odds of touching any price. Backtested since 2019.
+h1: Live bitcoin market
+lede: How far bitcoin is likely to move next, and the big orders standing in the way.
+og: og-market.png
+css: market.css
+js: range-model.js, market.js
+---
+<div class="mk-stage" id="mkStage"><div class="wrap">
+<div class="mk-top"><div><p class="mk-live"><i id="mkDot"></i><span id="mkState">Connecting to the exchanges</span></p><b id="mkPx">$ –</b><p id="mkSay"></p></div>
+<div class="mk-rg"><p id="mkRgT">Expected range</p><b id="mkRgV">–</b><div class="mk-seg" id="mkH" role="group" aria-label="Range length"></div></div></div>
+<div class="mk-body"><div class="mk-plot"><canvas id="mkCv" role="img" aria-label="Live bitcoin price chart with the expected range, large waiting orders and large trades"></canvas><p class="mk-msg" id="mkMsg">Loading the last few hours of prices</p></div>
+<div class="mk-side"><div><h2 id="mkPT">Who is pushing</h2><div class="mk-push"><i id="mkPB"></i></div><div class="mk-pl"><span class="mk-up" id="mkPU">Buyers</span><span class="mk-dn" id="mkPD">Sellers</span></div></div>
+<div><h2>Big trades</h2><div class="mk-seg" id="mkM" role="group" aria-label="Smallest trade to show"></div><ul id="mkFeed"></ul></div></div></div>
+<div class="mk-key" id="mkKey"></div>
+</div></div>
+<section class="mk-sec" id="odds"><div class="wrap"><h2>What are the odds bitcoin touches a price?</h2>
+<div class="mk-odds"><div><label for="mkP" style="margin-top:0">Price</label><div class="mk-inp"><button type="button" id="mkMin" aria-label="Lower the price">−</button><input id="mkP" inputmode="numeric" autocomplete="off"><button type="button" id="mkPlus" aria-label="Raise the price">+</button></div>
+<label id="mkWl">Within the next</label><div class="mk-seg" id="mkW" role="group" aria-labelledby="mkWl"></div>
+<b id="mkOd">–</b><p id="mkOdT">Waiting for the live price</p><p id="mkOdC" class="mk-sm"></p></div>
+<div class="mk-lad" id="mkLad"></div></div></div></section>
+<section class="mk-sec" id="scorecard"><div class="wrap"><div class="mk-hd"><div><h2 id="mkScT">How often the range holds</h2><p id="mkScP"></p></div><div class="mk-seg" id="mkC" role="group" aria-label="Scorecard for"></div></div>
+<div class="mk-sc"><div><h3>How often the range held, by year</h3><p class="mk-sm">The upright line is the 80% goal.</p><div id="mkYrs"></div></div>
+<div><h3>When we said 40%, did it happen 40% of the time?</h3><p class="mk-sm">Each dot is a group of touch odds. On the line means the odds were right.</p><svg id="mkCal" role="img" aria-label="Predicted odds against how often the price was touched"></svg></div></div>
+<div class="mk-facts" id="mkFacts"></div>
+<div class="mk-rec"><h3>Live record</h3><p id="mkRecP"></p><div id="mkRec"></div></div>
+</div></section>
+<section class="mk-sec"><div class="wrap mk-how"><h2>How to read this page</h2><dl>
+<div><dt>Expected range</dt><dd>The orange box. Four times out of five, bitcoin should stay inside it until it ends. A new one is set at the top of every hour, from how much the price has been swinging and the time of day in New York.</dd></div>
+<div><dt>Held or broke</dt><dd>Finished ranges stay on the chart. "Held" means the price never left the box, not just that it ended inside.</dd></div>
+<div><dt>Buy and sell walls</dt><dd>Unusually large orders waiting at one price on Coinbase and Kraken. Longer bars are bigger. A dot at the end means the price reached the wall. No dot means the order was pulled.</dd></div>
+<div><dt>Big trades</dt><dd>Circles on the line. Green is someone in a hurry to buy, red is someone in a hurry to sell.</dd></div>
+<div><dt>Touch odds</dt><dd>The chance the price reaches a level at any moment in the window, even if it comes straight back. They say how far bitcoin tends to travel, not which way it will go.</dd></div>
+<div><dt>Mid-morning in New York</dt><dd>Hourly ranges starting at 10 AM break more often than any other, about 28% of the time.</dd></div>
+</dl><p class="src">Prices, trades and order book: <a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" target="_blank" rel="noopener">Coinbase Exchange</a>. Extra order book and trades: <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken</a>. All of it loads live in your browser, and walls are only drawn from the moment you open the page. Other exchanges have walls of their own. The model was tested on Bitstamp minute prices from <a href="https://www.kaggle.com/datasets/mczielinski/bitcoin-historical-data" target="_blank" rel="noopener">Zielak on Kaggle</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>) and <a href="https://github.com/ff137/bitstamp-btcusd-minute-data" target="_blank" rel="noopener">ff137 on GitHub</a>, scoring each year with only the four years before it. For a 3D view of the same order book, see <a href="/battle.html">Battle of the Blocks</a>. Not financial advice.</p></div></section>

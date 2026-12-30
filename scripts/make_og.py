@@ -5,6 +5,7 @@ def font(name, size):
     path = subprocess.run(['fc-match', '-f', '%{file}', name], capture_output=True, text=True).stdout
     return ImageFont.truetype(path, size)
 CARDS = {
+ 'og-market.png': ('Live bitcoin market', 'Where the price could go next, and the walls in its way.'),
  'og-battle.png': ('Battle of the Blocks', 'Bitcoin buyers vs sellers, live in 3D.'),
  'og-about.png': ('About Blockworx', 'Free, independent, bitcoin-only. Sourced data, no ads.'),
  'og-why.png': ('Why Bitcoin only', 'Give me hard money, or give me death.'),

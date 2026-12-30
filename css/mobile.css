@@ -231,3 +231,11 @@ code{overflow-wrap:anywhere}
 .hv-k b{font-size:19px}
 .hv-top b{display:block;margin-bottom:3px}
 .hv-top span:last-child{text-align:right}
+
+/* live market */
+#mkCv{height:400px}
+#mkSay{font-size:16px}
+.mk-seg button{padding:0 12px}
+.mk-lad button{gap:8px;padding:0 4px;font-size:14.5px}
+.mk-how dl{grid-template-columns:minmax(0,1fr);gap:20px}
+#mkRec{grid-template-columns:1fr 1fr}
