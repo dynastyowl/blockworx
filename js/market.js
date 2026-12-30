@@ -85,7 +85,7 @@ fetch(API + 'trades?limit=1000').then(r => r.ok ? r.json() : []).then(L => { let
 /* ---------- order books and walls ---------- */
 const books = {Coinbase: {buy: new Map(), sell: new Map(), on: false}, Kraken: {buy: new Map(), sell: new Map(), on: false}}, walls = [], act = new Map();
 const names = () => Object.keys(books).filter(k => books[k].on);
-function status(){ const n = names(); $('mkDot').className = price && seen ? 'on' : ''; set('mkState', price && seen ? 'Live from ' + (n.length ? n.join(' and ') : 'Coinbase') : 'Connecting to the exchanges'); }
+function status(){ const n = names(); $('mkDot').className = price && seen ? 'on' : ''; set('mkState', price && seen ? n.length ? 'Live from ' + n.join(' and ') : 'Live prices from Coinbase. Order book still loading' : 'Connecting to the exchanges'); }
 let seen = false;
 const put = (m, p, s) => { if (s > 0) m.set(p, s); else m.delete(p); };
 function book(k, bids, asks){ const b = books[k]; b.buy.clear(); b.sell.clear(); if (!bids.length || !asks.length) return; const m = (+bids[0][0] + +asks[0][0]) / 2;
@@ -95,9 +95,9 @@ function end(w, hit){ act.delete(w.id); w.e = clock(); w.hit = hit; if (w.e - w.
 function scan(){                        // every 2 seconds: group both books into price steps and find the unusually big ones
   if (!price || !names().length) return; const now = clock(), S = price < 25e3 ? 10 : price < 75e3 ? 25 : price < 15e4 ? 50 : 100, span = .022, bins = new Map();
   for (const n of names()) for (const side of ['buy', 'sell']) for (const [p, z] of books[n][side]){ if (Math.abs(p / price - 1) > span) continue; const id = side + Math.round(p / S), q = bins.get(id); if (q){ q.z += z; if (z > q.top){ q.top = z; q.K = p; } } else bins.set(id, {id, buy: side === 'buy', z, top: z, K: p}); }
-  const s = [...bins.values()].map(q => q.z).sort((a, b) => a - b), need = Math.max(1, 3 * (s[s.length >> 1] || 1)), [hi, lo] = swing(now - 60, now);
-  for (const w of [...act.values()]){ const q = bins.get(w.id); if (!q || q.z < need * .55) end(w, w.buy ? lo <= w.K : hi >= w.K); else { w.z = q.z; w.K = q.K; } }
-  for (const side of [true, false]) [...bins.values()].filter(q => q.buy === side && q.z >= need).sort((a, b) => b.z - a.z).slice(0, 12).forEach(q => { if (!act.has(q.id)){ const w = {id: q.id, buy: side, K: q.K, z: q.z, a: now, e: null}; act.set(q.id, w); walls.push(w); } });
+  const s = [...bins.values()].map(q => q.z).sort((a, b) => a - b), need = Math.max(.5, 1.8 * (s[s.length >> 1] || 1)), [hi, lo] = swing(now - 60, now);
+  for (const w of [...act.values()]){ const q = bins.get(w.id); if (!q || q.z < Math.min(need, w.top) * .5) end(w, w.buy ? lo <= w.K : hi >= w.K); else { w.z = q.z; w.K = q.K; w.top = Math.max(w.top, q.z); } }
+  for (const side of [true, false]) [...bins.values()].filter(q => q.buy === side).sort((a, b) => b.z - a.z).filter((q, i) => i < 4 || (i < 12 && q.z >= need)).forEach(q => { if (!act.has(q.id)){ const w = {id: q.id, buy: side, K: q.K, z: q.z, top: q.z, a: now, e: null}; act.set(q.id, w); walls.push(w); } });
   while (walls.length > 900) walls.shift(); while (tape.length && tape[0].t < now - 900) tape.shift();
 }
 setInterval(scan, 2000);
@@ -151,7 +151,7 @@ function words(){
   const vol = (n, o) => { let s = 0; for (let k = o; k < o + n; k++) s += (M1.get(m - k * 60) || {v: 0}).v; return s / n; }, pace = vol(15, 1) / vol(540, 1);
   let s = Math.abs(a) < .0015 ? `Quiet hour: within ${P(Math.max(Math.abs(a), .001))} of where it was an hour ago` : `${a > 0 ? 'Up' : 'Down'} ${P(a)} in an hour`;
   if (Math.abs(a) >= .0015){ if (a * b > 0 && Math.abs(b) > .6 * Math.abs(a)) s += ', most of it in the last 15 minutes'; else if (a * b < 0 && Math.abs(b) > .001) s += `, but ${b > 0 ? 'climbing' : 'slipping'} in the last 15 minutes`; }
-  return s + '. ' + (pace > 1.4 ? `Trading is ${pace.toFixed(1)}× as heavy as its nine-hour average.` : pace < .6 ? 'Trading is lighter than its nine-hour average.' : 'Trading is close to its nine-hour average.');
+  return s + '. ' + (pace > 1.4 ? `Trading is ${pace.toFixed(1)}× normal.` : pace < .6 ? 'Trading is light.' : 'Trading is normal.');
 }
 function panel(){
   if (!price) return; set('mkPx', usd(price)); rebuild(); const now = clock(); if (loaded) set('mkSay', words());
