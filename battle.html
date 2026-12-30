@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Battle of the Blocks: live bitcoin buyers vs sellers | Blockworx</title>
-<meta name="description" content="Watch bitcoin buyers and sellers fight over the price in 3D. Live order book walls, trades, liquidations and new blocks, in your browser.">
+<meta name="description" content="Watch bitcoin buyers and sellers fight over the price in live 3D. Pick a side, see which order book walls get smashed or pulled, and follow the 24-hour score.">
 <link rel="canonical" href="https://blockworx.org/battle.html">
 <meta property="og:title" content="Battle of the Blocks: live bitcoin buyers vs sellers | Blockworx">
-<meta property="og:description" content="Watch bitcoin buyers and sellers fight over the price in 3D. Live order book walls, trades, liquidations and new blocks, in your browser.">
+<meta property="og:description" content="Watch bitcoin buyers and sellers fight over the price in live 3D. Pick a side, see which order book walls get smashed or pulled, and follow the 24-hour score.">
 <meta property="og:image" content="https://blockworx.org/assets/og-battle.png">
 <meta property="og:url" content="https://blockworx.org/battle.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,11 +19,11 @@
 <link rel="alternate" type="application/rss+xml" title="Blockworx signal alerts" href="https://blockworx.org/data/alerts.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=p64">
-<link rel="stylesheet" href="css/page.css?v=p64">
-<link rel="stylesheet" href="css/battle.css?v=p64">
+<link rel="stylesheet" href="css/site.css?v=p65">
+<link rel="stylesheet" href="css/page.css?v=p65">
+<link rel="stylesheet" href="css/battle.css?v=p65">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blockworx", "item": "https://blockworx.org/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://blockworx.org/research.html"}, {"@type": "ListItem", "position": 3, "name": "Battle of the Blocks"}]}</script>
-<link rel="stylesheet" href="/css/mobile.css?v=p64" media="(max-width: 760px)" data-mobile>
+<link rel="stylesheet" href="/css/mobile.css?v=p65" media="(max-width: 760px)" data-mobile>
 </head>
 <body>
 
@@ -47,31 +47,39 @@
 <section class="ghero"><div class="wrap">
 <p class="crumb"><a href="/research.html">Research</a> / Battle of the Blocks</p>
 <h1>Battle of the Blocks</h1>
-<p>Bitcoin's live order book as two walls of blocks. Every trade takes a swing at the price.</p>
+<p>Bitcoin's live order book as two walls of blocks. Pick a side, then see which walls are real.</p>
 
 </div></section>
+<div class="bt-call-bar"><div class="wrap"><div class="bt-pick" role="group" aria-label="Pick a side"><b id="btQ">Who wins this round?</b><button type="button" id="btPickB">Buyers</button><button type="button" id="btPickS">Sellers</button><small id="btMe"></small></div></div></div>
 <div class="bt-stage" id="btStage" role="group" aria-label="Live 3D view of buyers and sellers around the bitcoin price">
+<div class="bt-tags" id="btTags" aria-hidden="true"><div class="bt-boss" id="btBossS" style="--c:#ff5c5c" hidden><span></span><div><i></i></div></div><div class="bt-boss" id="btBossB" style="--c:#3ddc84" hidden><span></span><div><i></i></div></div></div>
 <div class="bt-hud bt-price"><p class="bt-live"><i id="btDot"></i><span id="btState">Connecting to the exchanges</span></p><b id="btPrice">$ –</b><span id="btRound"></span></div>
 <div class="bt-hud bt-push"><div class="bt-lab"><span id="btPB">Buyers</span><span id="btPS">Sellers</span></div><div class="bt-bar"><i id="btPBar"></i></div><small>Who is trading harder, last 60 seconds</small></div>
-<div class="bt-hud bt-score"><div><i id="btB">0</i> : <em id="btS">0</em></div>Rounds won this visit</div>
-<div class="bt-cams" role="group" aria-label="Camera and sound"><button type="button" data-cam="wide" class="on">Wide</button><button type="button" data-cam="front">Front line</button><button type="button" data-cam="top">Above</button><button type="button" id="btSnd" aria-pressed="false">Sound off</button></div>
+<div class="bt-hud bt-score"><div><i id="btB">0</i> : <em id="btS">0</em></div><span id="btScoreT">Rounds won, last 24 hours</span><br><span id="btStreak"></span></div>
+<div class="bt-cams" role="group" aria-label="Camera and sound"><button type="button" data-cam="wide" class="on">Wide</button><button type="button" data-cam="front">Front line</button><button type="button" data-cam="top">Above</button><button type="button" id="bt2d" aria-pressed="false">2D</button><button type="button" id="btAct" class="on" aria-pressed="true">Action cam on</button><button type="button" id="btSnd" aria-pressed="false">Sound off</button></div>
 <div class="bt-hud bt-say" id="btSay"></div>
 <div class="bt-hud bt-depth"><canvas id="btDepth" role="img" aria-label="Total bitcoin waiting to be bought and sold at each distance from the price"></canvas><span id="btDTxt"></span></div>
-<div class="bt-hud bt-feed"><ul id="btFeed" aria-label="Big trades, liquidations and new blocks"></ul></div>
-<div class="bt-win" id="btWin"><b id="btWinT"></b><span id="btWinS"></span></div>
+<div class="bt-hud bt-feed"><ul id="btFeed" aria-label="Big trades, walls, liquidations and new blocks"></ul></div>
+<div class="bt-call" id="btCall"><b id="btCallT"></b><span id="btCallS"></span></div>
+<div class="bt-win" id="btWin"><b id="btWinT"></b><span id="btWinS"></span><dl class="bt-recap" id="btRecap"></dl><span class="you" id="btYou"></span></div>
+
 <p class="bt-msg" id="btWait">Loading the live order book</p>
-<p class="bt-msg" id="btNo3d" style="top:62%" hidden>This browser can't draw the 3D view, but the live numbers still work.</p>
 </div>
+<section class="pg bt-day"><div class="wrap"><div><h2 id="btLead">Counting the last 24 hours</h2><p>The latest rounds, oldest to newest. Green is a buyers' win, red a sellers' win. Rounds from before you arrived are rebuilt from Coinbase's one-minute prices, so they're close estimates.</p></div>
+<div class="fate"><div><b id="btSm">0</b><span>walls smashed this visit</span></div><div><b id="btPu">0</b><span>walls pulled this visit</span></div></div><div class="strip" id="btDay" aria-hidden="true"></div></div></section>
 <section class="pg bt-how"><div class="wrap"><h2>How to read the battle</h2>
 <dl>
 <div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#7df0ae"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#3ddc84"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#1f9455"/></svg>Green wall: buyers waiting</dt><dd>Real offers to buy bitcoin below the price. Each block is <span id="btUnit">0.25 bitcoin</span>. A tall stack is a buy wall.</dd></div>
 <div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ff9a9a"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#ff5c5c"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#a83232"/></svg>Red wall: sellers waiting</dt><dd>Real offers to sell above the price. To rise, the price has to get through these, or sellers have to pull them.</dd></div>
-<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffc06b"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#f7931a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#c56a08"/></svg>Orange line: the price</dt><dd>The front between both sides. Push it <span id="btRange">$125</span> from where the round began and that side wins.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffc06b"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#f7931a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#c56a08"/></svg>Orange line: the price</dt><dd>The front between both sides. Push it <span id="btRange">$125</span> from where the round began and that side wins. The distance follows how much bitcoin moved over the last day, so quiet days get closer goals.</dd></div>
 <div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#7df0ae"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#3ddc84"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#1f9455"/></svg>Thrown blocks: trades</dt><dd>Each block is a trade that just happened, thrown by whoever was in the bigger hurry. Bigger trade, bigger block.</dd></div>
 <div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffe9c7"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#ffd08a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#f7931a"/></svg>Blocks from the sky: liquidations</dt><dd>Borrowed bets being force-closed on futures exchanges. Closed shorts have to buy, so they land on sellers. Closed longs land on buyers.</dd></div>
 <div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.500z" fill="#ffc06b"/><path d="M2 9.500L17 18v18L2 27.500z" fill="#f7931a"/><path d="M32 9.500L17 18v18l15-8.500z" fill="#c56a08"/></svg>The chain at the back</dt><dd>The latest real bitcoin blocks, with their heights. A new one lands about every ten minutes, whoever is winning.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.5z" fill="#ffc06b"/><path d="M2 9.5L17 18v18L2 27.5z" fill="#f7931a"/><path d="M32 9.5L17 18v18l15-8.500z" fill="#c56a08"/></svg>Smashed walls</dt><dd>At least half of what left the wall was traded. Buyers or sellers paid real money to get through it.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.5z" fill="#e3e8ff"/><path d="M2 9.5L17 18v18L2 27.5z" fill="#b9c4ff"/><path d="M32 9.5L17 18v18l15-8.500z" fill="#7f8be0"/></svg>Pulled walls</dt><dd>Most of the wall was taken away without trading. Whoever placed it changed their mind, or never meant it. It turns to ghosts and floats off.</dd></div>
+<div><dt><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1l15 8.5L17 18 2 9.5z" fill="#7df0ae"/><path d="M2 9.5L17 18v18L2 27.5z" fill="#3ddc84"/><path d="M32 9.5L17 18v18l15-8.500z" fill="#1f9455"/></svg>Your call</dt><dd>Pick the winner before the price is a third of the way to a goal, <span id="btRange2">$125</span> either way. Your streak is saved in this browser only. No money, no account.</dd></div>
 </dl>
-<p class="src">Order books: <a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" target="_blank" rel="noopener">Coinbase Exchange</a> and <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken</a>, BTC-USD, added together. Price and trades: Coinbase. Liquidations: <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken Futures</a> and <a href="https://www.okx.com/docs-v5/en/" target="_blank" rel="noopener">OKX</a>, where your connection can reach them. Blocks: <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a>. All of it loads live in your browser. Other exchanges have walls of their own, so this is part of the whole market.</p>
+<p class="src">Order books: <a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" target="_blank" rel="noopener">Coinbase Exchange</a> and <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken</a>, BTC-USD, added together. Trades: both. Price and past rounds: Coinbase. Liquidations: <a href="https://docs.kraken.com/api/" target="_blank" rel="noopener">Kraken Futures</a> and <a href="https://www.okx.com/docs-v5/en/" target="_blank" rel="noopener">OKX</a>, where your connection can reach them. Blocks: <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a>. All of it loads live in your browser. Other exchanges have walls of their own, so this is part of the whole market.</p>
 </div></section>
 <section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards"><a href="/network.html"><b>The network right now</b><span>Live blocks, fees and the mempool</span></a><a href="/regime.html"><b>Regime map</b><span>Trend, traps and a strategy tester</span></a><a href="/money.html"><b>Money vs bitcoin</b><span>M2, liquidity and the Fed, tested</span></a><a href="/charts.html#on-chain"><b>On-chain charts</b><span>Addresses, supply and activity</span></a></div></div></section>
 
@@ -85,13 +93,13 @@
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p>
 </div></footer>
 
-<script src="js/data.js?v=p64"></script>
-<script src="js/live.js?v=p64"></script>
-<script src="js/ticker.js?v=p64"></script>
-<script src="js/site.js?v=p64"></script>
-<script src="js/vendor/three.min.js?v=p64"></script>
-<script src="js/battle.js?v=p64"></script>
+<script src="js/data.js?v=p65"></script>
+<script src="js/live.js?v=p65"></script>
+<script src="js/ticker.js?v=p65"></script>
+<script src="js/site.js?v=p65"></script>
+<script src="js/vendor/three.min.js?v=p65"></script>
+<script src="js/battle.js?v=p65"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="/js/mobile.js?v=p64" defer data-mobile></script>
+<script src="/js/mobile.js?v=p65" defer data-mobile></script>
 </body>
 </html>

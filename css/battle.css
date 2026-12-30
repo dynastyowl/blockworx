@@ -1,6 +1,6 @@
 /* Battle of the Blocks (battle.html, js/battle.js). The scene is dark in both themes, like the page heroes. */
-.ghero:has(+.bt-stage){padding:22px 0 18px;background:#0b0b0d}.ghero:has(+.bt-stage) h1{font-size:clamp(30px,4vw,44px);max-width:none;margin-bottom:6px}.ghero:has(+.bt-stage) p{max-width:90ch}
-.bt-stage{position:relative;height:clamp(560px,calc(100vh - 262px),860px);background:#0b0b0d;color:#f1f1f3;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ghero:has(+.bt-call-bar){padding:22px 0 18px;background:#0b0b0d}.ghero:has(+.bt-call-bar) h1{font-size:clamp(30px,4vw,44px);max-width:none;margin-bottom:6px}.ghero:has(+.bt-call-bar) p{max-width:90ch}
+.bt-stage{position:relative;height:clamp(560px,calc(100vh - 326px),860px);background:#0b0b0d;color:#f1f1f3;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .bt-stage.drag{cursor:grabbing}
 .bt-stage>.bt-view{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bt-hud{position:absolute;pointer-events:none;text-shadow:0 1px 6px #000a}
@@ -52,3 +52,28 @@
 .bt-how dd{margin:0;color:var(--mut)}.bt-how .src{margin-top:34px}
 @media(max-width:900px){.bt-how dl{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-msg{top:260px}}
 @media(max-width:600px){.bt-how dl{grid-template-columns:minmax(0,1fr)}}
+
+/* pick a side, wall tags, verdicts, whale calls, round recap */
+.bt-feed li:nth-child(n+5){display:none}
+.bt-stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 110px var(--p,#f7931a);transition:opacity .4s}.bt-stage.push::after{opacity:.55;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.25}}
+.bt-score{max-width:260px}
+.bt-call-bar{background:#0b0b0d;color:#f1f1f3;padding:0 0 12px}
+.bt-pick{display:flex;align-items:center;gap:10px;font-size:14px;color:#c9c9d1}
+.bt-pick b{color:#f1f1f3;font-size:16px}.bt-pick button{min-width:110px}.bt-pick small{font-size:13px}
+.bt-pick button{background:#17171bd9;color:#f1f1f3;border-color:#3a3a42}#btPickB{border-color:#3ddc84}#btPickS{border-color:#ff5c5c}#btPickB.on{background:#3ddc84;color:#08140d}#btPickS.on{background:#ff5c5c;color:#1a0606}
+.bt-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bt-boss,.bt-verdict{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:13px;text-align:center;will-change:transform}
+.bt-boss{background:#0b0b0de0;border:1px solid var(--c);border-radius:8px;padding:4px 9px 7px}.bt-boss span{display:block}.bt-boss div{height:6px;border-radius:3px;background:#3a3a42;overflow:hidden;margin-top:3px}.bt-boss i{display:block;height:100%;background:var(--c);transition:width .15s}
+.bt-verdict{color:#f1f1f3;text-shadow:0 1px 8px #000,0 0 2px #000}.bt-verdict b{display:block;font:800 30px/1 Archivo,sans-serif;color:var(--c)}
+.bt-call{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);text-align:center;opacity:0;transition:opacity .25s,transform .35s;pointer-events:none;text-shadow:0 3px 24px #000,0 0 3px #000;font-size:17px;font-weight:600}.bt-call.on{opacity:1;transform:translate(-50%,-50%)}.bt-call b{display:block;font:800 clamp(34px,6vw,72px)/1 Archivo,sans-serif;color:var(--c)}
+.bt-win{background:#0b0b0dc7;gap:10px;padding:16px}
+.bt-recap{display:grid;grid-template-columns:repeat(3,auto);gap:12px 34px;margin:14px auto 4px;text-align:left}.bt-recap dt{font-size:13px;color:#c9c9d1}.bt-recap dd{margin:0;font:800 20px/1.2 Archivo,sans-serif}.bt-win .you{font-weight:700;color:#ffb347;min-height:1.6em}
+@media(min-width:901px){.bt-cams{flex-wrap:nowrap}.bt-win{place-content:center;padding-top:130px}}
+@media(min-width:901px) and (max-width:1250px){.bt-depth,.bt-feed{bottom:76px;width:min(27vw,290px)}.bt-say{bottom:72px;width:38vw}}
+@media(max-width:900px){.bt-stage{height:auto}.bt-stage::after{bottom:auto;height:min(64vh,560px)}.bt-tags{bottom:auto;height:min(64vh,560px)}.bt-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;text-align:center}.bt-pick b,.bt-pick small{grid-column:1/-1}.bt-stage>.bt-view+.bt-view{position:absolute}.bt-push small{display:none}.bt-call{top:min(36vh,300px);width:90%}.bt-score{max-width:50%}.bt-win{padding-top:20px}.bt-win b{font-size:38px}.bt-win span{font-size:15px}.bt-recap{gap:8px 20px;margin-top:8px}.bt-recap dd{font-size:16px}}
+.bt-stage [hidden]{display:none!important}
+
+/* the last 24 hours */
+.bt-day .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 48px;align-items:end}.bt-day h2{font-size:clamp(24px,3vw,34px);margin:0}.bt-day p{margin:4px 0 0;color:var(--mut)}
+.bt-day .strip{grid-column:1/-1;display:flex;gap:3px;height:64px;position:relative}.bt-day .strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--mut)}.bt-day .strip i{flex:1;max-width:26px;height:28px;border-radius:3px}.bt-day .strip .b{background:#2fc873}.bt-day .strip .s{background:#f04c4c;margin-top:36px}.bt-day .strip .new{animation:pop .6s}@keyframes pop{from{transform:scale(2.2)}}
+.bt-day .fate{display:flex;gap:32px}.bt-day .fate b{display:block;font:800 34px/1 Archivo,sans-serif}.bt-day .fate span{font-size:14px;color:var(--mut)}@media(max-width:700px){.bt-day .wrap{grid-template-columns:minmax(0,1fr)}.bt-day .strip{gap:2px}}
