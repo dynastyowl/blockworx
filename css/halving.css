@@ -1,0 +1,54 @@
+/* Halving countdown (js/halving.js): flip clock, era track, reward tiles. The clock panel stays dark in both themes, like the charts. */
+.hv{position:relative;isolation:isolate;overflow:hidden;background:#0e0e10;color:#f1f1f3;border:1px solid #232329;border-radius:18px;padding:30px 32px 28px;text-align:center}
+.hv::before{content:"";position:absolute;z-index:-1;left:50%;top:-190px;width:980px;height:620px;margin-left:-490px;background:radial-gradient(closest-side,#f7931a3d,#f7931a00)}
+.hv .t2-live{display:inline-block;margin:0 0 26px;padding:8px 16px;border:1px solid #2a2a30;border-radius:999px;background:#17171bcc;color:#a3a3ad}
+.hv .t2-live b{color:#fff}
+.hv-eta{margin:26px 0 0;color:#a3a3ad;font-size:15px}
+.hv-eta b{display:block;margin-top:4px;font:800 clamp(24px,3vw,34px)/1.1 Archivo,Inter,sans-serif;letter-spacing:-.02em;color:#fff}
+
+.fc{display:flex;justify-content:center;gap:clamp(14px,2.4vw,30px)}
+.fc-u{text-align:center}
+.fc-l{display:block;margin-top:13px;font-size:13.5px;font-weight:600;color:#a3a3ad}
+.fc-ds{display:flex;justify-content:center;gap:6px}
+.fc-d{--w:clamp(44px,6.7vw,84px);position:relative;display:block;width:var(--w);height:calc(var(--w)*1.4);perspective:420px;border-radius:12px;font:800 calc(var(--w)*.94)/1 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums;color:#fff;box-shadow:0 18px 30px -14px #000,0 0 0 1px #34343c}
+.fc-h,.fc-f{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;border-radius:12px 12px 0 0;background:linear-gradient(#34343c,#26262c)}
+.fc-h.fc-b,.fc-f.fc-g{top:50%;border-radius:0 0 12px 12px;background:linear-gradient(#1c1c21,#232329)}
+.fc-h span,.fc-f span{display:flex;align-items:center;justify-content:center;height:200%}
+.fc-b span,.fc-g span{transform:translateY(-50%)}
+.fc-d::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:#0e0e10;z-index:3}
+.fc-f{z-index:2;transform-origin:bottom;backface-visibility:hidden;animation:fc-fall .24s ease-in forwards}
+.fc-f.fc-g{transform-origin:top;transform:rotateX(90deg);animation:fc-land .26s .24s cubic-bezier(.3,1.5,.6,1) forwards}
+@keyframes fc-fall{to{transform:rotateX(-90deg)}}
+@keyframes fc-land{to{transform:none}}
+/* seconds run in bitcoin orange */
+.fc-u:last-child .fc-d{color:#141416;box-shadow:0 18px 34px -14px #f7931a80,0 0 0 1px #ffb154}
+.fc-u:last-child .fc-h,.fc-u:last-child .fc-f{background:linear-gradient(#ffab42,#f99b27)}
+.fc-u:last-child .fc-b,.fc-u:last-child .fc-g{background:linear-gradient(#ee8a10,#f7931a)}
+.fc-u:last-child .fc-d::after{background:#8a4d05}
+
+/* the era as a row of blocks */
+.hv-era{margin-top:30px;text-align:left}
+.hv-top,.hv-ends{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#a3a3ad;font-size:13.5px}
+.hv-top b{font:800 22px/1 Archivo,Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.hv-track{display:grid;grid-template-columns:repeat(42,1fr);gap:4px;margin:12px 0 10px}
+.hv-track i{height:26px;border-radius:4px;background:#24242a}
+.hv-track i.on{background:linear-gradient(#ffab42,#f7931a 45%,#d97a08)}
+.hv-track i.now{background:linear-gradient(90deg,#f7931a var(--p),#4a3211 var(--p));animation:hv-now 1.8s ease-in-out infinite}
+@keyframes hv-now{50%{box-shadow:0 0 0 3px #f7931a40,0 0 18px #f7931a}}
+.hv-ends span:last-child{text-align:right}
+
+/* reward tiles: the bar under each one is drawn to scale */
+.hv-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.hv-k>div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.hv-k span{display:block;font-size:13.5px;color:var(--mut)}
+.hv-k b{display:block;margin-top:5px;font:800 24px/1.15 Archivo,Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.hv-k b small{font:600 14px Inter,sans-serif;color:var(--mut)}
+.hv-k i{display:block;height:6px;margin-top:13px;border-radius:3px;background:linear-gradient(90deg,#f7931a var(--p),var(--line) var(--p))}
+
+#hvPast caption{font:800 20px/1.2 Archivo,Inter,sans-serif;padding:8px 0 10px}
+#hvPast td{padding-block:13px}
+#hvPast tbody tr{transition:background .15s}
+#hvPast tbody tr:hover{background:light-dark(#f7931a14,#f7931a0f)}
+#hvPast .hv-x{display:inline-block;min-width:44px;margin-left:6px;padding:3px 7px;border-radius:7px;text-align:center;font-weight:700;font-size:12.5px;background:light-dark(#fdebd3,#f7931a24);color:var(--orD)}
+@media(max-width:1000px){.hv-k{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.hv-track i.now{animation:none}}

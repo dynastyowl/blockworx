@@ -214,3 +214,20 @@ code{overflow-wrap:anywhere}
 /* Originals: the gauge test rows get their title on its own line */
 .or-test{display:flex;flex-wrap:wrap;gap:8px 14px}
 .or-test > b,.or-test > small{flex:0 0 100%}
+
+/* halving clock: days on their own row, then hours, minutes and seconds */
+.hv{padding:20px 14px 20px}
+.hv .t2-live{margin-bottom:20px;border-radius:14px;line-height:1.5}
+.fc{display:grid;grid-template-columns:repeat(3,auto);gap:18px 14px}
+.fc-u:first-child{grid-column:1/-1}
+.fc-u:first-child .fc-d{--w:min(20vw,84px)}
+.fc-d{--w:min(11.6vw,56px)}
+.fc-ds{gap:4px}
+.fc-l{margin-top:9px}
+.hv-track{grid-template-columns:repeat(21,1fr);gap:4px}
+.hv-track i{height:18px}
+.hv-k{gap:8px}
+.hv-k>div{padding:12px}
+.hv-k b{font-size:19px}
+.hv-top b{display:block;margin-bottom:3px}
+.hv-top span:last-child{text-align:right}
