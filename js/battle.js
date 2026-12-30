@@ -170,7 +170,7 @@ async function loadDay() {           // Coinbase gives 300 candles a call, so th
     // Round length: aim for a goal the price tends to reach in about ten minutes, going by the last day. Quiet days get closer goals.
     if (first) { let v = 0; for (let i = 1; i < c.length; i++) v += (c[i][4] - c[i - 1][4]) ** 2; const want = Math.sqrt(v / c.length * 10) / HALF; stepFor = [1, 2, 3, 4, 5, 8, 10, 15, 20, 25, 40, 50, 100].reduce((a, u) => Math.abs(Math.log(u / want)) < Math.abs(Math.log(a / want)) ? u : a, 5); }
     if (first && center && !pick && !over && stepFor !== STEP) { setRound(); labels(); drawPick(); } else if (center) recount();
-  } catch (e) { if (!days) $('btLead').textContent = 'The last 24 hours aren’t reachable right now'; }
+  } catch (e) { if (!days) { $('btLead').textContent = 'The last 24 hours aren’t reachable right now'; $('btScoreT').textContent = 'Rounds won this visit'; setTimeout(loadDay, 9e4); } }
 }
 function tally() {
   const nowS = Date.now() / 1e3; past = past.filter(r => r.t > nowS - 86400);
@@ -422,7 +422,7 @@ function drawTags() {
 /* ---------- 2D view: the same battle for browsers that can't draw 3D ---------- */
 function grid() { const pad = W < 700 ? 10 : 40, w = (W - pad * 2) / N, y0 = H * (W < 700 ? .9 : .62); return {x0: pad, w, y0, h: Math.min(w * 1.15, (y0 - (W < 700 ? 180 : 140)) / LAYERS)}; }
 function draw2d(dt) {
-  const c = plan.getContext('2d'), k = plan.width / W, g = grid(); c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, W, H);
+  const c = plan.getContext('2d'), k = plan.width / W, g = grid(); c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, W, H); if (!center) return;
   const fx = g.x0 + (pos() + HALF) * g.w, end = g.x0 + N * g.w, top = g.y0 - LAYERS * g.h - 8;
   c.fillStyle = '#3ddc8414'; c.fillRect(g.x0, top, Math.max(0, fx - g.x0), g.y0 - top); c.fillStyle = '#ff5c5c14'; c.fillRect(fx, top, Math.max(0, end - fx), g.y0 - top);
   for (let i = 0; i < N; i++) {
