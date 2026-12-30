@@ -118,16 +118,17 @@
 .sl-js .mf-bars .bt i::before{width:100%}
 .sl-js .mf-bars.sl-in i::before{width:100%;transition:width 2.4s .2s cubic-bezier(.3,0,.1,1)}
 .sl-chain{background:#f7931a;color:#141416;text-align:center}
-.sl-chain .wrap{padding-block:230px 110px}
+/* the chains hang lower as the screen widens (half the width x sin 9deg), so the space above the words grows with it */
+.sl-chain .wrap{padding-block:calc(150px + 10vw) 110px}
 .sl-chain .sl-t{font-size:clamp(46px,8.6vw,124px)}
-.sl-chain svg{position:absolute;top:44px;width:50%;height:90px;z-index:-1}
+.sl-chain svg{position:absolute;top:44px;width:50%;height:90px;z-index:-1;overflow:visible}
 .sl-chain svg:first-of-type{left:0;transform-origin:0 50%;transform:translateX(-9%) rotate(9deg)}
 .sl-chain svg:last-of-type{right:0;transform-origin:100% 50%;transform:translateX(9%) rotate(-9deg)}
 .sl-js .sl-chain svg{transform:none!important}
 .sl-js .sl-chain.sl-in svg{transition:transform 1.1s .7s cubic-bezier(.3,1.9,.5,1)}
 .sl-js .sl-chain.sl-in svg:first-of-type{transform:translateX(-9%) rotate(9deg)!important}
 .sl-js .sl-chain.sl-in svg:last-of-type{transform:translateX(9%) rotate(-9deg)!important}
-@media(max-width:760px){.sl-chain .wrap{padding-block:140px 70px}.sl-chain svg{height:64px;top:30px}}
+@media(max-width:760px){.sl-chain .wrap{padding-block:calc(100px + 10vw) 70px}.sl-chain svg{height:64px;top:30px}}
 .sl-close{background:#0e0e10;color:#fff}
 .sl-close .wrap{padding-block:130px}
 .sl-close .sl-t{font-size:clamp(42px,7.4vw,106px);line-height:1.02;text-wrap:wrap}
