@@ -114,21 +114,24 @@ function callout(a, b, side) { $('btCallT').textContent = a; $('btCallS').textCo
 /* ---------- walls: spotted in the order book, then judged by how they end ----------
    A wall is a price step holding at least four times the usual amount and $300K. Its end is judged by comparing what
    left the book from the start of its final fall with the trades that hit that price in the same moments (same two exchanges).
-   At least half traded = smashed. Otherwise = pulled. Walls that stood under three seconds are ignored. */
+   At least half traded = smashed. Otherwise = pulled. Walls that stood under eight seconds are ignored, and so is a wall
+   that only moved: one of much the same size showing up on the same side at the moment this one left. */
 const walled = new Map(), fates = {smashed: 0, pulled: 0}; let round = {};
 const sideQ = (side, b) => Math.max(0, sides[side > 0 ? 'sell' : 'buy'].get(b) || 0);
 function touched(p, side, z) { const w = walled.get(binOf(p)); if (w && w.side === side) w.hits.push([wall(), z]); }
 function judge() {
   if (over || !center || !ready) return; const t = wall(), need = Math.max(median() * 4, 3e5 / mid);
-  for (let b = center - HALF; b < center + HALF; b++) { const s = b >= front ? 1 : -1, q = sideQ(s, b); if (!walled.has(b) && q > need) walled.set(b, {b, side: s, peak: q, q, t0: t, from: q, seen: t, low: 0, hits: []}); }
+  for (let b = center - HALF; b < center + HALF; b++) { const s = b >= front ? 1 : -1, q = sideQ(s, b); if (!walled.has(b) && q > need) walled.set(b, {b, side: s, peak: q, q, t0: t, from: q, seen: t, born: t, low: 0, hits: []}); }
   for (const [b, w] of walled) {
     const q = w.q = sideQ(w.side, b); w.peak = Math.max(w.peak, q);
     if (q >= w.peak * .7) { w.t0 = t; w.from = q; w.hits = w.hits.filter(h => h[0] > t - 1); }
     if (q > w.peak * .3) { w.low = 0; continue; }
     if (!w.low) w.low = t; if (t - w.low < .7) continue;      // trades and book changes travel on separate sockets, so give the slower one time
-    walled.delete(b); if (w.low - w.seen < 3) continue;
+    walled.delete(b);
     let eaten = 0; for (const h of w.hits) if (h[0] > w.t0 - .3) eaten += h[1];
-    end(w, Math.min(1, eaten / Math.max(1e-9, w.from - q)));
+    const share = Math.min(1, eaten / Math.max(1e-9, w.from - q));
+    if (share < .5) { let to = null; for (const o of walled.values()) if (o.side === w.side && Math.abs(o.born - w.low) < 1.5 && Math.abs(o.peak / w.peak - 1) < .25) to = o; if (to) { to.seen = Math.min(to.seen, w.seen); continue; } }
+    if (w.low - w.seen >= 8) end(w, share);
   }
 }
 function end(w, share) {
@@ -157,8 +160,12 @@ sock({urls: ['wss://ws.okx.com/ws/v5/public', 'wss://wsus.okx.com/ws/v5/public']
 /* ---------- rounds, the last 24 hours, and your call ---------- */
 let past = [], push = 0, beat = 0, days = null, dayStep = 0, dayAt = 0;
 function replay(c, d) {              // c: one-minute candles as [seconds, low, high, open, close], oldest first
+  // Each minute is walked once along its likeliest path: a rising minute as open, low, high, close, a falling one as open, high, low, close.
   const out = []; let from = c[0][3];
-  for (const [t, lo, hi, o, cl] of c) for (let g = 0; g < 20; g++) { const up = hi >= from + d, dn = lo <= from - d; if (!up && !dn) break; const s = up && dn ? (cl >= o ? 1 : -1) : up ? 1 : -1; out.push({s, t}); from += s * d; if (up && dn) break; }
+  for (const [t, lo, hi, o, cl] of c) for (const p of cl >= o ? [o, lo, hi, cl] : [o, hi, lo, cl]) {
+    while (p >= from + d) { from += d; out.push({s: 1, t}); }
+    while (p <= from - d) { from -= d; out.push({s: -1, t}); }
+  }
   return out;
 }
 function recount() { dayStep = STEP; const at = days[days.length - 1][0]; past = replay(days, HALF * STEP).concat(past.filter(r => r.live && r.t > at)); tally(); }
