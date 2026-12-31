@@ -9,6 +9,7 @@ const load = () => Promise.all([F.candles(3600, 25), F.get('/data/news.json').ca
   for (let i = D.c.length - 365; i < D.c.length; i++) if (D.c[i] && D.c[i - 1]) moves.push(Math.abs(D.c[i] / D.c[i - 1] - 1) * 100);
   const more = Math.round(moves.filter(m => m < Math.abs(ch)).length / moves.length * 100), hr = c.slice(-24).map(r => [r[0], (r[4] / r[3] - 1) * 100]);
   const top = hr.slice().sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 2).filter(x => Math.abs(x[1]) >= .4).sort((x, y) => x[0] - y[0]), mx = Math.max(.5, ...hr.map(x => Math.abs(x[1]))), used = new Set();
+  dispatchEvent(new CustomEvent('bw:moves', {detail: top.map(x => ({t: x[0], c: x[1]}))}));   // the price page marks these hours on its chart
   const size = more >= 85 ? 'a big day' : more >= 55 ? 'busier than usual' : more >= 25 ? 'an ordinary day' : 'a quiet day';
   const near = t => news.stories.filter(s => { const d = Date.parse(s.d); return d >= t - 36e5 && d <= t + 108e5 && !used.has(s.h); }).slice(0, 2).map(s => { used.add(s.h); return `<li><a href="${F.esc(s.o[0][1])}" target="_blank" rel="noopener">${F.esc(s.h)}</a> <span>${F.esc(s.o[0][0])}, ${hm(Date.parse(s.d))}</span></li>`; }).join('');
   const html = `<div class="mv-t"><b class="${ch >= 0 ? 'up' : 'dn'}">${F.pc(ch)}</b><p><strong>Bitcoin is ${Math.abs(ch) < .5 ? 'little changed' : ch > 0 ? 'up' : 'down'} over 24 hours, ${size}.</strong> It has moved more than on ${more}% of days in the past year.</p></div>
