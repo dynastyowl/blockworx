@@ -21,6 +21,7 @@ Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub
 - `money.html` (Money vs bitcoin) and the Macro charts global M2, net liquidity, stablecoin supply, real yield, financial conditions and bitcoin as a share of M2: `scripts/money.js` → `data/money.json`. Inputs in `data/liquidity.json`, written by `update_macro.py` from FRED, the ECB, the Bank of Japan, the Bank of England and DefiLlama.
 - `energy.html` (Energy and the cost to mine) and the Mining charts cost to mine, Production Cost Multiple, shutdown prices, network power and energy per bitcoin: `scripts/energy.js` → `data/energy.json`, `energy-page.json`, `energy-latest.json`. Built from difficulty, fees and price already collected, plus the Antminer list `FRONT` in the script (add each new generation with its shipping month).
 - `history.html` (Bitcoin history, block by block): events live in `js/history-data.js` as `[date, exact height or null, category, title, story]`; add new ones there in date order.
+- `bitcoin-obituaries.html` (Bitcoin obituaries): entries live in `js/obituaries-data.js`. A weekly scheduled Claude task adds new ones and fills in past years; its rules and progress are in `scripts/OBITUARIES.md`. Check edits with `node scripts/check_obituaries.js`.
 - `treasuries.html` (Bitcoin treasury companies): hand-maintained figures in `data/treasuries-src.json` (holdings, shares, debt, preferred, cash, with as-of dates and sources); `scripts/update_treasuries.py` adds daily Yahoo prices and computes mNAV etc. into `data/treasuries.json`. Update the source file when companies publish new numbers.
 - `valuation.html` (What is bitcoin worth?): `scripts/valuation.js` → `data/valuation.json` (realized price, network-value fit, velocity, gold share, miner margins, treasury mNAV); `scripts/update_options.py` → `data/options.json` (OKX implied volatility). Calculators run in the browser.
 - Footer: `FT_PICKS` in `scripts/build_pages.py` holds five picks per section, so every column is six lines; everything else is reached from the section pages (`research.html`, `tools.html`, `guides.html`, `service-members.html`). A new Learn page needs a card on `guides.html`.
@@ -86,7 +87,7 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p70`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p72`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).
@@ -104,6 +105,7 @@ Make phone-only edits in those two files. Leave the other stylesheets for the de
 ## Data added in December 2026
 
 - `scripts/update_etfs.py` → `data/etfs.json`: US spot ETF holdings from SEC share counts, with bitcoin per share from price ratios calibrated to each fund's reported NAV; quarterly flows, daily volume and the GBTC premium. Raw SEC values are cached in `data/etfs-src.json`.
+- `scripts/update_places.py` → `data/places-map.json` (dots) and `data/places.json` (details) for `spend.html`: every spendable place on BTC Map (OpenStreetMap data, ODbL, credit required), without ATMs and exchanges. The daily job calls it, but it only refreshes once a week to keep the repo small. `data/cities.json` (GeoNames) and `data/map-shapes.json` are static. The company cards and the "Off the list" section in `pages/spend.html` are checked by hand: last on 2026-12-30, recheck every few months and change the date on the page.
 - `scripts/update_fx.py` → `data/fx.json` and `data/fx-latest.json`: exchange rates for the currency picker (ticker and chart pages).
 - `scripts/update_derivs.py` now also records the Deribit futures basis and options open interest, and OKX's open-interest and put/call history.
 - `scripts/update_onchain.py` adds exchange balances, exchange flows and addresses with a balance on top of `data/onchain-seed.json` (Coin Metrics' public files, through May 2026).

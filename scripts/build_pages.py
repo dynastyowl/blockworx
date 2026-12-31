@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p72'  # cache-busting version for shared assets on built pages
+V = 'p74'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -40,7 +40,8 @@ MENU = {
                            ('/price-history.html', 'Price on any date', 'Daily history back to 2010', '')]),
         ('Try it with your numbers', [('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
                                       ('/hodl.html', 'HODL simulator', 'Can you beat just holding?', ''),
-                                      ('/fees.html', 'Fee estimator', 'What a payment costs right now', '')]),
+                                      ('/fees.html', 'Fee estimator', 'What a payment costs right now', ''),
+                                      ('/spend.html', 'Where to spend bitcoin', 'Shops near you and online', '')]),
         ('Plan and test', [('/regime.html#tester', 'Strategy and DCA tester', 'Back-test a plan on real history', ''),
                            ('/exit-plan.html', 'Exit plan tester', 'Take profit in steps, tested', ''),
                            ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', ''),
@@ -68,6 +69,7 @@ MENU = {
         ('Stories and news', [('/news.html', 'Bitcoin news', 'Headlines, with the price at the time', ''),
                               ('/weekly/', 'This week in bitcoin', 'The weekly issue and archive', ''),
                               ('/history.html', 'Bitcoin history', 'Every big moment, block by block', ''),
+                              ('/bitcoin-obituaries.html', 'Bitcoin obituaries', 'Declared dead, year after year', ''),
                               ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
                               ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', ''),
                               ('/network.html', 'The network right now', 'Live blocks, fees and the mempool', '')]),
@@ -85,12 +87,12 @@ SEC = {
     'research.html': ('research', ''), 'calls/': ('research', 'Pundit track records'),
     'tools.html': ('tools', ''), 'sats-to-usd.html': ('tools', 'Sats converter'), 'bitcoin-investment-calculator.html': ('tools', 'Investment calculator'),
     'halving.html': ('tools', 'Halving countdown'), 'price-history.html': ('tools', 'Price on any date'), 'sats-index.html': ('tools', 'Sats index'), 'hodl.html': ('tools', 'HODL simulator'),
-    'fees.html': ('tools', 'Fee estimator'), 'exit-plan.html': ('tools', 'Exit plan tester'), 'builder.html': ('tools', 'Chart builder'), 'stack.html': ('tools', 'Stack tracker'),
+    'fees.html': ('tools', 'Fee estimator'), 'spend.html': ('tools', 'Where to spend bitcoin'), 'exit-plan.html': ('tools', 'Exit plan tester'), 'builder.html': ('tools', 'Chart builder'), 'stack.html': ('tools', 'Stack tracker'),
     'tradingview.html': ('tools', 'TradingView scripts'), 'data.html': ('tools', 'Open data'),
     'market.html': ('research', 'Live market'), 'battle.html': ('research', 'Battle of the Blocks'), 'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
     'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
-    'guides.html': ('learn', ''), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
+    'guides.html': ('learn', ''), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
     'news.html': ('news', ''), 'charts.html': ('research', 'Chart library'), 'index.html': ('today', ''),
@@ -213,6 +215,7 @@ RELATED = {
     'seasonality.html': ['/regime.html', '/originals.html', '/indicators.html', '/charts.html#cycles-halvings'],
     'etfs.html': ['/who-owns.html', '/treasuries.html', '/money.html', '/charts.html#etfs'],
     'who-owns.html': ['/etfs.html', '/treasuries.html', '/satoshi.html', '/charts.html#on-chain'],
+    'bitcoin-obituaries.html': ['/history.html', '/scorecard.html', '/growing-up.html', '/what-happened-next.html'],
     'news.html': ['/weekly/', '/market.html', '/scorecard.html', '/history.html'],
     'market.html': ['/battle.html', '/what-happened-next.html', '/regime.html', '/boredom-meter.html'],
     'battle.html': ['/market.html', '/regime.html', '/money.html', '/charts.html#on-chain'],
@@ -350,13 +353,21 @@ def write_glossary():
     json.dump({'terms': out}, open('data/glossary.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
+def data_v(name):
+    """Files that change without a version bump (the weekly obituaries list) are versioned by their content."""
+    if name != 'obituaries-data.js':
+        return V
+    import hashlib
+    return hashlib.md5(open(f'js/{name}', 'rb').read()).hexdigest()[:8]
+
+
 def page(meta, body, slug):
     t, d = meta['title'], meta['description']
     og = meta.get('og', 'og.png')
     extra_css, extra_js = ('depth.css,', 'depth.js,') if meta.get('depth') else ('', '')
     css = ''.join(f'\n<link rel="stylesheet" href="css/{c.strip()}?v={V}">' for c in (extra_css + meta.get('css', '')).split(',') if c.strip())
     gl = ',gloss.js' if slug in RESEARCH or slug in ('learn.html', 'custody.html', 'fees.html') else ''
-    js = ''.join(f'\n<script src="js/{j.strip()}?v={V}"></script>' for j in (meta.get('js', '') + ',' + extra_js + gl).split(',') if j.strip())
+    js = ''.join(f'\n<script src="js/{j.strip()}?v={data_v(j.strip())}"></script>' for j in (meta.get('js', '') + ',' + extra_js + gl).split(',') if j.strip())
     sec_slug = 'weekly/' if slug.startswith('weekly/') else 'calls/' if slug.startswith('calls/') else slug
     cr = crumb(slug) if slug in SEC else meta.get('crumb', '')
     hero = ''

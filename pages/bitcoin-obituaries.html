@@ -1,0 +1,32 @@
+title: Bitcoin obituaries: every year bitcoin has been declared dead | Blockworx
+description: Bitcoin has been declared dead hundreds of times since 2009. See the count for every year, the famous obituaries with their sources, and what the price has done since each one.
+h1: Bitcoin is dead. Again.
+lede: Economists, bankers and billionaires have been burying bitcoin since 2009. Here are their obituaries, with the price on the day and what came next.
+og: og-obituaries.png
+css: history.css, obituaries.css
+js: obituaries-data.js,obituaries.js
+---
+<section class="pg ob"><div class="wrap">
+<div class="ob-mon" id="obMon">
+  <canvas id="obCv" aria-hidden="true"></canvas>
+  <div class="ob-hud" aria-hidden="true"><div class="ob-l"><span class="ob-pill" id="obPill">Alive</span><b id="obT"></b><small id="obS"></small></div><div class="ob-r"><span>Obituaries survived</span><b id="obN">0</b></div></div>
+  <button type="button" id="obPause" aria-pressed="false">Pause</button>
+</div>
+<div class="hx-kpis ob-kpis" id="obKpis"></div>
+
+<div class="ob-sec"><h2>Every year, somebody buries it</h2><p>Times bitcoin was declared dead, or doomed, by year. Pick a year to see its obituaries below.</p>
+  <div class="ob-years" id="obYears"></div>
+  <p class="src">Yearly counts: <a href="https://bitcoindeaths.com/data" rel="noopener">Bitcoin Is Dead (bitcoindeaths.com)</a> by Jerry Feng, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, as of <span id="obAsof"></span>. It counts strongly negative statements about bitcoin, not only the word “dead.”</p></div>
+
+<div class="ob-sec ob-buy"><div><h2>What if you bought every funeral?</h2><p>Buy the same amount of bitcoin at the close on the day of each obituary on this page, and never sell.</p>
+  <div class="ob-f"><label>Each time, buy <span class="ob-usd"><i>$</i><input id="obAmt" type="number" inputmode="decimal" min="1" max="1000000" value="100"></span></label><label>Starting in <select id="obFrom"></select></label></div></div>
+  <div class="ob-res" aria-live="polite"><span>Worth today</span><b id="obW">…</b><p id="obWs"></p></div></div>
+
+<div class="ob-sec hx-over" id="obOver"><h2>The funerals on the chart</h2><p>Price on a log scale. Each headstone is an obituary; pick one to read it.</p>
+  <div class="hx-panel"><div class="hx-cw"><svg id="obOv" class="hx-ov" role="group" aria-label="Bitcoin price since 2010 with each obituary marked"></svg><div class="hx-tip" id="obTip" hidden></div></div></div></div>
+
+<div class="ob-sec"><h2>The obituaries</h2>
+<div class="hx-bar"><div class="hx-chips" id="obChips" role="group" aria-label="Filter by cause of death"></div><label class="hx-jump">Jump to <select id="obJump" aria-label="Jump to year"></select></label></div>
+<div class="ob-chain" id="obChain"><p class="src">Loading the obituaries…</p></div>
+<p class="src hx-note">This is our own list, separate from the yearly counts above. We search for new obituaries every week and are still filling in past years<span id="obChk"></span>. Each entry links to the original or to a report of it. Dates are when a piece ran or was reported. Prices are daily closes and block heights are estimates from the date. Know one we should add? <a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Send it with a link</a>.</p></div>
+</div></section>

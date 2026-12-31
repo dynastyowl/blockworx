@@ -6,6 +6,7 @@ def font(name, size):
     return ImageFont.truetype(path, size)
 CARDS = {
  'og-guides.png': ('Learn about bitcoin', 'Guides, news and the stories behind it.'),
+ 'og-spend.png': ('Where to spend bitcoin', 'Real shops near you, and the big names that still take it.'),
  'og-news.png': ('Bitcoin news', 'Only bitcoin, with the price when each story came out.'),
  'og-market.png': ('Live bitcoin market', 'Where the price could go next, and the walls in its way.'),
  'og-battle.png': ('Battle of the Blocks', 'Bitcoin buyers vs sellers, live in 3D.'),
@@ -36,6 +37,7 @@ CARDS = {
  'og-treasuries.png': ('Bitcoin treasury companies', 'Holdings, mNAV, dilution and debt for every bitcoin bank.'),
  'og-satoshi.png': ('Who is Satoshi Nakamoto?', 'Every serious suspect, the evidence and our odds.'),
  'og-history.png': ('Bitcoin history, block by block', 'Every major event since the white paper, from block 0 to today.'),
+ 'og-obituaries.png': ('Bitcoin is dead. Again.', 'Every year it was buried, and what the price did next.'),
  'og-energy.png': ('Energy and the cost to mine', 'What a bitcoin costs in electricity, and which miners still pay.'),
  'og-money.png': ('Money vs bitcoin', 'M2, liquidity, stablecoins and the Fed, tested against bitcoin.'),
  'og-fees.png': ('Bitcoin fee estimator', 'What it costs to send right now, and when it is cheaper.'),
