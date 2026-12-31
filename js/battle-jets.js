@@ -1,10 +1,10 @@
 // Battle of the Blocks, "Blue vs Red" view (battle.html#jets): the same live battle as js/battle.js, drawn as an air battle.
 // battle.js owns the feeds, rounds, walls and calls. It loads this file when the view is first picked and passes in `api`.
-// What means what: jets in the dogfight = share of the last minute's trading. Missiles = trades of $2,500 or more; $50,000 or more
+// What means what: jets in the dogfight = share of the last minute's trading. Missiles = trades of $1,000 or more; $10,000 or more
 // brings a jet down. Stacks = the biggest walls battle.js has spotted, one block per $100,000, one patrol jet per $750,000.
 // Ground contours = bitcoin waiting at each price. Ground blasts = liquidations. Flight paths themselves are only for show.
 window.BWJets = api => {
-const T = window.THREE, {HALF, still, usd, btcT} = api, SHOT = 2500, KILL = 5e4, BLOCK = 1e5, PATROL = 7.5e5;
+const T = window.THREE, {HALF, still, usd, btcT} = api, SHOT = 1000, KILL = 1e4, BLOCK = 1e5, PATROL = 7.5e5;
 const $ = i => document.getElementById(i), rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pickOne = a => a[Math.floor(Math.random() * a.length)];
 const BLUE = '#6bb0ff', RED = '#ff6b6b', OR = '#f7931a', GH = '#c3c9ea', col = s => s > 0 ? RED : BLUE, team = s => s > 0 ? 'Blue' : 'Red', wn = s => s > 0 ? 'sell wall' : 'buy wall';
 let paused = still, down = [0, 0], posts = [];        // posts: the walls on show, {b, s, z, q, peak, show, hit}. s: 1 = sellers, -1 = buyers
