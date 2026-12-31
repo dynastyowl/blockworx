@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p95'  # cache-busting version for shared assets on built pages
+V = 'p96'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -73,6 +73,7 @@ MENU = {
                                ('/pcs.html', 'PCS move planner', 'Moving with your keys', '')]),
         ('Printable briefs', [('/brief-clearance.html', 'Bitcoin and your clearance', 'One page to print or send', ''),
                               ('/brief-tsp.html', 'Bitcoin and the TSP', 'Why the match comes first', '')]),
+        ('Big picture', [('/bitcoin-defense.html', 'Bitcoin and national defense', 'Turning electricity into a shield', '')]),
     ]),
     'learn': ('Learn', '/guides.html', 'All of Learn', [
         ('Start here', [('/learn.html', 'Bitcoin 101', 'The whole idea in ten minutes', ''),
@@ -119,7 +120,7 @@ SEC = {
     'bitcoin-price.html': ('tools', 'Bitcoin price'), 'where-do-you-rank.html': ('tools', 'Where do you rank?'), 'embeds.html': ('tools', 'Widgets for your site'),
     'liquidations.html': ('research', 'Liquidations'), 'whale-watch.html': ('research', 'Whale watch'), 'quantum.html': ('research', 'Quantum readiness'),
     'market.html': ('research', 'Live market'), 'battle.html': ('research', 'Battle of the Blocks'), 'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
-    'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
+    'service-members.html': ('military', ''), 'bitcoin-defense.html': ('military', 'Bitcoin and national defense'), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
     'guides.html': ('learn', ''), 'exchanges.html': ('learn', 'Where to buy bitcoin'), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'hardware-wallets.html': ('learn', 'Hardware wallets'), 'desktop-wallets.html': ('learn', 'Desktop wallets'), 'scams.html': ('learn', 'Scam alerts'),
@@ -134,6 +135,7 @@ CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="curr
 FOOT_GROUPS = {'Chart library'}
 # Dropdown columns, left to right. Groups listed together share a column, so no dropdown is taller than a small laptop screen.
 STACK = {'research': [['Is bitcoin cheap?', 'What moves it?'], ['Where in the cycle?'], ['Live right now'], ['Who got it right?', 'Big questions']],
+         'military': [['Pay and savings'], ['Career and family'], ['Printable briefs', 'Big picture']],
          'tools': [['Quick answers'], ['Use bitcoin'], ['Try it with your numbers', 'Plan and test'], ['Build your own']]}
 
 
@@ -270,6 +272,7 @@ RELATED = {
     'liquidations.html': ['/battle.html', '/market.html', '/regime.html', '/whale-watch.html'],
     'whale-watch.html': ['/who-owns.html', '/where-do-you-rank.html', '/blocks.html', '/network.html'],
     'where-do-you-rank.html': ['/who-owns.html', '/whale-watch.html', '/stack.html', '/sats-to-usd.html'],
+    'bitcoin-defense.html': ['/service-members.html', '/energy.html', '/quantum.html', '/network.html'],
     'quantum.html': ['/custody.html', '/satoshi.html', '/history.html', '/bitcoin-obituaries.html'],
     'news.html': ['/weekly/', '/market.html', '/scorecard.html', '/history.html'],
     'market.html': ['/battle.html', '/what-happened-next.html', '/regime.html', '/boredom-meter.html'],

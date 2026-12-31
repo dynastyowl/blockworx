@@ -14,7 +14,7 @@ ALIAS = {'/is-bitcoin-bad-for-the-planet.html': 'environment|climate|carbon|emis
          '/desktop-wallets.html': 'desktop wallet|desktop wallets|software wallet|hot wallet|sparrow|electrum|bitcoin core',
          '/news.html': 'news|headlines|bitcoin news', '/bitcoin-price.html': 'price|bitcoin price|btc price|btc', '/fees.html': 'fee|fees',
          '/halving.html': 'halving|next halving|countdown', '/etfs.html': 'etf|etfs|spot etf|ibit|fbtc|gbtc', '/network.html': 'network|mempool|blocks',
-         '/whale-watch.html': 'whale|whales|dormant', '/quantum.html': 'quantum|post-quantum|bip-360|bip-363', '/liquidations.html': 'liquidation|liquidations|leverage',
+         '/whale-watch.html': 'whale|whales|dormant', '/bitcoin-defense.html': 'softwar|lowery|jason lowery|defense|national defense|national security|cyber|power projection|proof of work|space force', '/quantum.html': 'quantum|post-quantum|bip-360|bip-363', '/liquidations.html': 'liquidation|liquidations|leverage',
          '/spend.html': 'spend|spend bitcoin|shops|merchants', '/custody.html': 'custody|self custody|self-custody|seed phrase', '/service-members.html': 'military|service members|army|navy|air force',
          '/bitcoin-investment-calculator.html': 'calculator|what if', '/where-do-you-rank.html': 'rank|percentile|rich list', '/learn.html': 'learn|bitcoin 101|beginner|what is bitcoin'}
 items, seen = [], set()
