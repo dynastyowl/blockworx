@@ -1,0 +1,25 @@
+name: Bitcoin headlines
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 * * * *'   # hourly
+  push:
+    branches: [main]
+    paths: ['scripts/update_news.py', '.github/workflows/news.yml']
+permissions:
+  contents: write
+concurrency: {group: news, cancel-in-progress: false}
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - run: python scripts/update_news.py --test && python scripts/update_news.py -v
+      - name: Commit
+        run: |
+          git config user.name "blockworx-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data/news.json
+          git diff --cached --quiet || (git commit -m "Update bitcoin headlines" && (git push || (git pull --rebase -X theirs && git push)))

@@ -1,0 +1,266 @@
+{
+"updated": "2026-12-31T03:39Z",
+"stories": [
+{
+"h": "Waystone Compromise Brings Bitcoin Developers Closer to Post-Quantum Upgrade",
+"k": "protocol",
+"d": "2026-12-30T22:34Z",
+"o": [
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/news/waystone-compromise-bitcoin-post-quantum-upgrade"
+]
+]
+},
+{
+"h": "NSA Issues Updated Post-Quantum Warning Covering Elliptic Curves Like Bitcoin’s",
+"k": "security",
+"d": "2026-12-30T22:32Z",
+"o": [
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/news/nsa-urges-faster-post-quantum-migration"
+]
+]
+},
+{
+"h": "Why Coinbase may need a new clearinghouse for Bitcoin perpetuals",
+"k": "policy",
+"d": "2026-12-30T16:21Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/why-coinbase-may-need-new-clearinghouse-bitcoin-perpetuals"
+]
+]
+},
+{
+"h": "Bitcoin price tests $49K as markets brace for Fed minutes",
+"k": "markets",
+"d": "2026-12-30T15:59Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-price-tests-49k-as-markets-brace-for-fed-minutes"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+]
+},
+{
+"h": "Would Bitcoin survive a zombie apocalypse? Big Questions",
+"k": "culture",
+"d": "2026-12-30T13:03Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/magazine/would-bitcoin-survive-a-zombie-apocalypse-big-questions"
+]
+]
+},
+{
+"h": "Coinbase exec links another $1B in Bitcoin to Satoshi Nakamoto",
+"k": "culture",
+"d": "2026-12-30T11:44Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/satoshi-nakamoto-extra-20800-bitcoin"
+],
+[
+"The Block",
+"https://www.theblock.co/news/ecosystems/2026-12-30-satoshis-estimated-bitcoin-fortune-exceeds-public-trackers-by-1-billion-coinbase-director-says-458033"
+]
+],
+"l": [
+"satoshi.html",
+"See Satoshi’s coins"
+]
+},
+{
+"h": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play",
+"k": "markets",
+"d": "2026-12-30T10:25Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-buyers-coinbase-binance-focus-50k-breakout-in-play"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+]
+},
+{
+"h": "Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%",
+"k": "companies",
+"d": "2026-12-29T22:12Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/strategy-bought-2500-bitcoin-but-btc-per-share-fell-5"
+]
+],
+"l": [
+"treasuries.html",
+"See company holdings"
+]
+},
+{
+"h": "Crypto exchange Brasil Bitcoin halts operations after suspected $6.7M hack",
+"k": "security",
+"d": "2026-12-29T17:41Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/crypto-exchange-brasil-bitcoin-halts-operations-after-suspected-67m-hack"
+]
+],
+"l": [
+"custody.html",
+"How to hold your own keys"
+]
+},
+{
+"h": "Bitcoin faces $45K downside risk as US Treasury yields climb",
+"k": "markets",
+"d": "2026-12-29T16:52Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-faces-45k-downside-risk-us-treasury-yields-climb"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+]
+},
+{
+"h": "Kazakhstan Launches First Strategic Bitcoin Mining Project to Feed $700 Million State Crypto Reserve",
+"k": "mining",
+"d": "2026-12-29T13:15Z",
+"o": [
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/news/kazakhstan-launches-first-bitcoin"
+]
+],
+"l": [
+"network.html",
+"See mining data"
+]
+},
+{
+"h": "Putin signs law imposing up to five years in prison for illegal crypto mining",
+"k": "policy",
+"d": "2026-12-29T04:36Z",
+"o": [
+[
+"The Block",
+"https://www.theblock.co/news/regulation/2026-12-28-putin-signs-law-illegal-crypto-mining-457944"
+],
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/news/putin-signs-law-making-illegal-crypto-min"
+]
+],
+"l": [
+"network.html",
+"See mining data"
+]
+},
+{
+"h": "Bitcoin Mining Difficulty Falls 5.94% to 126.67 Trillion, Locking In Its First Annual Decline on Record",
+"k": "mining",
+"d": "2026-12-28T17:36Z",
+"o": [
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/news/bitcoin-mining-difficulty-falls-5-94-to"
+]
+],
+"l": [
+"network.html",
+"See mining data"
+]
+},
+{
+"h": "Todd Ault: The Quantum Scare Is a “Hit Job” on Bitcoin",
+"k": "security",
+"d": "2026-12-28T17:30Z",
+"o": [
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/videos/todd-ault-the-quantum-scare-is-a-hit-job-on-bitcoin"
+]
+]
+},
+{
+"h": "Strategy skips bitcoin purchases, spends $243 million on STRC buyback as Strive adds 94 BTC",
+"k": "companies",
+"d": "2026-12-28T15:58Z",
+"o": [
+[
+"The Block",
+"https://www.theblock.co/news/markets/2026-12-28-strategy-skips-bitcoin-purchases-spends-243-million-strc-buyback-strive-adds-94-btc-457923"
+]
+],
+"l": [
+"treasuries.html",
+"See company holdings"
+]
+},
+{
+"h": "Mt. Gox moves $1.66 billion worth of bitcoin to fresh wallets after six-month pause",
+"k": "companies",
+"d": "2026-12-28T07:01Z",
+"o": [
+[
+"The Block",
+"https://www.theblock.co/news/business/2026-12-28-mt-gox-moves-bitcoin-to-fresh-wallets-457896"
+]
+],
+"l": [
+"who-owns.html",
+"See who owns bitcoin"
+]
+},
+{
+"h": "Bitcoin Optech Newsletter #436: 2026 Year-in-Review Special",
+"k": "protocol",
+"d": "2026-12-18T12:00Z",
+"o": [
+[
+"Bitcoin Optech",
+"https://bitcoinops.org/en/newsletters/2026/12/18/"
+]
+]
+},
+{
+"h": "Bitcoin Optech Newsletter #435",
+"k": "protocol",
+"d": "2026-12-11T12:00Z",
+"o": [
+[
+"Bitcoin Optech",
+"https://bitcoinops.org/en/newsletters/2026/12/11/"
+]
+]
+},
+{
+"h": "Bitcoin Optech Newsletter #434",
+"k": "protocol",
+"d": "2026-12-04T12:00Z",
+"o": [
+[
+"Bitcoin Optech",
+"https://bitcoinops.org/en/newsletters/2026/12/04/"
+]
+]
+}
+]
+}

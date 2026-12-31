@@ -16,7 +16,7 @@ const idxOf = t => Math.round((t - T[0]) / DAY);
 const lastI = P.n - 1;
 // Sundays to write
 let sun = lastI; while (new Date(T[sun]).getUTCDay() !== 0) sun--;
-const back = +(process.argv[process.argv.indexOf('--backfill') + 1] || 0) * (process.argv.includes('--backfill') ? 1 : 0);
+const back = process.argv.includes('--backfill') ? +process.argv[process.argv.indexOf('--backfill') + 1] || 0 : 0;
 const weeks = []; for (let k = back; k >= 0; k--) weeks.push(sun - 7 * k);
 
 // metrics with thresholds worth reporting (same series and lines the charts draw)
