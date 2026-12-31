@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p75'  # cache-busting version for shared assets on built pages
+V = 'p76'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -64,6 +64,8 @@ MENU = {
     'learn': ('Learn', '/guides.html', 'All of Learn', [
         ('Start here', [('/learn.html', 'Bitcoin 101', 'The whole idea in ten minutes', ''),
                         ('/custody.html', 'Self-custody guide', 'Moving coins off an exchange', ''),
+                        ('/hardware-wallets.html', 'Hardware wallets, ranked', 'Ten devices and their 2026 record', ''),
+                        ('/desktop-wallets.html', 'Desktop wallets, ranked', 'Free apps where you hold the keys', ''),
                         ('/scams.html', 'Scam alerts', 'The patterns that cost people most', ''),
                         ('/glossary.html', 'Glossary', 'Every term on the site', '')]),
         ('Stories and news', [('/news.html', 'Bitcoin news', 'Headlines, with the price at the time', ''),
@@ -93,7 +95,7 @@ SEC = {
     'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
     'guides.html': ('learn', ''), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
-    'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
+    'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'hardware-wallets.html': ('learn', 'Hardware wallets'), 'desktop-wallets.html': ('learn', 'Desktop wallets'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
     'news.html': ('news', ''), 'charts.html': ('charts', ''), 'index.html': ('today', ''),
 }

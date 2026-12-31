@@ -87,7 +87,7 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p72`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p76`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).
@@ -105,6 +105,7 @@ Make phone-only edits in those two files. Leave the other stylesheets for the de
 ## Data added in December 2026
 
 - `scripts/update_etfs.py` → `data/etfs.json`: US spot ETF holdings from SEC share counts, with bitcoin per share from price ratios calibrated to each fund's reported NAV; quarterly flows, daily volume and the GBTC premium. Raw SEC values are cached in `data/etfs-src.json`.
+- `scripts/build_wallets.py` → `pages/hardware-wallets.html` and `pages/desktop-wallets.html`. Scores, prices, versions and owner advice live in this script: edit there, change `CHECKED`, run it, then `build_pages.py`.
 - `scripts/update_places.py` → `data/places-map.json` (dots) and `data/places.json` (details) for `spend.html`: every spendable place on BTC Map (OpenStreetMap data, ODbL, credit required), without ATMs and exchanges. The daily job calls it, but it only refreshes once a week to keep the repo small. `data/cities.json` (GeoNames) and `data/map-shapes.json` are static. The company cards and the "Off the list" section in `pages/spend.html` are checked by hand: last on 2026-12-30, recheck every few months and change the date on the page.
 - `scripts/update_fx.py` → `data/fx.json` and `data/fx-latest.json`: exchange rates for the currency picker (ticker and chart pages).
 - `scripts/update_derivs.py` now also records the Deribit futures basis and options open interest, and OKX's open-interest and put/call history.

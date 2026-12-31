@@ -6,6 +6,8 @@ def font(name, size):
     return ImageFont.truetype(path, size)
 CARDS = {
  'og-guides.png': ('Learn about bitcoin', 'Guides, news and the stories behind it.'),
+ 'og-hardware-wallets.png': ('Hardware wallets, ranked', 'Ten bitcoin devices and how they held up in 2026.'),
+ 'og-desktop-wallets.png': ('Desktop wallets, ranked', 'Free bitcoin apps where you hold the keys.'),
  'og-spend.png': ('Where to spend bitcoin', 'Real shops near you, and the big names that still take it.'),
  'og-news.png': ('Bitcoin news', 'Only bitcoin, with the price when each story came out.'),
  'og-market.png': ('Live bitcoin market', 'Where the price could go next, and the walls in its way.'),
