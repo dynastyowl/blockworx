@@ -98,3 +98,14 @@ html:not([data-jets]) .v-j,html[data-jets] .v-b{display:none!important}
 @media(max-width:600px){.bj-now dl div{grid-template-columns:minmax(0,1fr);gap:0}.bt-call-bar .bt-mode{width:100%}.bt-call-bar .bt-pick{width:100%}}
 .bt-log .buy,.bt-feed li b.buy{color:#3ddc84!important}[data-jets] .bt-log .buy{color:#6bb0ff!important}
 .bt-log ol:empty::before{content:"Big trades, walls, liquidations and rounds show up here as they happen.";display:block;padding:12px 0;color:#a9a9b3;font-size:14px}
+
+/* Blue vs Red: labels in the scene, key and overhead view */
+.bj-mark{font-weight:500;color:#c9ccd6}.bj-price{background:var(--or);color:#141416;text-shadow:none;border-radius:6px;padding:3px 9px;font:800 15px/1.25 Archivo,sans-serif}
+.bj-wall{background:#0b0d14c4;border-radius:8px;padding:5px 9px 6px;border-top:2px solid var(--c);text-shadow:none}.bj-wall b{color:#fff;font-size:14px}.bj-wall i{display:block;height:5px;border-radius:3px;background:#ffffff26;margin:4px 0 3px;overflow:hidden}.bj-wall u{display:block;height:100%;background:var(--c)}.bj-wall em{font-style:normal;font-weight:700;color:#ffb347}
+.bj-pop{z-index:3;background:#0b0d14d9;border-radius:8px;padding:4px 10px 5px;text-shadow:none}.bj-pop b{color:var(--c)}
+.bj-key{background:#0b0d14;color:#c9ccd6;border-block:1px solid #2a2a30}.bj-key ul{list-style:none;margin:0 auto;padding:14px 20px;max-width:1500px;display:grid;grid-template-columns:repeat(6,minmax(0,auto));justify-content:space-between;gap:12px 22px}.bj-key li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center;font-size:13px;line-height:1.35}.bj-key li b{display:block;color:#fff;font-size:14px}.bj-key svg{width:26px;height:26px}
+.bj-scope{margin:0;padding:12px 16px 10px;border-bottom:1px solid #2a2a30}.bj-scope canvas{display:block;width:100%;max-width:460px;aspect-ratio:54/25;border-radius:10px;border:1px solid #39404e}.bj-scope figcaption{font-size:13px;color:#c9ccd6;margin-top:6px}
+[data-jets] .bt-stage::before{content:"";position:absolute;inset:0 0 auto;height:150px;background:linear-gradient(#07080ce0,#07080c80 55%,#07080c00);pointer-events:none;z-index:1}[data-jets] .bt-tags{z-index:1}[data-jets] .bt-hud,[data-jets] .bt-cams,[data-jets] .bt-win,[data-jets] .bt-call{z-index:2}
+@media(min-width:901px){[data-jets] .bt-cams{left:auto;right:16px;transform:none}[data-jets] .bt-depth{bottom:12px;width:min(24vw,270px);background:#07080cb0;border-radius:10px;padding:8px 10px}[data-jets] .bt-depth canvas{height:62px}[data-jets] .bt-say{text-shadow:0 0 6px #000,0 1px 14px #000}}
+@media(max-width:1100px){.bj-key ul{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.bj-key ul{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px}}
+@media(max-width:600px){.bj-wall b{font-size:13px}.bj-wall{padding:3px 7px 4px}}
