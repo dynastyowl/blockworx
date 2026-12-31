@@ -36,6 +36,7 @@ CARDS = {
  'og-treasuries.png': ('Bitcoin treasury companies', 'Holdings, mNAV, dilution and debt for every bitcoin bank.'),
  'og-satoshi.png': ('Who is Satoshi Nakamoto?', 'Every serious suspect, the evidence and our odds.'),
  'og-history.png': ('Bitcoin history, block by block', 'Every major event since the white paper, from block 0 to today.'),
+ 'og-obituaries.png': ('Bitcoin is dead. Again.', 'Every year it was buried, and what the price did next.'),
  'og-energy.png': ('Energy and the cost to mine', 'What a bitcoin costs in electricity, and which miners still pay.'),
  'og-money.png': ('Money vs bitcoin', 'M2, liquidity, stablecoins and the Fed, tested against bitcoin.'),
  'og-fees.png': ('Bitcoin fee estimator', 'What it costs to send right now, and when it is cheaper.'),
