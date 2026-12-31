@@ -1,4 +1,4 @@
-2026-12-31T09:02:49.144150+00:00
+2026-12-31T09:06:02.728799+00:00
 coinmetrics CapMrktCurUSD 6010
 coinmetrics CapMVRVCur 6010
 coinmetrics SplyCur 6571
@@ -17,7 +17,7 @@ blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 60days FAILED https://api.blockchain.info/charts/hash-rate?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
 blockchain.com hash-rate 6546 newest 2026-12-08
-blockchain.com difficulty 60days FAILED https://api.blockchain.info/charts/difficulty?timespan=60days&sampled=false&format=json: <HTTPError 502: 'Bad Gateway'>
+blockchain.com difficulty 60days FAILED https://api.blockchain.info/charts/difficulty?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
