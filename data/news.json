@@ -1,7 +1,19 @@
 {
-"updated": "2026-12-31T18:03Z",
+"updated": "2026-12-31T19:45Z",
 "note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
+{
+"h": "CryptoQuant says bitcoin price could hit $99,000 in 2027 depending on Fed and quantum developments",
+"k": "security",
+"d": "2026-12-31T19:01Z",
+"o": [
+[
+"The Block",
+"https://www.theblock.co/news/markets/2026-12-31-cryptoquant-says-bitcoin-price-could-hit-99000-in-2027-depending-on-fed-and-quantum-developments-458106"
+]
+],
+"p": 49100
+},
 {
 "h": "Bitcoin battles for $50K as US stocks fall in last 2026 trading session",
 "k": "markets",
@@ -12,11 +24,11 @@
 "https://cointelegraph.com/markets/bitcoin-battles-50k-us-stocks-fall-last-2026-trading-session"
 ]
 ],
+"p": 49092,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 49092
+]
 },
 {
 "h": "Bitcoin active addresses fall 11% in a week to lowest since 2019",
