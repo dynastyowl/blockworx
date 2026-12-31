@@ -1,7 +1,19 @@
 {
-"updated": "2026-12-31T03:51Z",
+"updated": "2026-12-31T06:50Z",
 "note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
+{
+"h": "Bitcoin dev stands by Waystone compromise despite NSA warning",
+"k": "security",
+"d": "2026-12-31T05:09Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/bitcoin-dev-stands-by-waystone-compromise-despite-nsa-warning"
+]
+],
+"p": 51282
+},
 {
 "h": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
 "k": "markets",
