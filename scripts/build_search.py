@@ -9,13 +9,15 @@ FEAT = {'but-what-about.html', 'dca-race.html', 'bottom-checklist.html', 'analys
 # Other words people type for a page. A search for exactly one of these puts the page first.
 ALIAS = {'/is-bitcoin-bad-for-the-planet.html': 'environment|climate|carbon|emissions|energy use|pollution|green', '/but-what-about.html': 'objections|myths|criticism|fud|ponzi|criminals|ban', '/who-bitcoin-helps.html': 'africa|remittances|humanitarian|human rights|gridless|virunga', '/satoshi-fingerprint.html': 'patoshi|extranonce|satoshi coins|fingerprint', '/dca-race.html': 'dca|dollar cost averaging|dollar-cost averaging|race|dca vs gold', '/slideshow.html': 'slideshow|full screen|kiosk|tv|favorites',
          '/bottom-checklist.html': 'bottom|is the bottom in|low|capitulation|accumulation', '/supply-clock.html': 'supply clock|coinblocks|cointime|plan c', '/analyst-desk.html': 'monte carlo|simulator|correlation|dashboard', '/2026-in-bitcoin.html': '2026|year in review|recap', '/guess-the-key.html': 'private key|hack|elliptic curve|secp256k1|256', '/kings-of-money.html': 'reserve currency|central banks|reserves|gold standard', '/bank-penalties.html': 'banks|fines|penalties',
-         '/exchanges.html': 'buy|buy bitcoin|buying|exchange|exchanges|where to buy|coinbase|kraken|cash app|strike|river|swan|gemini|robinhood|no kyc|dex',
+         '/battle.html#jets': 'blue vs red|dogfight|jets|jet|fighter jets|air battle|flight simulator', '/battle.html': 'battle|order book', '/satoshi.html': 'satoshi|satoshi nakamoto|nakamoto|who is satoshi|creator', '/bitcoin-obituaries.html': 'is it dead|dead|is bitcoin dead|died|obituary|obituaries',
+         '/charts/node-count/': 'nodes|node count', '/scorecard.html': 'price prediction|price predictions|predictions|forecast',
+         '/exchanges.html': 'how to buy|how to buy bitcoin|buy|buy bitcoin|buying|exchange|exchanges|where to buy|coinbase|kraken|cash app|strike|river|swan|gemini|robinhood|no kyc|dex',
          '/hardware-wallets.html': 'hardware wallet|hardware wallets|cold wallet|cold storage|ledger|trezor|coldcard|bitbox|jade|blockstream jade|passport|foundation|seedsigner|keystone|tangem',
          '/desktop-wallets.html': 'desktop wallet|desktop wallets|software wallet|hot wallet|sparrow|electrum|bitcoin core',
          '/news.html': 'news|headlines|bitcoin news', '/bitcoin-price.html': 'price|bitcoin price|btc price|btc', '/fees.html': 'fee|fees',
          '/halving.html': 'halving|next halving|countdown', '/etfs.html': 'etf|etfs|spot etf|ibit|fbtc|gbtc', '/network.html': 'network|mempool|blocks',
          '/whale-watch.html': 'whale|whales|dormant', '/bitcoin-defense.html': 'softwar|lowery|jason lowery|defense|national defense|national security|cyber|power projection|proof of work|space force', '/quantum.html': 'quantum|post-quantum|bip-360|bip-363', '/liquidations.html': 'liquidation|liquidations|leverage',
-         '/spend.html': 'spend|spend bitcoin|shops|merchants', '/custody.html': 'custody|self custody|self-custody|seed phrase', '/service-members.html': 'military|service members|army|navy|air force',
+         '/spend.html': 'spending|where to spend|pay with bitcoin|spend|spend bitcoin|shops|merchants', '/custody.html': 'custody|self custody|self-custody|seed phrase', '/service-members.html': 'military|service members|army|navy|air force',
          '/bitcoin-investment-calculator.html': 'calculator|what if', '/where-do-you-rank.html': 'rank|percentile|rich list', '/learn.html': 'learn|bitcoin 101|beginner|what is bitcoin'}
 items, seen = [], set()
 def add(t, u, k, d='', s=''):
@@ -40,6 +42,7 @@ for f in sorted(glob.glob('*.html')):
         for m in re.finditer(r'<div id="([\w-]+)"><dt>(.*?)</dt><dd>(.*?)</dd></div>', s, re.S):
             add(strip(m.group(2)), '/glossary.html#' + m.group(1), 'Glossary', strip(m.group(3)))
 add('Where to buy bitcoin: compare exchanges', '/exchanges.html#xcRace', 'Tool', ', '.join(x['n'] for k in ('x', 'dec', 'noid') for x in json.load(open('data/exchanges.json', encoding='utf-8'))[k] if x['n'] not in ('Kraken app', 'Bitpanda Fusion', 'Bybit')), 'Best places to buy bitcoin')
+add('Blue vs Red: the live bitcoin dogfight', '/battle.html#jets', 'Tool', 'Buyers and sellers as blue and red jets, fighting over the live price in 3D.', 'Battle of the Blocks')
 add('Pre-deployment custody plan', '/service-members.html#plan', 'Tool', 'A 28-step checklist for self-custody and custodial holdings before you deploy.', 'Bitcoin for Service Members')
 add('Clearance money questions', '/service-members.html#clearance-money', 'Guide', 'What adjudicators look at, foreign-hosted crypto reporting, good habits and what to avoid.', 'Bitcoin for Service Members')
 for f in ['weekly/index.html'] + sorted(glob.glob('calls/*/index.html')) + ['calls/index.html']:

@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p98'  # cache-busting version for shared assets on built pages
+V = 'p99'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -48,7 +48,7 @@ MENU = {
         ('Use bitcoin', [('/exchanges.html', 'Where to buy bitcoin', 'Exchanges ranked by real cost', ''),
                           ('/spend.html', 'Where to spend bitcoin', 'Shops near you and online', ''),
                           ('/fees.html', 'Fee estimator', 'What a payment costs right now', ''),
-                          ('/custody.html', 'Self-custody planner', 'Pick a setup that fits', '')]),
+                          ('/custody.html', 'Self-custody guide', 'Pick a setup that fits', '')]),
         ('Try it with your numbers', [('/where-do-you-rank.html', 'Where do you rank?', 'Your bitcoin against every address', ''),
                                        ('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
                                        ('/dca-race.html', 'Weekly buy race', 'Bitcoin vs gold, stocks and tech', ''),
@@ -73,7 +73,8 @@ MENU = {
                                ('/pcs.html', 'PCS move planner', 'Moving with your keys', '')]),
         ('Printable briefs', [('/brief-clearance.html', 'Bitcoin and your clearance', 'One page to print or send', ''),
                               ('/brief-tsp.html', 'Bitcoin and the TSP', 'Why the match comes first', '')]),
-        ('Big picture', [('/bitcoin-defense.html', 'Bitcoin and national defense', 'Turning electricity into a shield', '')]),
+        ('Big picture', [('/bitcoin-defense.html', 'Bitcoin and national defense', 'Turning electricity into a shield', ''),
+                         ('/battle.html#jets', 'Blue vs Red', 'The live price as a 3D dogfight', '')]),
     ]),
     'learn': ('Learn', '/guides.html', 'All of Learn', [
         ('Start here', [('/learn.html', 'Bitcoin 101', 'The whole idea in ten minutes', ''),
@@ -86,14 +87,14 @@ MENU = {
         ('Stories and news', [('/news.html', 'Bitcoin news', 'Headlines, with the price at the time', ''),
                               ('/weekly/', 'This week in bitcoin', 'The weekly issue and archive', ''),
                               ('/history.html', 'Bitcoin history', 'Every big moment, block by block', ''),
+                              ('/2026-in-bitcoin.html', '2026 in Bitcoin', 'What spiked, and when', ''),
                               ('/bitcoin-obituaries.html', 'Bitcoin obituaries', 'Declared dead, year after year', ''),
                               ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
+                              ('/satoshi-fingerprint.html', 'The Satoshi fingerprint', 'One early miner, hiding in plain sight', ''),
                               ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', '')]),
-        ('See it for yourself', [('/2026-in-bitcoin.html', '2026 in Bitcoin', 'What spiked, and when', ''),
-                                 ('/guess-the-key.html', 'Guess the key', 'Pick one number, take the coins', ''),
+        ('See it for yourself', [('/guess-the-key.html', 'Guess the key', 'Pick one number, take the coins', ''),
                                  ('/kings-of-money.html', 'Kings of money', 'What central banks held since 1913', ''),
-                                 ('/bank-penalties.html', 'Bank penalties', '$290 billion, block by block', ''),
-                                 ('/satoshi-fingerprint.html', 'The Satoshi fingerprint', 'One early miner, hiding in plain sight', '')]),
+                                 ('/bank-penalties.html', 'Bank penalties', '$290 billion, block by block', '')]),
         ('Hard questions', [('/but-what-about.html', 'But what about…?', 'Twelve objections, answered fairly', ''),
                             ('/is-bitcoin-bad-for-the-planet.html', 'Is it bad for the planet?', 'The energy case, both sides', ''),
                             ('/who-bitcoin-helps.html', 'Who bitcoin helps', 'Seven true stories, and the catch', '')]),

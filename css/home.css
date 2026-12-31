@@ -112,3 +112,5 @@
 .hm-al:hover svg{animation:hm-ring .7s ease-in-out}@keyframes hm-ring{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}}
 @media(max-width:640px){.hm-al b{flex:1 1 0;order:0;font-size:15px}.hm-al span{flex-basis:100%;padding-left:50px}}
 @media(prefers-reduced-motion:reduce){.hm-al:hover svg{animation:none}}
+
+.hm-new{padding:44px 0}.hm-new .hm-ppg{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.hm-new .hm-ppg a[hidden]{display:none}.hm-new em{font:700 12.5px/1.6 Inter,sans-serif;color:var(--orD)}.hm-new span{grid-column:1/-1}

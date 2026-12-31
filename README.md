@@ -89,6 +89,7 @@ The menu has seven entries: **Today** (home), **Research**, **Tools**, **Charts*
   - *Miner Stress Index* and *Leverage Heat*: in `originals.json` (`stress`, `heat`).
   - *Treasury Froth*: `scripts/update_froth.py` builds Strategy's enterprise-value mNAV from Yahoo prices, SEC XBRL share counts, debt, preferred and cash, and the bitcoin totals parsed from its 8-K filings (new filings are read each day; `HELD_FILINGS` covers quarter ends and 2020). It also records the five-company combined mNAV daily; the chart shows that line once it has 14 readings. Raw inputs are cached in `data/froth-src.json`.
 - **Time ranges:** every dated chart uses the shared picker `BWRange` in `js/site.js` (1M, 3M, 6M, 1Y, 4Y, All, since a year, since a date). `BWRange.mount(el, {first, last, value, onChange})` draws it; `BWRange.from(key, first, last)` turns a choice into a start time; `BWRange.ticks(t0, t1, small)` gives day, month or year axis labels for short spans. Charts counted in days from an event (halving, cycle high) and calculators with their own start control don't use it.
+- **New on Blockworx** (homepage, `#hmNew` in `index.html`): hand-kept cards, four shown a day. Put new pages first, keep a multiple of four, and leave service-member pages off the homepage.
 - **Homepage paths:** the "What brings you here?" picker is plain HTML in `index.html`; it remembers the visitor's pick in their browser.
 
 ## Main files
