@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-31",
- "checked_at": "2026-12-31T07:03:02Z",
+ "checked_at": "2026-12-31T07:19:50Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -705,8 +705,8 @@
   },
   {
    "feed": "Whale watch week",
-   "newest": "2026-12-30",
-   "age_days": 1,
+   "newest": "2026-12-31",
+   "age_days": 0,
    "allowed_days": 3,
    "ok": true,
    "minor": true
