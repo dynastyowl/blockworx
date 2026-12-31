@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-31",
- "checked_at": "2026-12-31T18:46:35Z",
+ "checked_at": "2026-12-31T22:31:16Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -193,32 +193,32 @@
   },
   {
    "feed": "FRED: WALCL",
-   "newest": "2026-12-23",
-   "age_days": 8,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 44,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: DFF",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: DGS10",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true,
    "minor": false
   },
   {
    "feed": "FRED: DGS2",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 32,
    "ok": true,
    "minor": false
@@ -537,14 +537,6 @@
   },
   {
    "feed": "Liquidity: WTREGEN",
-   "newest": "2026-12-23",
-   "age_days": 8,
-   "allowed_days": 44,
-   "ok": true,
-   "minor": false
-  },
-  {
-   "feed": "Liquidity: RRPONTSYD",
    "newest": "2026-12-30",
    "age_days": 1,
    "allowed_days": 44,
@@ -552,9 +544,17 @@
    "minor": false
   },
   {
+   "feed": "Liquidity: RRPONTSYD",
+   "newest": "2026-12-31",
+   "age_days": 0,
+   "allowed_days": 44,
+   "ok": true,
+   "minor": false
+  },
+  {
    "feed": "Liquidity: DFII10",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 44,
    "ok": true,
    "minor": false
