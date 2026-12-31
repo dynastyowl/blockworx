@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p71'  # cache-busting version for shared assets on built pages
+V = 'p72'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -60,7 +60,7 @@ MENU = {
         ('Printable briefs', [('/brief-clearance.html', 'Bitcoin and your clearance', 'One page to print or send', ''),
                               ('/brief-tsp.html', 'Bitcoin and the TSP', 'Why the match comes first', '')]),
     ]),
-    'learn': ('Learn', '/learn.html', 'Bitcoin 101', [
+    'learn': ('Learn', '/guides.html', 'All of Learn', [
         ('Start here', [('/learn.html', 'Bitcoin 101', 'The whole idea in ten minutes', ''),
                         ('/custody.html', 'Self-custody guide', 'Moving coins off an exchange', ''),
                         ('/scams.html', 'Scam alerts', 'The patterns that cost people most', ''),
@@ -90,7 +90,7 @@ SEC = {
     'market.html': ('research', 'Live market'), 'battle.html': ('research', 'Battle of the Blocks'), 'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
     'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
-    'learn.html': ('learn', ''), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
+    'guides.html': ('learn', ''), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
     'news.html': ('news', ''), 'charts.html': ('research', 'Chart library'), 'index.html': ('today', ''),
@@ -153,24 +153,32 @@ TICKER = '''<div class="ticker" aria-live="off"><div class="wrap">
 </div></div>'''
 
 
+# Footer: a few picks per section, so every column is six lines. The rest is one click away on the section's own page.
+# Titles come from MENU; the build stops if a pick no longer exists there.
+FT_PICKS = {
+    'research': ['/charts.html', '/market.html', '/originals.html', '/valuation.html', '/scorecard.html'],
+    'tools': ['/sats-to-usd.html', '/bitcoin-investment-calculator.html', '/hodl.html', '/exit-plan.html', '/halving.html'],
+    'learn': ['/learn.html', '/custody.html', '/news.html', '/weekly/', '/history.html'],
+    'military': ['/service-members.html#pay', '/tsp-vs-bitcoin.html', '/career.html', '/family-kit.html', '/pcs.html'],
+}
+CH_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5.5-6 4 4L21 6"/></svg>'
+
+
 def _ft_col(key):
     title, hub, hub_lbl, groups = MENU[key]
-    seen, links = set(), []
-    for _, ls in groups:
-        for h, t, _, _ in ls:
-            if h not in seen:
-                seen.add(h); links.append(f'<a href="{h}">{t}</a>')
-    return f'<div><h4><a href="{hub}">{title}</a></h4>' + ''.join(links) + '</div>'
+    names = {h: t for _, ls in groups for h, t, _, _ in ls}
+    links = ''.join(f'<a class="ft-ch" href="{h}">{CH_ICON}{names[h]}</a>' if h == '/charts.html' else f'<a href="{h}">{names[h]}</a>' for h in FT_PICKS[key])
+    return f'<div><h4><a href="{hub}">{title}</a></h4>{links}<a class="ft-all" href="{hub}">{hub_lbl} &rarr;</a></div>'
 
 
 FOOTER = '''<footer><div class="wrap">
-<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.webp" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p></div>
+<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.webp" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p><a class="ft-ch ft-chm" href="/charts.html">''' + CH_ICON + '''All charts</a></div>
 <div class="ft-cols ft-cols5">''' + _ft_col('research') + _ft_col('tools') + _ft_col('learn') + _ft_col('military') + '''
 <div><h4>About</h4><a href="/about.html">About Blockworx</a><a href="/why-bitcoin-only.html">Why Bitcoin only</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
-<p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
+<div class="ft-end"><p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
 <p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
-<p class="ft-note">© <span id="year">2026</span> Blockworx</p>
+<p class="ft-note">© <span id="year">2026</span> Blockworx</p></div>
 </div></footer>'''
 
 SEARCH_BTN = '<button type="button" class="srch-btn" data-search aria-label="Search Blockworx"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>'

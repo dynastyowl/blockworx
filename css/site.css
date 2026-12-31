@@ -121,7 +121,7 @@ footer{padding:44px 0 32px}
 footer .ft-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 footer .ft-top p{margin:0;color:#c9c9d1}
 footer .ft-cols{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:22px 0 10px}
-footer .ft-cols h4{font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#93939e;margin:0 0 8px}
+footer .ft-cols h4{font:600 14.5px Inter,sans-serif;color:#f1f1f3;margin:0 0 8px}
 footer .ft-cols a{display:block;text-decoration:none;color:#c9c9d1;padding:4px 0;font-size:14.5px}
 footer .ft-cols a:hover{color:var(--or)}
 footer .ft-note{margin:0;font-size:13px;color:#8a8a94}
@@ -333,3 +333,10 @@ footer .ft-cols h4 a{display:inline;padding:0;font:inherit;color:inherit}
 @media(max-width:760px){.bwc-rain span{display:none}}
 .bwc-tools button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 @media(max-width:760px){.bwc-top{flex-direction:column-reverse}.bwc-tools{width:100%;margin:0;flex-wrap:wrap}.bwc-hint{margin-right:auto}.bwc-hint.on{flex:0 0 100%;font-size:14px;padding:2px 0}.bwc-hint.on+.bwc-z{margin-right:auto}.bwc-tools button{min-height:40px;min-width:42px}}
+
+/* footer: the chart library gets the one solid button, for readers who only want the charts */
+footer .ft-cols a.ft-ch,footer a.ft-ch{display:flex;width:fit-content;align-items:center;gap:7px;margin:0 0 2px -10px;padding:3px 13px 3px 10px;border-radius:8px;background:var(--or);color:#141416;font-size:14.5px;font-weight:600;text-decoration:none}
+footer .ft-cols a.ft-ch:hover,footer a.ft-ch:hover{background:#ffa53a;color:#141416}
+footer a.ft-chm{display:none}
+footer .ft-cols a.ft-all{color:#ffad4d;font-weight:600}
+footer .ft-end{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:10px;padding-top:16px;border-top:1px solid #26262c}footer .ft-end>:first-child{flex-basis:100%}

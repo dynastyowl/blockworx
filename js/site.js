@@ -367,7 +367,7 @@ window.BWShare = (function(){
 
     // Shimmer placeholders in place of "Loading…" text, until the page's own script fills the spot.
     const shimmer = root => root.querySelectorAll('p, td, div, span, li').forEach(el => {
-      if (el.children.length || el.dataset.sk || el.closest('.tk, header, script')) return;
+      if (el.children.length || el.dataset.sk || el.closest('.tk, header, script, .sk-on')) return;  // .sk-on: never shimmer a placeholder's own label, or it nests forever and freezes the page
       if (!/^\s*(Loading|Connecting)[^.]*…\s*$/.test(el.textContent)) return;
       el.dataset.sk = 1; el.setAttribute('aria-busy', 'true');
       const label = el.textContent.trim(), wide = el.tagName === 'TD' || (el.parentElement && el.parentElement.clientWidth > 360);

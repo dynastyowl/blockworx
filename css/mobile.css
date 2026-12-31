@@ -132,12 +132,15 @@ button.m-pill b{color:var(--or);font-size:16px}
 /* Six link columns (about 1,400px tall) become tap-to-open sections. */
 footer .ft-cols,footer .ft-cols5{display:block;margin:14px 0 6px}
 footer .ft-cols > div{border-top:1px solid #26262c}
-footer .ft-cols > div:last-child{border-bottom:1px solid #26262c}
-footer .ft-cols h4{display:flex;justify-content:space-between;align-items:center;margin:0;padding:15px 0;cursor:pointer;font-size:13px;color:#c9c9d1}
+footer .ft-cols > div:last-child{border-bottom:0}
+footer .ft-cols h4{display:flex;justify-content:space-between;align-items:center;margin:0;padding:15px 0;cursor:pointer;font-size:15px;color:#f1f1f3}
 footer .ft-cols h4::after{content:"";width:8px;height:8px;border:solid #7d7d88;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
 footer .ft-cols > div.m-open h4::after{transform:rotate(-135deg);margin-top:4px}
 footer .ft-cols > div > a{display:none;padding:10px 0;font-size:15px}
 footer .ft-cols > div.m-open > a{display:block}
+/* the chart button sits above the folded sections, so it shows without opening one */
+footer a.ft-chm{display:flex;justify-content:center;width:100%;min-height:46px;margin:8px 0 0;border-radius:10px;font-size:15.5px}
+footer .ft-cols > div > a.ft-ch{display:none!important}
 footer .ft-cols > div.m-open{padding-bottom:8px}
 
 /* ---------- Data status ---------- */
