@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p75'  # cache-busting version for shared assets on built pages
+V = 'p76'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -63,6 +63,7 @@ MENU = {
     ]),
     'learn': ('Learn', '/guides.html', 'All of Learn', [
         ('Start here', [('/learn.html', 'Bitcoin 101', 'The whole idea in ten minutes', ''),
+                        ('/exchanges.html', 'Where to buy bitcoin', 'Exchanges ranked by real cost', ''),
                         ('/custody.html', 'Self-custody guide', 'Moving coins off an exchange', ''),
                         ('/scams.html', 'Scam alerts', 'The patterns that cost people most', ''),
                         ('/glossary.html', 'Glossary', 'Every term on the site', '')]),
@@ -92,7 +93,7 @@ SEC = {
     'market.html': ('research', 'Live market'), 'battle.html': ('research', 'Battle of the Blocks'), 'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
     'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
-    'guides.html': ('learn', ''), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
+    'guides.html': ('learn', ''), 'exchanges.html': ('learn', 'Where to buy bitcoin'), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
     'news.html': ('news', ''), 'charts.html': ('charts', ''), 'index.html': ('today', ''),
@@ -216,6 +217,7 @@ RELATED = {
     'etfs.html': ['/who-owns.html', '/treasuries.html', '/money.html', '/charts.html#etfs'],
     'who-owns.html': ['/etfs.html', '/treasuries.html', '/satoshi.html', '/charts.html#on-chain'],
     'bitcoin-obituaries.html': ['/history.html', '/scorecard.html', '/growing-up.html', '/what-happened-next.html'],
+    'exchanges.html': ['/custody.html', '/fees.html', '/scams.html', '/spend.html'],
     'news.html': ['/weekly/', '/market.html', '/scorecard.html', '/history.html'],
     'market.html': ['/battle.html', '/what-happened-next.html', '/regime.html', '/boredom-meter.html'],
     'battle.html': ['/market.html', '/regime.html', '/money.html', '/charts.html#on-chain'],
@@ -632,8 +634,22 @@ def news_list(s):
     return s.replace('<!--news-->', '<ul class="nw-plain">' + ''.join(f'<li><a href="{e(x["o"][0][1])}" rel="noopener">{e(x["h"])}</a> <span>{e(x["o"][0][0])}, {e(x["d"][:10])}</span></li>' for x in st) + '</ul>')
 
 
+def exchange_list(s):
+    """Fees and check date from data/exchanges.json written into exchanges.html, so the page works without its script."""
+    if '<!--exchanges-->' not in s: return s
+    import datetime as _dt
+    d, e = json.load(open('data/exchanges.json', encoding='utf-8')), html.escape
+    def fee(x):
+        r = [t for t in x['one'] if t[0] is None or t[0] >= 1000][0]
+        return f'{r[1]:g}% fee' + (f', about {r[2]:g}% markup' if r[2] else ', plus a markup' if x.get('q') else '')
+    li = ''.join(f'<li><a href="{e(x["u"])}" rel="noopener">{e(x["n"])}</a>: {fee(x)} on a $1,000 buy. {e(x["w"])}</li>' for x in d['x'])
+    c = _dt.date.fromisoformat(d['checked'])
+    return s.replace('<!--exchanges-->', f'<ul class="xc-plain">{li}</ul>').replace('<!--exchecked-->', f'Fees and places last checked {c:%B} {c.day}, {c.year}. They vary by state and country.')
+
+
 def fill_counts(s):
     s = news_list(s)
+    s = exchange_list(s)
     s = fill_prices(s)
     n, k = chart_counts()
     if not n: return s

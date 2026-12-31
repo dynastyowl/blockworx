@@ -4,8 +4,8 @@ import glob, html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 strip = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
-TOOLS = {'spend.html', 'market.html', 'battle.html', 'valuation.html', 'treasuries.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', 'tsp-vs-bitcoin.html', 'sdp.html', 'fees.html', 'indicators.html', 'hodl.html', 'sats-index.html', 'scorecard.html'}
-FEAT = {'guides.html', 'spend.html', 'news.html', 'market.html', 'battle.html', 'valuation.html', 'treasuries.html', 'satoshi.html', 'history.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', '/weekly/', 'indicators.html', '/calls/', 'charts.html', 'service-members.html#pay', 'tsp-vs-bitcoin.html', 'fees.html', 'learn.html', 'hodl.html', 'sats-index.html', 'scorecard.html', 'seasonality.html', 'research.html', 'tools.html', '/charts/mayer-multiple/', '/charts/power-law-rainbow/', 'custody.html', 'scams.html'}
+TOOLS = {'exchanges.html', 'spend.html', 'market.html', 'battle.html', 'valuation.html', 'treasuries.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', 'tsp-vs-bitcoin.html', 'sdp.html', 'fees.html', 'indicators.html', 'hodl.html', 'sats-index.html', 'scorecard.html'}
+FEAT = {'exchanges.html', 'guides.html', 'spend.html', 'news.html', 'market.html', 'battle.html', 'valuation.html', 'treasuries.html', 'satoshi.html', 'history.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', '/weekly/', 'indicators.html', '/calls/', 'charts.html', 'service-members.html#pay', 'tsp-vs-bitcoin.html', 'fees.html', 'learn.html', 'hodl.html', 'sats-index.html', 'scorecard.html', 'seasonality.html', 'research.html', 'tools.html', '/charts/mayer-multiple/', '/charts/power-law-rainbow/', 'custody.html', 'scams.html'}
 items, seen = [], set()
 def add(t, u, k, d='', s=''):
     if not t or u in seen: return
@@ -28,6 +28,7 @@ for f in sorted(glob.glob('*.html')):
     if f == 'glossary.html':
         for m in re.finditer(r'<div id="([\w-]+)"><dt>(.*?)</dt><dd>(.*?)</dd></div>', s, re.S):
             add(strip(m.group(2)), '/glossary.html#' + m.group(1), 'Glossary', strip(m.group(3)))
+add('Where to buy bitcoin: compare exchanges', '/exchanges.html#xcRace', 'Tool', ', '.join(x['n'] for k in ('x', 'dec', 'noid') for x in json.load(open('data/exchanges.json', encoding='utf-8'))[k] if x['n'] not in ('Kraken app', 'Bitpanda Fusion', 'Bybit')), 'Best places to buy bitcoin')
 add('Pre-deployment custody plan', '/service-members.html#plan', 'Tool', 'A 28-step checklist for self-custody and custodial holdings before you deploy.', 'Bitcoin for Service Members')
 add('Clearance money questions', '/service-members.html#clearance-money', 'Guide', 'What adjudicators look at, foreign-hosted crypto reporting, good habits and what to avoid.', 'Bitcoin for Service Members')
 for f in ['weekly/index.html'] + sorted(glob.glob('calls/*/index.html')) + ['calls/index.html']:

@@ -3,9 +3,10 @@ on:
   schedule:
     - cron: '23 14 3 1 *'      # January 3: yearly pay, tax and BAH updates
     - cron: '41 14 5 */2 *'    # 5th of every other month: add new prediction calls
+    - cron: '11 14 1 * *'      # 1st of every month: recheck exchange fees
   workflow_dispatch:
     inputs:
-      which: { description: 'yearly or calls', default: 'calls' }
+      which: { description: 'yearly, calls or fees', default: 'calls' }
 permissions:
   issues: write
 jobs:
@@ -16,7 +17,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          WHICH: ${{ github.event.schedule == '23 14 3 1 *' && 'yearly' || inputs.which || 'calls' }}
+          WHICH: ${{ github.event.schedule == '23 14 3 1 *' && 'yearly' || github.event.schedule == '11 14 1 * *' && 'fees' || inputs.which || 'calls' }}
         run: |
           Y=$(date -u +%Y)
           if [ "$WHICH" = "yearly" ]; then
@@ -36,6 +37,18 @@ jobs:
           - [ ] Bump the \`?v=\` cache tags and rebuild pages: \`python scripts/build_pages.py\`
 
           Ask Claude: "Do the yearly Blockworx pay update" and point it at this issue.
+          EOT
+          elif [ "$WHICH" = "fees" ]; then
+            T="Recheck exchange fees ($(date -u +%b) $Y)"
+            cat > body.md <<EOT
+          Time to recheck the fees on https://blockworx.org/exchanges.html. Everything is in \`data/exchanges.json\`:
+
+          - [ ] Open each \`f\` link (fees) and \`pl\` link (where it works) and compare
+          - [ ] Look for news: hacks, state or country changes, closures
+          - [ ] Update the numbers and notes, then set \`checked\` to today
+          - [ ] Rebuild pages: \`python scripts/build_pages.py\`
+
+          Ask Claude: "Recheck the exchange fees on Blockworx" and point it at this issue.
           EOT
           else
             T="Add new prediction calls ($(date -u +%b) $Y)"

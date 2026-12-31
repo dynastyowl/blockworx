@@ -45,6 +45,7 @@ checks.append(('Bitcoin headlines', D(max(x['d'] for x in nw)) if nw else None, 
 for n, days in (('Bitcoin Magazine', 10), ('Cointelegraph', 10), ('The Block', 14), ('Bitcoin Optech', 28)):
     ds = [x['d'] for x in nw if n in [o[0] for o in x['o']]]
     checks.append((f'Headlines: {n}', D(max(ds)) if ds else None, days))
+checks.append(('Exchange fees (checked by hand)', D((load('exchanges.json') or {'checked': '2000-01-01'})['checked']), 45))
 for n in ('macro.json', 'prices.json', 'everyday.json', 'tsp.json', 'btc-daily.json'):
     if load(n) is None: checks.append((f'File {n}', None, 0))
 if b:
@@ -61,7 +62,7 @@ if b:
 # Minor feeds back a single chart and nothing else on the site (no headline number, gauge or model).
 # When one falls behind it is listed and flagged on the status page, but it doesn't fail the job or turn the
 # site-wide footer red. Blockchain.com's UTXO count is the only source for that series; no free alternative exists.
-MINOR = {'On-chain: UTXOCnt', 'Headlines: Bitcoin Magazine', 'Headlines: Cointelegraph', 'Headlines: The Block', 'Headlines: Bitcoin Optech'}
+MINOR = {'Exchange fees (checked by hand)', 'On-chain: UTXOCnt', 'Headlines: Bitcoin Magazine', 'Headlines: Cointelegraph', 'Headlines: The Block', 'Headlines: Bitcoin Optech'}
 rows, stale, minor = [], [], []
 for name, newest, allowed in checks:
     age = (today - newest).days if newest else None

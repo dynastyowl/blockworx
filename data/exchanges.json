@@ -1,0 +1,1062 @@
+{
+ "checked": "2026-12-30",
+ "eea": [
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "FR",
+  "DE",
+  "GR",
+  "HU",
+  "IS",
+  "IE",
+  "IT",
+  "LV",
+  "LI",
+  "LT",
+  "LU",
+  "MT",
+  "NL",
+  "NO",
+  "PL",
+  "PT",
+  "RO",
+  "SK",
+  "SI",
+  "ES",
+  "SE"
+ ],
+ "countries": {
+  "US": "United States",
+  "CA": "Canada",
+  "GB": "United Kingdom",
+  "AU": "Australia",
+  "NZ": "New Zealand",
+  "CH": "Switzerland",
+  "AR": "Argentina",
+  "BR": "Brazil",
+  "CL": "Chile",
+  "CO": "Colombia",
+  "CR": "Costa Rica",
+  "SV": "El Salvador",
+  "MX": "Mexico",
+  "PA": "Panama",
+  "PE": "Peru",
+  "AE": "United Arab Emirates",
+  "GH": "Ghana",
+  "HK": "Hong Kong",
+  "IN": "India",
+  "ID": "Indonesia",
+  "IL": "Israel",
+  "JP": "Japan",
+  "KE": "Kenya",
+  "MY": "Malaysia",
+  "NG": "Nigeria",
+  "PH": "Philippines",
+  "SG": "Singapore",
+  "ZA": "South Africa",
+  "KR": "South Korea",
+  "TW": "Taiwan",
+  "TH": "Thailand",
+  "TR": "Turkey",
+  "VN": "Vietnam",
+  "AT": "Austria",
+  "BE": "Belgium",
+  "BG": "Bulgaria",
+  "HR": "Croatia",
+  "CY": "Cyprus",
+  "CZ": "Czech Republic",
+  "DK": "Denmark",
+  "EE": "Estonia",
+  "FI": "Finland",
+  "FR": "France",
+  "DE": "Germany",
+  "GR": "Greece",
+  "HU": "Hungary",
+  "IS": "Iceland",
+  "IE": "Ireland",
+  "IT": "Italy",
+  "LV": "Latvia",
+  "LI": "Liechtenstein",
+  "LT": "Lithuania",
+  "LU": "Luxembourg",
+  "MT": "Malta",
+  "NL": "Netherlands",
+  "NO": "Norway",
+  "PL": "Poland",
+  "PT": "Portugal",
+  "RO": "Romania",
+  "SK": "Slovakia",
+  "SI": "Slovenia",
+  "ES": "Spain",
+  "SE": "Sweden"
+ },
+ "states": {
+  "AL": "Alabama",
+  "AK": "Alaska",
+  "AZ": "Arizona",
+  "AR": "Arkansas",
+  "CA": "California",
+  "CO": "Colorado",
+  "CT": "Connecticut",
+  "DE": "Delaware",
+  "DC": "District of Columbia",
+  "FL": "Florida",
+  "GA": "Georgia",
+  "HI": "Hawaii",
+  "ID": "Idaho",
+  "IL": "Illinois",
+  "IN": "Indiana",
+  "IA": "Iowa",
+  "KS": "Kansas",
+  "KY": "Kentucky",
+  "LA": "Louisiana",
+  "ME": "Maine",
+  "MD": "Maryland",
+  "MA": "Massachusetts",
+  "MI": "Michigan",
+  "MN": "Minnesota",
+  "MS": "Mississippi",
+  "MO": "Missouri",
+  "MT": "Montana",
+  "NE": "Nebraska",
+  "NV": "Nevada",
+  "NH": "New Hampshire",
+  "NJ": "New Jersey",
+  "NM": "New Mexico",
+  "NY": "New York",
+  "NC": "North Carolina",
+  "ND": "North Dakota",
+  "OH": "Ohio",
+  "OK": "Oklahoma",
+  "OR": "Oregon",
+  "PA": "Pennsylvania",
+  "PR": "Puerto Rico",
+  "RI": "Rhode Island",
+  "SC": "South Carolina",
+  "SD": "South Dakota",
+  "TN": "Tennessee",
+  "TX": "Texas",
+  "UT": "Utah",
+  "VT": "Vermont",
+  "VA": "Virginia",
+  "WA": "Washington",
+  "WV": "West Virginia",
+  "WI": "Wisconsin",
+  "WY": "Wyoming"
+ },
+ "x": [
+  {
+   "n": "Cash App",
+   "u": "https://cash.app/bitcoin",
+   "one": [
+    [
+     499.99,
+     2,
+     0.75
+    ],
+    [
+     999.99,
+     1.5,
+     0.75
+    ],
+    [
+     1999.99,
+     0.9,
+     0.75
+    ],
+    [
+     null,
+     0,
+     0
+    ]
+   ],
+   "auto": [
+    [
+     null,
+     0,
+     0
+    ]
+   ],
+   "y": [
+    "US"
+   ],
+   "c": [
+    "US-PR"
+   ],
+   "d": "n",
+   "w": "The only one here with no fee and no markup on automatic buys. One-time buys of $2,000 or more are free too.",
+   "o": "Small one-time buys are among the most expensive on this list.",
+   "f": "https://cash.app/bitcoin/fees"
+  },
+  {
+   "n": "Strike",
+   "u": "https://strike.me",
+   "btc": 1,
+   "one": [
+    [
+     4999.99,
+     0.89,
+     0.21
+    ],
+    [
+     null,
+     0.79,
+     0.21
+    ]
+   ],
+   "auto": [
+    [
+     null,
+     0,
+     0.21
+    ]
+   ],
+   "y": [
+    "US",
+    "GB",
+    "AT",
+    "BE",
+    "BG",
+    "HR",
+    "CY",
+    "CZ",
+    "DK",
+    "EE",
+    "FI",
+    "FR",
+    "DE",
+    "GR",
+    "IS",
+    "IE",
+    "IT",
+    "LV",
+    "LI",
+    "LT",
+    "LU",
+    "MT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SK",
+    "SI",
+    "ES",
+    "SE"
+   ],
+   "c": [
+    "AR",
+    "BR",
+    "CL",
+    "CO",
+    "CR",
+    "SV",
+    "MX",
+    "PA",
+    "PE",
+    "AE",
+    "GH",
+    "IN",
+    "KE",
+    "NZ",
+    "NG",
+    "PH",
+    "ZA",
+    "KR",
+    "TW",
+    "VN"
+   ],
+   "d": "n",
+   "cx": "Strike works here, but we couldn’t confirm its fees.",
+   "w": "Bitcoin only. Automatic buys have no fee after the first week, and withdrawals to your own wallet are free.",
+   "o": "The markup is a target. It can widen when the price moves fast.",
+   "f": "https://strike.me/faq/what-are-the-bitcoin-trading-fees-on-strike",
+   "pl": "https://strike.me/faq/where-is-strike-available-wr/"
+  },
+  {
+   "n": "River",
+   "u": "https://river.com",
+   "btc": 1,
+   "q": 1,
+   "one": [
+    [
+     null,
+     1,
+     0
+    ]
+   ],
+   "auto": [
+    [
+     null,
+     0,
+     0
+    ]
+   ],
+   "y": [
+    "US"
+   ],
+   "nl": [
+    "US-NV",
+    "US-NY"
+   ],
+   "d": "n",
+   "w": "Bitcoin only. Automatic buys have no fee after the first seven days, and one withdrawal a month is free.",
+   "o": "River adds a small markup to the price and doesn’t say how much.",
+   "f": "https://support.river.com/hc/en-us/articles/50055900679315-What-are-River-s-fees",
+   "pl": "https://support.river.com/hc/en-us/articles/45684651229715-Which-states-are-supported-by-River"
+  },
+  {
+   "n": "Robinhood",
+   "u": "https://robinhood.com/us/en/crypto/",
+   "one": [
+    [
+     null,
+     0,
+     0.95
+    ]
+   ],
+   "auto": [
+    [
+     null,
+     0,
+     0.95
+    ]
+   ],
+   "r": {
+    "CA": [
+     [
+      [
+       null,
+       0.95,
+       0
+      ]
+     ],
+     null
+    ]
+   },
+   "y": [
+    "US",
+    "CA"
+   ],
+   "c": [
+    "EEA",
+    "GB"
+   ],
+   "d": "n",
+   "cx": "Robinhood runs a separate service here, and we couldn’t confirm its price.",
+   "w": "No commission, and easy if you already have an account.",
+   "o": "“No commission” isn’t free: about 0.95% is built into the price. In Canada it’s a 0.95% fee, with a markup on top.",
+   "f": "https://robinhood.com/us/en/support/articles/crypto-order-routing/",
+   "pl": "https://robinhood.com/us/en/support/articles/recurring-investments/"
+  },
+  {
+   "n": "Swan",
+   "u": "https://www.swanbitcoin.com",
+   "btc": 1,
+   "one": [
+    [
+     null,
+     1,
+     0
+    ]
+   ],
+   "auto": [
+    [
+     null,
+     1,
+     0
+    ]
+   ],
+   "y": [
+    "US",
+    "GB",
+    "NZ",
+    "PA"
+   ],
+   "d": "n",
+   "w": "Bitcoin only, with free withdrawals to your own wallet and no buy fee on your first $250.",
+   "o": "Automatic buys pay the full 1%, where rivals drop the fee. New Yorkers should ask whether withdrawals to their own wallet are open yet.",
+   "f": "https://www.swanbitcoin.com/fees/",
+   "pl": "https://help.swanbitcoin.com/hc/en-us/articles/360047905253-What-countries-does-Swan-Bitcoin-serve"
+  },
+  {
+   "n": "Fidelity Crypto",
+   "u": "https://www.fidelity.com/crypto/overview",
+   "one": [
+    [
+     null,
+     1,
+     0
+    ]
+   ],
+   "auto": null,
+   "y": [
+    "US"
+   ],
+   "nl": [
+    "US-PR"
+   ],
+   "d": "n",
+   "w": "A household name, and it offers a bitcoin IRA.",
+   "o": "No automatic buys. The IRA isn’t open in Oregon.",
+   "f": "https://www.fidelity.com/crypto/help/trading/trading-basics",
+   "pl": "https://www.fidelity.com/crypto/help/account-basics/availability-by-state"
+  },
+  {
+   "n": "PayPal",
+   "u": "https://www.paypal.com/us/digital-wallet/manage-money/crypto",
+   "q": 1,
+   "one": [
+    [
+     74.99,
+     2.2,
+     0
+    ],
+    [
+     200,
+     2,
+     0
+    ],
+    [
+     1000,
+     1.8,
+     0
+    ],
+    [
+     null,
+     1.5,
+     0
+    ]
+   ],
+   "auto": [
+    [
+     74.99,
+     2.2,
+     0
+    ],
+    [
+     200,
+     2,
+     0
+    ],
+    [
+     1000,
+     1.8,
+     0
+    ],
+    [
+     null,
+     1.5,
+     0
+    ]
+   ],
+   "y": [
+    "US"
+   ],
+   "nl": [
+    "US-HI"
+   ],
+   "c": [
+    "GB"
+   ],
+   "d": "n",
+   "cx": "PayPal sells bitcoin here, but we couldn’t confirm its fees.",
+   "w": "You probably have an account already.",
+   "o": "The priciest here for most amounts, with a markup on top that PayPal doesn’t publish.",
+   "f": "https://www.paypal.com/us/digital-wallet/paypal-consumer-fees",
+   "pl": "https://www.paypal.com/us/cshelp/article/cryptocurrency-on-paypal-faq-faq4398"
+  },
+  {
+   "n": "Kraken app",
+   "u": "https://www.kraken.com",
+   "q": 1,
+   "one": [
+    [
+     null,
+     1,
+     0
+    ]
+   ],
+   "auto": [
+    [
+     null,
+     1,
+     0
+    ]
+   ],
+   "y": [
+    "US",
+    "CA",
+    "GB",
+    "AU",
+    "BR",
+    "EEA"
+   ],
+   "nl": [
+    "JP",
+    "US-NY",
+    "US-ME"
+   ],
+   "c": [
+    "US-PR"
+   ],
+   "d": "c",
+   "w": "Simple buying from a long-running exchange.",
+   "o": "Small buys can pay a flat fee of up to $2 instead of 1%. The same account can use Kraken Pro for less.",
+   "f": "https://www.kraken.com/features/fee-schedule",
+   "pl": "https://support.kraken.com/articles/where-is-kraken-licensed-or-regulated"
+  },
+  {
+   "n": "Kraken Pro",
+   "u": "https://pro.kraken.com",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0.8,
+     0
+    ]
+   ],
+   "auto": null,
+   "y": [
+    "US",
+    "CA",
+    "GB",
+    "AU",
+    "BR",
+    "EEA"
+   ],
+   "nl": [
+    "JP",
+    "US-NY",
+    "US-ME"
+   ],
+   "c": [
+    "US-PR"
+   ],
+   "d": "c",
+   "w": "A trusted order book. Place a limit order that waits, and the fee drops to 0.40%.",
+   "o": "That’s the price for new customers. It falls once you trade more than $2,500 in 30 days.",
+   "f": "https://www.kraken.com/pro/fees",
+   "pl": "https://support.kraken.com/articles/where-is-kraken-licensed-or-regulated"
+  },
+  {
+   "n": "Coinbase Advanced",
+   "u": "https://www.coinbase.com/advanced-trade",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0.9,
+     0
+    ]
+   ],
+   "auto": null,
+   "r": {
+    "EEA": [
+     [
+      [
+       null,
+       0.5,
+       0
+      ]
+     ],
+     null
+    ],
+    "GB": [
+     [
+      [
+       null,
+       0.5,
+       0
+      ]
+     ],
+     null
+    ],
+    "BR": [
+     [
+      [
+       null,
+       0.1,
+       0
+      ]
+     ],
+     null
+    ],
+    "IN": [
+     [
+      [
+       null,
+       0.1,
+       0
+      ]
+     ],
+     null
+    ]
+   },
+   "y": [
+    "US",
+    "EEA",
+    "GB",
+    "BR",
+    "IN"
+   ],
+   "c": [
+    "US-PR"
+   ],
+   "nl": [
+    "JP"
+   ],
+   "d": "c",
+   "nofee": 1,
+   "w": "In all 50 states, and usually cheaper than Coinbase’s simple buy button. The login is the same.",
+   "o": "Thieves took $87.5 million of Coinbase’s own money on December 25. It says no customer money was touched.",
+   "h": [
+    "Coinbase’s report",
+    "https://www.coinbase.com/blog/update-on-our-december-25-2026-incident"
+   ],
+   "f": "https://www.coinbase.com/blog/were-lowering-fees-for-many-active-traders-on-coinbase-advanced"
+  },
+  {
+   "n": "Gemini ActiveTrader",
+   "u": "https://www.gemini.com/activetrader",
+   "book": 1,
+   "one": [
+    [
+     null,
+     1.2,
+     0
+    ]
+   ],
+   "auto": null,
+   "y": [
+    "US",
+    "AR",
+    "BR",
+    "CL",
+    "CR",
+    "MX",
+    "PA",
+    "PE",
+    "GH",
+    "IL",
+    "SG",
+    "ZA",
+    "TR"
+   ],
+   "d": "n",
+   "w": "A regulated exchange that works in every US state.",
+   "o": "The most expensive order book here. A limit order that waits pays 0.60%. It closed its UK, EU and Australian accounts in April 2026.",
+   "f": "https://www.gemini.com/fees/activetrader-fee-schedule",
+   "pl": "https://www.gemini.com/areas-of-availability"
+  },
+  {
+   "n": "Binance.US",
+   "u": "https://www.binance.us",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0.02,
+     0
+    ]
+   ],
+   "auto": null,
+   "y": [
+    "US"
+   ],
+   "nl": [
+    "US-AK",
+    "US-CT",
+    "US-GA",
+    "US-ME",
+    "US-NY",
+    "US-NC",
+    "US-ND",
+    "US-OH",
+    "US-OR",
+    "US-TX",
+    "US-VT",
+    "US-WA"
+   ],
+   "d": "n",
+   "w": "The lowest trading fee open to Americans.",
+   "o": "Closed in 12 states. Use the Advanced screen, because the simple buy button adds a markup.",
+   "f": "https://www.binance.us/fees",
+   "pl": "https://support.binance.us/en/articles/9842798-list-of-supported-and-unsupported-states-and-regions"
+  },
+  {
+   "n": "OKX",
+   "u": "https://www.okx.com",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0.1,
+     0
+    ]
+   ],
+   "auto": null,
+   "r": {
+    "US": [
+     [
+      [
+       null,
+       0.35,
+       0
+      ]
+     ],
+     null
+    ],
+    "EEA": [
+     [
+      [
+       null,
+       0.35,
+       0
+      ]
+     ],
+     null
+    ],
+    "AU": [
+     [
+      [
+       null,
+       0.7,
+       0
+      ]
+     ],
+     null
+    ]
+   },
+   "y": [
+    "US",
+    "EEA",
+    "AU"
+   ],
+   "nl": [
+    "CA",
+    "HK",
+    "IN",
+    "JP",
+    "MY",
+    "US-NY"
+   ],
+   "d": "c",
+   "nofeeIn": [
+    "GB",
+    "SG",
+    "BR",
+    "TR",
+    "AE"
+   ],
+   "w": "A low-cost order book, with a separate site for US customers.",
+   "o": "Built for traders, so expect a busier screen.",
+   "f": "https://www.okx.com/en-us/vip/fees",
+   "pl": "https://www.okx.com/en-us/help/us-licenses"
+  },
+  {
+   "n": "Crypto.com Exchange",
+   "u": "https://crypto.com/exchange",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0.5,
+     0
+    ]
+   ],
+   "auto": null,
+   "y": [
+    "US"
+   ],
+   "nl": [
+    "US-NY",
+    "ID"
+   ],
+   "d": "c",
+   "w": "A mid-priced order book from one of the biggest names.",
+   "o": "The phone app is separate and costs more. Moving bitcoin out can also be expensive.",
+   "f": "https://crypto.com/exchange/document/fees-limits",
+   "pl": "https://help.crypto.com/en/articles/2692288-which-u-s-states-are-the-crypto-com-app-available"
+  },
+  {
+   "n": "Bitfinex",
+   "u": "https://www.bitfinex.com",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0,
+     0
+    ]
+   ],
+   "auto": null,
+   "nl": [
+    "US",
+    "CA",
+    "GB",
+    "JP",
+    "EEA"
+   ],
+   "d": "c",
+   "w": "No trading fee for anyone since December 2025.",
+   "o": "Hacked in 2016. Bank wires and withdrawals still cost money, and it has no EU license.",
+   "f": "https://support.bitfinex.com/hc/en-us/articles/213919589-What-fees-does-Bitfinex-charge",
+   "pl": "https://www.bitfinex.com/legal/exchange/terms/"
+  },
+  {
+   "n": "Binance",
+   "u": "https://www.binance.com",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0.1,
+     0
+    ]
+   ],
+   "auto": null,
+   "nl": [
+    "US",
+    "CA",
+    "EEA"
+   ],
+   "d": "c",
+   "nofeeIn": [
+    "JP"
+   ],
+   "w": "The biggest exchange in the world, with low fees.",
+   "o": "Thieves took about $6.3 billion in October 2026, the largest crypto theft on record. Binance says it replaced all of it.",
+   "h": [
+    "CNBC’s report",
+    "https://www.cnbc.com/make-it/2026/10/30/binance-crypto-hack-customer-funds.html"
+   ],
+   "f": "https://www.binance.com/en/fee/schedule",
+   "pl": "https://www.binance.com/en/terms"
+  },
+  {
+   "n": "Bybit",
+   "u": "https://www.bybit.com",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0.1,
+     0
+    ]
+   ],
+   "auto": null,
+   "r": {
+    "EEA": [
+     [
+      [
+       null,
+       0.25,
+       0
+      ]
+     ],
+     null
+    ]
+   },
+   "y": [
+    "AT",
+    "BE",
+    "BG",
+    "HR",
+    "CY",
+    "CZ",
+    "DK",
+    "EE",
+    "FI",
+    "FR",
+    "DE",
+    "GR",
+    "HU",
+    "IS",
+    "IE",
+    "IT",
+    "LV",
+    "LI",
+    "LT",
+    "LU",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SK",
+    "SI",
+    "ES",
+    "SE"
+   ],
+   "nl": [
+    "US",
+    "CA",
+    "HK",
+    "SG"
+   ],
+   "d": "c",
+   "nofeeIn": [
+    "GB",
+    "MT",
+    "JP"
+   ],
+   "w": "Low fees and one of the largest exchanges. Europeans use its licensed EU site.",
+   "o": "Lost about $1.5 billion to hackers in February 2025. Paying in local currency can cost more than the fee shown.",
+   "f": "https://www.bybit.com/en/help-center/article/Bybit-Spot-Fees-Explained",
+   "pl": "https://www.bybit.com/en/help-center/article/Service-Restricted-Countries"
+  },
+  {
+   "n": "Bitpanda Fusion",
+   "u": "https://www.bitpanda.com/en/fusion",
+   "book": 1,
+   "one": [
+    [
+     null,
+     0.25,
+     0
+    ]
+   ],
+   "auto": null,
+   "y": [
+    "EEA"
+   ],
+   "c": [
+    "GB",
+    "CH"
+   ],
+   "d": "n",
+   "w": "A licensed European exchange with free deposits and withdrawals.",
+   "o": "The standard Bitpanda app costs more, around 0.99% on bitcoin.",
+   "f": "https://cdn.bitpanda.com/terms-and-conditions/cost-transparency-crypto-bitpanda-en-4.0.0.pdf",
+   "pl": "https://support.bitpanda.com/hc/en-us/articles/360013898239-Countries-supported-for-verification"
+  }
+ ],
+ "dec": [
+  {
+   "n": "RoboSats",
+   "u": "https://learn.robosats.org",
+   "p": "0.175%",
+   "g": "0.175% if you take an offer, 0.025% if you post one",
+   "d": "y",
+   "w": "The lowest fee here. Both sides lock a bond over Lightning, and every trade gets a fresh robot identity.",
+   "o": "Offers are small and often priced a few percent above market. You need Tor and a Lightning wallet.",
+   "f": "https://learn.robosats.org/docs/fees/"
+  },
+  {
+   "n": "Bisq",
+   "u": "https://bisq.network",
+   "p": "1.15%",
+   "g": "1.15% to take an offer, 0.15% to post one",
+   "d": "y",
+   "w": "A long-running app with no company behind it. Both sides lock a deposit that Bisq can’t touch.",
+   "o": "A hacker took 11.59 BTC from 10 users in May 2026, all trading other coins. Those who filed a claim were repaid. Update the app before you use it, and stick to buying bitcoin with regular money.",
+   "h": [
+    "Bisq’s report",
+    "https://bisq.network/blog/security-incident-post-mortem/"
+   ],
+   "f": "https://bisq.wiki/Trading_fees"
+  },
+  {
+   "n": "Hodl Hodl",
+   "u": "https://hodlhodl.com",
+   "p": "0.75%",
+   "g": "Up to 0.75%, less with a referral",
+   "d": "y",
+   "w": "A simple website where releasing the bitcoin takes two of three keys.",
+   "o": "Closed to Americans everywhere since June 4, 2026.",
+   "f": "https://accounts.hodlhodl.com/terms-of-service",
+   "n0": [
+    "US"
+   ]
+  }
+ ],
+ "noid": [
+  {
+   "n": "SideShift",
+   "u": "https://sideshift.ai",
+   "p": "In the price",
+   "g": "No separate fee is listed",
+   "d": "y",
+   "w": "Swaps coins you already own into bitcoin, sent straight to your wallet. No account needed.",
+   "o": "It can turn away a deposit and review it before sending it back.",
+   "f": "https://docs.sideshift.ai/faq/",
+   "pl": "https://help.sideshift.ai/en/articles/2874595-why-am-i-blocked-from-using-sideshift-ai",
+   "n0": [
+    "US",
+    "TH"
+   ]
+  },
+  {
+   "n": "Changelly",
+   "u": "https://changelly.com",
+   "p": "0.25%",
+   "g": "On a floating rate, plus network fees",
+   "d": "y",
+   "w": "One of the best-known swap sites, running since 2015.",
+   "o": "It can pause a swap and ask for ID and proof of where your coins came from.",
+   "f": "https://changelly.com/terms-of-use",
+   "pl": "https://changelly.com/terms-of-use",
+   "n0": [
+    "US",
+    "GB",
+    "AT",
+    "DE",
+    "HK",
+    "IN",
+    "JP",
+    "TR"
+   ]
+  }
+ ],
+ "out": [
+  [
+   "Bitstamp",
+   "US customers can’t open new positions after January 31, 2027. Robinhood, which owns it, is moving them to its own app.",
+   "https://www.bitstamp.net/faq/moving-from-bitstamp-by-robinhood-to-robinhood/"
+  ],
+  [
+   "ChangeNOW",
+   "Often listed as “no ID,” but it requires ID from people in the US, the EU and seven other places.",
+   "https://changenow.io/terms-of-use/changenow-terms"
+  ],
+  [
+   "THORChain, Chainflip",
+   "They only swap coins you already own. THORChain has been hacked more than once.",
+   null
+  ],
+  [
+   "FixedFloat",
+   "Hacked twice in 2024, and closed to Americans.",
+   "https://ff.io/terms-of-service"
+  ],
+  [
+   "MEXC, KuCoin, Phemex, Bitget and other offshore exchanges",
+   "Not open to Americans, or too lightly regulated for us to recommend.",
+   null
+  ],
+  [
+   "Rhino, Peach, Vexl, Mostro and other small names",
+   "Some may be good. We kept to names with a long record or many customers.",
+   null
+  ],
+  [
+   "PrimeXBT, Margex and similar",
+   "Built for betting on the price with borrowed money, not for buying bitcoin to keep.",
+   null
+  ],
+  [
+   "Bitcoin ATMs",
+   "Usually the most expensive way to buy, and the one scammers ask for most.",
+   null
+  ]
+ ]
+}

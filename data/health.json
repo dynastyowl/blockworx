@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-31",
- "checked_at": "2026-12-31T04:53:10Z",
+ "checked_at": "2026-12-31T05:21:34Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -692,6 +692,14 @@
    "newest": "2026-12-18",
    "age_days": 13,
    "allowed_days": 28,
+   "ok": true,
+   "minor": true
+  },
+  {
+   "feed": "Exchange fees (checked by hand)",
+   "newest": "2026-12-30",
+   "age_days": 1,
+   "allowed_days": 45,
    "ok": true,
    "minor": true
   }

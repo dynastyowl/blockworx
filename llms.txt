@@ -13,6 +13,7 @@
 - [Treasury companies](https://blockworx.org/treasuries.html), [Prediction scorecard](https://blockworx.org/scorecard.html)
 - [Chart builder](https://blockworx.org/builder.html), [Stack tracker](https://blockworx.org/stack.html), [Tools](https://blockworx.org/tools.html)
 - [Bitcoin for service members](https://blockworx.org/service-members.html)
+- [Best places to buy bitcoin](https://blockworx.org/exchanges.html): well-known exchanges ranked by real cost, filtered by US state or country
 - [Bitcoin news](https://blockworx.org/news.html): bitcoin-only headlines, with the price when each story came out
 - [This week in bitcoin](https://blockworx.org/weekly/): weekly summary written from the data
 
