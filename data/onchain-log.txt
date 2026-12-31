@@ -1,4 +1,4 @@
-2026-12-31T05:49:07.255570+00:00
+2026-12-31T06:22:38.342543+00:00
 coinmetrics CapMrktCurUSD 6010
 coinmetrics CapMVRVCur 6010
 coinmetrics SplyCur 6571
@@ -15,15 +15,14 @@ coinmetrics FlowOutExNtv 227 new days
 coinmetrics AdrBalCnt 227 new days
 blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com utxo-count 6535 newest 2026-12-09
-blockchain.com hash-rate 60days FAILED https://api.blockchain.info/charts/hash-rate?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com hash-rate 6546 newest 2026-12-08
-blockchain.com difficulty 60days FAILED https://api.blockchain.info/charts/difficulty?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
+blockchain.com estimated-transaction-volume-usd 60days FAILED https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
-mempool.space difficulty newest retarget 2026-12-27
+mempool.space difficulty FAILED https://mempool.space/api/v1/mining/difficulty-adjustments: URLError(OSError(101, 'Network is unreachable'))
 miner revenue: filled 22 recent days from Coin Metrics
 tx volume: estimated 22 recent days from transaction count, 0.326 BTC per transaction
 newest UTXOCnt 2026-12-09

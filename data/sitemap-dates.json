@@ -1,6 +1,6 @@
 {
 "https://blockworx.org/": [
-"9a0f7d230742db20",
+"a73599075d7566da",
 "2026-12-31"
 ],
 "https://blockworx.org/about.html": [
@@ -256,7 +256,7 @@
 "2026-12-31"
 ],
 "https://blockworx.org/charts/cost-to-mine/": [
-"bea404e0ad5913d6",
+"bf45316a39731ff7",
 "2026-12-31"
 ],
 "https://blockworx.org/charts/cpi-inflation/": [
@@ -296,11 +296,11 @@
 "2026-12-31"
 ],
 "https://blockworx.org/charts/difficulty-adjustments/": [
-"6181ae4ac701a8d3",
+"bc539065bb4ccf00",
 "2026-12-31"
 ],
 "https://blockworx.org/charts/difficulty/": [
-"1e98510f7f779179",
+"f2449de5ac64fb70",
 "2026-12-31"
 ],
 "https://blockworx.org/charts/dollar-devaluation/": [
@@ -324,7 +324,7 @@
 "2026-12-31"
 ],
 "https://blockworx.org/charts/energy-per-bitcoin/": [
-"6a6f66e6a8df8638",
+"1ce589e57ee0accc",
 "2026-12-31"
 ],
 "https://blockworx.org/charts/etf-flows/": [
@@ -508,7 +508,7 @@
 "2026-12-31"
 ],
 "https://blockworx.org/charts/miner-stress/": [
-"098bfbdecde5dba3",
+"a1578e03a115fc01",
 "2026-12-31"
 ],
 "https://blockworx.org/charts/monthly-returns/": [
@@ -540,7 +540,7 @@
 "2026-12-31"
 ],
 "https://blockworx.org/charts/network-power/": [
-"839b68e5e3b208ae",
+"0e0f77a8d36dbb0c",
 "2026-12-31"
 ],
 "https://blockworx.org/charts/never-look-back/": [
@@ -608,7 +608,7 @@
 "2026-12-31"
 ],
 "https://blockworx.org/charts/production-cost-multiple/": [
-"b08a9c02addc75f9",
+"f49853c84f783b3e",
 "2026-12-31"
 ],
 "https://blockworx.org/charts/profitable-days/": [
@@ -684,7 +684,7 @@
 "2026-12-31"
 ],
 "https://blockworx.org/charts/shutdown-prices/": [
-"d5c791ccefdac04a",
+"1e2a43889664beb9",
 "2026-12-31"
 ],
 "https://blockworx.org/charts/signal-consensus/": [
