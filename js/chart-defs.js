@@ -34,6 +34,101 @@ const priceLine = (D, extra = {}) => ({type: 'line', name: 'BTC price', y: D.c, 
 const priceRight = (D, colorBy, name = 'BTC price') => ({type: 'dots', axis: 'right', name, y: D.c, colorBy, fmt: MONEY});
 const PRICE_AX = {log: true, label: 'Price (USD)', fmt: MONEY};
 
+// ===== Extra panels under a chart (built.panels, drawn by infoPanel in js/charts-page.js) =====
+// Each panel: {id, h, sub, find, kpis: [[value, note]], views: [[label, from, to]], spec, table: {cols, rows}, note}. Every number is worked out here from the data.
+const PN = {
+  day: t => { const d = new Date(t); return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; },
+  mon: t => { const d = new Date(t); return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} ${d.getUTCFullYear()}`; },
+  usd: v => '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)),
+  pct: v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)).toLocaleString('en-US') + '%',
+  // change over the n days after day i, and the lowest close on the way (null while that window is still open)
+  after: (D, i, n) => i + n < D.n ? (D.c[i + n] / D.c[i] - 1) * 100 : null,
+  worst: (D, i, n) => { let m = Infinity; for (let k = i + 1; k <= Math.min(D.n - 1, i + n); k++) if (D.c[k] < m) m = D.c[k]; return m === Infinity ? null : (m / D.c[i] - 1) * 100; },
+  tone: v => v == null ? '<td class="na">Not yet</td>' : Math.abs(v) < .5 ? '<td>0%</td>' : `<td class="${v >= 0 ? 'up' : 'dn'}">${PN.pct(v)}</td>`
+};
+// index of each month's last day, plus today for the month in progress
+const monthEnds = D => { const o = []; for (let i = 0; i < D.n; i++) if (i === D.n - 1 || new Date(D.T[i]).getUTCMonth() !== new Date(D.T[i + 1]).getUTCMonth()) o.push(i); return o; };
+// spread month-end values over the days that follow them, so nothing is drawn before it was known
+const stepOut = (D, idx, v) => { const o = new Array(D.n).fill(null); idx.forEach((i, k) => { const to = k + 1 < idx.length ? idx[k + 1] : D.n; for (let q = i; q < to; q++) o[q] = v[k]; }); return o; };
+
+function rsiMonthlyPanel(D, idx, r){
+  const runs = []; let last = -99;
+  idx.forEach((i, k) => { if (r[k] != null && r[k] < 45){ if (k - last > 6) runs.push({k, i}); last = k; } });
+  const done = runs.filter(x => PN.after(D, x.i, 365) != null), up = done.filter(x => PN.after(D, x.i, 365) > 0).length, now = r[r.length - 1];
+  const lows = r.filter(v => v != null), lowest = Math.min(...lows), pos = lows.filter(v => v < now).length;
+  return {id: 'first-below-45', h: 'What happened after it fell this low', sub: 'The first month each cycle that monthly RSI closed below 45.',
+    find: `${up} of ${done.length} were higher a year later.`,
+    kpis: [[now.toFixed(1), 'Monthly RSI now'], now === lowest ? [Math.min(...lows.slice(0, -1)).toFixed(1), 'The previous record low'] : [lowest.toFixed(1), 'Lowest on record'], [pos + ' of ' + (lows.length - 1), 'Past months that read lower than now'], [String(runs.length), 'Times it has fallen below 45']],
+    table: {cols: ['First month below 45', 'RSI', 'Price', 'Lowest close in the next year', 'A year later'], rows: runs.map(x => [`<th scope="row">${PN.mon(D.T[x.i])}</th>`, `<td>${r[x.k].toFixed(1)}</td>`, `<td>${PN.usd(D.c[x.i])}</td>`, PN.tone(Math.min(0, PN.worst(D, x.i, 365) ?? 0)), PN.tone(PN.after(D, x.i, 365))])},
+    note: 'A new stretch counts once RSI has been back above 45 for more than six months. The month in progress uses today’s price, so its reading can still change.'};
+}
+function bollMonthlyPanel(D){
+  const idx = monthEnds(D), p = idx.map(i => Math.log(D.c[i])), n = 20, m = sma(p, n), s = rstd(p, n);
+  const mid = m.map(v => v == null ? null : Math.exp(v)), up = m.map((v, k) => v == null ? null : Math.exp(v + 2 * s[k])), dn = m.map((v, k) => v == null ? null : Math.exp(v - 2 * s[k])), bw = up.map((v, k) => v == null ? null : (v - dn[k]) / mid[k] * 100);
+  const sq = []; for (let k = n + 5; k < bw.length - 3; k++){ let low = true; for (let q = Math.max(n - 1, k - 9); q <= Math.min(bw.length - 1, k + 9); q++) if (bw[q] < bw[k]){ low = false; break; } if (low) sq.push(k); }
+  const L = bw.length - 1, tight = sq.reduce((a, k) => bw[k] < bw[a] ? k : a, sq[0]), lastS = sq[sq.length - 1], broke = sq.filter(k => (PN.worst(D, idx[k], 365) ?? 0) < -20).length;
+  const T = idx.map(i => D.T[i]);
+  return {id: 'monthly', h: 'The monthly view: how tight is the squeeze?', sub: 'The same bands on monthly closes, with their width drawn below the price. Triangles mark each squeeze, when the bands were tightest.',
+    find: `The last squeeze was in ${PN.mon(T[lastS])}. Bitcoin is ${PN.pct((D.c[D.n - 1] / D.c[idx[lastS]] - 1) * 100).replace(/^[+−]/, '')} ${D.c[D.n - 1] < D.c[idx[lastS]] ? 'lower' : 'higher'} since.`,
+    kpis: [[Math.round(bw[L]) + '%', 'Band width now'], [Math.round(bw[tight]) + '%', `Tightest ever, ${PN.mon(T[tight])}`], [String(sq.length), 'Squeezes since 2012'], [`${broke} of ${sq.length}`, 'Fell more than 20% in the year after']],
+    spec: {X: T, height: [430, 340], left: {label: 'Band width (% of the middle line)', log: true, fmt: {dec: 0, suffix: '%'}}, right: PRICE_AX,
+      series: [{type: 'band', axis: 'right', y0: up, y1: dn, fill: 'rgba(77,163,255,.13)'}, {type: 'line', axis: 'right', name: '20-month average', y: mid, color: '#ffffff66', width: 1, fmt: MONEY}, {type: 'line', axis: 'right', name: 'BTC price', y: idx.map(i => D.c[i]), color: WHITE, width: 1.6, fmt: MONEY},
+        {type: 'line', name: 'Band width', y: bw, color: ORANGE, width: 2, fmt: {dec: 0, suffix: '%'}}, {type: 'events', color: ORANGE, events: sq.map(k => ({x: T[k], y: bw[k], up: true}))}]},
+    table: {cols: ['Squeeze', 'Band width', 'Price', 'Lowest close in the next year', 'A year later'], rows: sq.map(k => [`<th scope="row">${PN.mon(T[k])}</th>`, `<td>${Math.round(bw[k])}%</td>`, `<td>${PN.usd(D.c[idx[k]])}</td>`, PN.tone(Math.min(0, PN.worst(D, idx[k], 365) ?? 0)), PN.tone(PN.after(D, idx[k], 365))])},
+    note: 'Bands are 20 months, two standard deviations, measured on the log of price. A squeeze is the tightest month within nine months either side, so it is only certain a few months later.'};
+}
+function netLiqPanel(D, n){
+  const y = yoy(n, D), wk = []; for (let i = 0; i < D.n; i++) if (y[i] != null && D.T[i] >= Date.UTC(2012, 0, 1) && (D.n - 1 - i) % 7 === 0) wk.push(i);
+  const hit = f => { const a = wk.filter(i => f(y[i]) && i + 365 < D.n); return a.length ? Math.round(a.filter(i => D.c[i + 365] > D.c[i]).length / a.length * 100) : 0; };
+  let i = D.n - 1; while (i > 0 && y[i] == null) i--; let k = i; while (k > 0 && y[k - 1] != null && (y[k - 1] >= 0) === (y[i] >= 0)) k--;
+  return {id: 'change', h: 'Is liquidity growing or shrinking?', sub: 'Net liquidity against the same day a year earlier. Green means more money in the system, red means less.',
+    find: `Net liquidity is ${y[i] >= 0 ? 'growing' : 'shrinking'}, and has been since ${PN.mon(D.T[k])}.`,
+    kpis: [[(y[i] >= 0 ? '+' : '−') + Math.abs(y[i]).toFixed(1) + '%', 'Change over the past year'], [hit(v => v >= 0) + '%', 'Of weeks while growing: bitcoin was higher a year later'], [hit(v => v < 0) + '%', 'Of weeks while shrinking: bitcoin was higher a year later'], [hit(() => true) + '%', 'Of all weeks since 2012']],
+    spec: {X: D.T, xMin: Date.UTC(2012, 0, 1), height: [380, 300], left: {label: 'Change over a year', fmt: {dec: 0, suffix: '%'}}, right: PRICE_AX,
+      series: [{type: 'bars', name: 'Change over a year', y, base: 0, up: 'rgba(61,220,132,.75)', down: 'rgba(255,92,92,.8)', fmt: {dec: 1, suffix: '%'}}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.6, fmt: MONEY}], refs: [{v: 0, color: WHITE}]},
+    note: 'Weeks close together share most of the same year, so these percentages rest on a handful of liquidity cycles, not hundreds of separate tests.'};
+}
+function fedPanels(D){
+  const s = D.J.macro.s.WALCL, T = s.d.map(d => Date.parse(d + 'T00:00:00Z')), v = s.v.map(x => x / 1e6), px = T.map(t => { const i = Math.round((t - D.T[0]) / DAY); return i >= 0 && i < D.n ? D.c[i] : null; });
+  const L = v.length - 1, MO = [12, 16, 20, 24, 28, 32], RC = ['#22d3ee', '#3ddc84', '#ffd23f', '#f7931a', '#ff5c5c', '#b18cff'], R = MO.map(m => sma(v, Math.round(m * 52.18 / 12))), above = R.filter(a => v[L] > a[L]).length;
+  const a50 = sma(v, 50), a100 = sma(v, 100), X = [];
+  for (let i = 100; i <= L; i++) if (a50[i - 1] != null && a100[i - 1] != null && (a50[i] > a100[i]) !== (a50[i - 1] > a100[i - 1])) X.push({i, up: a50[i] > a100[i], d: Math.round((T[i] - D.T[0]) / DAY)});
+  const C2 = X.filter(x => x.d >= 0 && x.d < D.n), g = C2.filter(x => x.up), last = C2[C2.length - 1], since = last ? (D.c[D.n - 1] / D.c[last.d] - 1) * 100 : null;
+  const now = Date.UTC(2100, 0, 1);
+  return [{id: 'ribbon', h: 'The balance sheet against its own averages', sub: 'Six averages, from 12 to 32 months. When the balance sheet climbs back above them all, tightening is over.',
+    find: above === 6 ? 'The balance sheet is above all six averages.' : `The balance sheet is above ${above} of its 6 averages.`,
+    views: [['2025 to now', Date.UTC(2024, 9, 1), now], ['2019 to 2020', Date.UTC(2018, 9, 1), Date.UTC(2020, 7, 1)], ['Everything', 0, now]],
+    spec: {X: T, noEnds: true, height: [420, 340], left: {label: 'USD trillions', fmt: TRIL}, series: [...R.map((y, k) => ({type: 'line', name: MO[k] + ' months', y, color: RC[k], width: 1.5, fmt: TRIL})), {type: 'line', name: 'Fed assets', y: v, color: WHITE, width: 2.6, fmt: TRIL}]},
+    note: 'Compare the two views. In late 2019 the balance sheet had already turned up when the pandemic arrived in March 2020, and that is what sent it vertical.'},
+  {id: 'golden-cross', h: 'Fed golden cross', sub: 'When the 50-week average of the balance sheet rises above the 100-week average. Some traders read it as the start of a bull market.',
+    find: last ? `The latest ${last.up ? 'golden' : 'death'} cross was on ${PN.day(T[last.i])}. Bitcoin is ${Math.abs(Math.round(since))}% ${since >= 0 ? 'higher' : 'lower'} since.` : '',
+    kpis: [[TRIL && '$' + a50[L].toFixed(2) + 'T', '50-week average'], ['$' + a100[L].toFixed(2) + 'T', '100-week average'], [String(g.length), 'Golden crosses since bitcoin began'], [String(C2.length - g.length), 'Death crosses']],
+    spec: {X: T, xMin: Date.UTC(2014, 0, 1), height: [420, 340], left: {label: 'USD trillions', fmt: TRIL}, right: PRICE_AX, vmarks: C2.map(x => ({x: T[x.i], label: x.up ? 'Golden' : 'Death', color: x.up ? '#ffd23f' : '#8a8a94'})),
+      series: [{type: 'line', name: 'Fed assets', y: v, color: '#ffffff77', width: 1.3, fmt: TRIL}, {type: 'line', name: '100-week average', y: a100, color: '#ffd23f', width: 1.8, fmt: TRIL}, {type: 'line', name: '50-week average', y: a50, color: BLUE, width: 1.8, fmt: TRIL}, {type: 'line', axis: 'right', name: 'BTC price', y: px, color: ORANGE, width: 1.4, fmt: MONEY}]},
+    table: {cols: ['Cross', 'Date', 'Bitcoin then', 'Lowest close in the next year', 'A year later'], rows: C2.map(x => [`<th scope="row">${x.up ? 'Golden cross' : 'Death cross'}</th>`, `<td>${PN.day(T[x.i])}</td>`, `<td>${PN.usd(D.c[x.d])}</td>`, PN.tone(Math.min(0, PN.worst(D, x.d, 365) ?? 0)), PN.tone(PN.after(D, x.d, 365))])},
+    note: 'Bitcoin also rose in the year after the death crosses of 2016 and 2023, so the cross on its own hasn’t separated good years from bad ones.'}];
+}
+function gaugeLowsPanel(D, g){
+  // lowest close after each cycle top; the last one stays open until bitcoin sets a new high
+  const TOPS = ['2011-06-08', '2013-12-04', '2017-12-16', '2021-11-08', '2025-10-06'].map(d => Math.round((Date.parse(d + 'T00:00:00Z') - D.T[0]) / DAY));
+  const low = (a, b) => { let k = a; for (let i = a; i < Math.min(b, D.n); i++) if (D.c[i] < D.c[k]) k = i; return k; };
+  const lows = TOPS.map((t, k) => { const end = k + 1 < TOPS.length ? TOPS[k + 1] : D.n, i = low(t, end); return {i, top: t, next: k + 1 < TOPS.length ? TOPS[k + 1] : null}; }), cur = lows[lows.length - 1];
+  const newHigh = D.c.slice(cur.i).some(p => p > D.c[cur.top]), gv = lows.map(x => { for (let i = x.i; i > x.i - 15; i--) if (g[i] != null) return g[i]; return null; });
+  return {id: 'cycle-lows', h: 'Every cycle low, lit up', sub: 'Price colored by the gauge, from cold blue to hot red. The pillars mark each day it read 15 or lower: very cold.',
+    find: `At the lowest close so far this cycle, ${PN.usd(D.c[cur.i])} on ${PN.day(D.T[cur.i])}, the gauge read ${Math.round(gv[gv.length - 1])}.`,
+    spec: {X: D.T, xMin: Date.UTC(2011, 9, 1), keepRainbow: true, noEnds: true, colorbar: true, height: [480, 360], right: PRICE_AX, pillars: {axis: 'right', y: D.c, on: g.map(v => v != null && v <= 15), color: '77,163,255'}, series: [{type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => g[i] == null ? null : p), colorBy: g, fmt: MONEY}, {type: 'line', axis: 'none', noLegend: true, name: 'Cycle Gauge', y: g, color: ORANGE, fmt: {dec: 0}}],
+      marks: []},
+    table: {cols: ['Cycle low', 'Price', 'Gauge that day', 'Fall from the high', 'Climb to the next high'], rows: lows.map((x, k) => [`<th scope="row">${PN.day(D.T[x.i])}${x.next == null && !newHigh ? ' <small>so far</small>' : ''}</th>`, `<td>${PN.usd(D.c[x.i])}</td>`, `<td>${gv[k] == null ? '–' : Math.round(gv[k])}</td>`, PN.tone((D.c[x.i] / D.c[x.top] - 1) * 100), PN.tone(x.next == null ? null : (D.c[x.next] / D.c[x.i] - 1) * 100)])},
+    note: 'The climbs shrink every cycle. A low is only certain once bitcoin has set a new record high.'};
+}
+function ratioRsiPanel(D, idx, r, ratio){
+  const lows = idx.map((i, k) => ({i, k, v: r[k]})).filter(x => x.v != null).sort((a, b) => a.v - b.v).slice(0, 6), now = r[r.length - 1], rank = r.filter(v => v != null && v < now).length + 1;
+  return {id: 'lowest', h: 'The weakest months against stocks', sub: 'The six lowest monthly readings since 2018.',
+    find: rank === 1 ? 'This month is the lowest reading yet.' : `This month is the ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth'][rank] || rank + 'th'}${rank < 7 ? '-lowest' : ' lowest'} reading.`,
+    table: {cols: ['Month', 'RSI', 'S&P 500 units per bitcoin', 'Bitcoin a year later'], rows: lows.map(x => [`<th scope="row">${PN.mon(D.T[x.i])}</th>`, `<td>${x.v.toFixed(1)}</td>`, `<td>${ratio[x.i].toFixed(1)}</td>`, PN.tone(PN.after(D, x.i, 365))])},
+    note: 'The free S&P 500 data covers ten years, so earlier bear markets aren’t in this comparison. The month in progress uses the latest prices.'};
+}
+
 // ---------- chart list ----------
 const C = [];
 const add = (section, id, title, desc, about, build, opts = {}) => C.push({section, id, title, desc, about, build, ...opts});
@@ -49,7 +144,7 @@ add('Blockworx Originals', 'cycle-gauge', 'Blockworx Cycle Gauge', 'One reading 
       {type: 'band', name: 'Sturdiness band', y0: D.o('sturdyLo'), y1: D.o('sturdyHi'), fill: 'rgba(247,147,26,.38)', fmt: {dec: 0}},
       {type: 'line', name: 'Cycle Gauge v1', y: D.o('gauge1'), color: '#b18cff55', width: 1, fmt: {dec: 1}},
       {type: 'line', name: 'Cycle Gauge', y: g, color: ORANGE, width: 1.6, fmt: {dec: 1}}, {type: 'dots', axis: 'right', name: 'BTC price', y: D.c.map((p, i) => g[i] == null ? null : p), colorBy: g, fmt: MONEY}],
-    refs: [{v: 85, label: 'Hot', color: RED}, {v: 50, color: GREY}, {v: 15, label: 'Cold', color: BLUE}]}; }, ORIG);
+    refs: [{v: 85, label: 'Hot', color: RED}, {v: 50, color: GREY}, {v: 15, label: 'Cold', color: BLUE}], panels: () => [gaugeLowsPanel(D, g)]}; }, ORIG);
 add('Blockworx Originals', 'cycle-gauge-parts', 'Cycle Gauge: The Six Parts', 'Each piece of the gauge, ranked from 0 to 100 within the last four years.',
   'The six readings the Cycle Gauge averages, so you can see what is pushing it up or down. The gauge sits in the top strip and each part gets its own strip below it. Every strip runs from 0 (the lowest reading in the past four years) to 100 (the highest); the red band marks the top 15 and the blue band the bottom 15, and the number beside each name is the latest reading, or the reading on the day you hover. Sentiment starts in 2018 and leverage in 2020; before then the gauge averages the parts that exist.' + ORIG_NOTE,
   D => { const P = [['Cycle Gauge (average of the six)', 'gauge', GREEN, 1.6], ['Valuation (NUPL)', 'parts.Valuation', ORANGE], ['Trend (Mayer Multiple + RSI)', 'parts.Trend', '#d9d9e0'], ['Miners (Puell + cost to mine)', 'parts.Miners', YELLOW], ['Sentiment (Fear & Greed)', 'parts.Sentiment', PURPLE], ['Leverage (funding rate)', 'parts.Leverage', '#ff7eb6'], ['Liquidity (global M2 growth)', 'parts.Liquidity', BLUE]];
@@ -183,7 +278,7 @@ add('Moving Averages', 'ninety-day-multiple', '90-Day Multiple', 'Price divided 
 add('Moving Averages', 'bollinger-bands', 'Bollinger Bands', '20-day average with bands two standard deviations away.',
   'The bands widen when volatility rises and squeeze when it falls. Long squeezes have often come before big moves in either direction.',
   D => { const m = sma(D.c, 20), s = rstd(D.c, 20), up = map2(m, s, (a, b) => a + 2 * b), dn = map2(m, s, (a, b) => Math.max(a - 2 * b, a * 0.05)); return {left: PRICE_AX, defaultRange: '1y',
-    series: [{type: 'band', y0: up, y1: dn, fill: 'rgba(77,163,255,.12)'}, {type: 'line', name: 'Upper band', y: up, color: BLUE, width: 1, fmt: MONEY}, {type: 'line', name: '20D MA', y: m, color: YELLOW, width: 1, fmt: MONEY}, {type: 'line', name: 'Lower band', y: dn, color: BLUE, width: 1, fmt: MONEY}, priceLine(D, {color: ORANGE, width: 1.6})]}; });
+    series: [{type: 'band', y0: up, y1: dn, fill: 'rgba(77,163,255,.12)'}, {type: 'line', name: 'Upper band', y: up, color: BLUE, width: 1, fmt: MONEY}, {type: 'line', name: '20D MA', y: m, color: YELLOW, width: 1, fmt: MONEY}, {type: 'line', name: 'Lower band', y: dn, color: BLUE, width: 1, fmt: MONEY}, priceLine(D, {color: ORANGE, width: 1.6})], panels: () => [bollMonthlyPanel(D)]}; });
 add('Moving Averages', 'ichimoku', 'Ichimoku Cloud', 'Conversion and base lines with the leading cloud.',
   'The cloud is drawn between Leading Span A and B, shifted 26 days forward. Price above a green cloud is a bullish trend; below a red cloud is bearish. Best read on shorter ranges.',
   D => { const ten = map2(rmax(D.h, 9), rmin(D.l, 9), (a, b) => (a + b) / 2), kij = map2(rmax(D.h, 26), rmin(D.l, 26), (a, b) => (a + b) / 2);
@@ -272,6 +367,16 @@ add('Indicators', 'rsi-weekly', 'Weekly RSI (14)', 'Relative Strength Index on w
   D => { const idx = []; for (let i = D.n - 1; i >= 0; i -= 7) idx.unshift(i); const w = rsi(idx.map(i => D.c[i]), 14), out = new Array(D.n).fill(null); let k = 0; for (let i = 0; i < D.n; i++){ while (k + 1 < idx.length && idx[k + 1] <= i) k++; if (idx[k] <= i) out[i] = w[k]; }
     return {left: {label: 'RSI', fmt: {dec: 0}, min: 0, max: 100}, right: PRICE_AX, colorbar: true, zones: [{from: 70, to: 100, color: 'rgba(255,92,92,.08)'}, {from: 0, to: 30, color: 'rgba(61,220,132,.08)'}],
       series: [{type: 'line', name: 'Weekly RSI', y: out, color: PURPLE, width: 1.3, fmt: {dec: 1}}, priceRight(D, out)], refs: [{v: 70, label: '70', color: RED}, {v: 30, label: '30', color: GREEN}]}; });
+add('Indicators', 'rsi-monthly', 'Monthly RSI (14)', 'Relative Strength Index on monthly closes, the slowest version of the signal.',
+  'The same 14-period RSI calculated on monthly closes, so each reading sums up more than a year of buying and selling. It moves slowly: past bear markets bottomed out between about 40 and 49, and every cycle’s peak has been lower than the last. The current month uses today’s price and settles when the month closes.',
+  D => { const idx = monthEnds(D), w = rsi(idx.map(i => D.c[i]), 14), out = stepOut(D, idx, w);
+    return {left: {label: 'RSI', fmt: {dec: 0}, min: 30, max: 100}, right: PRICE_AX, colorbar: true, zones: [{from: 70, to: 100, color: 'rgba(255,92,92,.08)'}, {from: 0, to: 45, color: 'rgba(77,163,255,.12)'}],
+      series: [{type: 'line', name: 'Monthly RSI', y: out, color: PURPLE, width: 1.8, fmt: {dec: 1}}, priceRight(D, out)], refs: [{v: 70, label: '70', color: RED}, {v: 45, label: '45', color: BLUE}], panels: () => [rsiMonthlyPanel(D, idx, w)]}; });
+add('Indicators', 'btc-sp500-rsi', 'BTC vs S&P 500 RSI', 'Is bitcoin strong or weak against US stocks? Monthly RSI of the two, divided.',
+  'Bitcoin’s price divided by the S&P 500, then a 14-month RSI of that ratio. It leaves the dollar out and asks whether bitcoin is beating stocks. High readings mean bitcoin has been running far ahead; low readings mean stocks have been winning. FRED only provides the last ten years of the S&P 500, so readings start in 2018.' + ' Data: FRED, Federal Reserve Bank of St. Louis; refreshed daily.',
+  D => { const s = D.x('SP500'), q = D.c.map((p, i) => s[i] ? p / s[i] : null), all = monthEnds(D), f = q.findIndex(v => v != null), idx = all.filter(i => i >= f), w = rsi(idx.map(i => q[i]), 14), out = stepOut(D, idx, w);
+    return {left: {label: 'RSI of BTC ÷ S&P 500', fmt: {dec: 0}, min: 20, max: 100}, right: {log: true, label: 'S&P 500 units per bitcoin', fmt: {dec: 1}}, colorbar: true, xMin: D.T[f], zones: [{from: 70, to: 100, color: 'rgba(255,92,92,.08)'}, {from: 0, to: 40, color: 'rgba(77,163,255,.12)'}],
+      series: [{type: 'line', name: 'Monthly RSI', y: out, color: PURPLE, width: 1.8, fmt: {dec: 1}}, {type: 'dots', axis: 'right', name: 'BTC ÷ S&P 500', y: q, colorBy: out, fmt: {dec: 2}}], refs: [{v: 70, label: '70', color: RED}, {v: 40, label: '40', color: BLUE}], panels: () => [ratioRsiPanel(D, idx, w, q)]}; }, {needs: ['macro']});
 add('Indicators', 'macd', 'MACD', 'Trend momentum from the 12- and 26-day EMAs.',
   'The MACD line is the 12-day EMA minus the 26-day EMA, shown as a percentage of price so it is comparable across years. The signal line is its 9-day EMA; bars show the gap between them.',
   D => { const m = map2(ema(D.c, 12), ema(D.c, 26), (a, b, i) => (a - b) / D.c[i] * 100), s = ema(m.map(v => v || 0), 9), h = map2(m, s, (a, b) => a - b);
@@ -683,7 +788,7 @@ add('Macro', 'mortgage-rate', '30-Year Mortgage Rate', 'Average US 30-year fixed
   D => macroVsPrice(D, D.x('MORTGAGE30US'), '30-year mortgage rate', {dec: 2, suffix: '%'}), MAC);
 add('Macro', 'fed-balance-sheet', 'Fed Balance Sheet', 'Total assets held by the Federal Reserve.',
   'The Fed buys bonds to add money to the system (quantitative easing) and lets them run off to remove it (quantitative tightening). The 2020 jump was the pandemic response.' + FRED,
-  D => macroVsPrice(D, D.x('WALCL').map(v => v == null ? null : v / 1e6), 'Fed assets (USD trillions)', TRIL), MAC);
+  D => ({...macroVsPrice(D, D.x('WALCL').map(v => v == null ? null : v / 1e6), 'Fed assets (USD trillions)', TRIL), panels: () => fedPanels(D)}), MAC);
 add('Macro', 'vix', 'Volatility Index (VIX)', 'Expected 30-day volatility of the S&P 500.',
   'The VIX is Wall Street’s fear gauge. Spikes above 30 mark stock market panics, which have usually hit Bitcoin at the same time.' + FRED,
   D => macroVsPrice(D, D.x('VIXCLS'), 'VIX', {dec: 1}, {refs: [{v: 30, label: '30', color: RED}, {v: 20, label: '20', color: GREY}]}), MAC);
@@ -733,7 +838,7 @@ add('Macro', 'net-liquidity', 'Fed Net Liquidity', 'The Fed’s balance sheet mi
   'A measure many macro traders watch: Federal Reserve total assets, minus the Treasury General Account (government cash parked at the Fed), minus overnight reverse repos (cash money funds park at the Fed). Money in either of those isn’t circulating in markets.' + LIQ_NOTE,
   D => { const w = D.x('WALCL'), t = D.lq('WTREGEN'), r = D.lq('RRPONTSYD'), n = D.T.map((_, i) => w[i] == null || t[i] == null ? null : (w[i] / 1000 - t[i] / 1000 - (r[i] ?? 0)) / 1000);
     return {left: {label: 'Trillions of US dollars', fmt: TRN}, right: PRICE_AX, xMin: Date.UTC(2012, 0, 1),
-      series: [{type: 'line', name: 'Net liquidity', y: n, color: GREEN, width: 2, fmt: TRN}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.2, fmt: MONEY}]}; }, LIQ);
+      series: [{type: 'line', name: 'Net liquidity', y: n, color: GREEN, width: 2, fmt: TRN}, {type: 'line', axis: 'right', name: 'BTC price', y: D.c, color: ORANGE, width: 1.2, fmt: MONEY}], panels: () => [netLiqPanel(D, n)]}; }, LIQ);
 add('Macro', 'stablecoin-supply', 'Stablecoin Supply', 'All US dollar stablecoins in circulation.',
   'The total supply of dollar-pegged stablecoins, from DefiLlama. Stablecoins are the cash of crypto markets: rising supply means more dollars waiting on exchanges and in wallets. In our tests it was the one money measure that led bitcoin, by about 11 weeks, mostly in its early years.' + LIQ_NOTE,
   D => { const s = D.lq('STABLES').map(v => v == null ? null : v); return {left: {label: 'Billions of US dollars', log: true, fmt: {dec: 0, suffix: 'B'}}, right: PRICE_AX, xMin: Date.UTC(2018, 0, 1),

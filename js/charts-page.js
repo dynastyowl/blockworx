@@ -34,7 +34,7 @@ const icon = s => `<i class="sic" style="--c:${meta(s)[0]}">${I(meta(s)[1])}</i>
 const isTool = c => c.section === 'Calculators' || c.id === 'stocks-vs-btc';
 const inSec = s => CH.filter(c => c.section === s);
 // newest charts, shown in their own row on the library page (most recent first)
-const NEW = ['leveraged-etf-volume', 'leveraged-etf-decay', 'open-interest', 'futures-basis', 'put-call-ratio', 'etf-holdings', 'etf-flows', 'etf-volume', 'gbtc-premium', 'exchange-balance', 'exchange-netflow', 'addresses-with-balance'].map(i => CH.find(c => c.id === i)).filter(Boolean);
+const NEW = ['rsi-monthly', 'btc-sp500-rsi', 'leveraged-etf-volume', 'leveraged-etf-decay', 'open-interest', 'futures-basis', 'put-call-ratio', 'etf-holdings', 'etf-flows', 'etf-volume', 'gbtc-premium', 'exchange-balance', 'exchange-netflow', 'addresses-with-balance'].map(i => CH.find(c => c.id === i)).filter(Boolean);
 const FEAT = ['btc-price', 'ma-200w', 'mayer-multiple', 'power-law', 'mvrv-z-score', 'fear-greed', 'halving-cycles', 'dca-calculator'].map(i => CH.find(c => c.id === i)).filter(Boolean);
 const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
 const hay = c => norm(c.title + ' ' + c.desc + ' ' + c.section);
@@ -70,7 +70,7 @@ if (!cur){
     <p class="qcount" id="qcount" aria-live="polite"></p><a class="rc-promo" href="/indicators.html"><b>New: indicator report cards</b><span>Which of these signals actually called past tops and bottoms? We graded them.</span></a></div>
     <nav class="chips" id="chips" aria-label="Chart sections">${SECS.map(s => `<a href="#${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}">${icon(s)}${esc(s)}<em>${inSec(s).length}</em></a>`).join('')}</nav>
     <div class="grp topgrp" id="start-here"><div class="ghead"><div><h2>Start here</h2><p>The charts people check most.</p></div></div><div class="cards fcards">${FEAT.map(c => card(c, true)).join('')}</div></div>` +
-    (NEW.length ? `<div class="grp topgrp" id="recently-added"><div class="ghead"><div><h2>Recently added</h2><p>The newest charts in the library: spot ETFs, derivatives and exchange balances.</p></div></div><div class="cards">${NEW.map(c => card(c)).join('')}</div></div>` : '') +
+    (NEW.length ? `<div class="grp topgrp" id="recently-added"><div class="ghead"><div><h2>Recently added</h2><p>The newest charts in the library: monthly RSI, bitcoin against stocks, spot ETFs and derivatives.</p></div></div><div class="cards">${NEW.map(c => card(c)).join('')}</div></div>` : '') +
     SECS.map(s => `<div class="grp" id="${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}"><div class="ghead">${icon(s)}<div><h2>${esc(s)} <em>${inSec(s).length}</em></h2><p>${esc(meta(s)[2])}</p></div></div><div class="cards">${inSec(s).map(c => card(c)).join('')}</div></div>`).join('') +
     `<p class="nores" id="nores" hidden>No charts match that search. Try a shorter word, like “MA” or “fees”.</p>`;
   const q = $('q');
@@ -134,7 +134,7 @@ if (!cur){
     if (built.catbars) return drawBars(built);
     $('cbox').innerHTML = '';
     built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, find: built.find, source: built.source};
-    const ch = BWChart.create($('cbox'), built), low = built.below ? linkPanel(built, ch) : null;
+    const ch = BWChart.create($('cbox'), built), low = built.below ? linkPanel(built, ch) : null, more = built.panels ? infoPanels(built.panels(), cur.id) : [];
     const last = built.X[built.X.length - 1];
     if (built.xType !== 'num' && last){
       const d = new Date(last), live = Date.now() - last < 2 * 864e5;
@@ -151,12 +151,12 @@ if (!cur){
       if (live){ live.className = 'cbox'; live.hidden = true; $('cbox').after(live); }
       const rp = BWRange.mount($('rng'), {first, last, value: built.defaultRange || 'all', intraday: short, onChange: (f, k) => {
         const intra = short && ['1h', '1d', '7d'].includes(k); if (live){ live.hidden = !intra; $('cbox').hidden = intra; }
-        if (!intra){ ch.setRange(f, null); if (low) low.range(f); return; }
+        if (!intra){ ch.setRange(f, null); if (low) low.range(f); more.forEach(m => m.range(f)); return; }
         live.innerHTML = '<p class="loading">Loading live prices…</p>';
         BWFeed.intra(k).then(p => { if (rp.key !== k) return; live.innerHTML = ''; BWChart.create(live, {X: p.map(x => x[0]), series: [{name: 'Bitcoin price, Coinbase', type: 'line', color: '#f7931a', width: 2, y: p.map(x => x[1]), axis: 'right'}], right: {label: 'Price (USD)', fmt: {money: true, dec: 0}}}).draw(); })
           .catch(() => { live.innerHTML = '<p class="loading">Live prices aren’t reachable right now. Try a longer range.</p>'; });
       }});
-      ch.setRange(rp.from(), null); if (low) low.range(rp.from());
+      ch.setRange(rp.from(), null); if (low) low.range(rp.from()); more.forEach(m => m.range(built.defaultRange ? null : rp.from()));
     }
     // currency picker for charts that show money (the choice applies site-wide and redraws the page)
     if ([built.left, built.right].some(ax => ax && ax.fmt && ax.fmt.money) && !document.querySelector('.ccy-pick')){
@@ -271,4 +271,22 @@ function linkPanel(built, top){
   built.onZoom = mirror(() => ch); q('.lk-w').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); };
   show(B.value);
   return {range(f){ from = f == null ? -Infinity : f; ch.setRange(from, null); }};
+}
+
+// Extra panels under a chart (built.panels in js/chart-defs.js): a finding, key numbers, an optional second chart and a results table.
+function infoPanels(list, id){
+  let at = document.getElementById('cbox'); const out = [];
+  list.forEach(p => {
+    const box = document.createElement('section'); box.className = 'lk'; box.id = p.id; at.after(box); at = box;
+    box.innerHTML = `<div class="lk-h"><div><h2>${p.h}</h2><p>${p.sub}</p></div>${p.views ? `<div class="lk-w" role="group" aria-label="Dates">${p.views.map((v, i) => `<button type="button" class="tbtn" data-i="${i}">${v[0]}</button>`).join('')}</div>` : ''}</div>${p.find ? `<p class="lk-f">${p.find}</p>` : ''}${p.kpis ? `<div class="lk-k">${p.kpis.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>` : ''}${p.spec ? '<div class="cbox lk-c"></div>' : ''}${p.table ? `<div class="tscroll"><table class="lk-t"><thead><tr>${p.table.cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map(r => `<tr>${r.join('')}</tr>`).join('')}</tbody></table></div>` : ''}${p.note ? `<p class="note lk-n">${p.note}</p>` : ''}`;
+    if (!p.spec) return;
+    p.spec.image = {title: p.h, file: `${id}-${p.id}`, url: 'blockworx.org/charts/' + id};
+    const ch = BWChart.create(box.querySelector('.lk-c'), p.spec); ch.setRange(p.spec.xMin != null ? p.spec.xMin : -Infinity, null);
+    if (p.views){
+      const show = i => { const v = p.views[i], X = p.spec.X; box.querySelectorAll('.lk-w button').forEach((b, k) => { b.classList.toggle('active', k === i); b.setAttribute('aria-pressed', k === i); }); ch.setRange(Math.max(X[0], v[1]), v[2] >= X[X.length - 1] ? null : v[2]); };
+      box.querySelector('.lk-w').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); }; show(0);
+    } else out.push({range: f => ch.setRange(f == null ? (p.spec.xMin != null ? p.spec.xMin : -Infinity) : f, null)});
+  });
+  if (location.hash.length > 1){ const t = document.getElementById(location.hash.slice(1)); if (t && t.classList.contains('lk')) setTimeout(() => t.scrollIntoView(), 60); }
+  return out;
 }

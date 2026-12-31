@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p93'  # cache-busting version for shared assets on built pages
+V = 'p94'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -13,6 +13,7 @@ MENU = {
         ('Is bitcoin cheap?', [('/valuation.html', 'Valuation models', 'Ten ways to value it, run daily', 'valuation'),
                                ('/energy.html', 'Energy and cost to mine', 'What a coin costs in electricity', 'energy')]),
         ('Where in the cycle?', [('/originals.html', 'Cycle Gauge and Originals', 'Our own indicators, tested', 'originals'),
+                                 ('/bottom-checklist.html', 'Bottom checklist', 'Is the low in? Six gates, daily', ''),
                                  ('/what-happened-next.html', 'What happened next', 'The odds from days like today', ''),
                                  ('/growing-up.html', 'Bitcoin is growing up', 'Smaller crashes, calmer swings', ''),
                                  ('/boredom-meter.html', 'Boredom Meter', 'How quiet the market is today', 'boredom'),
@@ -31,6 +32,7 @@ MENU = {
                                ('/scorecard.html', 'Prediction scorecard', 'Public price calls, checked', 'scorecard'),
                                ('/calls/', 'Pundit track records', 'Each caller’s full record', '')]),
         ('Big questions', [('/who-owns.html', 'Who owns bitcoin?', 'All 21 million, by holder', ''),
+                            ('/supply-clock.html', 'Supply clock', 'Does the schedule shrink the bubbles?', ''),
                             ('/quantum.html', 'Quantum readiness', 'How far bitcoin’s upgrade has come', '')]),
         ('Chart library', [('/charts.html', 'All charts', 'Every chart, searchable', ''),
                            ('/charts.html#blockworx-originals', 'Our original indicators', 'Gauge, Consensus, Rhyme and more', ''),
@@ -53,7 +55,8 @@ MENU = {
         ('Plan and test', [('/regime.html#tester', 'Strategy and DCA tester', 'Back-test a plan on real history', ''),
                             ('/exit-plan.html', 'Exit plan tester', 'Take profit in steps, tested', ''),
                             ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', '')]),
-        ('Build your own', [('/builder.html', 'Chart builder', 'Overlay series or write a formula', ''),
+        ('Build your own', [('/analyst-desk.html', 'Analyst desk', 'Twenty charts and a stack simulator', ''),
+                            ('/builder.html', 'Chart builder', 'Overlay series or write a formula', ''),
                             ('/stack.html', 'Stack tracker', 'Your buys, privately', ''),
                             ('/tradingview.html', 'TradingView scripts', 'Our indicators, free', ''),
                             ('/embeds.html', 'Widgets for your site', 'Price, gauge, halving or any chart', ''),
@@ -83,6 +86,10 @@ MENU = {
                               ('/bitcoin-obituaries.html', 'Bitcoin obituaries', 'Declared dead, year after year', ''),
                               ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
                               ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', '')]),
+        ('See it for yourself', [('/2026-in-bitcoin.html', '2026 in Bitcoin', 'What spiked, and when', ''),
+                                 ('/guess-the-key.html', 'Guess the key', 'Pick one number, take the coins', ''),
+                                 ('/kings-of-money.html', 'Kings of money', 'What central banks held since 1913', ''),
+                                 ('/bank-penalties.html', 'Bank penalties', '$290 billion, block by block', '')]),
     ]),
 }
 ORDER = [('today', 'Today', '/'), ('research', None, None),
@@ -90,6 +97,8 @@ ORDER = [('today', 'Today', '/'), ('research', None, None),
 
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
+    'bottom-checklist.html': ('research', 'Bottom checklist'), 'supply-clock.html': ('research', 'Supply clock'), 'analyst-desk.html': ('tools', 'Analyst desk'),
+    '2026-in-bitcoin.html': ('learn', '2026 in Bitcoin'), 'guess-the-key.html': ('learn', 'Guess the key'), 'kings-of-money.html': ('learn', 'Kings of money'), 'bank-penalties.html': ('learn', 'Bank penalties'),
     'valuation.html': ('research', 'Valuation models'), 'energy.html': ('research', 'Energy and cost to mine'),
     'originals.html': ('research', 'Cycle Gauge and Originals'), 'regime.html': ('research', 'Regime map'), 'what-happened-next.html': ('research', 'What happened next'), 'growing-up.html': ('research', 'Bitcoin is growing up'), 'boredom-meter.html': ('research', 'Boredom Meter'), 'quiet-markets.html': ('research', 'Do quiet markets lead to big moves?'), 'seasonality.html': ('research', 'Seasonality for traders'),
     'money.html': ('research', 'Money vs bitcoin'), 'treasuries.html': ('research', 'Treasury companies'),
@@ -216,6 +225,13 @@ def topbar(current):
 RESEARCH = {'valuation.html', 'energy.html', 'money.html', 'treasuries.html', 'originals.html', 'regime.html',
             'indicators.html', 'scorecard.html', 'seasonality.html', 'etfs.html', 'who-owns.html', 'network.html'}
 RELATED = {
+    'bottom-checklist.html': ['/originals.html', '/what-happened-next.html', '/indicators.html', '/alerts.html'],
+    'supply-clock.html': ['/growing-up.html', '/bottom-checklist.html', '/halving.html', '/valuation.html'],
+    'analyst-desk.html': ['/builder.html', '/regime.html', '/stack.html', '/data.html'],
+    '2026-in-bitcoin.html': ['/history.html', '/weekly/', '/bottom-checklist.html', '/bitcoin-obituaries.html'],
+    'guess-the-key.html': ['/custody.html', '/quantum.html', '/hardware-wallets.html', '/learn.html'],
+    'kings-of-money.html': ['/who-owns.html', '/money.html', '/bank-penalties.html', '/history.html'],
+    'bank-penalties.html': ['/kings-of-money.html', '/custody.html', '/scams.html', '/exchanges.html'],
     'originals.html': ['/regime.html', '/indicators.html', '/valuation.html', '/seasonality.html'],
     'valuation.html': ['/energy.html', '/originals.html', '/money.html', '/indicators.html'],
     'energy.html': ['/valuation.html', '/originals.html', '/network.html', '/charts.html#mining'],
@@ -718,6 +734,11 @@ def check_directory():
 
 def build():
     write_glossary()
+    try:
+        import build_features
+        build_features.build()
+    except Exception as e:
+        print('build_features: not updated,', e)
     built = []
     for f in sorted(glob.glob('pages/*.html')):
         raw = open(f, encoding='utf-8').read()

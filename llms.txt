@@ -62,8 +62,10 @@
 - [Leveraged ETF Decay](https://blockworx.org/charts/leveraged-etf-decay/): What 2x bitcoin funds actually returned, against twice bitcoin’s move.
 - [Leveraged ETFs: Bull vs Bear](https://blockworx.org/charts/leveraged-etf-volume/): Trading in 2x long bitcoin funds against short funds.
 ### Indicators
+- [BTC vs S&P 500 RSI](https://blockworx.org/charts/btc-sp500-rsi/): Is bitcoin strong or weak against US stocks? Monthly RSI of the two, divided.
 - [Daily RSI (14)](https://blockworx.org/charts/rsi-daily/): Relative Strength Index on daily closes.
 - [MACD](https://blockworx.org/charts/macd/): Trend momentum from the 12- and 26-day EMAs.
+- [Monthly RSI (14)](https://blockworx.org/charts/rsi-monthly/): Relative Strength Index on monthly closes, the slowest version of the signal.
 - [Power Law Oscillator](https://blockworx.org/charts/power-law-oscillator/): Where price sits between its long-term power-law floor and ceiling.
 - [Weekly RSI (14)](https://blockworx.org/charts/rsi-weekly/): Relative Strength Index on weekly closes.
 ### Macro

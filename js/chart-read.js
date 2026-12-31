@@ -89,6 +89,8 @@ window.BWRead = (() => {
     'sharpe-ratio': x => { const v = x.v('Sharpe ratio'); return v < 0 ? 'The past year has not paid holders for the risk' : v >= 1 ? 'The past year paid holders well for the risk' : 'The past year paid holders a little for the risk'; },
     'yearly-candles': x => { const s = (x.b.series || [])[0], i = s.c.length - 1, p = (s.c[i] / s.o[i] - 1) * 100; return `${yr((s.x || x.X)[i])} is ${p < 0 ? 'down' : 'up'} ${P0(Math.abs(p))}%`; },
     'rsi-daily': rsi('RSI 14'), 'rsi-weekly': x => rsi('Weekly RSI')(x).replace('RSI', 'Weekly RSI'),
+    'rsi-monthly': x => { const v = x.v('Monthly RSI'), y = x.find('Monthly RSI').y.filter(ok), lo = y.every(q => q >= v - 1e-9), hi = y.every(q => q <= v + 1e-9); return lo ? 'Monthly RSI is at its lowest reading on record' : hi ? 'Monthly RSI is at its highest reading on record' : rsi('Monthly RSI')(x).replace('RSI', 'Monthly RSI'); },
+    'btc-sp500-rsi': x => { const v = x.v('Monthly RSI'); return v < 40 ? 'Bitcoin is as weak against stocks as it gets, with RSI below 40' : v > 70 ? 'Bitcoin is running far ahead of stocks' : v >= 50 ? 'Bitcoin has been beating stocks' : 'Stocks have been beating bitcoin'; },
     'macd': x => x.v('MACD') > x.v('Signal') ? 'Momentum is improving: MACD is above its signal line' : 'Momentum is fading: MACD is below its signal line',
     'power-law-oscillator': x => { const v = x.v('Oscillator'); return v < 0 ? 'Bitcoin is below its power-law floor' : v > 1 ? 'Bitcoin is above its power-law ceiling' : `Bitcoin is ${Math.round(v * 100)}% of the way from its power-law floor to its ceiling`; },
     'power-law': x => `Bitcoin trades at ${P0(x.v('BTC price') / x.v('Fair value') * 100)}% of its power-law fair value`,
@@ -179,7 +181,7 @@ window.BWRead = (() => {
   const px = x => [['high', HIGH, 1], ['low', LOW, 0]].map(([w, r, m]) => { const e = x.ext('BTC price', r[0], r[1], m); return e && {...e, up: !!m, t: `${yr(e.x)} ${w}: ${x.t(e.s, e.y)}`}; });
   const ind = (n, only) => x => [['high', HIGH, 1], ['low', LOW, 0]].filter(q => !only || q[0] === only).map(([w, r, m]) => { const e = x.ext(n, r[0], r[1], m); return e && {...e, up: !!m, t: `${yr(e.x)} ${w}: ${x.t(e.s, e.y)}`}; });
   const MARK = {'btc-price': px, 'halving-cycles': px, 'all-time-high': px, 'ma-200w': px, 'realized-price': px, 'power-law': px,
-    'cycle-gauge': ind('Cycle Gauge'), 'mvrv-z-score': ind('MVRV Z-score'), 'mvrv': ind('MVRV'), 'nupl': ind('NUPL'), 'mayer-multiple': ind('Mayer Multiple'), 'puell-multiple': ind('Puell Multiple'), 'fear-greed': ind('Fear & Greed'), 'rsi-weekly': ind('Weekly RSI'), 'drawdown': ind('Drawdown', 'low'),
+    'cycle-gauge': ind('Cycle Gauge'), 'mvrv-z-score': ind('MVRV Z-score'), 'mvrv': ind('MVRV'), 'nupl': ind('NUPL'), 'mayer-multiple': ind('Mayer Multiple'), 'puell-multiple': ind('Puell Multiple'), 'fear-greed': ind('Fear & Greed'), 'rsi-weekly': ind('Weekly RSI'), 'rsi-monthly': ind('Monthly RSI', 'low'), 'drawdown': ind('Drawdown', 'low'),
     'm2-money-supply': x => { const e = x.ext('M2 change, 1 year', '2020-01-01', '2022-01-01', 1), s = x.find('M2'), i = e && x.X.indexOf(e.x); return e && [{x: e.x, y: s.y[i], axis: 'left', t: `${my(e.x)}: up ${Math.round(e.y)}% in a year`}]; },
     'hashrate': x => { const e = x.ext('30D average', '2021-05-15', '2021-10-01', 0); return e && [{...e, t: '2021: China bans mining'}]; },
     'cpi-inflation': x => { const e = x.ext('CPI', '2021-01-01', '2023-07-01', 1); return e && [{...e, t: `${yr(e.x)} peak: ${e.y.toFixed(1)}%`}]; },

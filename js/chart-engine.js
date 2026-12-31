@@ -196,6 +196,9 @@ window.BWChart = (() => {
       ctx.save(); ctx.beginPath(); ctx.rect(pl, pt, pw, ph); ctx.clip();
       // shaded x spans
       (spec.shadeX || []).forEach(([a, b]) => { if (b < x0 || a > x1) return; const xa = sx(Math.max(a, x0)), xb = sx(Math.min(b, x1)); ctx.fillStyle = 'rgba(247,147,26,.07)'; ctx.fillRect(xa, pt, xb - xa, ph); });
+      // pillars: a glowing column from the price down to the axis on each marked day
+      if (spec.pillars && !lanes.length){ const P = spec.pillars, A = ax[P.axis || 'left']; if (A){ const i0 = Math.max(0, lb(X, x0)), i1 = Math.min(X.length - 1, lb(X, x1)), bw = Math.max(1, dw / Math.max(1, i1 - i0)), g = ctx.createLinearGradient(0, pt, 0, pt + ph); g.addColorStop(0, `rgba(${P.color},.75)`); g.addColorStop(1, `rgba(${P.color},.04)`); ctx.fillStyle = g;
+        for (let i = i0; i <= i1; i++) if (P.on[i] && P.y[i] != null){ const y = A.y(P.y[i]); ctx.fillRect(sx(X[i]) - bw / 2, y, bw, pt + ph - y); } } }
       // vertical markers
       (spec.vmarks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; const x = sx(m.x); ctx.strokeStyle = m.color || '#55555f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pt + ph); ctx.stroke(); ctx.setLineDash([]); });
       // lane frames
