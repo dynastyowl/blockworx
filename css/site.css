@@ -340,3 +340,5 @@ footer .ft-cols a.ft-ch:hover,footer a.ft-ch:hover{background:#ffa53a;color:#141
 footer a.ft-chm{display:none}
 footer .ft-cols a.ft-all{color:#ffad4d;font-weight:600}
 footer .ft-end{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:10px;padding-top:16px;border-top:1px solid #26262c}footer .ft-end>:first-child{flex-basis:100%}
+/* seven menu items: tighten them on smaller laptops, before the menu folds at 1000px */
+@media(min-width:1001px) and (max-width:1140px){header nav .mn-a,.mn-b{padding-inline:9px}header nav .mn-a::after,.mn-b::after{left:9px;right:9px}}

@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p74'  # cache-busting version for shared assets on built pages
+V = 'p75'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -76,7 +76,7 @@ MENU = {
     ]),
 }
 ORDER = [('today', 'Today', '/'), ('research', None, None),
-         ('tools', None, None), ('news', 'News', '/news.html'), ('learn', None, None), ('military', None, None)]
+         ('tools', None, None), ('charts', 'Charts', '/charts.html'), ('news', 'News', '/news.html'), ('learn', None, None), ('military', None, None)]
 
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
@@ -95,7 +95,7 @@ SEC = {
     'guides.html': ('learn', ''), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
-    'news.html': ('news', ''), 'charts.html': ('research', 'Chart library'), 'index.html': ('today', ''),
+    'news.html': ('news', ''), 'charts.html': ('charts', ''), 'index.html': ('today', ''),
 }
 
 CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
