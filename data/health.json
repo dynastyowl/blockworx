@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-31",
- "checked_at": "2026-12-31T03:46:59Z",
+ "checked_at": "2026-12-31T03:55:08Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -654,6 +654,46 @@
    "allowed_days": 45,
    "ok": true,
    "minor": false
+  },
+  {
+   "feed": "Bitcoin headlines",
+   "newest": "2026-12-31",
+   "age_days": 0,
+   "allowed_days": 3,
+   "ok": true,
+   "minor": false
+  },
+  {
+   "feed": "Headlines: Bitcoin Magazine",
+   "newest": "2026-12-30",
+   "age_days": 1,
+   "allowed_days": 10,
+   "ok": true,
+   "minor": true
+  },
+  {
+   "feed": "Headlines: Cointelegraph",
+   "newest": "2026-12-31",
+   "age_days": 0,
+   "allowed_days": 10,
+   "ok": true,
+   "minor": true
+  },
+  {
+   "feed": "Headlines: The Block",
+   "newest": "2026-12-30",
+   "age_days": 1,
+   "allowed_days": 14,
+   "ok": true,
+   "minor": true
+  },
+  {
+   "feed": "Headlines: Bitcoin Optech",
+   "newest": "2026-12-18",
+   "age_days": 13,
+   "allowed_days": 28,
+   "ok": true,
+   "minor": true
   }
  ]
 }
