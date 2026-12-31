@@ -1,7 +1,23 @@
 {
-"updated": "2026-12-31T06:50Z",
+"updated": "2026-12-31T09:04Z",
 "note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
+{
+"h": "Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026",
+"k": "markets",
+"d": "2026-12-31T08:38Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/bitcoin-etfs-53m-inflows-final-trading-2026"
+]
+],
+"l": [
+"etfs.html",
+"See ETF holdings and flows"
+],
+"p": 51060
+},
 {
 "h": "Bitcoin dev stands by Waystone compromise despite NSA warning",
 "k": "security",
