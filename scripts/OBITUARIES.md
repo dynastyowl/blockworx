@@ -23,6 +23,9 @@ One entry per statement. A repeat by the same person counts only if it is a new 
 
 Every quarter, refresh `BW_OBIT_YEARS` from https://bitcoindeaths.com/bitcoin-obituaries-stats.json (CC BY 4.0, keep the credit on the page). It is the only thing taken from that site.
 
+## The outside totals
+Timothy's decision (2026-12-30): keep the "times declared dead" figure and the yearly chart from bitcoindeaths.com, with credit, until our own list fills up. When every past year below is done, tell him in the weekly report that the page is ready to switch to our own counts, and ask before changing it. Don't switch it unasked.
+
 ## Past years
 Order: 2017, 2018, 2026, 2021, 2019, 2025, 2014, 2013, 2022, 2015, 2016, 2020, 2011, 2023, 2024, 2012, 2010
 Done: none yet
