@@ -1,7 +1,19 @@
 {
-"updated": "2026-12-31T09:04Z",
+"updated": "2026-12-31T09:38Z",
 "note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
+{
+"h": "Cambodia detains North Korean man over fraud, money laundering charges linked to $1.2 billion in bitcoin transfers: report",
+"k": "security",
+"d": "2026-12-31T09:13Z",
+"o": [
+[
+"The Block",
+"https://www.theblock.co/news/regulation/2026-12-31-cambodia-detains-north-korean-man-bitcoin-458079"
+]
+],
+"p": 51031
+},
 {
 "h": "Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026",
 "k": "markets",
@@ -12,11 +24,11 @@
 "https://cointelegraph.com/news/bitcoin-etfs-53m-inflows-final-trading-2026"
 ]
 ],
+"p": 51060,
 "l": [
 "etfs.html",
 "See ETF holdings and flows"
-],
-"p": 51060
+]
 },
 {
 "h": "Bitcoin dev stands by Waystone compromise despite NSA warning",
