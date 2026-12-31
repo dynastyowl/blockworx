@@ -19,11 +19,20 @@
 <link rel="alternate" type="application/rss+xml" title="Blockworx signal alerts" href="https://blockworx.org/data/alerts.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<<<<<<< Updated upstream
 <link rel="stylesheet" href="css/site.css?v=p82">
 <link rel="stylesheet" href="css/page.css?v=p82">
 <link rel="stylesheet" href="css/daily.css?v=p82">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blockworx", "item": "https://blockworx.org/"}, {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://blockworx.org/tools.html"}, {"@type": "ListItem", "position": 3, "name": "Bitcoin price"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the price of bitcoin right now?", "acceptedAnswer": {"@type": "Answer", "text": "The number at the top of this page. It comes straight from Coinbase and changes with each trade. If the live feed can’t be reached, the page shows the last daily close."}}, {"@type": "Question", "name": "Why do other sites show a slightly different price?", "acceptedAnswer": {"@type": "Answer", "text": "Bitcoin has no single official price. Each exchange has its own buyers and sellers, so prices usually differ by a few dollars. Many sites also average several exchanges."}}, {"@type": "Question", "name": "What is bitcoin’s market cap?", "acceptedAnswer": {"@type": "Answer", "text": "The price multiplied by every bitcoin mined so far. It gives a sense of size, but it isn’t the amount of money that has been put in."}}, {"@type": "Question", "name": "Can I buy less than one bitcoin?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A bitcoin splits into 100 million sats, and most exchanges let you start with a few dollars."}}, {"@type": "Question", "name": "When is the bitcoin market open?", "acceptedAnswer": {"@type": "Answer", "text": "Always. It trades every hour of every day, including weekends and holidays. Our daily closes use midnight UTC."}}]}</script>
+=======
+<link rel="stylesheet" href="css/site.css?v=p81">
+<link rel="stylesheet" href="css/page.css?v=p81">
+<link rel="stylesheet" href="css/daily.css?v=p81">
+<link rel="stylesheet" href="css/price.css?v=p81">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blockworx", "item": "https://blockworx.org/"}, {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://blockworx.org/tools.html"}, {"@type": "ListItem", "position": 3, "name": "Bitcoin price"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the price of bitcoin right now?", "acceptedAnswer": {"@type": "Answer", "text": "The number at the top of this page. It comes straight from Coinbase and changes with each trade. If the live feed can’t be reached, the page shows the last daily close."}}, {"@type": "Question", "name": "Why do other sites show a slightly different price?", "acceptedAnswer": {"@type": "Answer", "text": "Bitcoin has no single official price. Each exchange has its own buyers and sellers, so prices usually differ by a few dollars. Many sites also average several exchanges."}}, {"@type": "Question", "name": "What is bitcoin’s market cap?", "acceptedAnswer": {"@type": "Answer", "text": "The price multiplied by every bitcoin mined so far. It gives a sense of size, but it isn’t the amount of money that has been put in."}}, {"@type": "Question", "name": "Can I buy less than one bitcoin?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A bitcoin splits into 100 million sats, and most exchanges let you start with a few dollars."}}, {"@type": "Question", "name": "When is the bitcoin market open?", "acceptedAnswer": {"@type": "Answer", "text": "Always. It trades every hour of every day, including weekends and holidays. Our daily closes use midnight UTC."}}]}</script>
+>>>>>>> Stashed changes
 <link rel="stylesheet" href="/css/mobile.css?v=p82" media="(max-width: 760px)" data-mobile>
 </head>
 <body>
@@ -48,15 +57,20 @@
 <section class="ghero"><div class="wrap">
 <p class="crumb"><a href="/tools.html">Tools</a> / Bitcoin price</p>
 <h1>Bitcoin price</h1>
-<p>Live, with every range from the last hour to the first trade.</p>
+<p>Live from Coinbase</p>
 
 </div></section>
-<section class="pg"><div class="wrap">
-<div class="bp-top"><div><div class="n" id="bpNow">$…</div><div class="c" id="bpChg"></div></div><div id="bpRng"></div></div>
-<div class="db-panel" style="margin-top:16px"><div class="bp-box"><svg id="bpCh" role="img" aria-label="Bitcoin price over the chosen range"></svg><div class="bp-tip" id="bpTip" hidden></div></div><p class="note" id="bpNote" style="margin:10px 0 0">Loading prices…</p></div>
-<div class="bp-day" id="bpDay"></div>
-<div class="db-g" id="bpFacts" style="margin-top:28px"></div><div class="db-sec" id="why"><h2>Why did bitcoin move today?</h2><p class="db-l">The biggest hours of the last 24, and what was in the news around them.</p><div class="db-panel" data-bw-move><p class="mv-n">Loading the last 24 hours…</p></div></div><div class="db-sec"><h2>How it has done</h2><p class="db-l">Today’s price against the daily close back then.</p><div class="db-g" id="bpPerf"></div></div><div class="db-sec"><h2>One bitcoin in other currencies</h2><p class="db-l">At today’s exchange rates.</p><div class="db-g" id="bpWorld"></div><p class="note" style="margin-top:16px"><a href="/sats-to-usd.html">Convert any amount</a> · <a href="/price-history.html">Price on any date</a> · <a href="/bitcoin-investment-calculator.html">What a past purchase is worth now</a></p></div><div class="db-sec"><h2>First time above</h2><p class="db-l">The first daily close at or over each mark.</p><ol class="bp-mile" id="bpMile"></ol></div>
-</div></section>
+<section class="px" id="chart"><div class="wrap px-top"><div><div class="px-now" id="bpNow">$…</div><p class="px-chg" id="bpChg">Loading prices…</p></div><div id="bpRng"></div></div>
+<div class="px-box" id="bpBox"><canvas id="bpCv" tabindex="0" role="img" aria-label="Bitcoin price over the chosen range"></canvas><i class="px-dot" id="bpDot" hidden></i><span class="px-tag" id="bpTag" hidden></span><div id="bpPins"></div><div class="px-tip" id="bpTip" hidden></div></div>
+<div class="wrap px-foot"><div class="px-day" id="bpDay"></div><p class="px-note" id="bpNote"></p></div></section>
+<section class="pg px-key" id="numbers"><div class="wrap px-3">
+<div class="px-coins"><h2 id="pxCoinH">Of 21 million coins…</h2><div class="px-cubes" id="pxCubes" role="img"></div><p id="pxCoinT"></p></div>
+<div class="px-ath"><h2 id="pxAthH">From the record…</h2><div class="px-tower" id="pxTower"><div class="px-fill"></div><span class="t">Record <b id="pxAth"></b></span><span class="n">Now <b id="pxAthNow"></b></span></div><p id="pxAthT"></p></div>
+<dl class="px-list" id="bpFacts"></dl></div></section>
+<section class="pg px-why" id="why"><div class="wrap"><h2>Why did bitcoin move today?</h2><p class="px-l">Each bar is one hour. The numbered hours are marked on the 24-hour chart too.</p><div data-bw-move><p class="mv-n">Loading the last 24 hours…</p></div></div></section>
+<section class="pg px-hist" id="returns"><div class="wrap"><h2>If you’d bought $100 of bitcoin</h2><p class="px-l">What it would be worth right now. Longer bars mean bigger moves, on a log scale.</p><ol class="px-ret" id="bpPerf"></ol><p class="px-links"><a href="/bitcoin-investment-calculator.html">Try your own amount and date</a><a href="/price-history.html">Price on any date</a></p></div></section>
+<section class="px-mile" id="milestones"><div class="wrap"><h2>Ten times higher, again and again</h2><p>The first day bitcoin closed above each mark, and how long the next one took.</p><ol id="bpMile"></ol></div></section>
+<section class="pg px-world" id="currencies"><div class="wrap"><h2>One bitcoin around the world</h2><dl id="bpWorld"></dl><p class="px-links"><a href="/sats-to-usd.html">Convert any amount</a></p></div></section>
 <section class="faq" id="faq"><div class="wrap"><h2>Common questions</h2><details><summary>What is the price of bitcoin right now?</summary><p>The number at the top of this page. It comes straight from Coinbase and changes with each trade. If the live feed can’t be reached, the page shows the last daily close.</p></details><details><summary>Why do other sites show a slightly different price?</summary><p>Bitcoin has no single official price. Each exchange has its own buyers and sellers, so prices usually differ by a few dollars. Many sites also average several exchanges.</p></details><details><summary>What is bitcoin’s market cap?</summary><p>The price multiplied by every bitcoin mined so far. It gives a sense of size, but it isn’t the amount of money that has been put in.</p></details><details><summary>Can I buy less than one bitcoin?</summary><p>Yes. A bitcoin splits into 100 million sats, and most exchanges let you start with a few dollars.</p></details><details><summary>When is the bitcoin market open?</summary><p>Always. It trades every hour of every day, including weekends and holidays. Our daily closes use midnight UTC.</p></details></div></section>
 <section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards"><a href="/market.html"><b>Live market</b><span>Expected range, walls and price odds</span></a><a href="/what-happened-next.html"><b>What happened next</b><span>The odds from days like today</span></a><a href="/valuation.html"><b>Valuation models</b><span>Ten ways to value it, run daily</span></a><a href="/news.html"><b>Bitcoin news</b><span>Headlines, with the price at the time</span></a></div></div></section>
 
@@ -70,6 +84,7 @@
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p></div>
 </div></footer>
 
+<<<<<<< Updated upstream
 <script src="js/data.js?v=p82"></script>
 <script src="js/live.js?v=p82"></script>
 <script src="js/ticker.js?v=p82"></script>
@@ -78,6 +93,16 @@
 <script src="js/move.js?v=p82"></script>
 <script src="js/price.js?v=p82"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
+=======
+<script src="js/data.js?v=p81"></script>
+<script src="js/live.js?v=p81"></script>
+<script src="js/ticker.js?v=p81"></script>
+<script src="js/site.js?v=p81"></script>
+<script src="js/feeds.js?v=p81"></script>
+<script src="js/move.js?v=p81"></script>
+<script src="js/price.js?v=p81"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
+>>>>>>> Stashed changes
 <script src="/js/mobile.js?v=p82" defer data-mobile></script>
 </body>
 </html>
