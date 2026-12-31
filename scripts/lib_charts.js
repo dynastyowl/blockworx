@@ -9,7 +9,7 @@ const CH = window.BW_CHARTS, SECS = window.BW_SECTIONS, E = window.BWChart;
 // ---- data, aligned the same way charts-page.js does it ----
 const j = JSON.parse(read('data/btc-daily.json')), t0 = Date.parse(j.start + 'T00:00:00Z');
 const base = () => { const D = {T: j.c.map((_, i) => t0 + i * 864e5), c: j.c.slice(), h: j.h.slice(), l: j.l.slice(), source: 'Bitstamp daily history'}; D.n = D.T.length; return D; };
-const extra = {}; ['onchain', 'fng', 'macro', 'originals', 'gold', 'derivs', 'liquidity', 'energy', 'consensus', 'froth', 'etfs', 'fx', 'risk'].forEach(k => { try { extra[k] = JSON.parse(read(`data/${k}.json`)); } catch(e){} });
+const extra = {}; ['onchain', 'fng', 'macro', 'originals', 'gold', 'derivs', 'liquidity', 'energy', 'consensus', 'froth', 'etfs', 'fx', 'risk', 'nodes'].forEach(k => { try { extra[k] = JSON.parse(read(`data/${k}.json`)); } catch(e){} });
 function dataFor(c){
   const D = base();
   const align = (start, v, ff) => { const off = Math.round((Date.parse(start + 'T00:00:00Z') - D.T[0]) / 864e5), o = new Array(D.n).fill(null); let last = null; for (let i = 0; i < D.n; i++){ const k = i - off, x = k >= 0 && k < v.length ? v[k] : null; if (x != null) last = x; o[i] = x != null ? x : (ff && k >= 0 && last != null ? last : null); } return o; };

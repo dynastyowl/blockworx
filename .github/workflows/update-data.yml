@@ -43,6 +43,8 @@ jobs:
         continue-on-error: true
       - run: python scripts/update_wiki.py
         continue-on-error: true
+      - run: python scripts/update_nodes.py
+        continue-on-error: true
       - name: Weekly sats snapshot image (Mondays)
         run: pip install --quiet pillow && python scripts/make_snapshot.py
         continue-on-error: true
