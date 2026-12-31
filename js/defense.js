@@ -19,7 +19,7 @@ const readout = () => { const v = +pr.value; J = v ? Math.pow(10, 3 + (v - 1) / 
   if (!v){ say(a, 'No limit', 'attempts an attacker can afford', 'hot'); say(b, '$0', 'cost of each attempt', 'hot'); }
   else { say(a, per >= 60 ? n0(per) + ' a minute' : per >= 1 ? per.toFixed(1) + ' a minute' : n0(per * 60) + ' an hour', 'attempts one megawatt can pay for, the power of about 800 homes', per > 3000 ? 'hot' : 'ok'); say(b, c >= 1 ? '$' + c.toFixed(2) : c >= .001 ? (c * 100).toFixed(c < .01 ? 1 : 0) + '¢' : 'Under 0.1¢', 'power bill for each attempt, honest ones too', c < .001 ? 'hot' : 'ok'); } };
 pr.oninput = () => { auto = 0; readout(); if (RM && hero.f) hero.f(6, 0); };
-if (T) try { hero(); } catch (e){ $('he').classList.add('df-no3d'); }
+const no3d = () => $('he').classList.add('df-no3d'); if (T) try { hero(); } catch (e){ no3d(); } else no3d();
 function hero(){
   let yaw = .55, drag = 0, px = 0, spin = 0; const {r, cam, sc} = setup($('hc'), $('he')), L = [], hgt = (x, z) => { const d = Math.hypot(x, z), n = Math.sin(x * .33) * Math.cos(z * .27) + Math.sin(x * .13 + z * .19) * 1.4; return d < 12.5 ? 0 : Math.min(4.5, Math.max(0, Math.round((d - 12) * .1 * (1 + n * .6) * 2) / 2)); };
   const fog = () => { const D = S() ? 74 : 52; sc.fog = new T.Fog('#d99a5c', D - 2, D + 46); }; fog(); addEventListener('resize', fog); sc.add(new T.HemisphereLight('#ffd9b0', '#5a4636', 1.5)); sun(sc, '#ffc27a', 3.1, [-26, 22, -14], 30);
@@ -77,7 +77,7 @@ const D = [
   ['Cyber with a power price', 'Now the laptop has to pay too', 'Put a proof-of-work toll at the gate and every try burns electricity. The attacker meets the same thing an invader does: a physical cost that no clever code can skip.']];
 let cur = 0; const pickD = (i, u) => { cur = i; pickD.t = performance.now() / 1000; if (u) pickD.u = 1; $('dh').textContent = D[i][1]; $('dp').textContent = D[i][2]; [...$('tb').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); };
 D.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d[0]; b.onclick = () => { pickD(i, 1); if (RM && lineup.f) lineup.f(6, 0); }; $('tb').append(b); });
-if (T) try { lineup(); } catch (e){ $('dv').hidden = true; }
+if (T) try { lineup(); } catch (e){ $('dv').hidden = true; } else $('dv').hidden = true;
 function lineup(){
   const {r, cam, sc} = setup($('dc'), $('dv')); sc.fog = new T.Fog('#dcc59a', 22, 46); sc.add(new T.HemisphereLight('#fff6e0', '#a08a5c', 1.9)); sun(sc, '#fff0cf', 2.6, [9, 18, 14], 16);
   const g1 = '#6b7048', g2 = '#50552f', bk = '#2c2e2a', ring = new T.Group(); sc.add(ring);
