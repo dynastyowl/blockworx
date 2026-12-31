@@ -1,7 +1,23 @@
 {
-"updated": "2026-12-31T12:03Z",
+"updated": "2026-12-31T18:03Z",
 "note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
+{
+"h": "Bitcoin battles for $50K as US stocks fall in last 2026 trading session",
+"k": "markets",
+"d": "2026-12-31T17:32Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-battles-50k-us-stocks-fall-last-2026-trading-session"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 49092
+},
 {
 "h": "Bitcoin active addresses fall 11% in a week to lowest since 2019",
 "k": "markets",
@@ -12,11 +28,11 @@
 "https://cointelegraph.com/markets/bitcoin-active-addresses-fall-2019-levels-return"
 ]
 ],
+"p": 50763,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 50763
+]
 },
 {
 "h": "Cambodia detains North Korean man over fraud, money laundering charges linked to $1.2 billion in bitcoin transfers: report",

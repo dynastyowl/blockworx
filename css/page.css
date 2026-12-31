@@ -138,3 +138,4 @@
 .gl-pop b{display:block;font-size:14.5px;margin-bottom:2px}
 .gl-pop p{margin:0 0 6px;color:var(--mut)}
 .gl-pop a{font-size:13px;font-weight:600;color:var(--orD)}
+.sm-jets{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin-top:12px;padding:16px 18px;border-radius:14px;color:#f1f1f3;text-decoration:none;background:linear-gradient(90deg,#12386b,#1a1a1e 46%,#1a1a1e 54%,#6b1d22);border:1px solid #3a3a42}.sm-jets b{font:800 18px/1.2 Archivo,sans-serif}.sm-jets span{color:#dcdce2;font-size:15px}.sm-jets:hover{border-color:var(--or)}
