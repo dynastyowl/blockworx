@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-31",
- "checked_at": "2026-12-31T02:44:30Z",
+ "checked_at": "2026-12-31T03:46:59Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -65,8 +65,8 @@
   },
   {
    "feed": "On-chain: TxCnt",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -97,40 +97,40 @@
   },
   {
    "feed": "On-chain: IssTotUSD",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: SplyExNtv",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: FlowInExNtv",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: FlowOutExNtv",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: AdrBalCnt",
-   "newest": "2026-12-29",
-   "age_days": 2,
+   "newest": "2026-12-30",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
