@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, 'data', 'whales.json')
 HOSTS = ['https://blockstream.info/api', 'https://mempool.space/api']
 API = HOSTS[0]
 DAY, YEAR = 86400, 31557600
-OLD, MIN, TOP, MAX, BACK, KEEP = 5 * YEAR, 100, 12, 432, 60, 7 * DAY
+OLD, MIN, TOP, MAX, BACK, KEEP = 5 * YEAR, 100, 12, 432, 450, 7 * DAY
 
 
 def fetch(url, timeout=30):
