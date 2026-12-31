@@ -642,8 +642,9 @@ def exchange_list(s):
     import datetime as _dt
     d, e = json.load(open('data/exchanges.json', encoding='utf-8')), html.escape
     def fee(x):
-        r = [t for t in x['one'] if t[0] is None or t[0] >= 1000][0]
-        return f'{r[1]:g}% fee' + (f', about {r[2]:g}% markup' if r[2] else ', plus a markup' if x.get('q') else '')
+        us = x.get('r', {}).get('US')
+        r = [t for t in (us[0] if us else x['one']) if t[0] is None or t[0] >= 1000][0]
+        return f'{r[1]:g}% fee' + (f', about {r[2]:g}% markup' if r[2] else ', plus a markup' if x.get('q') else '') + (' in the US' if us else '' if 'US' in x.get('y', []) else ' outside the US')
     li = ''.join(f'<li><a href="{e(x["u"])}" rel="noopener">{e(x["n"])}</a>: {fee(x)} on a $1,000 buy. {e(x["w"])}</li>' for x in d['x'])
     c = _dt.date.fromisoformat(d['checked'])
     return s.replace('<!--exchanges-->', f'<ul class="xc-plain">{li}</ul>').replace('<!--exchecked-->', f'Fees and places last checked {c:%B} {c.day}, {c.year}. They vary by state and country.')
