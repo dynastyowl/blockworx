@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-31T03:43Z",
+"updated": "2026-12-31T03:51Z",
 "note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
 {
@@ -12,11 +12,11 @@
 "https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated"
 ]
 ],
+"p": 50835,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 50835
+]
 },
 {
 "h": "Bitcoin Price Roars Toward $50,000 in Sudden Late-Day Rally",
@@ -28,11 +28,11 @@
 "https://bitcoinmagazine.com/markets/bitcoin-price-roars-toward-50000"
 ]
 ],
+"p": 49574,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 49574
+]
 },
 {
 "h": "Waystone Compromise Brings Bitcoin Developers Closer to Post-Quantum Upgrade",
@@ -84,11 +84,11 @@
 "https://bitcoinmagazine.com/markets/bitcoin-price-holds-near-48600"
 ]
 ],
+"p": 48724,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 48724
+]
 },
 {
 "h": "Would Bitcoin survive a zombie apocalypse? Big Questions",
@@ -116,11 +116,11 @@
 "https://www.theblock.co/news/ecosystems/2026-12-30-satoshis-estimated-bitcoin-fortune-exceeds-public-trackers-by-1-billion-coinbase-director-says-458033"
 ]
 ],
+"p": 48816,
 "l": [
 "satoshi.html",
-"See Satoshi’s coins"
-],
-"p": 48816
+"See the evidence on Satoshi"
+]
 },
 {
 "h": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play",
@@ -132,11 +132,11 @@
 "https://cointelegraph.com/markets/bitcoin-buyers-coinbase-binance-focus-50k-breakout-in-play"
 ]
 ],
+"p": 48622,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 48622
+]
 },
 {
 "h": "Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%",
@@ -148,11 +148,11 @@
 "https://cointelegraph.com/news/strategy-bought-2500-bitcoin-but-btc-per-share-fell-5"
 ]
 ],
+"p": 48103,
 "l": [
 "treasuries.html",
 "See company holdings"
-],
-"p": 48103
+]
 },
 {
 "h": "Crypto exchange Brasil Bitcoin halts operations after suspected $6.7M hack",
@@ -164,11 +164,11 @@
 "https://cointelegraph.com/news/crypto-exchange-brasil-bitcoin-halts-operations-after-suspected-67m-hack"
 ]
 ],
+"p": 48110,
 "l": [
 "custody.html",
 "How to hold your own keys"
-],
-"p": 48110
+]
 },
 {
 "h": "Bitcoin faces $45K downside risk as US Treasury yields climb",
@@ -180,11 +180,11 @@
 "https://cointelegraph.com/markets/bitcoin-faces-45k-downside-risk-us-treasury-yields-climb"
 ]
 ],
+"p": 48181,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 48181
+]
 },
 {
 "h": "Metaplanet invests in Japanese fintech Nudge, plans Bitcoin rewards card",
@@ -196,11 +196,11 @@
 "https://cointelegraph.com/news/metaplanet-invests-fintech-nudge-bitcoin-rewards-card"
 ]
 ],
+"p": 48163,
 "l": [
 "treasuries.html",
 "See company holdings"
-],
-"p": 48163
+]
 },
 {
 "h": "Kazakhstan Launches First Strategic Bitcoin Mining Project to Feed $700 Million State Crypto Reserve",
@@ -212,11 +212,11 @@
 "https://bitcoinmagazine.com/news/kazakhstan-launches-first-bitcoin"
 ]
 ],
+"p": 48276,
 "l": [
-"network.html",
-"See mining data"
-],
-"p": 48276
+"who-owns.html",
+"See who owns bitcoin"
+]
 },
 {
 "h": "Kazakhstan adds mined Bitcoin to crypto reserve, minister says",
@@ -228,11 +228,11 @@
 "https://cointelegraph.com/news/kazakhstan-mined-bitcoin-state-crypto-reserve"
 ]
 ],
+"p": 48281,
 "l": [
 "who-owns.html",
 "See who owns bitcoin"
-],
-"p": 48281
+]
 },
 {
 "h": "Putin signs law imposing up to five years in prison for illegal crypto mining",
@@ -248,11 +248,11 @@
 "https://bitcoinmagazine.com/news/putin-signs-law-making-illegal-crypto-min"
 ]
 ],
+"p": 49110,
 "l": [
-"network.html",
-"See mining data"
-],
-"p": 49110
+"energy.html",
+"See what it costs to mine"
+]
 },
 {
 "h": "Gold faces worst year since 2013, Bitcoin braces for back-to-back annual losses",
@@ -264,11 +264,11 @@
 "https://cointelegraph.com/news/gold-worst-year-since-2013-bitcoin-braces-back-to-back-annual-losses"
 ]
 ],
+"p": 48489,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 48489
+]
 },
 {
 "h": "Bitcoin Mining Difficulty Falls 5.94% to 126.67 Trillion, Locking In Its First Annual Decline on Record",
@@ -280,11 +280,11 @@
 "https://bitcoinmagazine.com/news/bitcoin-mining-difficulty-falls-5-94-to"
 ]
 ],
+"p": 48531,
 "l": [
-"network.html",
-"See mining data"
-],
-"p": 48531
+"energy.html",
+"See what it costs to mine"
+]
 },
 {
 "h": "Todd Ault: The Quantum Scare Is a “Hit Job” on Bitcoin",
@@ -312,11 +312,11 @@
 "https://cointelegraph.com/news/strategy-skips-bitcoin-buy-243m-strc-repurchase"
 ]
 ],
+"p": 48482,
 "l": [
 "treasuries.html",
 "See company holdings"
-],
-"p": 48482
+]
 },
 {
 "h": "Mt. Gox moves $1.66 billion worth of bitcoin to fresh wallets after six-month pause",
@@ -328,11 +328,11 @@
 "https://www.theblock.co/news/business/2026-12-28-mt-gox-moves-bitcoin-to-fresh-wallets-457896"
 ]
 ],
+"p": 48435,
 "l": [
 "who-owns.html",
 "See who owns bitcoin"
-],
-"p": 48435
+]
 },
 {
 "h": "Bitcoin slips to $48.5K as Christmas rally loses steam again",
@@ -344,23 +344,11 @@
 "https://cointelegraph.com/markets/bitcoin-slips-to-485k-as-christmas-rally-loses-steam"
 ]
 ],
+"p": 48489,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 48489
-},
-{
-"h": "Coinbase’s Christmas exploit, Bitcoin’s Santa rally: Hodler’s Digest",
-"k": "security",
-"d": "2026-12-28T01:41Z",
-"o": [
-[
-"Cointelegraph",
-"https://cointelegraph.com/magazine/coinbases-christmas-exploit-bitcoins-santa-rally-hodlers-digest"
 ]
-],
-"p": 48913
 },
 {
 "h": "Bitcoin’s government adoption came with a hefty price tag in 2026",
@@ -372,11 +360,11 @@
 "https://cointelegraph.com/magazine/bitcoins-government-adoption-hefty-price-tag-2026"
 ]
 ],
+"p": 49970,
 "l": [
 "who-owns.html",
 "See who owns bitcoin"
-],
-"p": 49970
+]
 },
 {
 "h": "Bitcoin went mainstream, but can it stay revolutionary?",
@@ -388,11 +376,11 @@
 "https://cointelegraph.com/magazine/bitcoin-went-mainstream-but-can-it-stay-revolutionary"
 ]
 ],
+"p": 49375,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 49375
+]
 },
 {
 "h": "Bitcoin taps $50K for first time in 2 weeks as Santa rally holds",
@@ -404,11 +392,11 @@
 "https://cointelegraph.com/markets/bitcoin-taps-50k-first-time-two-weeks-btc-price-santa-rally-holds"
 ]
 ],
+"p": 50180,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 50180
+]
 },
 {
 "h": "Bitcoin ETFs draw $282M on Christmas Eve, reversing weekly outflows",
@@ -420,11 +408,11 @@
 "https://cointelegraph.com/news/bitcoin-etfs-281m-christmas-reverse-weekly-losses"
 ]
 ],
+"p": 49844,
 "l": [
 "etfs.html",
 "See ETF holdings and flows"
-],
-"p": 49844
+]
 },
 {
 "h": "Bitcoin nears $50K as global tensions ease, but Christmas rally faces risks",
@@ -436,11 +424,11 @@
 "https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks"
 ]
 ],
+"p": 49720,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 49720
+]
 },
 {
 "h": "Bitcoin, Asian stocks find Christmas cheer in US-China trade truce",
@@ -452,11 +440,11 @@
 "https://cointelegraph.com/markets/bitcoin-asian-stocks-christmas-cheer-us-china-trade-truce"
 ]
 ],
+"p": 48031,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 48031
+]
 },
 {
 "h": "Bitcoin trades near $47K as US inflation fuels rate hike expectations",
@@ -468,15 +456,15 @@
 "https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises"
 ]
 ],
+"p": 46914,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 46914
+]
 },
 {
 "h": "Bitcoin pares gains after rallying to $49K on Anthropic quantum review",
-"k": "security",
+"k": "markets",
 "d": "2026-12-23T09:38Z",
 "o": [
 [
@@ -484,7 +472,11 @@
 "https://cointelegraph.com/markets/bitcoin-pares-rallying-49k-anthropic-quantum-review"
 ]
 ],
-"p": 47139
+"p": 47139,
+"l": [
+"market.html",
+"See the live market"
+]
 },
 {
 "h": "Bitcoin holds near $45K as chip stocks fall, investors await US inflation data",
@@ -496,11 +488,11 @@
 "https://cointelegraph.com/markets/bitcoin-holds-45k-chip-stocks-fall-investors-us-inflation-data"
 ]
 ],
+"p": 45117,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 45117
+]
 },
 {
 "h": "Bitcoin Optech Newsletter #436: 2026 Year-in-Review Special",
