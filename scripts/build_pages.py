@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p90'  # cache-busting version for shared assets on built pages
+V = 'p91'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -18,19 +18,20 @@ MENU = {
                                  ('/boredom-meter.html', 'Boredom Meter', 'How quiet the market is today', 'boredom'),
                                  ('/regime.html', 'Regime map', 'Trend, traps and a strategy tester', 'regime'),
                                  ('/seasonality.html', 'Seasonality for traders', 'Best months for longs and shorts', 'seasonality')]),
-        ('What moves it?', [('/market.html', 'Live market', 'Expected range, walls and price odds', ''),
-                            ('/battle.html', 'Battle of the Blocks', 'Buyers vs sellers, live in 3D', ''),
-                            ('/liquidations.html', 'Liquidations', 'Leveraged trades wiped out, live', ''),
-                            ('/whale-watch.html', 'Whale watch', 'Big moves and coins waking up', ''),
-                            ('/money.html', 'Money vs bitcoin', 'M2, liquidity and the Fed, tested', 'money'),
-                            ('/treasuries.html', 'Treasury companies', 'Strategy, Strive, Metaplanet and more', 'treasuries'),
-                            ('/etfs.html', 'Spot ETFs', 'Holdings and flows from SEC filings', ''),
-                            ('/who-owns.html', 'Who owns bitcoin?', 'All 21 million, by holder', ''),
-                            ('/quantum.html', 'Quantum readiness', 'How far bitcoin’s upgrade has come', '')]),
+        ('Live right now', [('/market.html', 'Live market', 'Expected range, walls and price odds', ''),
+                             ('/battle.html', 'Battle of the Blocks', 'Buyers vs sellers, live in 3D', ''),
+                             ('/liquidations.html', 'Liquidations', 'Leveraged trades wiped out, live', ''),
+                             ('/whale-watch.html', 'Whale watch', 'Big moves and coins waking up', ''),
+                             ('/network.html', 'The network right now', 'Live blocks, fees and the mempool', '')]),
+        ('What moves it?', [('/money.html', 'Money vs bitcoin', 'M2, liquidity and the Fed, tested', 'money'),
+                             ('/treasuries.html', 'Treasury companies', 'Strategy, Strive, Metaplanet and more', 'treasuries'),
+                             ('/etfs.html', 'Spot ETFs', 'Holdings and flows from SEC filings', '')]),
         ('Who got it right?', [('/indicators.html', 'Indicator report cards', 'Every signal graded A to F', 'indicators'),
                                ('/alerts.html', 'Signal alerts', 'Hear when the cycle turns, free', ''),
                                ('/scorecard.html', 'Prediction scorecard', 'Public price calls, checked', 'scorecard'),
                                ('/calls/', 'Pundit track records', 'Each caller’s full record', '')]),
+        ('Big questions', [('/who-owns.html', 'Who owns bitcoin?', 'All 21 million, by holder', ''),
+                            ('/quantum.html', 'Quantum readiness', 'How far bitcoin’s upgrade has come', '')]),
         ('Chart library', [('/charts.html', 'All charts', 'Every chart, searchable', ''),
                            ('/charts.html#blockworx-originals', 'Our original indicators', 'Gauge, Consensus, Rhyme and more', ''),
                            ('/charts.html#on-chain', 'On-chain and mining', 'Addresses, fees, hashrate, miners', ''),
@@ -42,15 +43,16 @@ MENU = {
                            ('/bitcoin-investment-calculator.html', 'If you had bought…', 'Any amount, any date since 2010', ''),
                            ('/halving.html', 'Halving countdown', 'Blocks and days to the next one', ''),
                            ('/price-history.html', 'Price on any date', 'Daily history back to 2010', '')]),
+        ('Use bitcoin', [('/exchanges.html', 'Where to buy bitcoin', 'Exchanges ranked by real cost', ''),
+                          ('/spend.html', 'Where to spend bitcoin', 'Shops near you and online', ''),
+                          ('/fees.html', 'Fee estimator', 'What a payment costs right now', ''),
+                          ('/custody.html', 'Self-custody planner', 'Pick a setup that fits', '')]),
         ('Try it with your numbers', [('/where-do-you-rank.html', 'Where do you rank?', 'Your bitcoin against every address', ''),
-                                      ('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
-                                      ('/hodl.html', 'HODL simulator', 'Can you beat just holding?', ''),
-                                      ('/fees.html', 'Fee estimator', 'What a payment costs right now', ''),
-                                      ('/spend.html', 'Where to spend bitcoin', 'Shops near you and online', '')]),
+                                       ('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
+                                       ('/hodl.html', 'HODL simulator', 'Can you beat just holding?', '')]),
         ('Plan and test', [('/regime.html#tester', 'Strategy and DCA tester', 'Back-test a plan on real history', ''),
-                           ('/exit-plan.html', 'Exit plan tester', 'Take profit in steps, tested', ''),
-                           ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', ''),
-                           ('/custody.html', 'Self-custody planner', 'Pick a setup that fits', '')]),
+                            ('/exit-plan.html', 'Exit plan tester', 'Take profit in steps, tested', ''),
+                            ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', '')]),
         ('Build your own', [('/builder.html', 'Chart builder', 'Overlay series or write a formula', ''),
                             ('/stack.html', 'Stack tracker', 'Your buys, privately', ''),
                             ('/tradingview.html', 'TradingView scripts', 'Our indicators, free', ''),
@@ -80,8 +82,7 @@ MENU = {
                               ('/history.html', 'Bitcoin history', 'Every big moment, block by block', ''),
                               ('/bitcoin-obituaries.html', 'Bitcoin obituaries', 'Declared dead, year after year', ''),
                               ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
-                              ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', ''),
-                              ('/network.html', 'The network right now', 'Live blocks, fees and the mempool', '')]),
+                              ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', '')]),
     ]),
 }
 ORDER = [('today', 'Today', '/'), ('research', None, None),
@@ -105,7 +106,7 @@ SEC = {
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
     'guides.html': ('learn', ''), 'exchanges.html': ('learn', 'Where to buy bitcoin'), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'hardware-wallets.html': ('learn', 'Hardware wallets'), 'desktop-wallets.html': ('learn', 'Desktop wallets'), 'scams.html': ('learn', 'Scam alerts'),
-    'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
+    'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('research', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
     'news.html': ('news', ''), 'charts.html': ('charts', ''), 'index.html': ('today', ''),
 }
 
@@ -114,14 +115,19 @@ CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="curr
 
 # Groups shown as a compact link row in the dropdown's footer instead of a column (still listed in the site footer).
 FOOT_GROUPS = {'Chart library'}
+# Dropdown columns, left to right. Groups listed together share a column, so no dropdown is taller than a small laptop screen.
+STACK = {'research': [['Is bitcoin cheap?', 'What moves it?'], ['Where in the cycle?'], ['Live right now'], ['Who got it right?', 'Big questions']],
+         'tools': [['Quick answers'], ['Use bitcoin'], ['Try it with your numbers', 'Plan and test'], ['Build your own']]}
 
 
 def panel(key):
     title, hub, hub_lbl, groups = MENU[key]
-    cols = ''.join(
-        f'<div class="mn-g"><p class="mn-gh">{g}</p>' + ''.join(
-            f'<a href="{h}"><b>{t}</b><span>{b}</span>' + (f'<em data-m="{m}"></em>' if m else '') + '</a>' for h, t, b, m in links) + '</div>'
-        for g, links in groups if g not in FOOT_GROUPS)
+    by = {g: (f'<div class="mn-g"><p class="mn-gh">{g}</p>' + ''.join(
+        f'<a href="{h}"><b>{t}</b><span>{b}</span>' + (f'<em data-m="{m}"></em>' if m else '') + '</a>' for h, t, b, m in links) + '</div>')
+          for g, links in groups if g not in FOOT_GROUPS}
+    lay = STACK.get(key)
+    if lay and sorted(sum(lay, [])) != sorted(by): raise SystemExit(f'STACK[{key!r}] and MENU list different groups')
+    cols = ''.join('<div class="mn-col">' + ''.join(by[g] for g in c) + '</div>' for c in lay) if lay else ''.join(by.values())
     extra = ''.join(
         f'<p class="mn-row"><span>{g}</span>' + ''.join(f'<a href="{h}">{t}</a>' for h, t, _, _ in links) + '</p>'
         for g, links in groups if g in FOOT_GROUPS)
@@ -170,8 +176,8 @@ TICKER = '''<div class="ticker" aria-live="off"><div class="wrap">
 # Titles come from MENU; the build stops if a pick no longer exists there.
 FT_PICKS = {
     'research': ['/charts.html', '/market.html', '/originals.html', '/valuation.html', '/scorecard.html'],
-    'tools': ['/sats-to-usd.html', '/bitcoin-investment-calculator.html', '/hodl.html', '/exit-plan.html', '/halving.html'],
-    'learn': ['/learn.html', '/custody.html', '/news.html', '/weekly/', '/history.html'],
+    'tools': ['/bitcoin-price.html', '/sats-to-usd.html', '/bitcoin-investment-calculator.html', '/hodl.html', '/halving.html'],
+    'learn': ['/learn.html', '/exchanges.html', '/custody.html', '/news.html', '/weekly/'],
     'military': ['/service-members.html#pay', '/tsp-vs-bitcoin.html', '/career.html', '/family-kit.html', '/pcs.html'],
 }
 CH_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5.5-6 4 4L21 6"/></svg>'
@@ -225,8 +231,10 @@ RELATED = {
     'scorecard.html': ['/calls/', '/indicators.html', '/valuation.html', '/originals.html'],
     'seasonality.html': ['/regime.html', '/originals.html', '/indicators.html', '/charts.html#cycles-halvings'],
     'etfs.html': ['/who-owns.html', '/treasuries.html', '/money.html', '/charts.html#etfs'],
-    'who-owns.html': ['/etfs.html', '/treasuries.html', '/satoshi.html', '/charts.html#on-chain'],
+    'who-owns.html': ['/etfs.html', '/treasuries.html', '/satoshi.html', '/quantum.html'],
     'bitcoin-obituaries.html': ['/history.html', '/scorecard.html', '/growing-up.html', '/what-happened-next.html'],
+    'satoshi.html': ['/quantum.html', '/whale-watch.html', '/history.html', '/blocks.html'],
+    'custody.html': ['/exchanges.html', '/hardware-wallets.html', '/desktop-wallets.html', '/quantum.html'],
     'exchanges.html': ['/custody.html', '/hardware-wallets.html', '/desktop-wallets.html', '/scams.html'],
     'bitcoin-price.html': ['/market.html', '/what-happened-next.html', '/valuation.html', '/news.html'],
     'liquidations.html': ['/battle.html', '/market.html', '/regime.html', '/whale-watch.html'],
@@ -689,6 +697,25 @@ def fill_counts(s):
     return re.sub(r'<!--n:calcs-->.*?<!--/n:calcs-->', f'<!--n:calcs-->{k}<!--/n:calcs-->', s)
 
 
+NO_MENU = {'about.html', 'legal.html', 'sources.html', 'status.html', 'why-bitcoin-only.html',      # footer
+           'quiet-markets.html',      # on the Research page
+           'embed.html', 'widget.html', '404.html', 'index.html'}
+
+
+def check_directory():
+    """Stop the build when a page can't be found: every page belongs in a dropdown, and every dropdown link on that section's own page."""
+    bad, listed = [], {h.split('#')[0] for _, _, _, gs in MENU.values() for _, ls in gs for h, _, _, _ in ls} | {m[1] for m in MENU.values()} | {o[2] for o in ORDER if o[2]}
+    main = lambda f: re.sub(r'<nav aria-label="Sections".*?</nav>|<footer>.*?</footer>', '', open(f, encoding='utf-8').read(), flags=re.S)
+    for title, hub, _, groups in MENU.values():
+        body = main(hub.lstrip('/'))
+        for g, ls in groups:
+            if g in FOOT_GROUPS: continue
+            bad += [f'{h} ("{t}") is in the {title} menu but not on {hub}' for h, t, _, _ in ls if not re.search('href="/?' + re.escape(h.lstrip('/')) + '["#]', body) and not (h.startswith(hub + '#') and f'id="{h.split("#")[1]}"' in body)]
+    bad += [f'/{f} is not in any menu (add it to MENU, or to NO_MENU if that is on purpose)' for f in sorted(glob.glob('*.html')) if '/' + f not in listed and f not in NO_MENU]
+    if bad: raise SystemExit('Directory check failed:\n  ' + '\n  '.join(bad))
+    print('directory check: every page is in its menu and on its section page')
+
+
 def build():
     write_glossary()
     built = []
@@ -724,6 +751,7 @@ def build():
     open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
         ''.join(f'<url><loc>https://blockworx.org/{u}</loc></url>' for u in urls) + '</urlset>\n')
     print('built', built)
+    check_directory()
 
 if __name__ == '__main__':
     build()

@@ -36,7 +36,7 @@ function open(){
   }
   box.hidden = false; document.documentElement.classList.add('srch-open');
   const inp = box.querySelector('input'); inp.focus(); inp.select();
-  if (!IDX) fetch('/data/search.json').then(r => r.json()).then(j => { IDX = j.items.map(x => ({...x, _t: norm(x.t), _h: norm(x.t + ' ' + (x.s || '') + ' ' + (x.d || '') + ' ' + (x.k || ''))})); run(inp.value); }).catch(() => { box.querySelector('.srch-list').innerHTML = '<li class="srch-empty">Search is unavailable right now.</li>'; });
+  if (!IDX) fetch('/data/search.json').then(r => r.json()).then(j => { IDX = j.items.map(x => ({...x, _t: norm(x.t), _h: norm(x.t + ' ' + (x.s || '') + ' ' + (x.d || '') + ' ' + (x.k || '') + ' ' + (x.a || '').replace(/\|/g, ' ')), _a: (x.a || '').split('|').map(norm)})); run(inp.value); }).catch(() => { box.querySelector('.srch-list').innerHTML = '<li class="srch-empty">Search is unavailable right now.</li>'; });
   else run(inp.value);
 }
 function close(){ if (box){ box.hidden = true; document.documentElement.classList.remove('srch-open'); } }
@@ -47,7 +47,7 @@ function run(q){
   hits = IDX.map(x => {
     if (!words.every(w => x._h.includes(w))) return null;
     let sc = 0; words.forEach(w => { if (x._t.startsWith(w)) sc += 6; else if ((' ' + x._t).includes(' ' + w)) sc += 4; else if (x._t.includes(w)) sc += 2; });
-    if (x._t === words.join(' ')) sc += 10; if (x.k === 'Tool' || x.k === 'Page') sc += 1;
+    const all = words.join(' '); if (x._t === all) sc += 10; else if (words.length > 1 && x._t.includes(all)) sc += 5; if (x._a.includes(all)) sc += 20; if (x.k === 'Tool' || x.k === 'Page') sc += 1;
     return [sc, x];
   }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 12).map(a => a[1]);
   sel = 0; paint();

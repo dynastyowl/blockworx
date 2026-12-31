@@ -6,10 +6,19 @@ os.chdir(ROOT)
 strip = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 TOOLS = {'exchanges.html', 'spend.html', 'market.html', 'battle.html', 'valuation.html', 'treasuries.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', 'tsp-vs-bitcoin.html', 'sdp.html', 'fees.html', 'indicators.html', 'hodl.html', 'sats-index.html', 'scorecard.html'}
 FEAT = {'exchanges.html', 'hardware-wallets.html', 'desktop-wallets.html', 'guides.html', 'spend.html', 'news.html', 'market.html', 'battle.html', 'valuation.html', 'treasuries.html', 'satoshi.html', 'history.html', 'energy.html', 'money.html', 'regime.html', 'originals.html', '/weekly/', 'indicators.html', '/calls/', 'charts.html', 'service-members.html#pay', 'tsp-vs-bitcoin.html', 'fees.html', 'learn.html', 'hodl.html', 'sats-index.html', 'scorecard.html', 'seasonality.html', 'research.html', 'tools.html', '/charts/mayer-multiple/', '/charts/power-law-rainbow/', 'custody.html', 'scams.html'}
+# Other words people type for a page. A search for exactly one of these puts the page first.
+ALIAS = {'/exchanges.html': 'buy|buy bitcoin|buying|exchange|exchanges|where to buy|coinbase|kraken|cash app|strike|river|swan|gemini|robinhood|no kyc|dex',
+         '/hardware-wallets.html': 'hardware wallet|hardware wallets|cold wallet|cold storage|ledger|trezor|coldcard|bitbox|jade|blockstream jade|passport|foundation|seedsigner|keystone|tangem',
+         '/desktop-wallets.html': 'desktop wallet|desktop wallets|software wallet|hot wallet|sparrow|electrum|bitcoin core',
+         '/news.html': 'news|headlines|bitcoin news', '/bitcoin-price.html': 'price|bitcoin price|btc price|btc', '/fees.html': 'fee|fees',
+         '/halving.html': 'halving|next halving|countdown', '/etfs.html': 'etf|etfs|spot etf|ibit|fbtc|gbtc', '/network.html': 'network|mempool|blocks',
+         '/whale-watch.html': 'whale|whales|dormant', '/quantum.html': 'quantum|post-quantum|bip-360|bip-363', '/liquidations.html': 'liquidation|liquidations|leverage',
+         '/spend.html': 'spend|spend bitcoin|shops|merchants', '/custody.html': 'custody|self custody|self-custody|seed phrase', '/service-members.html': 'military|service members|army|navy|air force',
+         '/bitcoin-investment-calculator.html': 'calculator|what if', '/where-do-you-rank.html': 'rank|percentile|rich list', '/learn.html': 'learn|bitcoin 101|beginner|what is bitcoin'}
 items, seen = [], set()
 def add(t, u, k, d='', s=''):
     if not t or u in seen: return
-    seen.add(u); items.append({'t': t, 'u': u, 'k': k, 'd': d[:150], 's': s, **({'feat': 1} if u.lstrip('/') in FEAT or u in FEAT else {})})
+    seen.add(u); items.append({'t': t, 'u': u, 'k': k, 'd': d[:150], 's': s, **({'a': ALIAS[u]} if u in ALIAS else {}), **({'feat': 1} if u.lstrip('/') in FEAT or u in FEAT else {})})
 for f in sorted(glob.glob('*.html')):
     if f in ('404.html',): continue
     s = open(f, encoding='utf-8').read()

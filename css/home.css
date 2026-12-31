@@ -14,7 +14,7 @@
 .hm-ghost:hover{border-color:var(--or);color:var(--or)}
 .hm-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:18px}
 .hm-head h2{margin:0}
-.hm-head a{font-weight:700;text-decoration:none}
+.hm-head a{font-weight:700;text-decoration:none}.hm-lk{display:flex;flex-wrap:wrap;gap:6px 22px}
 .hm-read{padding:48px 0}
 .hm-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .hm-r{display:grid;align-content:start;gap:4px;background:var(--card);border-radius:16px;padding:16px;color:var(--ink);text-decoration:none;border:1px solid transparent;transition:border-color .15s}
