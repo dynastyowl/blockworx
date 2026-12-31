@@ -4,6 +4,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search), id = q.get('c'), range = q.get('r') || null;
+  var th = q.get('t'); if (th === 'light' || (th === 'auto' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.className = 'em-light';
   var cur = (window.BW_CHARTS || []).find(function (c) { return c.id === id; });
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fail(msg) {

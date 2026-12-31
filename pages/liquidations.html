@@ -1,0 +1,13 @@
+title: Bitcoin liquidations live: longs and shorts being wiped out | Blockworx
+description: Forced closes of leveraged bitcoin trades as they happen on Kraken and OKX, plus a liquidation price calculator tested on real history.
+h1: Bitcoin liquidations
+lede: Leveraged traders being closed out, as it happens, and what it would take to wipe out a trade of your own.
+og: og-liquidations.png
+css: daily.css
+js: feeds.js,liq.js
+---
+<section class="pg"><div class="wrap">
+<p><span class="dl est" id="lqSt">Connecting…</span></p>
+<div class="lq-two"><div class="lq-s" id="lqL"><span>Longs wiped out</span><b>$0</b><span>bet on a rise</span></div><div class="lq-s s" id="lqS"><span>Shorts wiped out</span><b>$0</b><span>bet on a fall</span></div></div><div class="lq-bar" id="lqBar"></div><p class="note" id="lqSince"></p>
+<div class="lq-g"><div class="db-panel"><h3>Over time</h3><p class="note" style="margin:0">Shorts above the line, longs below.</p><div class="lq-ch" id="lqCh"></div><div class="lq-ax" id="lqAx"></div></div><div class="db-panel"><h3>Latest</h3><ul class="lq-t" id="lqTape"></ul></div></div><div class="db-sec"><h2>How much leverage would survive?</h2><p class="db-l">Pick a side and a level of leverage. We check every start day of the last four years.</p><div class="db-panel lq-c"><div><div class="db-seg" id="lqDir" role="group" aria-label="Direction"><button type="button" data-v="1" aria-pressed="true">Long</button><button type="button" data-v="-1" aria-pressed="false">Short</button></div><label for="lqLev"><span>Leverage</span><b id="lqX">10x</b></label><input type="range" id="lqLev" min="2" max="100" value="10"><p style="margin:20px 0 4px;color:var(--mut)">Liquidated at about</p><div class="lq-p" id="lqP">…</div><p id="lqD" style="margin:8px 0 0"></p></div><div><h3>How often that trade was wiped out</h3><div id="lqT" class="lq-o"></div><p class="note" style="margin-top:18px">Isolated margin with a 0.5% maintenance requirement, using daily highs and lows. Fees and funding make the real numbers a little worse.</p></div></div></div><div class="db-sec"><h2>The leverage behind it</h2><p class="db-l">Updated once a day.</p><div class="db-g" id="lqK"></div></div><p class="note" style="margin-top:26px">Kraken Futures and OKX publish forced closes to anyone who connects. Binance, Bybit and others aren’t included, so the market-wide total is larger. Your browser keeps the last 24 hours it has seen. <a href="/battle.html">Watch them hit the Battle of the Blocks</a>.</p>
+</div></section>

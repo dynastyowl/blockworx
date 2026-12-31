@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p77'  # cache-busting version for shared assets on built pages
+V = 'p78'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -20,10 +20,13 @@ MENU = {
                                  ('/seasonality.html', 'Seasonality for traders', 'Best months for longs and shorts', 'seasonality')]),
         ('What moves it?', [('/market.html', 'Live market', 'Expected range, walls and price odds', ''),
                             ('/battle.html', 'Battle of the Blocks', 'Buyers vs sellers, live in 3D', ''),
+                            ('/liquidations.html', 'Liquidations', 'Leveraged trades wiped out, live', ''),
+                            ('/whale-watch.html', 'Whale watch', 'Big moves and coins waking up', ''),
                             ('/money.html', 'Money vs bitcoin', 'M2, liquidity and the Fed, tested', 'money'),
                             ('/treasuries.html', 'Treasury companies', 'Strategy, Strive, Metaplanet and more', 'treasuries'),
                             ('/etfs.html', 'Spot ETFs', 'Holdings and flows from SEC filings', ''),
-                            ('/who-owns.html', 'Who owns bitcoin?', 'All 21 million, by holder', '')]),
+                            ('/who-owns.html', 'Who owns bitcoin?', 'All 21 million, by holder', ''),
+                            ('/quantum.html', 'Quantum readiness', 'How far bitcoin’s upgrade has come', '')]),
         ('Who got it right?', [('/indicators.html', 'Indicator report cards', 'Every signal graded A to F', 'indicators'),
                                ('/alerts.html', 'Signal alerts', 'Hear when the cycle turns, free', ''),
                                ('/scorecard.html', 'Prediction scorecard', 'Public price calls, checked', 'scorecard'),
@@ -34,11 +37,13 @@ MENU = {
                            ('/charts.html#macro', 'Macro and money', 'M2, rates, the dollar, gold', '')]),
     ]),
     'tools': ('Tools', '/tools.html', 'All tools', [
-        ('Quick answers', [('/sats-to-usd.html', 'Sats converter', 'Sats, bitcoin and dollars, live', ''),
+        ('Quick answers', [('/bitcoin-price.html', 'Bitcoin price', 'Live, from one hour to all time', ''),
+                           ('/sats-to-usd.html', 'Sats converter', 'Sats, bitcoin and dollars, live', ''),
                            ('/bitcoin-investment-calculator.html', 'If you had bought…', 'Any amount, any date since 2010', ''),
                            ('/halving.html', 'Halving countdown', 'Blocks and days to the next one', ''),
                            ('/price-history.html', 'Price on any date', 'Daily history back to 2010', '')]),
-        ('Try it with your numbers', [('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
+        ('Try it with your numbers', [('/where-do-you-rank.html', 'Where do you rank?', 'Your bitcoin against every address', ''),
+                                      ('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
                                       ('/hodl.html', 'HODL simulator', 'Can you beat just holding?', ''),
                                       ('/fees.html', 'Fee estimator', 'What a payment costs right now', ''),
                                       ('/spend.html', 'Where to spend bitcoin', 'Shops near you and online', '')]),
@@ -49,6 +54,7 @@ MENU = {
         ('Build your own', [('/builder.html', 'Chart builder', 'Overlay series or write a formula', ''),
                             ('/stack.html', 'Stack tracker', 'Your buys, privately', ''),
                             ('/tradingview.html', 'TradingView scripts', 'Our indicators, free', ''),
+                            ('/embeds.html', 'Widgets for your site', 'Price, gauge, halving or any chart', ''),
                             ('/data.html', 'Open data', 'Free JSON files', '')]),
     ]),
     'military': ('Service Members', '/service-members.html', 'Service member hub', [
@@ -92,6 +98,8 @@ SEC = {
     'halving.html': ('tools', 'Halving countdown'), 'price-history.html': ('tools', 'Price on any date'), 'sats-index.html': ('tools', 'Sats index'), 'hodl.html': ('tools', 'HODL simulator'),
     'fees.html': ('tools', 'Fee estimator'), 'spend.html': ('tools', 'Where to spend bitcoin'), 'exit-plan.html': ('tools', 'Exit plan tester'), 'builder.html': ('tools', 'Chart builder'), 'stack.html': ('tools', 'Stack tracker'),
     'tradingview.html': ('tools', 'TradingView scripts'), 'data.html': ('tools', 'Open data'),
+    'bitcoin-price.html': ('tools', 'Bitcoin price'), 'where-do-you-rank.html': ('tools', 'Where do you rank?'), 'embeds.html': ('tools', 'Widgets for your site'),
+    'liquidations.html': ('research', 'Liquidations'), 'whale-watch.html': ('research', 'Whale watch'), 'quantum.html': ('research', 'Quantum readiness'),
     'market.html': ('research', 'Live market'), 'battle.html': ('research', 'Battle of the Blocks'), 'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
     'service-members.html': ('military', ''), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
@@ -220,6 +228,11 @@ RELATED = {
     'who-owns.html': ['/etfs.html', '/treasuries.html', '/satoshi.html', '/charts.html#on-chain'],
     'bitcoin-obituaries.html': ['/history.html', '/scorecard.html', '/growing-up.html', '/what-happened-next.html'],
     'exchanges.html': ['/custody.html', '/hardware-wallets.html', '/desktop-wallets.html', '/scams.html'],
+    'bitcoin-price.html': ['/market.html', '/what-happened-next.html', '/valuation.html', '/news.html'],
+    'liquidations.html': ['/battle.html', '/market.html', '/regime.html', '/whale-watch.html'],
+    'whale-watch.html': ['/who-owns.html', '/where-do-you-rank.html', '/blocks.html', '/network.html'],
+    'where-do-you-rank.html': ['/who-owns.html', '/whale-watch.html', '/stack.html', '/sats-to-usd.html'],
+    'quantum.html': ['/custody.html', '/satoshi.html', '/history.html', '/bitcoin-obituaries.html'],
     'news.html': ['/weekly/', '/market.html', '/scorecard.html', '/history.html'],
     'market.html': ['/battle.html', '/what-happened-next.html', '/regime.html', '/boredom-meter.html'],
     'battle.html': ['/market.html', '/regime.html', '/money.html', '/charts.html#on-chain'],
@@ -315,6 +328,10 @@ def ld(slug, meta):
             {'@type': 'ListItem', 'position': 1, 'name': 'Blockworx', 'item': 'https://blockworx.org/'},
             {'@type': 'ListItem', 'position': 2, 'name': title, 'item': 'https://blockworx.org' + hub},
             {'@type': 'ListItem', 'position': 3, 'name': name}]})
+    qs = json.load(open('pages/faq.json', encoding='utf-8')).get(slug)
+    if qs:
+        items.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qs]})
     if slug == 'data.html':
         try:
             cat = json.load(open('data/catalog.json', encoding='utf-8'))
@@ -357,6 +374,15 @@ def write_glossary():
     json.dump({'terms': out}, open('data/glossary.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
+def faq(slug):
+    """Questions and answers from pages/faq.json, shown at the end of the page."""
+    qs = json.load(open('pages/faq.json', encoding='utf-8')).get(slug)
+    if not qs:
+        return ''
+    return ('<section class="faq" id="faq"><div class="wrap"><h2>Common questions</h2>' +
+            ''.join(f'<details><summary>{html.escape(q)}</summary><p>{html.escape(a, quote=False)}</p></details>' for q, a in qs) + '</div></section>\n')
+
+
 def data_v(name):
     """Files that change without a version bump (the weekly obituaries list) are versioned by their content."""
     if name != 'obituaries-data.js':
@@ -374,6 +400,8 @@ def page(meta, body, slug):
     js = ''.join(f'\n<script src="js/{j.strip()}?v={data_v(j.strip())}"></script>' for j in (meta.get('js', '') + ',' + extra_js + gl).split(',') if j.strip())
     sec_slug = 'weekly/' if slug.startswith('weekly/') else 'calls/' if slug.startswith('calls/') else slug
     cr = crumb(slug) if slug in SEC else meta.get('crumb', '')
+    if faq(slug) and 'daily.css' not in css:
+        css += f'\n<link rel="stylesheet" href="css/daily.css?v={V}">'
     hero = ''
     jnav = ''
     body, _, after = body.partition('<!--after-->')  # shown under every depth tab
@@ -416,7 +444,7 @@ def page(meta, body, slug):
 {topbar(sec_slug)}
 
 {hero}{depth(meta.get('depth', ''), jnav + body)}{after}
-{related(slug)}
+{faq(slug)}{related(slug)}
 {FOOTER}
 
 <script src="js/data.js?v={V}"></script>
@@ -554,10 +582,11 @@ def originals_cards(t):
              rd.get('word') or '', rd.get('tone') or 'neutral', g['now'], dial_v=g['now'])
     if cs and cs.get('bottom') and cs.get('top'):
         bot, top = cs['bottom'][-1] or 0, cs['top'][-1] or 0
+        br, tr = cs.get('bottomRows', []), cs.get('topRows', [])
         on = [r['name'] for r in cs.get('bottomRows', []) + cs.get('topRows', []) if r.get('on')]
         word = 'Bottom signals lead' if bot > top and bot >= 25 else 'Top signals lead' if top > bot and top >= 25 else 'Mostly quiet'
-        card('originals.html#consensus', 'Signal Consensus', f'{bot:.0f}% / {top:.0f}%',
-             'Share of graded bottom / top signal weight firing' + (f'. On: {on[0]}' + (f' and {len(on) - 1} more' if len(on) > 1 else '') + '.' if on else '.'),
+        card('originals.html#consensus', 'Signal Consensus', f'{sum(1 for r in br if r.get("on"))} of {len(br)}',
+             f'bottom signals on, and {sum(1 for r in tr if r.get("on"))} of {len(tr)} top signals' + (f'. On: {on[0]}' + (f' and {len(on) - 1} more' if len(on) > 1 else '') + '.' if on else '.'),
              word, 'cheap' if word.startswith('Bottom') else 'hot' if word.startswith('Top') else 'neutral')
     r = (o.get('rhyme') or {}).get('peak')
     if r and r.get('best'):
@@ -683,6 +712,10 @@ def build():
         if 'application/rss+xml' not in s: s = s.replace('<link rel="manifest" href="site.webmanifest">', '<link rel="manifest" href="site.webmanifest">\n<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">', 1)
         if 'js/site.js' not in s: s = s.replace('<script src="js/ticker.js', SITE_JS.format(V=V) + '\n<script src="js/ticker.js', 1)
         open(f, 'w', encoding='utf-8').write(s)
+    # chart names for the embed builder
+    if os.path.isfile('data/chart-meta.json'):
+        cl = sorted(([k, x['title']] for k, x in json.load(open('data/chart-meta.json', encoding='utf-8'))['charts'].items() if not k.endswith('calculator')), key=lambda r: r[1])
+        open('js/chart-list.js', 'w', encoding='utf-8').write('// Written by scripts/build_pages.py for the embed builder.\nwindow.BW_CHART_LIST = ' + json.dumps(cl, ensure_ascii=False) + ';\n')
     # sitemap
     charts = sorted(f'charts/{d}/' for d in os.listdir('charts') if os.path.isfile(f'charts/{d}/index.html')) if os.path.isdir('charts') else []
     callers = (['calls/'] + sorted(f'calls/{d}/' for d in os.listdir('calls') if os.path.isfile(f'calls/{d}/index.html'))) if os.path.isdir('calls') else []

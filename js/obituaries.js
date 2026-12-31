@@ -133,7 +133,7 @@ monitor();
 fetch('/data/btc-daily.json').then(r => r.json()).then(j => {
   P = {t0: ms(j.start), c: j.c}; now = (window.BWLive && BWLive.price) || j.c[j.c.length - 1];
   since(); buy(); kpis(); drawOv(); new ResizeObserver(drawOv).observe(ov);
-  let t = 0; addEventListener('bw:price', e => { now = e.detail; if (Date.now() - t < 5000) return; t = Date.now(); since(); buy(); }); addEventListener('bw:block', kpis);
+  let t = 0; addEventListener('bw:price', e => { now = e.detail || now; if (Date.now() - t < 5000) return; t = Date.now(); since(); buy(); }); addEventListener('bw:block', kpis);
 }).catch(() => { $('obOver').hidden = true; document.querySelector('.ob-buy').hidden = true; document.querySelectorAll('.ob-x').forEach(x => x.hidden = true); });
 if (location.hash){ const el = $(location.hash.slice(1)); if (el) setTimeout(() => { el.classList.remove('w'); el.scrollIntoView({block: 'start'}); }, 50); }
 })();

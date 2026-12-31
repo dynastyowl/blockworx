@@ -42,6 +42,15 @@ Build order (what the workflow runs): `grade_calls.js`, `originals.js`, `regime.
 
 New calls submitted through the "Submit a call" form arrive as GitHub issues labeled **new call**. Add the good ones to `js/calls-data.js`.
 
+## Live pages and widgets (December 2026)
+- `js/feeds.js` (`BWFeed`) is the shared data layer: Coinbase candles, mempool.space, reconnecting sockets, number formats. `css/daily.css` styles everything below.
+- `bitcoin-price.html` (`js/price.js`), `whale-watch.html` (`js/whales.js`, mempool.space block summaries; coin age is the age of the largest input), `liquidations.html` (`js/liq.js`, Kraken Futures and OKX sockets, a day kept in the visitor's browser; the calculator tests daily highs and lows).
+- `where-do-you-rank.html`: counts in `js/rank-data.js`, from ChainQuery's Sunday report. Refresh monthly.
+- `quantum.html`: hand-kept in `js/quantum-data.js`; update `asof`, step states and proposals with a source each time. Exposure figures are CC BY 4.0 from bitcoinyears.com.
+- "Why did bitcoin move today?" (`js/move.js`) fills any `[data-bw-move]`, using hourly Coinbase prices and `data/news.json`.
+- `embeds.html` builds iframe code for `embed.html` (charts; `t=light|auto`) and `widget.html` (`w=price|gauge|halving|fees`). `js/chart-list.js` is written by `build_pages.py`.
+- FAQs live in `pages/faq.json`; `build_pages.py` adds them to the page and to its structured data.
+
 ## Pages
 - Hand-written: `index.html` (home), `charts.html`, `service-members.html`
 - Built from `pages/*.html` fragments by `python scripts/build_pages.py`: every other top-level page (research, tools, valuation, energy, money, treasuries, originals, regime, indicators, scorecard, sats-index, hodl, blocks, history, satoshi, learn, glossary, custody, scams, fees, sdp, tsp-vs-bitcoin, career, family-kit, pcs, about, legal, sources, status)

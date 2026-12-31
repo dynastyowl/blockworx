@@ -100,7 +100,7 @@ window.BWToday.then(t => {
 // ---- time range picker shared by every dated chart: 1M, 3M, 6M, 1Y, 4Y, All, since a year, since a date ----
 window.BWRange = (function(){
   const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const INTRA = [['1d', '24H', 1], ['7d', '7D', 7]];
+  const INTRA = [['1h', '1H', 1 / 24], ['1d', '24H', 1], ['7d', '7D', 7]];
   const PRESETS = [['1m', '1M', 30.4], ['3m', '3M', 91.3], ['6m', '6M', 182.6], ['1y', '1Y', 365.25], ['4y', '4Y', 1461], ['all', 'All', null]];
   const iso = t => new Date(t).toISOString().slice(0, 10);
   function from(key, first, last){
@@ -114,6 +114,7 @@ window.BWRange = (function(){
   // x-axis labels that suit the span: years, months or days
   function ticks(t0, t1, small){
     const span = (t1 - t0) / DAY, out = [], d0 = new Date(t0);
+    if (span <= .1){ for (let t = Math.ceil(t0 / 9e5) * 9e5; t <= t1; t += 9e5) out.push([t, new Date(t).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})]); return out; }
     if (span <= 2){ // hours, in the visitor's own time zone
       const st = (small ? 6 : 3) * 36e5; for (let t = Math.ceil(t0 / st) * st; t <= t1; t += st) out.push([t, new Date(t).toLocaleTimeString('en-US', {hour: 'numeric'})]);
       return out;
@@ -127,6 +128,7 @@ window.BWRange = (function(){
   function label(key, t0){
     const p = PRESETS.find(x => x[0] === key);
     if (!key || key === 'all') return 'all history';
+    if (key === '1h') return 'the last hour';
     if (key === '1d') return 'the last 24 hours';
     if (key === '7d') return 'the last 7 days';
     if (p) return {'1m': 'the last month', '3m': 'the last 3 months', '6m': 'the last 6 months', '1y': 'the last year', '4y': 'the last 4 years'}[key];

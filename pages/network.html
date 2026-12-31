@@ -5,8 +5,8 @@ lede: Blocks waiting to be mined and the latest ones found, what a payment costs
 og: og-network.png
 crumb: <a href="learn.html">Learn</a> / The network right now
 current: learn.html
-css: blockstrip.css, network.css, slogans.css
-js: blockstrip.js, network.js, slogans.js
+css: blockstrip.css, network.css, slogans.css, daily.css
+js: feeds.js, netday.js, blockstrip.js, network.js, slogans.js
 ---
 <section class="pg"><div class="wrap">
 <p class="nw-live" id="nwLive"><span class="dl live">Live</span><i></i><span class="nw-st">Connecting to mempool.space…</span></p>
@@ -15,6 +15,11 @@ js: blockstrip.js, network.js, slogans.js
   <div class="nw-hd"><h2>Blocks</h2><p class="note">Left of the line: the next blocks miners are lining up, from what's waiting now. Right: the latest blocks found. Colour shows the fees inside each block.</p></div>
   <div id="nwStrip"></div>
   <p class="note nw-fail" id="nwStripFail" hidden>The live block feed isn't reachable right now. It retries every 30 seconds.</p>
+</div>
+
+<div class="card nw-day" id="last-24-hours" style="margin-top:18px">
+  <div class="nw-hd"><h2>The last 24 hours</h2><p class="note">Added up from every block found in the past day.</p></div>
+  <div id="ndBox"><p class="note">Adding up the last day’s blocks…</p></div>
 </div>
 
 <div class="sl sl-tick"><div><p class="sl-t"><span>Kill me if you must.</span><span class="sl-tt">Tick tock, next block.</span></p><p class="sl-since" hidden><b></b><span></span></p></div>

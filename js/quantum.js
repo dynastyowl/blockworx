@@ -1,0 +1,19 @@
+/* Quantum readiness tracker (quantum.html); content in js/quantum-data.js. The address check never leaves the page. */
+(function(){
+const Q = window.BW_QUANTUM, F = window.BWFeed, $ = i => document.getElementById(i); if (!Q || !$('qtS')) return;
+const done = Q.steps.filter(s => s[0] === 2).length, nice = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
+$('qtH').innerHTML = `<b>${done} of ${Q.steps.length}</b><span>steps finished</span>`; $('qtD').textContent = nice(Q.asof);
+$('qtS').innerHTML = Q.steps.map(([d, t, n], i) => `<li class="s${d}" style="--k:${i}"><i aria-hidden="true"></i><div><h3>${t}</h3><em>${['Not started', 'Under way', 'Done'][d]}</em><p>${n}</p></div></li>`).join('');
+$('qtP').innerHTML = Q.props.map(([n, s, c, d, w, u]) => `<a class="qt-p ${c}" href="${u}" target="_blank" rel="noopener"><h3>${n}</h3><em>${s}</em><p>${d}</p><small>Last change: ${w} ↗</small></a>`).join('');
+$('qtL').innerHTML = Q.log.map(([d, t, u, f]) => `<li class="${f ? 'next' : ''}"><b>${d}</b><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
+const E = Q.exp, mx = Math.max(...E.rows.map(r => r[1])), draw = () => { const p = (window.BWLive && BWLive.price) || 0; $('qtE').innerHTML = `<div class="qt-e"><b>${(E.total / 1e6).toFixed(2)}M BTC</b><span>${E.pct}% of all bitcoin has a public key anyone can see${p ? ', worth ' + F.big(E.total * p) : ''}. That is ${F.n0(-E.year)} BTC less than a year ago.</span></div>` + E.rows.map(([n, v, w, a], i) => `<div class="qt-r${a ? ' a' : ''}" style="--w:${(v / mx * 100).toFixed(1)}%;--k:${i}"><span>${n}</span><i></i><b>${F.n0(v)} BTC</b><small>${w}</small></div>`).join(''); };
+draw(); addEventListener('bw:price', draw, {once: true}); $('qtEA').textContent = nice(E.asof);
+let spent = null; const inp = $('qtA'); function check(){ const a = inp.value.trim(), o = $('qtO'), l = a.toLowerCase(); let k = '';
+  if (/^(xprv|yprv|zprv)/.test(l) || (a.split(/\s+/).length >= 12)){ inp.value = ''; o.className = 'qt-o bad'; o.innerHTML = '<b>Never type a seed phrase or private key into any website.</b> We cleared it. This check needs only a public address.'; return; }
+  if (/^bc1z[a-z0-9]{8,}/.test(l)) k = 'z'; else if (/^bc1p[a-z0-9]{8,}/.test(l)) k = 'p'; else if (/^bc1q[a-z0-9]{8,}/.test(l)) k = 'h'; else if (/^[13][a-km-zA-HJ-NP-Z1-9]{20,}/.test(a)) k = 'h';
+  $('qtY').hidden = k !== 'h'; if (!a){ o.className = 'qt-o'; o.textContent = 'Paste an address you use to receive bitcoin.'; return; } if (!k){ o.className = 'qt-o'; o.textContent = 'That doesn’t look like a full bitcoin address yet.'; return; }
+  const S = (c, t, x) => { o.className = 'qt-o ' + c; o.innerHTML = `<b>${t}</b> ${x}`; };
+  if (k === 'z') return S('warn', 'Not ready to use.', 'This is the proposed new address type. Bitcoin doesn’t enforce its rules yet, so coins sent there today could be taken by anyone.'); if (k === 'p') return S('warn', 'Key visible.', 'Taproot addresses show their public key from the first payment. For long-term savings, a fresh address starting with bc1q keeps the key hidden until you spend.');
+  if (spent == null) return S('', 'One more question.', 'Have you ever sent bitcoin from this address?'); spent ? S('warn', 'Key visible.', 'Spending showed this address’s public key. Moving what’s left to a fresh address you haven’t used hides it again.') : S('ok', 'Key hidden.', 'The public key isn’t on the blockchain. Keep it that way by using a new address for each payment. The key shows briefly when you spend.'); }
+inp.oninput = check; $('qtY').onclick = e => { const b = e.target.closest('button'); if (!b) return; spent = b.dataset.v === '1'; $('qtY').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); check(); }; check();
+})();

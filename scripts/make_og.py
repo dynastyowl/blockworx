@@ -6,6 +6,12 @@ def font(name, size):
     return ImageFont.truetype(path, size)
 CARDS = {
  'og-exchanges.png': ('Best places to buy bitcoin', 'Ranked by what they really cost, markup included.'),
+ 'og-price.png': ('Bitcoin price', 'Live, from the last hour to the first trade.'),
+ 'og-whales.png': ('Whale watch', 'The biggest bitcoin moves, and coins waking up after years.'),
+ 'og-liquidations.png': ('Bitcoin liquidations', 'Longs and shorts being wiped out, as it happens.'),
+ 'og-rank.png': ('Where do you rank?', 'Your bitcoin against every address that holds some.'),
+ 'og-quantum.png': ('Is bitcoin quantum-ready?', 'Seven steps, every proposal, and a check of your own address.'),
+ 'og-embeds.png': ('Bitcoin widgets for your site', 'Live price, Cycle Gauge, halving countdown and charts. Free.'),
  'og-guides.png': ('Learn about bitcoin', 'Guides, news and the stories behind it.'),
  'og-hardware-wallets.png': ('Hardware wallets, ranked', 'Ten bitcoin devices and how they held up in 2026.'),
  'og-desktop-wallets.png': ('Desktop wallets, ranked', 'Free bitcoin apps where you hold the keys.'),

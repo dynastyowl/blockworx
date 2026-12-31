@@ -73,9 +73,8 @@ Promise.all([fetch('/data/originals-latest.json').then(r => r.json()), fetch('/d
   // ---- Signal Consensus ----
   if (CS && $('orConsensus')){
     const last = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
-    const list = rows => rows.filter(r => r.on).map(r => `<li><span class="or-g"><i style="background:${GC[r.grade]}">${r.grade}</i>${esc(r.name)}</span></li>`).join('') || '<li class="src">None</li>';
-    $('orConsensus').innerHTML = `<div class="or-cs"><div><b class="pos">${Math.round(last(CS.bottom))}%</b><span>of bottom-signal weight firing</span></div><div><b class="neg">${Math.round(last(CS.top))}%</b><span>of top-signal weight firing</span></div></div>
-      <h4>Bottom signals on</h4><ul class="or-list">${list(CS.bottomRows)}</ul><h4>Top signals on</h4><ul class="or-list">${list(CS.topRows)}</ul>`;
+    const list = (rows, name, w) => { const n = rows.filter(r => r.on).length; return `<div><h4>${n} of ${rows.length}<span>${name} on, ${Math.round(last(w))}% by weight</span></h4><ul>${rows.slice().sort((x, y) => y.on - x.on || y.weight - x.weight).map(r => `<li class="${r.on ? 'on' : ''}"><i aria-hidden="true">${r.on ? '✓' : ''}</i><span>${esc(r.name)}<span class="sr-only">${r.on ? ' (on)' : ' (off)'}</span></span><small>Grade ${r.grade}</small></li>`).join('')}</ul></div>`; };
+    $('orConsensus').innerHTML = `<div class="ck">${list(CS.bottomRows, 'bottom signals', CS.bottom)}${list(CS.topRows, 'top signals', CS.top)}</div>`;
   }
   // ---- Cycle Rhyme ----
   if (l.rhyme && $('orRhyme')){

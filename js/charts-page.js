@@ -147,7 +147,15 @@ if (!cur){
     if (built.noRange || built.xType === 'num'){ $('rng').innerHTML = ''; ch.draw(); }
     else {
       const first = Math.max(built.X[0], built.xMin != null ? built.xMin : -Infinity);
-      const rp = BWRange.mount($('rng'), {first, last, value: built.defaultRange || 'all', onChange: f => { ch.setRange(f, null); if (low) low.range(f); }});
+      const short = cur.id === 'btc-price' && window.BWFeed && BWCcy.code === 'USD', live = short && document.createElement('div');
+      if (live){ live.className = 'cbox'; live.hidden = true; $('cbox').after(live); }
+      const rp = BWRange.mount($('rng'), {first, last, value: built.defaultRange || 'all', intraday: short, onChange: (f, k) => {
+        const intra = short && ['1h', '1d', '7d'].includes(k); if (live){ live.hidden = !intra; $('cbox').hidden = intra; }
+        if (!intra){ ch.setRange(f, null); if (low) low.range(f); return; }
+        live.innerHTML = '<p class="loading">Loading live prices…</p>';
+        BWFeed.intra(k).then(p => { if (rp.key !== k) return; live.innerHTML = ''; BWChart.create(live, {X: p.map(x => x[0]), series: [{name: 'Bitcoin price, Coinbase', type: 'line', color: '#f7931a', width: 2, y: p.map(x => x[1]), axis: 'right'}], right: {label: 'Price (USD)', fmt: {money: true, dec: 0}}}).draw(); })
+          .catch(() => { live.innerHTML = '<p class="loading">Live prices aren’t reachable right now. Try a longer range.</p>'; });
+      }});
       ch.setRange(rp.from(), null); if (low) low.range(rp.from());
     }
     // currency picker for charts that show money (the choice applies site-wide and redraws the page)
@@ -177,7 +185,7 @@ if (!cur){
       const src = `https://blockworx.org/embed.html?c=${cur.id}` + (Array.isArray(window.BW_OC) && window.BW_OC.length ? `&oc=${window.BW_OC.join(',')}` : '');
       const code = `<iframe src="${src}" title="${esc(cur.title)}, by Blockworx" width="100%" height="440" style="border:0;border-radius:12px;max-width:900px" loading="lazy"></iframe>`;
       b = document.createElement('div'); b.id = 'embBox'; b.className = 'embbox';
-      b.innerHTML = `<p><b>Put this chart on your own site.</b> Paste this where you want it. It updates daily and links back here.</p><textarea readonly rows="3" aria-label="Embed code">${esc(code)}</textarea><div><button type="button" class="tbtn" id="embCopy">Copy code</button> <a href="${esc(src)}" target="_blank" rel="noopener">Preview</a></div>`;
+      b.innerHTML = `<p><b>Put this chart on your own site.</b> Paste this where you want it. It updates daily and links back here.</p><textarea readonly rows="3" aria-label="Embed code">${esc(code)}</textarea><div><button type="button" class="tbtn" id="embCopy">Copy code</button> <a href="${esc(src)}" target="_blank" rel="noopener">Preview</a> · <a href="/embeds.html?w=chart&c=${cur.id}">Theme, size and widgets</a></div>`;
       $('cbox').after(b); $('embBtn').setAttribute('aria-expanded', 'true'); $('embBtn').classList.add('active');
       $('embCopy').onclick = () => { const t = b.querySelector('textarea'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => document.execCommand('copy')).finally(() => { $('embCopy').textContent = 'Copied'; setTimeout(() => { if ($('embCopy')) $('embCopy').textContent = 'Copy code'; }, 1800); }); };
     };

@@ -1,0 +1,206 @@
+{
+ "bitcoin-price.html": [
+  [
+   "What is the price of bitcoin right now?",
+   "The number at the top of this page. It comes straight from Coinbase and changes with each trade. If the live feed can’t be reached, the page shows the last daily close."
+  ],
+  [
+   "Why do other sites show a slightly different price?",
+   "Bitcoin has no single official price. Each exchange has its own buyers and sellers, so prices usually differ by a few dollars. Many sites also average several exchanges."
+  ],
+  [
+   "What is bitcoin’s market cap?",
+   "The price multiplied by every bitcoin mined so far. It gives a sense of size, but it isn’t the amount of money that has been put in."
+  ],
+  [
+   "Can I buy less than one bitcoin?",
+   "Yes. A bitcoin splits into 100 million sats, and most exchanges let you start with a few dollars."
+  ],
+  [
+   "When is the bitcoin market open?",
+   "Always. It trades every hour of every day, including weekends and holidays. Our daily closes use midnight UTC."
+  ]
+ ],
+ "sats-to-usd.html": [
+  [
+   "How many sats are in one dollar?",
+   "Divide 100,000,000 by the bitcoin price. At $50,000 a bitcoin, one dollar buys 2,000 sats."
+  ],
+  [
+   "How many sats are in one bitcoin?",
+   "Exactly 100,000,000. That number never changes."
+  ],
+  [
+   "How much is 1 million sats?",
+   "One million sats is 0.01 BTC, or one hundredth of the bitcoin price."
+  ],
+  [
+   "Is a sat the same as a bitcoin?",
+   "It is the same money in a smaller unit, the way a cent is part of a dollar."
+  ]
+ ],
+ "halving.html": [
+  [
+   "When is the next bitcoin halving?",
+   "At block 1,050,000, expected in the spring of 2028. The countdown above gives the current estimate."
+  ],
+  [
+   "What will the block reward be after it?",
+   "1.5625 BTC per block, down from 3.125 BTC."
+  ],
+  [
+   "Does the price always go up after a halving?",
+   "It has been higher a year after each of the four halvings so far. Four is a small number, and other things were happening each time."
+  ],
+  [
+   "How many halvings are left?",
+   "There have been four, and there will be 33 in all. The reward reaches zero around 2140."
+  ]
+ ],
+ "price-history.html": [
+  [
+   "What was bitcoin’s first price?",
+   "Our daily history starts on July 18, 2010, when a bitcoin traded for less than 10 cents."
+  ],
+  [
+   "Which time zone are the closes in?",
+   "UTC. A day’s close is the price at midnight UTC, which is the evening before in the Americas."
+  ],
+  [
+   "What was bitcoin’s highest price?",
+   "About $126,000, on October 6, 2025. The highest daily close was $124,728 the same day."
+  ]
+ ],
+ "bitcoin-investment-calculator.html": [
+  [
+   "Does this include fees?",
+   "No. Buying usually costs from a fraction of a percent to a few percent, depending on where you buy."
+  ],
+  [
+   "Which price does it use?",
+   "That day’s closing price in UTC, then the live price for today’s value."
+  ],
+  [
+   "Do I owe tax on the gain?",
+   "In the US, selling or spending bitcoin at a gain is generally taxable, and simply holding it isn’t. A tax professional can speak to your case."
+  ]
+ ],
+ "fees.html": [
+  [
+   "Why do bitcoin fees change?",
+   "Each block has limited room. When many people send at once, those who pay more per byte go first, so fees rise until the rush passes."
+  ],
+  [
+   "Does sending more bitcoin cost more?",
+   "No. The fee depends on how much data the payment takes up, not how much it is worth."
+  ],
+  [
+   "What if I pay too little?",
+   "The payment waits. Most wallets let you raise the fee later, and an unconfirmed payment is usually dropped after about two weeks, leaving the coins with you."
+  ]
+ ],
+ "network.html": [
+  [
+   "How many transactions does bitcoin handle in a day?",
+   "The last 24 hours card on this page adds up the current count from every block. Lightning payments happen off the chain and aren’t included."
+  ],
+  [
+   "Why does “bitcoin moved” look so large?",
+   "A payment usually spends a whole coin and sends the change back, and that change is counted too. Exchanges also move the same coins around many times."
+  ],
+  [
+   "How long does a block take?",
+   "About ten minutes on average, but any single block can take seconds or more than an hour."
+  ]
+ ],
+ "whale-watch.html": [
+  [
+   "What is a bitcoin whale?",
+   "Someone who holds or moves a very large amount. There is no official cutoff. This page starts at 100 BTC."
+  ],
+  [
+   "Does a whale move mean a sale?",
+   "Often not. It may be an exchange tidying up its wallets, a custodian changing addresses or an owner moving coins to safer storage."
+  ],
+  [
+   "Why do coins that have been still for years matter?",
+   "They usually belong to early miners or long-term holders. When they move, people wonder if the owner plans to sell, so it often makes news."
+  ],
+  [
+   "Can you tell who sent it?",
+   "No. The blockchain shows addresses and amounts, not names."
+  ]
+ ],
+ "liquidations.html": [
+  [
+   "What is a liquidation?",
+   "A trader who borrows to make a bigger bet puts up a deposit. If the price moves too far the wrong way, the exchange closes the trade by force and the deposit is gone."
+  ],
+  [
+   "Why do liquidations speed up price moves?",
+   "Closing a long means selling, and closing a short means buying. When many are forced out together, each one pushes the price toward the next."
+  ],
+  [
+   "Why is your total lower than on other sites?",
+   "We count only what Kraken and OKX publish, starting from when you opened the page. Other sites add more exchanges and often estimate."
+  ],
+  [
+   "Can I be liquidated if I just own bitcoin?",
+   "No. It only happens with borrowed money, such as futures, margin trades or a loan backed by bitcoin."
+  ]
+ ],
+ "where-do-you-rank.html": [
+  [
+   "How many people own a whole bitcoin?",
+   "Nobody knows. About 980,000 addresses hold one or more, but many belong to exchanges, and some people spread their coins over many addresses."
+  ],
+  [
+   "What about bitcoin I keep on an exchange?",
+   "It sits in the exchange’s addresses, mixed with other customers’ coins. You can still type the amount here to see where it would rank."
+  ],
+  [
+   "Do you save what I type?",
+   "No. The math runs in your browser and nothing is sent anywhere."
+  ]
+ ],
+ "quantum.html": [
+  [
+   "Can a quantum computer steal bitcoin today?",
+   "No known machine can. The largest ones today are far too small and make too many errors to break bitcoin’s signatures."
+  ],
+  [
+   "Is this also about AI?",
+   "Yes. In December 2026, US agencies said AI labs had found new mathematical weaknesses in some widely used cryptography. No attack on bitcoin’s curve has been published, but developers are treating the upgrade as more urgent."
+  ],
+  [
+   "What should I do now?",
+   "Use a new address for every payment, avoid leaving savings on an address you have already spent from, and keep your wallet software current. Nothing needs to be moved in a rush."
+  ],
+  [
+   "Will I have to move my coins one day?",
+   "Probably, to a new kind of address once the upgrade is live. Be wary of anyone who contacts you offering to “quantum-protect” your bitcoin. That is a scam."
+  ],
+  [
+   "Would a quantum computer break mining too?",
+   "Mining uses hashing, which quantum computers weaken far less than signatures."
+  ]
+ ],
+ "embeds.html": [
+  [
+   "Is it really free?",
+   "Yes. Each widget keeps a small credit that links back here."
+  ],
+  [
+   "Will it slow my page down?",
+   "Barely. It loads only when a visitor scrolls near it."
+  ],
+  [
+   "Does it work with WordPress and Squarespace?",
+   "Yes. Add a custom HTML or code block and paste the line in."
+  ],
+  [
+   "Does it track my visitors?",
+   "The widgets set no cookies and have no ads. The live price comes from Coinbase, and blocks and fees from mempool.space, so your visitors’ browsers connect to them."
+  ]
+ ]
+}

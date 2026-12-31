@@ -1,0 +1,14 @@
+title: Free bitcoin widgets and charts for your website | Blockworx
+description: Put a live bitcoin price, Cycle Gauge, halving countdown, fees or any of our charts on your own site. Pick a theme and size, then copy one line.
+h1: Bitcoin widgets for your site
+lede: Pick one, set it up, copy the code. Free, no account, and it keeps itself up to date.
+og: og-embeds.png
+css: daily.css
+js: chart-list.js,embeds.js
+---
+<section class="pg"><div class="wrap">
+<div class="eb"><form id="ebF"><label>What to show<select name="kind"><option value="price">Live price</option><option value="gauge">Cycle Gauge</option><option value="halving">Halving countdown</option><option value="fees">Network fees</option><option value="chart">A chart</option></select></label>
+<label class="eb-ch" hidden>Chart<select id="ebC"></select></label><label>Theme<select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Match the visitor’s device</option></select></label>
+<label class="eb-ch" hidden>Starting range<select id="ebR"><option value="">All history</option><option value="1m">1 month</option><option value="3m">3 months</option><option value="1y">1 year</option><option value="4y">4 years</option></select></label><label class="eb-ch" hidden>Width<select id="ebW"><option value="100%">Fill the space</option><option value="600">600 pixels</option><option value="800">800 pixels</option></select></label><label class="eb-ch" hidden>Height in pixels<input id="ebHt" type="number" min="300" max="900" step="10" value="440"></label></form>
+<div><div class="eb-prev" id="ebPrev"></div><textarea id="ebCode" rows="5" readonly aria-label="Code to copy"></textarea><button type="button" class="pri" id="ebCopy" style="margin-top:12px">Copy code</button></div></div>
+</div></section>
