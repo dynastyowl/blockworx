@@ -5,6 +5,8 @@ import base64, json, os, struct, time, urllib.request
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'early-blocks.json')
 N, API = 55000, 'https://mempool.space/api'
 got, calls = {}, 0
+PART, T0 = OUT.replace('.json', '.part.json'), time.time()   # unfinished work, so a run that hits the time limit can be picked up by the next one
+if os.path.exists(PART): got = {int(k): tuple(v) for k, v in json.load(open(PART)).items()}; print('resuming with', len(got), 'blocks', flush=True)
 
 
 def get(u):
@@ -28,6 +30,7 @@ def extra(hx):
 
 
 top = N - 1
+while top in got: top -= 1
 while top >= 0:
     page = get(f'/v1/blocks/{top}')
     for x in page:
@@ -37,7 +40,10 @@ while top >= 0:
     top = min(x['height'] for x in page) - 1
     if calls % 200 < 1: print('down to', top, flush=True)
     time.sleep(.22)
+    if time.time() - T0 > 100 * 60 and top >= 0:
+        json.dump(got, open(PART, 'w'), separators=(',', ':')); print('time is up, saved', len(got), 'blocks; run again to finish'); raise SystemExit(0)
 miss = [h for h in range(N) if h not in got]
 if miss: raise SystemExit(f'missing {len(miss)} blocks, first {miss[0]}')
 json.dump({'source': 'mempool.space', 'n': N, 'b64': base64.b64encode(b''.join(struct.pack('<IIB', *got[h]) for h in range(N))).decode()}, open(OUT, 'w'), separators=(',', ':'))
+if os.path.exists(PART): os.remove(PART)
 print('saved', N, 'blocks,', calls, 'calls')
