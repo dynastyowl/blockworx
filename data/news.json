@@ -1,7 +1,23 @@
 {
-"updated": "2026-12-31T09:38Z",
+"updated": "2026-12-31T12:03Z",
 "note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
+{
+"h": "Bitcoin active addresses fall 11% in a week to lowest since 2019",
+"k": "markets",
+"d": "2026-12-31T10:25Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-active-addresses-fall-2019-levels-return"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 50763
+},
 {
 "h": "Cambodia detains North Korean man over fraud, money laundering charges linked to $1.2 billion in bitcoin transfers: report",
 "k": "security",
