@@ -4,7 +4,8 @@ window.BWFeed = (function(){
   const CB = 'https://api.exchange.coinbase.com/products/BTC-USD/', MP = 'https://mempool.space/api';
   const get = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(r.status); return r.json(); };
   // Coinbase candles, oldest first: [ms, low, high, open, close, volume]
-  const candles = (g, hours) => { const e = Date.now(); return get(`${CB}candles?granularity=${g}&start=${new Date(e - hours * 36e5).toISOString()}&end=${new Date(e).toISOString()}`).then(a => a.map(r => [r[0] * 1e3, +r[1], +r[2], +r[3], +r[4], +r[5]]).filter(r => r[4] > 0).sort((x, y) => x[0] - y[0])); };
+  const again = async (f, waits) => { for (const w of waits){ try { return await f(); } catch(e){ await new Promise(r => setTimeout(r, w)); } } return f(); };
+  const candles = (g, hours) => { const e = Date.now(); return again(() => get(`${CB}candles?granularity=${g}&start=${new Date(e - hours * 36e5).toISOString()}&end=${new Date(e).toISOString()}`), [1200, 3000]).then(a => a.map(r => [r[0] * 1e3, +r[1], +r[2], +r[3], +r[4], +r[5]]).filter(r => r[4] > 0).sort((x, y) => x[0] - y[0])); };
   const SPAN = {'1h': [60, 1], '1d': [300, 24], '7d': [3600, 168]}, memo = {};
   // price line for a short range: [[ms, price], ...]; asked for again after two minutes
   const intra = k => { const m = memo[k]; if (m && Date.now() - m.t < 12e4) return m.p; const p = candles(...SPAN[k]).then(a => a.map(r => [r[0], r[4]])); memo[k] = {t: Date.now(), p}; p.catch(() => { delete memo[k]; }); return p; };

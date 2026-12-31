@@ -19,12 +19,12 @@
 <link rel="alternate" type="application/rss+xml" title="Blockworx signal alerts" href="https://blockworx.org/data/alerts.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=p78">
-<link rel="stylesheet" href="css/page.css?v=p78">
-<link rel="stylesheet" href="css/daily.css?v=p78">
+<link rel="stylesheet" href="css/site.css?v=p79">
+<link rel="stylesheet" href="css/page.css?v=p79">
+<link rel="stylesheet" href="css/daily.css?v=p79">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blockworx", "item": "https://blockworx.org/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://blockworx.org/research.html"}, {"@type": "ListItem", "position": 3, "name": "Liquidations"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a liquidation?", "acceptedAnswer": {"@type": "Answer", "text": "A trader who borrows to make a bigger bet puts up a deposit. If the price moves too far the wrong way, the exchange closes the trade by force and the deposit is gone."}}, {"@type": "Question", "name": "Why do liquidations speed up price moves?", "acceptedAnswer": {"@type": "Answer", "text": "Closing a long means selling, and closing a short means buying. When many are forced out together, each one pushes the price toward the next."}}, {"@type": "Question", "name": "Why is your total lower than on other sites?", "acceptedAnswer": {"@type": "Answer", "text": "We count only what Kraken and OKX publish, starting from when you opened the page. Other sites add more exchanges and often estimate."}}, {"@type": "Question", "name": "Can I be liquidated if I just own bitcoin?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only happens with borrowed money, such as futures, margin trades or a loan backed by bitcoin."}}]}</script>
-<link rel="stylesheet" href="/css/mobile.css?v=p78" media="(max-width: 760px)" data-mobile>
+<link rel="stylesheet" href="/css/mobile.css?v=p79" media="(max-width: 760px)" data-mobile>
 </head>
 <body>
 
@@ -54,7 +54,7 @@
 <section class="pg"><div class="wrap">
 <p><span class="dl est" id="lqSt">Connecting…</span></p>
 <div class="lq-two"><div class="lq-s" id="lqL"><span>Longs wiped out</span><b>$0</b><span>bet on a rise</span></div><div class="lq-s s" id="lqS"><span>Shorts wiped out</span><b>$0</b><span>bet on a fall</span></div></div><div class="lq-bar" id="lqBar"></div><p class="note" id="lqSince"></p>
-<div class="lq-g"><div class="db-panel"><h3>Over time</h3><p class="note" style="margin:0">Shorts above the line, longs below.</p><div class="lq-ch" id="lqCh"></div><div class="lq-ax" id="lqAx"></div></div><div class="db-panel"><h3>Latest</h3><ul class="lq-t" id="lqTape"></ul></div></div><div class="db-sec"><h2>How much leverage would survive?</h2><p class="db-l">Pick a side and a level of leverage. We check every start day of the last four years.</p><div class="db-panel lq-c"><div><div class="db-seg" id="lqDir" role="group" aria-label="Direction"><button type="button" data-v="1" aria-pressed="true">Long</button><button type="button" data-v="-1" aria-pressed="false">Short</button></div><label for="lqLev"><span>Leverage</span><b id="lqX">10x</b></label><input type="range" id="lqLev" min="2" max="100" value="10"><p style="margin:20px 0 4px;color:var(--mut)">Liquidated at about</p><div class="lq-p" id="lqP">…</div><p id="lqD" style="margin:8px 0 0"></p></div><div><h3>How often that trade was wiped out</h3><div id="lqT" class="lq-o"></div><p class="note" style="margin-top:18px">Isolated margin with a 0.5% maintenance requirement, using daily highs and lows. Fees and funding make the real numbers a little worse.</p></div></div></div><div class="db-sec"><h2>The leverage behind it</h2><p class="db-l">Updated once a day.</p><div class="db-g" id="lqK"></div></div><p class="note" style="margin-top:26px">Kraken Futures and OKX publish forced closes to anyone who connects. Binance, Bybit and others aren’t included, so the market-wide total is larger. Your browser keeps the last 24 hours it has seen. <a href="/battle.html">Watch them hit the Battle of the Blocks</a>.</p>
+<div class="lq-g"><div class="db-panel"><h3>Over time</h3><p class="note" style="margin:0">Shorts above the line, longs below.</p><div class="lq-ch" id="lqCh"></div><div class="lq-ax" id="lqAx"></div></div><div class="db-panel"><h3>Latest</h3><ul class="lq-t" id="lqTape"></ul></div></div><div class="db-sec"><h2>How much leverage would survive?</h2><p class="db-l">Pick a side and a level of leverage. We check every start day of the last four years.</p><div class="db-panel lq-c"><div><div class="db-seg" id="lqDir" role="group" aria-label="Direction"><button type="button" data-v="1" aria-pressed="true">Long</button><button type="button" data-v="-1" aria-pressed="false">Short</button></div><label for="lqLev"><span>Leverage</span><b id="lqX">10x</b></label><input type="range" id="lqLev" min="2" max="100" value="10"><p style="margin:20px 0 4px;color:var(--mut)">Liquidated at about</p><div class="lq-p" id="lqP">…</div><p id="lqD" style="margin:8px 0 0"></p></div><div><h3>How often that trade was wiped out</h3><div id="lqT" class="lq-o"></div><p class="note" style="margin-top:18px">Isolated margin with a 0.5% maintenance requirement, using daily highs and lows. Fees and funding make the real numbers a little worse.</p></div></div></div><div class="db-sec"><h2>The leverage behind it</h2><p class="db-l">Updated once a day.</p><div class="db-g" id="lqK"></div></div><p class="note" style="margin-top:26px">Kraken Futures and OKX publish forced closes to anyone who connects. Binance, Bybit and others aren’t included, so the market-wide total is larger. OKX also lists its last 24 hours, so those load straight away; Kraken’s build up while the page is open. <a href="/battle.html">Watch them hit the Battle of the Blocks</a>.</p>
 </div></section>
 <section class="faq" id="faq"><div class="wrap"><h2>Common questions</h2><details><summary>What is a liquidation?</summary><p>A trader who borrows to make a bigger bet puts up a deposit. If the price moves too far the wrong way, the exchange closes the trade by force and the deposit is gone.</p></details><details><summary>Why do liquidations speed up price moves?</summary><p>Closing a long means selling, and closing a short means buying. When many are forced out together, each one pushes the price toward the next.</p></details><details><summary>Why is your total lower than on other sites?</summary><p>We count only what Kraken and OKX publish, starting from when you opened the page. Other sites add more exchanges and often estimate.</p></details><details><summary>Can I be liquidated if I just own bitcoin?</summary><p>No. It only happens with borrowed money, such as futures, margin trades or a loan backed by bitcoin.</p></details></div></section>
 <section class="rp-rel"><div class="wrap"><h2>Related research</h2><div class="rp-cards"><a href="/battle.html"><b>Battle of the Blocks</b><span>Buyers vs sellers, live in 3D</span></a><a href="/market.html"><b>Live market</b><span>Expected range, walls and price odds</span></a><a href="/regime.html"><b>Regime map</b><span>Trend, traps and a strategy tester</span></a><a href="/whale-watch.html"><b>Whale watch</b><span>Big moves and coins waking up</span></a></div></div></section>
@@ -69,13 +69,13 @@
 <p class="ft-note">© <span id="year">2026</span> Blockworx</p></div>
 </div></footer>
 
-<script src="js/data.js?v=p78"></script>
-<script src="js/live.js?v=p78"></script>
-<script src="js/ticker.js?v=p78"></script>
-<script src="js/site.js?v=p78"></script>
-<script src="js/feeds.js?v=p78"></script>
-<script src="js/liq.js?v=p78"></script>
+<script src="js/data.js?v=p79"></script>
+<script src="js/live.js?v=p79"></script>
+<script src="js/ticker.js?v=p79"></script>
+<script src="js/site.js?v=p79"></script>
+<script src="js/feeds.js?v=p79"></script>
+<script src="js/liq.js?v=p79"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "608ede1f8b64473787abb16dc8131432"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="/js/mobile.js?v=p78" defer data-mobile></script>
+<script src="/js/mobile.js?v=p79" defer data-mobile></script>
 </body>
 </html>
