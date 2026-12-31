@@ -1,11 +1,21 @@
 title: Is bitcoin ready for quantum computers? The readiness tracker | Blockworx
 description: Where bitcoin’s quantum-safe upgrade stands: seven steps, every proposal and its status, how many coins are exposed, and a private check of your own address.
 h1: Is bitcoin quantum‑ready?
-lede: Not yet, and nobody has shown they can break it. Here is how far the fix has come.
+lede: Not yet, and nobody has shown they can break it. Here’s how far the fix has come.
 og: og-quantum.png
-css: daily.css
+css: quantum.css
 js: feeds.js,quantum-data.js,quantum.js
 ---
-<section class="pg"><div class="wrap">
-<div class="qt-h" id="qtH"></div><ol class="qt-s" id="qtS"></ol><p class="note" style="margin-top:20px">Our own reading of the public record, last reviewed <span id="qtD"></span>.</p><div class="db-sec"><h2>Is your address exposed?</h2><p class="db-l">A future quantum computer would need your public key. This checks whether yours is already visible. The address never leaves this page.</p><div class="db-panel"><input class="db-in" style="font-size:18px" id="qtA" autocomplete="off" spellcheck="false" aria-label="Bitcoin address" placeholder="Bitcoin address"><div class="qt-y" id="qtY" hidden><div class="db-seg" role="group" aria-label="Have you sent bitcoin from this address?"><button type="button" data-v="0" aria-pressed="false">Never sent from it</button><button type="button" data-v="1" aria-pressed="false">Sent from it</button></div></div><p class="qt-o" id="qtO" aria-live="polite"></p></div></div><div class="db-sec"><h2>The proposals</h2><p class="db-l">Tap one to read it at the source.</p><div class="qt-ps" id="qtP"></div></div><div class="db-sec"><h2>How many coins are exposed</h2><p class="db-l">By address type. Red types show the key from the start.</p><div id="qtE"></div><p class="src" style="margin-top:18px">Data: <a href="https://bitcoinyears.com/quantum/" rel="noopener">Bitcoin Years, from Bitview data</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, as of <span id="qtEA"></span>. Other studies use wider definitions and put it nearer 7 million BTC.</p></div><div class="db-sec"><h2>What happened, and what’s next</h2><p class="db-l"></p><ol class="qt-l" id="qtL"></ol></div>
-</div></section>
+<section class="qs" id="steps"><canvas id="qsCv" aria-hidden="true"></canvas><div class="wrap"><p class="qs-n" id="qsN"></p>
+<div class="qs-b"><i class="qs-me" id="qsMe" aria-hidden="true"></i><ol id="qsS"></ol></div>
+<div class="qs-d" id="qsD" aria-live="polite"></div><p class="qs-src">Our own reading of the public record, last reviewed <span id="qsAs"></span>.</p></div></section>
+<section class="qa" id="check"><div class="wrap"><div class="qa-l"><h2>Is your address exposed?</h2><p>A future quantum computer would need your public key. See whether yours is already visible.</p>
+<label for="qaI">Paste an address. It never leaves this page.</label><input id="qaI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bc1q…">
+<p class="qa-or" id="qaOr">Or just pick how yours starts</p><div class="qa-t" id="qaT" role="group" aria-labelledby="qaOr"><button type="button" data-t="h" data-n="bc1q" aria-pressed="false">bc1q…</button><button type="button" data-t="p" data-n="bc1p" aria-pressed="false">bc1p…</button><button type="button" data-t="h" data-n="1" aria-pressed="false">1…</button><button type="button" data-t="h" data-n="3" aria-pressed="false">3…</button></div></div>
+<div class="qa-r" id="qaR"><div class="qa-k" id="qaK" aria-hidden="true"></div><p class="qa-kl">Your public key</p><div id="qaO" aria-live="polite"></div><div class="qa-y" id="qaY" role="group" aria-label="Have you sent bitcoin from this address?" hidden><button type="button" data-v="0">Never sent from it</button><button type="button" data-v="1">Sent from it</button></div></div></div></section>
+<section class="pg qe" id="exposed"><div class="wrap"><h2 id="qeH">How many coins are exposed</h2><p class="q-l" id="qeT"></p><div class="qe-g"><div class="qe-m" id="qeM" role="img"></div><ol id="qeR"></ol></div>
+<p class="q-src">Each block is 1% of all bitcoin. Data: <a href="https://bitcoinyears.com/quantum/" rel="noopener">Bitcoin Years, from Bitview data</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, as of <span id="qeA"></span>. Other studies use wider definitions and put it nearer 7 million BTC.</p></div></section>
+<section class="pg qp" id="proposals"><div class="wrap"><h2>Two designs, moving closer</h2><p class="q-l">Both would add a new address type that hides your key. Tap one to read it at the source.</p><div class="qp-2" id="qpA"></div>
+<div class="qp-s"><div><h3>The catch: safer signatures are bigger</h3><p>Each small block is 64 bytes, the size of one signature today. Bigger signatures take up more room in a block.</p></div><div class="qp-z" id="qpZ"></div></div>
+<h3 class="qp-h">The drafts around them</h3><div class="qp-3" id="qpB"></div></div></section>
+<section class="pg ql" id="timeline"><div class="wrap"><h2>What happened, and what’s next</h2><ol id="qlL"></ol></div></section>
