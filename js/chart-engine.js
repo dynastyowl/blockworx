@@ -368,7 +368,7 @@ window.BWChart = (() => {
     }
     function zoomTo(a, b, now){
       [a, b] = clampWin(a, b); cancelAnimationFrame(anim); S.zoomed = true; S.hover = null; tip.hidden = true;
-      const [a0, b0] = win(), t0 = performance.now(), end = () => { S.from = a; S.to = b; draw(); paintTools(); };
+      const [a0, b0] = win(), t0 = performance.now(), end = () => { S.from = a; S.to = b; draw(); paintTools(); if (spec.onZoom) spec.onZoom(a, b); };
       if (now || calm || !cv.clientWidth) return end();
       (function step(t){ const p = Math.min(1, Math.max(0, t - t0) / 340), e = 1 - Math.pow(1 - p, 3);
         if (p >= 1) return end(); S.from = a0 + (a - a0) * e; S.to = b0 + (b - b0) * e; draw(); anim = requestAnimationFrame(step); })(t0);
@@ -376,7 +376,7 @@ window.BWChart = (() => {
     }
     function reset(){
       const [ba, bb] = S.base; zoomTo(Math.max(ba, first), Math.min(bb, last));
-      const done = () => { S.from = ba; S.to = bb; S.zoomed = false; draw(); paintTools(); };
+      const done = () => { S.from = ba; S.to = bb; S.zoomed = false; draw(); paintTools(); if (spec.onZoom) spec.onZoom(null); };
       calm ? done() : setTimeout(() => { if (S.zoomed) done(); }, 360);
     }
     const by = k => { const [a, b] = win(), m = (a + b) / 2, h = (b - a) / 2 * k; zoomTo(m - h, m + h); };

@@ -134,7 +134,7 @@ if (!cur){
     if (built.catbars) return drawBars(built);
     $('cbox').innerHTML = '';
     built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, find: built.find, source: built.source};
-    const ch = BWChart.create($('cbox'), built);
+    const ch = BWChart.create($('cbox'), built), low = built.below ? linkPanel(built, ch) : null;
     const last = built.X[built.X.length - 1];
     if (built.xType !== 'num' && last){
       const d = new Date(last), live = Date.now() - last < 2 * 864e5;
@@ -147,8 +147,8 @@ if (!cur){
     if (built.noRange || built.xType === 'num'){ $('rng').innerHTML = ''; ch.draw(); }
     else {
       const first = Math.max(built.X[0], built.xMin != null ? built.xMin : -Infinity);
-      const rp = BWRange.mount($('rng'), {first, last, value: built.defaultRange || 'all', onChange: f => ch.setRange(f, null)});
-      ch.setRange(rp.from(), null);
+      const rp = BWRange.mount($('rng'), {first, last, value: built.defaultRange || 'all', onChange: f => { ch.setRange(f, null); if (low) low.range(f); }});
+      ch.setRange(rp.from(), null); if (low) low.range(rp.from());
     }
     // currency picker for charts that show money (the choice applies site-wide and redraws the page)
     if ([built.left, built.right].some(ax => ax && ax.fmt && ax.fmt.money) && !document.querySelector('.ccy-pick')){
@@ -241,4 +241,26 @@ function drawBars(b){
   $('rng').innerHTML = '';
   $('csv').onclick = () => download(cur.id + '.csv', ['label,value', ...b.catbars.map(([k, v]) => `${k},${v.toFixed(4)}`)].join('\n'));
 }
+}
+
+// The "do they move together?" panel under a chart (built.below in js/chart-defs.js). Its dates follow the chart above, zoom included.
+function linkPanel(built, top){
+  const B = built.below, box = document.createElement('section'), pc = v => Math.round(v * 100) + '%', num = v => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2); box.className = 'lk';
+  box.innerHTML = `<div class="lk-h"><div><h2>Do the dollar and bitcoin move together?</h2><p>Above zero, they rise and fall together. Below zero, they move in opposite directions.</p></div><div class="lk-w" role="group" aria-label="Months of history in each reading">${B.windows.map(w => `<button type="button" class="tbtn" data-k="${w.k}">${w.name}</button>`).join('')}</div></div><p class="lk-f"></p><div class="lk-k"></div><div class="cbox lk-c"></div><p class="note lk-n"></p>`;
+  document.getElementById('cbox').after(box);
+  const q = s => box.querySelector(s); let ch = null, from = -Infinity, busy = false;
+  const mirror = to => (a, b) => { if (busy || !to()) return; busy = true; a == null ? to().setRange(from, null) : to().zoomTo(a, b, true); busy = false; };
+  function show(k){
+    const w = B.windows.find(x => x.k === k), {y, T, spec} = B.build(w); box.querySelectorAll('.lk-w button').forEach(b => { b.classList.toggle('active', b.dataset.k === k); b.setAttribute('aria-pressed', b.dataset.k === k); });
+    let i = y.length - 1; while (i > 0 && y[i] == null) i--; const v = y[i], cut = Date.UTC(2020, 0, 1), d = new Date(T[i]);
+    const share = (a, b) => { let n = 0, m = 0; T.forEach((t, j) => { if (y[j] == null || t < a || t >= b) return; n++; if (y[j] < 0) m++; }); return n ? m / n : 0; };
+    q('.lk-f').textContent = v <= -w.chance ? `Over the last ${w.name.replace('1 year', 'year')}, bitcoin has tended to fall when the dollar rises.` : v >= w.chance ? `Over the last ${w.name.replace('1 year', 'year')}, bitcoin and the dollar have tended to move together.` : `Over the last ${w.name.replace('1 year', 'year')}, there’s no clear link between the two.`;
+    q('.lk-k').innerHTML = [[num(v), `Now, on a scale from −1 to +1`], [pc(v * v), 'Of bitcoin’s weekly swings can be tied to the dollar'], [pc(share(cut, Infinity)), 'Of days since 2020 were below zero'], [pc(share(0, cut)), 'Of days before 2020 were below zero']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+    q('.lk-n').textContent = `Correlation of weekly moves (5 trading days) in DXY and bitcoin over the last ${w.n} trading days, through ${BWChart.MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}. The gray band is where 95% of readings land when the two histories are shuffled so they have nothing to do with each other. Shorter windows react faster but need a stronger reading to mean anything.`;
+    const S = top.state, z = S.zoomed ? [S.from, S.to] : null; spec.onZoom = mirror(() => top); spec.image = {title: 'Do the dollar and bitcoin move together?', file: 'dxy-bitcoin-correlation', url: 'blockworx.org/charts/dxy'};
+    ch = BWChart.create(q('.lk-c'), spec); ch.setRange(from, null); if (z){ busy = true; ch.zoomTo(z[0], z[1], true); busy = false; }
+  }
+  built.onZoom = mirror(() => ch); q('.lk-w').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); };
+  show(B.value);
+  return {range(f){ from = f == null ? -Infinity : f; ch.setRange(from, null); }};
 }

@@ -10,6 +10,7 @@ Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub
 - `originals.html` and the Blockworx Originals charts (`cycle-gauge`, `cycle-gauge-parts`, `paycheck-multiple`, `work-hours`, `optimism-gap`): computed by `scripts/originals.js` → `data/originals.json` (daily series) and `data/originals-latest.json` (today's readings). E-4 pay history lives in that script; add each year's raise every January.
 - Chart headlines, big numbers, callouts and image sources: `js/chart-read.js`, one rule per chart, always worked out from the chart’s own data. A new chart needs a line in `H` there, or it shows no headline. Used in the browser and by `scripts/build_chart_pages.js`.
 - Signal alerts: `scripts/alerts.js` (called by `grade_indicators.js`) writes `data/alerts.json` and the feed `data/alerts.xml`. `live` is append-only and the rules were fixed on 2026-12-27. `scripts/send_alerts.py` posts new alerts to Telegram once the repository secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHANNEL` (like `@name`) exist.
+- Second panel under a chart: a chart definition can return `below` (see `linkBelow` in `js/chart-defs.js`, drawn by `linkPanel` in `js/charts-page.js`). The DXY chart uses it for its rolling correlation with bitcoin: weekly moves over 63, 126 or 250 trading days. The `chance` values are the 95% range from shuffled DXY and bitcoin history; work them out again for any other series. Zoom and range stay in step through `spec.onZoom`.
 - Track records for the in-house charts: `scripts/track_record.js` (called by `build_chart_pages.js`) writes `data/track-record.json`. The rules and labels were fixed on 2026-12-27; do not retune them to improve a label.
 - Zoom and image saving live in `js/chart-engine.js`, so every chart drawn with `BWChart` has them.
 - `growing-up.html`: shrinking crashes, peaks and volatility. `scripts/build_growing.py` (called by `build_pages.py`) writes `data/growing.json`; the page changes its own wording if the pattern breaks.
@@ -83,7 +84,7 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p69`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p70`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).
