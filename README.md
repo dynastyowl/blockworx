@@ -46,7 +46,7 @@ New calls submitted through the "Submit a call" form arrive as GitHub issues lab
 - `js/feeds.js` (`BWFeed`) is the shared data layer: Coinbase candles, mempool.space, reconnecting sockets, number formats. `css/daily.css` styles everything below.
 - `bitcoin-price.html` (`js/price.js`), `whale-watch.html` (`js/whales.js`, `css/whales.css`; newest blocks live from mempool.space, the past week from `data/whales.json`, which `scripts/update_whales.py` fills hourly through `whales.yml`; coin age is the age of the largest input), `liquidations.html` (`js/liq.js`, Kraken Futures and OKX sockets, a day kept in the visitor's browser; the calculator tests daily highs and lows).
 - `where-do-you-rank.html`: counts in `js/rank-data.js`, from ChainQuery's Sunday report. Refresh monthly.
-- `quantum.html`: hand-kept in `js/quantum-data.js`; update `asof`, step states and proposals with a source each time. Exposure figures are CC BY 4.0 from bitcoinyears.com.
+- `quantum.html` (`js/quantum.js`, `css/quantum.css`): hand-kept in `js/quantum-data.js`. The first two `props` are the rival designs shown large, `sig` holds bytes per signature; update `asof`, step states and proposals with a source each time. Exposure figures are CC BY 4.0 from bitcoinyears.com.
 - "Why did bitcoin move today?" (`js/move.js`) fills any `[data-bw-move]`, using hourly Coinbase prices and `data/news.json`.
 - `embeds.html` builds iframe code for `embed.html` (charts; `t=light|auto`) and `widget.html` (`w=price|gauge|halving|fees`). `js/chart-list.js` is written by `build_pages.py`.
 - FAQs live in `pages/faq.json`; `build_pages.py` adds them to the page and to its structured data.
@@ -97,7 +97,7 @@ Run either one by hand from the Actions tab ("Run workflow").
 - `data/bah-YYYY.json`: DTMO blocks automated downloads, so get "BAH rates for all locations, all pay grades (ASCII)" in a browser from https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/ and run `python scripts/build_bah.py BAH-ASCII-YYYY.zip YYYY`
 
 ## Cache busting
-CSS and JS links end in `?v=<version>` (currently `p83`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
+CSS and JS links end in `?v=<version>` (currently `p87`; `V` in `build_pages.py`, which also rewrites the version in the three hand-written pages). Bump it whenever a .css or .js file changes so visitors get the new file.
 
 ## Images
 `python scripts/make_og.py` makes the 1200×630 social preview images in `assets/`. Fonts for the Actions-drawn images live in `scripts/fonts/` (SIL Open Font License).
