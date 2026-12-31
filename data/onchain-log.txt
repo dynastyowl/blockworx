@@ -1,13 +1,13 @@
-2026-12-30T20:14:35.925897+00:00
+2026-12-31T02:43:08.534837+00:00
 coinmetrics CapMrktCurUSD 6009
 coinmetrics CapMVRVCur 6009
 coinmetrics SplyCur 6570
-coinmetrics HashRate 6564
-coinmetrics BlkCnt 6570
+coinmetrics HashRate 6565
+coinmetrics BlkCnt 6571
 coinmetrics TxCnt 6570
-coinmetrics AdrActCnt 6570
-coinmetrics FeeTotNtv 6570
-coinmetrics IssTotNtv 6564
+coinmetrics AdrActCnt 6571
+coinmetrics FeeTotNtv 6571
+coinmetrics IssTotNtv 6565
 coinmetrics IssTotUSD 6009
 coinmetrics SplyExNtv 226 new days
 coinmetrics FlowInExNtv 226 new days
@@ -29,10 +29,10 @@ tx volume: estimated 21 recent days from transaction count, 0.326 BTC per transa
 newest UTXOCnt 2026-12-09
 newest bc_minerrev 2026-12-29
 newest bc_txvolusd 2026-12-29
-newest DiffMean 2026-12-29
+newest DiffMean 2026-12-30
 newest SplyExNtv 2026-12-29
 newest FlowInExNtv 2026-12-29
 newest FlowOutExNtv 2026-12-29
 newest AdrBalCnt 2026-12-29
 wrote onchain.json with 18 metrics
-wrote fng.json 3255 days
+wrote fng.json 3256 days
