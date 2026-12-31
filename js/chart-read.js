@@ -119,6 +119,9 @@ window.BWRead = (() => {
     'puell-multiple': x => { const v = x.v('Puell Multiple'); return v > 4 ? 'Miner income is above 4× normal, where past tops formed' : v < .5 ? 'Miner income is under half of normal, where past bottoms formed' : `Miner income is ${off(v, 1)} its one-year average`; },
     'miner-revenue': T('30D average', 'Miner revenue'), 'fee-share': x => `Fees make up ${P0(x.v('30D average'))}% of what miners earn`, 'hash-price': T('7D average', 'Hash price'),
     'block-subsidy': x => `Each block pays miners ${+x.v('Block subsidy').toFixed(4)} new bitcoin`,
+    'issuance-rate': x => { const v = x.v('Issuance rate'); return `New coins add ${v.toFixed(2)}% to bitcoin’s supply a year, ${v < 1.6 ? `against about 1.6% for gold` : 'faster than gold'}`; },
+    'epoch-growth': x => { const v = x.v('Epoch growth'); return `Bitcoin is worth ${v.toFixed(2)}× what it was 210,000 blocks ago`; },
+    'node-count': x => `By one estimate, about ${num(Math.round(x.v('All nodes') / 1000) * 1000)} computers are checking bitcoin’s rules`,
     'supply-schedule': x => { const r = (x.b.refs || []).find(q => /Today/.test(q.label || '')); return r && `${(r.v / 21e6 * 100).toFixed(1)}% of all bitcoin has already been mined`; },
     'cost-to-mine': x => `Bitcoin trades ${off(x.v('BTC price'), x.v('Cost at 5¢/kWh'))} its cost to mine at 5¢ power`,
     'production-cost-multiple': x => `Bitcoin trades ${off(x.v('Production Cost Multiple'), 1)} its cost to mine`,
@@ -174,7 +177,7 @@ window.BWRead = (() => {
     'etf-flows': b => { const [k, v] = b.catbars[0]; return `US spot ETFs ${v < 0 ? 'lost' : 'added'} ${num(Math.abs(v))} bitcoin in ${k}`; }
   };
   // the series behind the big number, where it isn't simply the first one that isn't price
-  const MAIN = {'cycle-gauge': 'Cycle Gauge', 'all-time-high': 'All-time high', 'hashrate': '30D average', 'miner-revenue': '30D average', 'fee-share': '30D average', 'hash-price': '7D average', 'hash-ribbons': '30D hashrate', 'transactions': '30D average', 'fees-per-day': '30D average', 'fees-per-block': '14D average', 'blocks-per-day': '14D average', 'transaction-volume': '30D average', 'etf-volume': '30D average', 'macd': 'MACD', 'bollinger-bands': 'BTC price', 'ichimoku': 'BTC price', 'mayer-bands': 'BTC price', 'power-law': 'BTC price', 'power-law-rainbow': 'BTC price', 'price-models-combo': 'BTC price', 'stock-to-flow': 'BTC price', 's2f-rainbow': 'BTC price', 's2f-bands': 'BTC price', 's2f-10-vs-463': 'BTC price', 's2f-power-law-average': 'BTC price', 'power-law-4y-ma': 'BTC price', 'mvrv-bands': 'BTC price', 'golden-ratio-multiplier': 'BTC price', 'ma-50-200': 'BTC price', 'ma-50w': 'BTC price', 'ma-300w': 'BTC price', 'pi-cycle-top': 'BTC price', 'pi-cycle-bottom': 'BTC price', 'shutdown-prices': 'BTC price'};
+  const MAIN = {'node-count': 'All nodes', 'cycle-gauge': 'Cycle Gauge', 'all-time-high': 'All-time high', 'hashrate': '30D average', 'miner-revenue': '30D average', 'fee-share': '30D average', 'hash-price': '7D average', 'hash-ribbons': '30D hashrate', 'transactions': '30D average', 'fees-per-day': '30D average', 'fees-per-block': '14D average', 'blocks-per-day': '14D average', 'transaction-volume': '30D average', 'etf-volume': '30D average', 'macd': 'MACD', 'bollinger-bands': 'BTC price', 'ichimoku': 'BTC price', 'mayer-bands': 'BTC price', 'power-law': 'BTC price', 'power-law-rainbow': 'BTC price', 'price-models-combo': 'BTC price', 'stock-to-flow': 'BTC price', 's2f-rainbow': 'BTC price', 's2f-bands': 'BTC price', 's2f-10-vs-463': 'BTC price', 's2f-power-law-average': 'BTC price', 'power-law-4y-ma': 'BTC price', 'mvrv-bands': 'BTC price', 'golden-ratio-multiplier': 'BTC price', 'ma-50-200': 'BTC price', 'ma-50w': 'BTC price', 'ma-300w': 'BTC price', 'pi-cycle-top': 'BTC price', 'pi-cycle-bottom': 'BTC price', 'shutdown-prices': 'BTC price'};
 
   // callouts for the charts people check most
   const LOW = ['2022-01-01', '2023-07-01'], HIGH = ['2024-04-20', '2026-07-01'];
@@ -193,6 +196,7 @@ window.BWRead = (() => {
   function source(c, b){
     if (c.id === 'supply-schedule') return 'Bitcoin’s issuance rules';
     if (/^leveraged-etf/.test(c.id)) return 'Yahoo Finance';
+    if (c.id === 'node-count') return 'Luke Dashjr';
     const px = !NOPX.includes(c.id);
     let n = (c.needs || []).slice(); if (n.includes('liquidity')) n = n.filter(k => k !== 'macro');
     return [...new Set([...n.map(k => c.id === 'stablecoin-supply' && k === 'liquidity' ? 'DefiLlama' : SRC[k]).filter(Boolean), ...(px ? ['Bitstamp, Coinbase, Coin Metrics'] : [])].join(', ').split(', '))].join(', ');

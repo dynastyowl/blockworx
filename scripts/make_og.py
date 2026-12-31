@@ -5,6 +5,12 @@ def font(name, size):
     path = subprocess.run(['fc-match', '-f', '%{file}', name], capture_output=True, text=True).stdout
     return ImageFont.truetype(path, size)
 CARDS = {
+ 'og-planet.png': ('Is bitcoin bad for the planet?', 'Half a percent of the world’s power. Both sides, sourced.'),
+ 'og-objections.png': ('But what about…?', 'Twelve objections to bitcoin, answered fairly.'),
+ 'og-helps.png': ('Who bitcoin helps', 'Seven true stories, and the catch in each.'),
+ 'og-fingerprint.png': ('The Satoshi fingerprint', 'One early miner, hiding in plain sight.'),
+ 'og-race.png': ('The weekly buy race', 'Bitcoin, gold, the S&P 500 and the Nasdaq. Same money, every week.'),
+ 'og-slideshow.png': ('Chart slideshow', 'Your favorite bitcoin charts on the big screen.'),
  'og-2026.png': ('2026 in Bitcoin', 'What spiked, when, and every day of the year.'),
  'og-bottom.png': ('Is the bottom in?', 'Six conditions past bitcoin bottoms shared, checked daily.'),
  'og-key.png': ('Guess the key', 'Pick one number, take the bitcoin. Go on, try.'),

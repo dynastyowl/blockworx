@@ -34,7 +34,7 @@ const icon = s => `<i class="sic" style="--c:${meta(s)[0]}">${I(meta(s)[1])}</i>
 const isTool = c => c.section === 'Calculators' || c.id === 'stocks-vs-btc';
 const inSec = s => CH.filter(c => c.section === s);
 // newest charts, shown in their own row on the library page (most recent first)
-const NEW = ['rsi-monthly', 'btc-sp500-rsi', 'leveraged-etf-volume', 'leveraged-etf-decay', 'open-interest', 'futures-basis', 'put-call-ratio', 'etf-holdings', 'etf-flows', 'etf-volume', 'gbtc-premium', 'exchange-balance', 'exchange-netflow', 'addresses-with-balance'].map(i => CH.find(c => c.id === i)).filter(Boolean);
+const NEW = ['epoch-growth', 'issuance-rate', 'node-count', 'rsi-monthly', 'btc-sp500-rsi', 'leveraged-etf-volume', 'leveraged-etf-decay', 'open-interest', 'futures-basis', 'put-call-ratio', 'etf-holdings', 'etf-flows', 'etf-volume', 'gbtc-premium', 'exchange-balance', 'exchange-netflow', 'addresses-with-balance'].map(i => CH.find(c => c.id === i)).filter(Boolean);
 const FEAT = ['btc-price', 'ma-200w', 'mayer-multiple', 'power-law', 'mvrv-z-score', 'fear-greed', 'halving-cycles', 'dca-calculator'].map(i => CH.find(c => c.id === i)).filter(Boolean);
 const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
 const hay = c => norm(c.title + ' ' + c.desc + ' ' + c.section);
@@ -67,10 +67,10 @@ if (!cur){
     <p class="lede">${CH.length - tools} charts and ${tools} calculators built from Bitcoin’s full price history since July 2010. Updated daily and topped up with the live price.</p>
     <div class="isearch"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search charts, like “200 week”, “MVRV” or “halving”" aria-label="Search charts" autocomplete="off"><kbd>/</kbd></div>
-    <p class="qcount" id="qcount" aria-live="polite"></p><a class="rc-promo" href="/indicators.html"><b>New: indicator report cards</b><span>Which of these signals actually called past tops and bottoms? We graded them.</span></a></div>
+    <p class="qcount" id="qcount" aria-live="polite"></p><a class="rc-promo" href="/slideshow.html"><b>Play them as a slideshow</b><span>Star your favorites and put them on the big screen.</span></a><a class="rc-promo" href="/indicators.html"><b>New: indicator report cards</b><span>Which of these signals actually called past tops and bottoms? We graded them.</span></a></div>
     <nav class="chips" id="chips" aria-label="Chart sections">${SECS.map(s => `<a href="#${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}">${icon(s)}${esc(s)}<em>${inSec(s).length}</em></a>`).join('')}</nav>
     <div class="grp topgrp" id="start-here"><div class="ghead"><div><h2>Start here</h2><p>The charts people check most.</p></div></div><div class="cards fcards">${FEAT.map(c => card(c, true)).join('')}</div></div>` +
-    (NEW.length ? `<div class="grp topgrp" id="recently-added"><div class="ghead"><div><h2>Recently added</h2><p>The newest charts in the library: monthly RSI, bitcoin against stocks, spot ETFs and derivatives.</p></div></div><div class="cards">${NEW.map(c => card(c)).join('')}</div></div>` : '') +
+    (NEW.length ? `<div class="grp topgrp" id="recently-added"><div class="ghead"><div><h2>Recently added</h2><p>The newest charts in the library: epoch growth, new supply, nodes, monthly RSI, bitcoin against stocks, spot ETFs and derivatives.</p></div></div><div class="cards">${NEW.map(c => card(c)).join('')}</div></div>` : '') +
     SECS.map(s => `<div class="grp" id="${slug(s)}" data-s="${slug(s)}" style="--c:${meta(s)[0]}"><div class="ghead">${icon(s)}<div><h2>${esc(s)} <em>${inSec(s).length}</em></h2><p>${esc(meta(s)[2])}</p></div></div><div class="cards">${inSec(s).map(c => card(c)).join('')}</div></div>`).join('') +
     `<p class="nores" id="nores" hidden>No charts match that search. Try a shorter word, like “MA” or “fees”.</p>`;
   const q = $('q');
@@ -97,7 +97,7 @@ if (!cur){
   const keep = [...$('main').querySelectorAll('.ckeep')];   // server-rendered extras (e.g. seasonality) survive the redraw
   const read0 = ($('main').querySelector('.cread') || {}).outerHTML || '';   // today's finding from the static page, refreshed below with the live price
   $('main').innerHTML = `<div class="chead"><div><p class="crumb"><a href="/research.html">Research</a> / <a href="/charts.html">Chart library</a> / <a href="/charts.html#${slug(cur.section)}">${esc(cur.section)}</a></p><h1>${esc(cur.title)}</h1><p class="lede">${esc(cur.desc)}</p></div>
-    <div class="ctools"><div id="rng"></div><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button><button class="tbtn" id="embBtn" aria-expanded="false" aria-controls="embBox">Embed</button></div></div>
+    <div class="ctools"><div id="rng"></div><button class="tbtn fav" id="favBtn" aria-pressed="false" title="Add to your slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3 7.6 14 3 9.6l6.3-.8z"/></svg><span>Favorite</span></button><button class="tbtn" id="tblBtn" aria-expanded="false" aria-controls="dtable">Table</button><button class="tbtn" id="csv">Download CSV</button><button class="tbtn" id="embBtn" aria-expanded="false" aria-controls="embBox">Embed</button></div></div>
     ${read0}
     <div class="cbox" id="cbox"><p class="loading">Loading price history…</p></div>
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>
@@ -105,6 +105,10 @@ if (!cur){
     <nav class="cnext" aria-label="Previous and next chart">${(() => { const O = SECS.flatMap(inSec), k = O.indexOf(cur), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length]; return `<a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a>`; })()}</nav>`;
   if (keep.length) $('main').querySelector('.cabout').after(...keep);
   { const tr = $('main').querySelector('.ctr'); if (tr && window.IntersectionObserver && !matchMedia('(prefers-reduced-motion: reduce)').matches){ tr.classList.add('ctr-js'); const io = new IntersectionObserver(e => { if (e[0].isIntersecting){ tr.classList.add('ctr-in'); io.disconnect(); } }, {threshold: .25}); io.observe(tr); } }
+  // favorites feed the slideshow (slideshow.html); kept in this browser
+  { const fb = $('favBtn'), get = () => { try { return JSON.parse(localStorage.getItem('bw-fav-charts')) || []; } catch(e){ return []; } }, set = on => { fb.setAttribute('aria-pressed', on); fb.title = on ? 'In your slideshow. Tap to remove.' : 'Add to your slideshow'; };
+    set(get().includes(cur.id)); fb.onclick = () => { const f = get(), on = !f.includes(cur.id), n = on ? [...f, cur.id] : f.filter(x => x !== cur.id); try { localStorage.setItem('bw-fav-charts', JSON.stringify(n)); } catch(e){} set(on);
+      let m = $('favMsg'); if (!m){ m = document.createElement('p'); m.id = 'favMsg'; m.className = 'note'; m.setAttribute('role', 'status'); $('main').querySelector('.chead').after(m); } m.innerHTML = on ? `Added. <a href="/slideshow.html?set=fav">Play your ${n.length === 1 ? 'favorite' : n.length + ' favorites'} as a slideshow</a>` : 'Removed from your favorites.'; }; }
   let FX = null;
   const fxLoad = BWCcy.ready.then(() => BWCcy.code === 'USD' ? null : fetch(`/data/fx.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.ok ? r.json() : null).catch(() => null)).then(j => { FX = j; });
   const day = new Date().toISOString().slice(0, 10);
@@ -124,7 +128,8 @@ if (!cur){
     if (re && rh){ const t = document.createElement('div'); t.innerHTML = rh; re.innerHTML = t.firstChild.innerHTML; } else if (re) re.remove(); else if (rh) $('cbox').insertAdjacentHTML('beforebegin', rh);
     built.marks = rd.marks; built.source = rd.source; built.find = rd.find;
     if (built.kpis){ const kp = document.createElement('div'); kp.className = 'kpis live-kpis'; kp.innerHTML = '<div><span>Live estimate</span><b>Loading…</b></div>'; $('cbox').before(kp); built.kpis().then(rows => { kp.innerHTML = rows.map(([l, v, c]) => `<div><span>${esc(l)}</span><b class="${c || ''}">${esc(v)}</b></div>`).join(''); }).catch(() => kp.remove()); }
-    $('src').textContent = `Data: ${D.source}. Daily closes in UTC, last point is today’s live price. Educational only, not financial advice.`;
+    if (built.calc || built.table || built.catbars || built.empty) $('favBtn').hidden = true;
+    $('src').textContent = `Data: ${cur.id === 'node-count' ? 'Luke Dashjr' : D.source}. ${cur.id === 'node-count' ? 'Updated daily.' : 'Daily closes in UTC, last point is today’s live price.'} Educational only, not financial advice.`;
     if (built.calc){ $('cbox').innerHTML = ''; $('cbox').classList.add('calcbox'); built.calc($('cbox'), D); $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; $('embBtn').hidden = true; return; }
     if (built.empty){ $('cbox').innerHTML = `<div class="cempty"><b>Not enough data yet</b><p>${esc(built.empty)}</p></div>`; $('rng').innerHTML = ''; $('csv').hidden = true; $('tblBtn').hidden = true; $('embBtn').hidden = true; return; }
     if (built.table && built.plain){ $('tblBtn').hidden = true; $('rng').innerHTML = ''; $('cbox').innerHTML = `<div class="scroll"><table class="ptbl"><thead><tr><th>Expiry</th>${built.table.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${built.table.rows.map(([k, r]) => `<tr><th>${esc(k)}</th>${r.map(v => `<td>${esc(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; $('csv').onclick = () => download(cur.id + '.csv', [['label', ...built.table.cols].join(','), ...built.table.rows.map(([k, r]) => [k, ...r].join(','))].join('\n')); return; }

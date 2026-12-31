@@ -18,6 +18,12 @@ Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub
   - `supply-clock.html` → `data/supply-clock.json`. `analyst-desk.html` → `data/desk.json` (its simulator reads `btc-daily.json` in the browser).
   - `guess-the-key.html` derives a real address in the browser (`BWKeyTest(1n)` must return bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4) and looks up its balance on mempool.space.
   - `bank-penalties.html` and `kings-of-money.html` are hand-kept: figures sit at the top of `js/penalties.js` and `js/kings.js`.
+- Also added 2026-12-31, on the same base:
+  - `is-bitcoin-bad-for-the-planet.html`: energy mix is hand-kept at the top of `js/planet.js` (Cambridge survey; update with the page text when a new one is published); network use from `data/planet.json`.
+  - `but-what-about.html`: answers live in the page; live figures from `data/objections.json`. `who-bitcoin-helps.html`: stories live in the page (`data-at` places the dot).
+  - `satoshi-fingerprint.html`: `data/early-blocks.json`, collected once by `.github/workflows/early-blocks.yml` (`scripts/early_blocks.py`). These blocks never change, so it doesn't need to run again.
+  - `dca-race.html`: `data/dca-race.json`, weekly closes. `slideshow.html`: plays charts from the library; `?set=start|fav|desk|<section>&s=<seconds>&play=1`. Favorites are in localStorage `bw-fav-charts`, set by the star on chart pages.
+  - Node Count chart: `scripts/update_nodes.py` (daily job) → `data/nodes.json`. The feed keeps a limited window; our file keeps everything it has seen.
 - Extra panels under a chart: a chart definition can return `panels: () => [...]` (built by the `...Panel` functions in `js/chart-defs.js`, drawn by `infoPanels` in `js/charts-page.js`). Used by Cycle Gauge, Bollinger Bands, Fed Balance Sheet (ribbon and golden cross), Fed Net Liquidity, Monthly RSI and BTC vs S&P 500 RSI.
 - Zoom and image saving live in `js/chart-engine.js`, so every chart drawn with `BWChart` has them.
 - `growing-up.html`: shrinking crashes, peaks and volatility. `scripts/build_growing.py` (called by `build_pages.py`) writes `data/growing.json`; the page changes its own wording if the pattern breaks.

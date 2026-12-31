@@ -1,0 +1,14 @@
+title: Bitcoin chart slideshow: your favorite charts, full screen | Blockworx
+description: Turn any screen into a bitcoin wall. Star the charts you like, pick how long each one stays, and let them play full screen with today's numbers.
+og: og-slideshow.png
+css: charts.css,growing.css,features.css
+js: chart-engine.js,chart-data.js,chart-defs.js,chart-read.js,features.js,slideshow.js
+---
+<div class="gu nf">
+<section class="gu-h ss-h"><div class="w"><p class="crumb"><a href="/tools.html">Tools</a> / Slideshow</p><h1>Chart slideshow</h1><p class="ld">Put bitcoin on the big screen. Pick a set of charts and they’ll play one after another, each with a line on what it says today.</p>
+<div class="ss-o"><div><h2>What to play</h2><div class="gu-t" id="ssS" role="group" aria-label="Set of charts"></div><label class="ss-x"><span class="sr">Or a whole section</span><select id="ssX"></select></label></div><div><h2>How long each stays</h2><div class="gu-t" id="ssT" role="group" aria-label="Seconds for each chart"><button data-k="10">10 sec</button><button data-k="20">20 sec</button><button data-k="40">40 sec</button><button data-k="90">90 sec</button></div></div></div>
+<button class="nf-b" id="ssP">Play</button><p class="nf-s" id="ssN" style="margin:14px 0 0" aria-live="polite"></p></div></section>
+<section><div class="w"><h2 id="ssH">In this set</h2><p class="ld" id="ssD">Tap a star to add a chart to your favorites.</p><div class="ss-l" id="ssL"></div></div></section>
+<section class="gu-c"><div class="w nf-2" style="align-items:start"><div><h2>Good to know</h2></div><div><p class="ld">Arrow keys change the chart, the space bar pauses, and Escape closes it. On a phone, swipe, or tap the screen to bring the buttons back. Your screen stays awake while it plays if your browser allows it.</p><p class="ld">Leave it running on a spare monitor and it reloads by itself each day with fresh numbers. Favorites and settings are saved in this browser only.</p></div></div></section>
+</div>
+<div class="ss" id="ss" role="dialog" aria-modal="true" aria-label="Chart slideshow" hidden><div class="ss-t"><div><p id="ssE"></p><h2 id="ssC"></h2></div><strong id="ssV"></strong></div><div class="ss-b" id="ssB"></div><div class="ss-f"><span>blockworx.org</span><div class="ss-k"><button id="ssR" aria-label="Previous chart">‹</button><button id="ssZ">Pause</button><button id="ssF" aria-label="Next chart">›</button><button id="ssQ">Close</button></div><span id="ssI"></span></div><i class="ss-g" id="ssG"></i></div>

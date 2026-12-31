@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p94'  # cache-busting version for shared assets on built pages
+V = 'p95'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -51,11 +51,13 @@ MENU = {
                           ('/custody.html', 'Self-custody planner', 'Pick a setup that fits', '')]),
         ('Try it with your numbers', [('/where-do-you-rank.html', 'Where do you rank?', 'Your bitcoin against every address', ''),
                                        ('/sats-index.html', 'Sats index', 'Everything gets cheaper in sats', ''),
+                                       ('/dca-race.html', 'Weekly buy race', 'Bitcoin vs gold, stocks and tech', ''),
                                        ('/hodl.html', 'HODL simulator', 'Can you beat just holding?', '')]),
         ('Plan and test', [('/regime.html#tester', 'Strategy and DCA tester', 'Back-test a plan on real history', ''),
                             ('/exit-plan.html', 'Exit plan tester', 'Take profit in steps, tested', ''),
                             ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', '')]),
         ('Build your own', [('/analyst-desk.html', 'Analyst desk', 'Twenty charts and a stack simulator', ''),
+                            ('/slideshow.html', 'Chart slideshow', 'Your favorites, full screen', ''),
                             ('/builder.html', 'Chart builder', 'Overlay series or write a formula', ''),
                             ('/stack.html', 'Stack tracker', 'Your buys, privately', ''),
                             ('/tradingview.html', 'TradingView scripts', 'Our indicators, free', ''),
@@ -89,7 +91,11 @@ MENU = {
         ('See it for yourself', [('/2026-in-bitcoin.html', '2026 in Bitcoin', 'What spiked, and when', ''),
                                  ('/guess-the-key.html', 'Guess the key', 'Pick one number, take the coins', ''),
                                  ('/kings-of-money.html', 'Kings of money', 'What central banks held since 1913', ''),
-                                 ('/bank-penalties.html', 'Bank penalties', '$290 billion, block by block', '')]),
+                                 ('/bank-penalties.html', 'Bank penalties', '$290 billion, block by block', ''),
+                                 ('/satoshi-fingerprint.html', 'The Satoshi fingerprint', 'One early miner, hiding in plain sight', '')]),
+        ('Hard questions', [('/but-what-about.html', 'But what about…?', 'Twelve objections, answered fairly', ''),
+                            ('/is-bitcoin-bad-for-the-planet.html', 'Is it bad for the planet?', 'The energy case, both sides', ''),
+                            ('/who-bitcoin-helps.html', 'Who bitcoin helps', 'Seven true stories, and the catch', '')]),
     ]),
 }
 ORDER = [('today', 'Today', '/'), ('research', None, None),
@@ -97,6 +103,8 @@ ORDER = [('today', 'Today', '/'), ('research', None, None),
 
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
+    'is-bitcoin-bad-for-the-planet.html': ('learn', 'Is bitcoin bad for the planet?'), 'but-what-about.html': ('learn', 'But what about…?'), 'who-bitcoin-helps.html': ('learn', 'Who bitcoin helps'), 'satoshi-fingerprint.html': ('learn', 'The Satoshi fingerprint'),
+    'dca-race.html': ('tools', 'Weekly buy race'), 'slideshow.html': ('tools', 'Chart slideshow'),
     'bottom-checklist.html': ('research', 'Bottom checklist'), 'supply-clock.html': ('research', 'Supply clock'), 'analyst-desk.html': ('tools', 'Analyst desk'),
     '2026-in-bitcoin.html': ('learn', '2026 in Bitcoin'), 'guess-the-key.html': ('learn', 'Guess the key'), 'kings-of-money.html': ('learn', 'Kings of money'), 'bank-penalties.html': ('learn', 'Bank penalties'),
     'valuation.html': ('research', 'Valuation models'), 'energy.html': ('research', 'Energy and cost to mine'),
@@ -225,6 +233,12 @@ def topbar(current):
 RESEARCH = {'valuation.html', 'energy.html', 'money.html', 'treasuries.html', 'originals.html', 'regime.html',
             'indicators.html', 'scorecard.html', 'seasonality.html', 'etfs.html', 'who-owns.html', 'network.html'}
 RELATED = {
+    'is-bitcoin-bad-for-the-planet.html': ['/energy.html', '/but-what-about.html', '/who-bitcoin-helps.html', '/network.html'],
+    'but-what-about.html': ['/is-bitcoin-bad-for-the-planet.html', '/who-bitcoin-helps.html', '/bitcoin-obituaries.html', '/learn.html'],
+    'who-bitcoin-helps.html': ['/but-what-about.html', '/is-bitcoin-bad-for-the-planet.html', '/spend.html', '/custody.html'],
+    'satoshi-fingerprint.html': ['/satoshi.html', '/blocks.html', '/who-owns.html', '/quantum.html'],
+    'dca-race.html': ['/regime.html', '/hodl.html', '/bitcoin-investment-calculator.html', '/exit-plan.html'],
+    'slideshow.html': ['/analyst-desk.html', '/charts.html', '/embeds.html', '/builder.html'],
     'bottom-checklist.html': ['/originals.html', '/what-happened-next.html', '/indicators.html', '/alerts.html'],
     'supply-clock.html': ['/growing-up.html', '/bottom-checklist.html', '/halving.html', '/valuation.html'],
     'analyst-desk.html': ['/builder.html', '/regime.html', '/stack.html', '/data.html'],

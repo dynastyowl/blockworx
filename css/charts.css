@@ -255,3 +255,6 @@ table.ctr-t{width:100%;border-collapse:separate;border-spacing:3px;font-variant-
 /* results table in an extra chart panel */
 .lk .tscroll{overflow-x:auto;margin-top:16px}.lk-t{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.lk-t th,.lk-t td{text-align:left;padding:11px 14px;border-bottom:1px solid #26262d;white-space:nowrap;color:#e6e6ea}.lk-t thead th{font-size:13px;font-weight:600;color:#a3a3ad;white-space:normal;vertical-align:bottom}.lk-t tbody th{font-weight:700;color:#fff}.lk-t small{color:#a3a3ad;font-weight:500}.lk-t .up{color:#3ddc84}.lk-t .dn{color:#ff7b7b}.lk-t .na{color:#a3a3ad}.lk-t tbody tr:hover{background:#ffffff08}
 @media(max-width:760px){.lk-t{font-size:14px}.lk-t th,.lk-t td{padding-right:12px}}
+
+/* favorite star (feeds the slideshow) */
+.fav{display:inline-flex;align-items:center;gap:7px}.fav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.fav[aria-pressed=true]{border-color:#f7931a}.fav[aria-pressed=true] svg{fill:#f7931a;stroke:#f7931a}.fav[hidden]{display:none}#favMsg{margin:-4px 0 12px}

@@ -48,6 +48,7 @@
 ### Cycles & Halvings
 - [Bear Markets](https://blockworx.org/charts/bear-markets/): Each cycle’s drawdown from its peak, lined up.
 - [Compare Bull Markets](https://blockworx.org/charts/compare-bull-markets/): Each cycle measured from its bear-market low.
+- [Epoch Growth](https://blockworx.org/charts/epoch-growth/): Today’s price against the price 210,000 blocks ago.
 - [Halving Cycles](https://blockworx.org/charts/halving-cycles/): Price with halving dates and the 500 days around them.
 - [Price After Halving](https://blockworx.org/charts/price-after-halving/): Each cycle’s price multiple, starting from its halving day.
 ### Derivatives
@@ -98,10 +99,12 @@
 - [Hash Price](https://blockworx.org/charts/hash-price/): What one petahash per second earns in a day.
 - [Hash Ribbons](https://blockworx.org/charts/hash-ribbons/): Miner capitulation and recovery signals from hashrate.
 - [Hashrate](https://blockworx.org/charts/hashrate/): Total computing power securing Bitcoin.
+- [Issuance Rate](https://blockworx.org/charts/issuance-rate/): How fast new bitcoin is added to the supply, per year.
 - [Miner Revenue](https://blockworx.org/charts/miner-revenue/): Daily block rewards plus fees, in US dollars.
 - [Miner Shutdown Prices](https://blockworx.org/charts/shutdown-prices/): The price below which each Antminer generation loses money on power.
 - [Mining Difficulty](https://blockworx.org/charts/difficulty/): How hard it is to find a block.
 - [Network Power and Efficiency](https://blockworx.org/charts/network-power/): How much electricity bitcoin mining draws, and how efficient the average machine is.
+- [Node Count](https://blockworx.org/charts/node-count/): Computers around the world checking every bitcoin transaction.
 - [Production Cost Multiple](https://blockworx.org/charts/production-cost-multiple/): Price divided by the 5-cent cost to mine a bitcoin.
 - [Puell Multiple](https://blockworx.org/charts/puell-multiple/): Daily miner issuance value versus its yearly average.
 - [Supply Schedule](https://blockworx.org/charts/supply-schedule/): Bitcoin’s fixed issuance schedule through 2140.

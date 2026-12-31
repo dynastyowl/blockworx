@@ -242,9 +242,34 @@ def desk(B):
     wr('desk', {'asof': B.d(n - 1), 'now': r(c[-1], 0), 'ath': r(max(c), 0), **O})
 
 
+def race(B):
+    """Dollar-cost averaging race: weekly closes of bitcoin, gold, the S&P 500 and the Nasdaq for as long as FRED's S&P history goes back."""
+    gd = rd('gold'); S = {'btc': B.c, 'gold': B.dated(gd['d'], gd['v']), 'sp': B.fred('SP500'), 'nq': B.fred('NASDAQCOM')}
+    ix = [i for i in range(B.n - 1, -1, -7) if all(v[i] is not None for v in S.values())][::-1]
+    wr('dca-race', {'start': B.d(ix[0]), 'end': B.d(ix[-1]), 'step': 7, 's': {k: [r(v[i], 2) for i in ix] for k, v in S.items()}})
+
+
+def planet(B):
+    """Network electricity and mining power, for the planet page."""
+    e = rd('energy'); gw = B.al(e['start'], e['gw']); hr = B.on('HashRate'); i0 = B.ix(e['start'])
+    def m(a, i, w=30): x = [v for v in a[max(0, i - w + 1):i + 1] if v is not None]; return sum(x) / len(x) if x else None
+    ix = list(range(B.n - 1, i0 + 30, -14))[::-1]; h0 = m(hr, ix[0])
+    wr('planet', {'start': B.d(ix[0]), 'end': B.d(ix[-1]), 'step': 14, 'twh': [r(m(gw, i) * 8.766, 1) for i in ix], 'hash': [r(m(hr, i) / h0, 2) for i in ix]})
+
+
+def objections(B):
+    """Live readings quoted in "But what about...?"."""
+    c, n = B.c, B.n; lr = [math.log(c[i] / c[i - 1]) for i in range(n - 365, n)]; m = sum(lr) / 365
+    hr, tx = B.on('HashRate'), B.on('TxCnt'); avg = lambda a, x, w=15: sum(v for v in a[B.ix(x) - w:B.ix(x) + w] if v) / (2 * w)
+    held = [c[i + 1461] / c[i] for i in range(n - 1461)]
+    wr('objections', {'asof': B.d(n - 1), 'price': r(c[-1], 0), 'dd': r((c[-1] / max(c) - 1) * 100, 0), 'vol': r((sum((x - m) ** 2 for x in lr) / 364) ** .5 * 365 ** .5 * 100, 0),
+        'tx': r(sum(v for v in tx[-30:] if v) / len([v for v in tx[-30:] if v]), 0), 'china': [r(avg(hr, d) / avg(hr, '2021-05-05') * 100, 0) for d in ('2021-05-05', '2021-07-08', '2021-12-10')],
+        'four': [r(100 * sum(1 for x in held if x > 1) / len(held), 1), r(min(held), 2), r(c[-1] / c[-1462], 2)], 'sat': rd('ownership')['satoshi'].get('btc')})
+
+
 def build():
     B = Base()
-    for f in (year, bottom, supply_clock, desk):
+    for f in (year, bottom, supply_clock, desk, race, planet, objections):
         try: f(B)
         except Exception as e: print('build_features:', f.__name__, 'not updated,', repr(e))
         else: print('build_features:', f.__name__, 'ok')
