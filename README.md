@@ -44,7 +44,7 @@ New calls submitted through the "Submit a call" form arrive as GitHub issues lab
 
 ## Live pages and widgets (December 2026)
 - `js/feeds.js` (`BWFeed`) is the shared data layer: Coinbase candles, mempool.space, reconnecting sockets, number formats. `css/daily.css` styles everything below.
-- `bitcoin-price.html` (`js/price.js`), `whale-watch.html` (`js/whales.js`, mempool.space block summaries; coin age is the age of the largest input), `liquidations.html` (`js/liq.js`, Kraken Futures and OKX sockets, a day kept in the visitor's browser; the calculator tests daily highs and lows).
+- `bitcoin-price.html` (`js/price.js`), `whale-watch.html` (`js/whales.js`, `css/whales.css`; newest blocks live from mempool.space, the past week from `data/whales.json`, which `scripts/update_whales.py` fills hourly through `whales.yml`; coin age is the age of the largest input), `liquidations.html` (`js/liq.js`, Kraken Futures and OKX sockets, a day kept in the visitor's browser; the calculator tests daily highs and lows).
 - `where-do-you-rank.html`: counts in `js/rank-data.js`, from ChainQuery's Sunday report. Refresh monthly.
 - `quantum.html`: hand-kept in `js/quantum-data.js`; update `asof`, step states and proposals with a source each time. Exposure figures are CC BY 4.0 from bitcoinyears.com.
 - "Why did bitcoin move today?" (`js/move.js`) fills any `[data-bw-move]`, using hourly Coinbase prices and `data/news.json`.

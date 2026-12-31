@@ -262,3 +262,7 @@ code{overflow-wrap:anywhere}
 .xc-it{grid-template-columns:38px minmax(0,1fr);gap:8px 12px}.xc-n{font-size:31px}.xc-o,.xc-f{grid-column:2}.xc-it>.xc-f{text-align:left;grid-row:2}
 .xc-it .sr a{padding:10px 0;margin-right:16px;font-size:14px}
 .xc-kn dl{grid-template-columns:minmax(0,1fr);gap:18px}.xc-ot dl div{grid-template-columns:minmax(0,1fr)}
+/* whale watch */
+.wh-v .wh-seg{width:100%}.wh-seg button{flex:1 1 auto;padding:0 6px;font-size:14px}.wh-seg{width:100%}.wh-sea{height:660px}.wh-dm{left:12px;font-size:12px}.wh-wl span{font-size:14px;padding:2px 5px}.wh-wl small{display:none}.wh-bl{font-size:11px}.wh-no{padding-left:20px;font-size:14px}
+.wh-pk .wrap{grid-template-columns:minmax(0,1fr) auto;gap:14px 16px;min-height:230px;align-content:start}.wh-pk p,.wh-pk .f{grid-column:1/-1}.wh-go{grid-column:2;grid-row:1}.wh-pk .a{font-size:32px}
+.wh-hd{display:none}.wh-rw{grid-template-columns:86px minmax(0,1fr) auto;padding:14px 4px}.wh-rw canvas{width:82px;height:36px;grid-row:1/4;align-self:start}.wh-rw .a{grid-column:2;grid-row:1}.wh-rw .bk{grid-column:3;grid-row:1;align-self:start;padding-top:3px;font-size:13px}.wh-rw .wh-sl{grid-column:2/4}.wh-rw .wt{grid-column:2/4;font-size:14px}.wh-bar{gap:10px}.wh-sc{grid-template-columns:minmax(0,1fr)}.wh-mr{width:100%}

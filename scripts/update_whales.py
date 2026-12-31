@@ -1,25 +1,42 @@
 """Big bitcoin moves for whale-watch.html -> data/whales.json. Runs hourly (.github/workflows/whales.yml) and
-catches up from the last block it read, so a late or skipped run leaves no gap (up to MAX blocks).
+catches up from the last block it read, so a late or skipped run leaves no gap (up to MAX blocks), then reads
+BACK older blocks per run until the record covers a full week. `low` is the oldest block read, `since` its time.
+`recent` holds every big move in the newest 12 blocks, so the page can draw at once.
 Keeps seven days: each day's biggest moves, and every one whose coins had been still for five years or more.
 
   python scripts/update_whales.py --test   checks the rules without the network
 A move leaves out coins sent back to an address they came from. Age is the age of the largest input, as in js/whales.js."""
-import json, os, sys, time, urllib.request, urllib.error
+import hashlib, json, os, sys, time, urllib.request, urllib.error
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'whales.json')
-API = 'https://mempool.space/api'
+# Two public explorers with the same API. GitHub's machines often can't reach mempool.space, so whichever answers first is used.
+HOSTS = ['https://blockstream.info/api', 'https://mempool.space/api']
+API = HOSTS[0]
 DAY, YEAR = 86400, 31557600
-OLD, MIN, TOP, MAX, KEEP = 5 * YEAR, 100, 12, 432, 7 * DAY
+OLD, MIN, TOP, MAX, BACK, KEEP = 5 * YEAR, 100, 12, 432, 60, 7 * DAY
 
 
-def get(path, tries=4):
+def fetch(url, timeout=30):
+    r = urllib.request.Request(url, headers={'User-Agent': 'blockworx.org whale watch'})
+    with urllib.request.urlopen(r, timeout=timeout) as f: return f.read()
+
+
+def connect():
+    """Use the first explorer that answers; returns the newest block's height."""
+    global API
+    for h in HOSTS * 2:
+        try:
+            tip = int(fetch(h + '/blocks/tip/height', 12)); API = h; print('reading from', h, 'tip', tip, flush=True); return tip
+        except Exception as e: print('no answer from', h, repr(e), flush=True)
+    sys.exit('no explorer could be reached')
+
+
+def get(path, raw=False, tries=4):
     for i in range(tries):
         try:
-            r = urllib.request.Request(API + path, headers={'User-Agent': 'blockworx.org whale watch'})
-            with urllib.request.urlopen(r, timeout=30) as f:
-                t = f.read().decode()
-            time.sleep(.3)
-            return json.loads(t) if t[:1] in '[{"' or t.isdigit() else t
+            d = fetch(API + path); time.sleep(.3)
+            if raw: return d
+            t = d.decode(); return json.loads(t) if t[:1] in '[{"' else t
         except urllib.error.HTTPError as e:
             if e.code == 404 or i == tries - 1: raise
             time.sleep(20 * (i + 1) if e.code == 429 else 3 * (i + 1))
@@ -28,9 +45,41 @@ def get(path, tries=4):
             time.sleep(3 * (i + 1))
 
 
-def pick(summary):
+sha2 = lambda b: hashlib.sha256(hashlib.sha256(b).digest()).digest()
+
+
+def parse(raw):
+    """Every transaction's id and total output from a raw block, checked against the block's own merkle root."""
+    p = 80
+    def var():
+        nonlocal p
+        n = raw[p]; p += 1
+        if n < 0xfd: return n
+        k = {0xfd: 2, 0xfe: 4, 0xff: 8}[n]; v = int.from_bytes(raw[p:p + k], 'little'); p += k; return v
+    ids, L = [], []
+    for _ in range(var()):
+        a = p; p += 4; seg = raw[p] == 0
+        if seg: p += 2
+        body = p; n = var()
+        for _ in range(n): p += 36; k = var(); p += k + 4
+        total = 0
+        for _ in range(var()): total += int.from_bytes(raw[p:p + 8], 'little'); p += 8; k = var(); p += k
+        end = p
+        if seg:
+            for _ in range(n):
+                for _ in range(var()): k = var(); p += k
+        p += 4; h = sha2(raw[a:a + 4] + raw[body:end] + raw[p - 4:p]); ids.append(h); L.append((h[::-1].hex(), total / 1e8))
+    row = ids
+    while len(row) > 1:
+        if len(row) % 2: row = row + row[-1:]
+        row = [sha2(row[i] + row[i + 1]) for i in range(0, len(row), 2)]
+    if p != len(raw) or row[0] != raw[36:68]: raise ValueError('block did not add up')
+    return L
+
+
+def pick(txs):
     """Transactions worth opening: large ones, and the exact size of an untouched early mining reward."""
-    L = [(x[0], x[3] / 1e8) if isinstance(x, list) else (x['txid'], x['value'] / 1e8) for x in summary[1:]]
+    L = txs[1:]      # the first is the miner's own reward
     return [i for i, v in sorted(L, key=lambda x: -x[1]) if v >= MIN][:25] + [i for i, v in L if 49.8 < v <= 50.0001][:3]
 
 
@@ -57,34 +106,50 @@ def trim(moves, now):
     return sorted(out, key=lambda m: -m['t'])
 
 
+def block_moves(h):
+    hsh = get(f'/block-height/{h}'); block = get(f'/block/{hsh}'); txs = parse(get(f'/block/{hsh}/raw', raw=True))
+    got = [read(get(f'/tx/{i}'), block, lambda p: get(f'/tx/{p}')) for i in pick(txs)]
+    got = [m for m in got if m]
+    if '-v' in sys.argv: print(h, [(m['v'], round(m['a'] / YEAR, 1)) for m in got], flush=True)
+    return block['timestamp'], got
+
+
 def main():
     try: old = json.load(open(OUT))
-    except Exception: old = {'moves': [], 'spans': []}
-    tip = int(get('/blocks/tip/height')); last = old.get('height') or tip - 144
-    start = max(last + 1, tip - MAX + 1); moves, done, since = old['moves'], last, old.get('since')
-    if start > last + 1: since = None      # a gap too long to fill: say honestly where the record now starts
-    began = time.time()
-    for h in range(start, tip + 1):
-        if time.time() - began > 1500: break
-        try:
-            hsh = get(f'/block-height/{h}'); block = get(f'/block/{hsh}'); summary = get(f'/v1/block/{hsh}/summary')
-            got = []
-            for i in pick(summary):
-                m = read(get(f'/tx/{i}'), block, lambda p: get(f'/tx/{p}'))
-                if m: got.append(m)
-        except Exception as e:
-            print('stopped at', h, repr(e)); break
-        moves = moves + got; done = h; since = since or block['timestamp']; newest = block['timestamp']
-        if '-v' in sys.argv: print(h, [(m['v'], round(m['a'] / YEAR, 1)) for m in got])
-    if done == last: print('nothing new'); sys.exit(0 if tip == last else 1)
+    except Exception: old = {}
+    tip = connect(); last = old.get('height') or tip - 72
+    moves, recent = old.get('moves', []), old.get('recent', [])
+    low, since, newest, done = old.get('low'), old.get('since'), old.get('updated'), last
+    start = max(last + 1, tip - MAX + 1)
+    if start > last + 1: low = since = None; moves = [m for m in moves if m['a'] >= OLD]      # a gap too long to fill: the record starts again
+    began, read_n = time.time(), 0
+    try:
+        for h in range(start, tip + 1):
+            if time.time() - began > 1300: break
+            t, got = block_moves(h); read_n += 1
+            moves, done, newest = moves + got, h, t
+            recent = [b for b in recent if b['h'] < h][-11:] + [{'h': h, 't': t, 'm': [m for m in got if m['v'] >= MIN or m['a'] >= OLD]}]
+            if low is None: low, since = h, t
+        for _ in range(BACK):
+            if done < tip or low is None or since <= newest - KEEP or time.time() - began > 1300: break
+            t, got = block_moves(low - 1); read_n += 1
+            low, since, moves = low - 1, t, moves + got
+    except Exception as e:
+        print('stopped:', repr(e))
+        if not read_n: sys.exit(1)
+    if not read_n: print('nothing new'); return
     kept = trim(moves, newest)
-    json.dump({'height': done, 'updated': newest, 'since': max(since, newest - KEEP), 'moves': kept}, open(OUT, 'w'), separators=(',', ':'))
-    print(f'{done - start + 1} blocks read to {done}, {len(kept)} moves kept, {sum(m["a"] >= OLD for m in kept)} old, {os.path.getsize(OUT) // 1024} KB')
+    json.dump({'height': done, 'updated': newest, 'low': low, 'since': since, 'recent': recent, 'moves': kept}, open(OUT, 'w'), separators=(',', ':'))
+    print(f'{read_n} blocks read, {low} to {done}, {len(kept)} moves kept, {sum(m["a"] >= OLD for m in kept)} old, {os.path.getsize(OUT) // 1024} KB')
 
 
 def test():
-    s = [['cb', 0, 1, 312e8], ['a', 1, 1, 500e8], ['b', 1, 1, 50e8], ['c', 1, 1, 99e8]]
-    assert pick(s) == ['a', 'b']
+    assert pick([('cb', 312), ('a', 500), ('b', 50), ('c', 99)]) == ['a', 'b']
+    # bitcoin's first block, whose only transaction pays 50 BTC
+    g = ('0100000000000000000000000000000000000000000000000000000000000000000000003ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a29ab5f49ffff001d1dac2b7c'
+         '0101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff4d04ffff001d0104455468652054696d65732030332f4a616e2f32303039204368616e63656c6c6f72206f6e206272696e6b206f66207365636f6e64206261696c6f757420666f722062616e6b73ffffffff'
+         '0100f2052a01000000434104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac00000000')
+    assert parse(bytes.fromhex(g)) == [('4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b', 50.0)]
     P = lambda a, v: {'txid': 'p' + a, 'prevout': {'scriptpubkey_address': a, 'value': v}}
     tx = {'txid': 'x', 'vin': [P('A', 3e10), P('B', 2e10)], 'vout': [{'scriptpubkey_address': 'A', 'value': 1e10}, {'scriptpubkey_address': 'C', 'value': 4e10}]}
     m = read(tx, {'timestamp': 10 * YEAR, 'height': 9}, lambda i: {'status': {'block_time': YEAR if i == 'pA' else 9 * YEAR}})
