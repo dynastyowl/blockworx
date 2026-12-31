@@ -1,6 +1,39 @@
 {
-"updated": "2026-12-31T03:39Z",
+"updated": "2026-12-31T03:43Z",
+"note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
+{
+"h": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
+"k": "markets",
+"d": "2026-12-31T02:14Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 50835
+},
+{
+"h": "Bitcoin Price Roars Toward $50,000 in Sudden Late-Day Rally",
+"k": "markets",
+"d": "2026-12-30T22:36Z",
+"o": [
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/markets/bitcoin-price-roars-toward-50000"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 49574
+},
 {
 "h": "Waystone Compromise Brings Bitcoin Developers Closer to Post-Quantum Upgrade",
 "k": "protocol",
@@ -10,7 +43,8 @@
 "Bitcoin Magazine",
 "https://bitcoinmagazine.com/news/waystone-compromise-bitcoin-post-quantum-upgrade"
 ]
-]
+],
+"p": 49599
 },
 {
 "h": "NSA Issues Updated Post-Quantum Warning Covering Elliptic Curves Like Bitcoin’s",
@@ -21,7 +55,8 @@
 "Bitcoin Magazine",
 "https://bitcoinmagazine.com/news/nsa-urges-faster-post-quantum-migration"
 ]
-]
+],
+"p": 49597
 },
 {
 "h": "Why Coinbase may need a new clearinghouse for Bitcoin perpetuals",
@@ -32,22 +67,28 @@
 "Cointelegraph",
 "https://cointelegraph.com/news/why-coinbase-may-need-new-clearinghouse-bitcoin-perpetuals"
 ]
-]
+],
+"p": 48775
 },
 {
 "h": "Bitcoin price tests $49K as markets brace for Fed minutes",
 "k": "markets",
-"d": "2026-12-30T15:59Z",
+"d": "2026-12-30T13:57Z",
 "o": [
 [
 "Cointelegraph",
 "https://cointelegraph.com/markets/bitcoin-price-tests-49k-as-markets-brace-for-fed-minutes"
+],
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/markets/bitcoin-price-holds-near-48600"
 ]
 ],
 "l": [
 "market.html",
 "See the live market"
-]
+],
+"p": 48724
 },
 {
 "h": "Would Bitcoin survive a zombie apocalypse? Big Questions",
@@ -58,7 +99,8 @@
 "Cointelegraph",
 "https://cointelegraph.com/magazine/would-bitcoin-survive-a-zombie-apocalypse-big-questions"
 ]
-]
+],
+"p": 48562
 },
 {
 "h": "Coinbase exec links another $1B in Bitcoin to Satoshi Nakamoto",
@@ -77,7 +119,8 @@
 "l": [
 "satoshi.html",
 "See Satoshi’s coins"
-]
+],
+"p": 48816
 },
 {
 "h": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play",
@@ -92,7 +135,8 @@
 "l": [
 "market.html",
 "See the live market"
-]
+],
+"p": 48622
 },
 {
 "h": "Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%",
@@ -107,7 +151,8 @@
 "l": [
 "treasuries.html",
 "See company holdings"
-]
+],
+"p": 48103
 },
 {
 "h": "Crypto exchange Brasil Bitcoin halts operations after suspected $6.7M hack",
@@ -122,7 +167,8 @@
 "l": [
 "custody.html",
 "How to hold your own keys"
-]
+],
+"p": 48110
 },
 {
 "h": "Bitcoin faces $45K downside risk as US Treasury yields climb",
@@ -137,7 +183,24 @@
 "l": [
 "market.html",
 "See the live market"
+],
+"p": 48181
+},
+{
+"h": "Metaplanet invests in Japanese fintech Nudge, plans Bitcoin rewards card",
+"k": "companies",
+"d": "2026-12-29T13:46Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/metaplanet-invests-fintech-nudge-bitcoin-rewards-card"
 ]
+],
+"l": [
+"treasuries.html",
+"See company holdings"
+],
+"p": 48163
 },
 {
 "h": "Kazakhstan Launches First Strategic Bitcoin Mining Project to Feed $700 Million State Crypto Reserve",
@@ -152,7 +215,24 @@
 "l": [
 "network.html",
 "See mining data"
+],
+"p": 48276
+},
+{
+"h": "Kazakhstan adds mined Bitcoin to crypto reserve, minister says",
+"k": "policy",
+"d": "2026-12-29T12:11Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/kazakhstan-mined-bitcoin-state-crypto-reserve"
 ]
+],
+"l": [
+"who-owns.html",
+"See who owns bitcoin"
+],
+"p": 48281
 },
 {
 "h": "Putin signs law imposing up to five years in prison for illegal crypto mining",
@@ -171,7 +251,24 @@
 "l": [
 "network.html",
 "See mining data"
+],
+"p": 49110
+},
+{
+"h": "Gold faces worst year since 2013, Bitcoin braces for back-to-back annual losses",
+"k": "markets",
+"d": "2026-12-28T19:17Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/gold-worst-year-since-2013-bitcoin-braces-back-to-back-annual-losses"
 ]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 48489
 },
 {
 "h": "Bitcoin Mining Difficulty Falls 5.94% to 126.67 Trillion, Locking In Its First Annual Decline on Record",
@@ -186,7 +283,8 @@
 "l": [
 "network.html",
 "See mining data"
-]
+],
+"p": 48531
 },
 {
 "h": "Todd Ault: The Quantum Scare Is a “Hit Job” on Bitcoin",
@@ -197,22 +295,28 @@
 "Bitcoin Magazine",
 "https://bitcoinmagazine.com/videos/todd-ault-the-quantum-scare-is-a-hit-job-on-bitcoin"
 ]
-]
+],
+"p": 48578
 },
 {
 "h": "Strategy skips bitcoin purchases, spends $243 million on STRC buyback as Strive adds 94 BTC",
 "k": "companies",
-"d": "2026-12-28T15:58Z",
+"d": "2026-12-28T14:17Z",
 "o": [
 [
 "The Block",
 "https://www.theblock.co/news/markets/2026-12-28-strategy-skips-bitcoin-purchases-spends-243-million-strc-buyback-strive-adds-94-btc-457923"
+],
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/strategy-skips-bitcoin-buy-243m-strc-repurchase"
 ]
 ],
 "l": [
 "treasuries.html",
 "See company holdings"
-]
+],
+"p": 48482
 },
 {
 "h": "Mt. Gox moves $1.66 billion worth of bitcoin to fresh wallets after six-month pause",
@@ -227,7 +331,176 @@
 "l": [
 "who-owns.html",
 "See who owns bitcoin"
+],
+"p": 48435
+},
+{
+"h": "Bitcoin slips to $48.5K as Christmas rally loses steam again",
+"k": "markets",
+"d": "2026-12-28T03:28Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-slips-to-485k-as-christmas-rally-loses-steam"
 ]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 48489
+},
+{
+"h": "Coinbase’s Christmas exploit, Bitcoin’s Santa rally: Hodler’s Digest",
+"k": "security",
+"d": "2026-12-28T01:41Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/magazine/coinbases-christmas-exploit-bitcoins-santa-rally-hodlers-digest"
+]
+],
+"p": 48913
+},
+{
+"h": "Bitcoin’s government adoption came with a hefty price tag in 2026",
+"k": "markets",
+"d": "2026-12-27T12:00Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/magazine/bitcoins-government-adoption-hefty-price-tag-2026"
+]
+],
+"l": [
+"who-owns.html",
+"See who owns bitcoin"
+],
+"p": 49970
+},
+{
+"h": "Bitcoin went mainstream, but can it stay revolutionary?",
+"k": "markets",
+"d": "2026-12-25T18:00Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/magazine/bitcoin-went-mainstream-but-can-it-stay-revolutionary"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 49375
+},
+{
+"h": "Bitcoin taps $50K for first time in 2 weeks as Santa rally holds",
+"k": "markets",
+"d": "2026-12-25T09:42Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-taps-50k-first-time-two-weeks-btc-price-santa-rally-holds"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 50180
+},
+{
+"h": "Bitcoin ETFs draw $282M on Christmas Eve, reversing weekly outflows",
+"k": "markets",
+"d": "2026-12-25T08:44Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/news/bitcoin-etfs-281m-christmas-reverse-weekly-losses"
+]
+],
+"l": [
+"etfs.html",
+"See ETF holdings and flows"
+],
+"p": 49844
+},
+{
+"h": "Bitcoin nears $50K as global tensions ease, but Christmas rally faces risks",
+"k": "markets",
+"d": "2026-12-24T16:26Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 49720
+},
+{
+"h": "Bitcoin, Asian stocks find Christmas cheer in US-China trade truce",
+"k": "markets",
+"d": "2026-12-24T09:08Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-asian-stocks-christmas-cheer-us-china-trade-truce"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 48031
+},
+{
+"h": "Bitcoin trades near $47K as US inflation fuels rate hike expectations",
+"k": "markets",
+"d": "2026-12-23T17:40Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 46914
+},
+{
+"h": "Bitcoin pares gains after rallying to $49K on Anthropic quantum review",
+"k": "security",
+"d": "2026-12-23T09:38Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-pares-rallying-49k-anthropic-quantum-review"
+]
+],
+"p": 47139
+},
+{
+"h": "Bitcoin holds near $45K as chip stocks fall, investors await US inflation data",
+"k": "markets",
+"d": "2026-12-22T17:15Z",
+"o": [
+[
+"Cointelegraph",
+"https://cointelegraph.com/markets/bitcoin-holds-45k-chip-stocks-fall-investors-us-inflation-data"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 45117
 },
 {
 "h": "Bitcoin Optech Newsletter #436: 2026 Year-in-Review Special",
@@ -238,7 +511,8 @@
 "Bitcoin Optech",
 "https://bitcoinops.org/en/newsletters/2026/12/18/"
 ]
-]
+],
+"p": 44484
 },
 {
 "h": "Bitcoin Optech Newsletter #435",
@@ -249,7 +523,8 @@
 "Bitcoin Optech",
 "https://bitcoinops.org/en/newsletters/2026/12/11/"
 ]
-]
+],
+"p": 46919
 },
 {
 "h": "Bitcoin Optech Newsletter #434",
@@ -260,7 +535,32 @@
 "Bitcoin Optech",
 "https://bitcoinops.org/en/newsletters/2026/12/04/"
 ]
+],
+"p": 51058
+},
+{
+"h": "Bitcoin Optech Newsletter #433",
+"k": "protocol",
+"d": "2026-11-27T00:00Z",
+"o": [
+[
+"Bitcoin Optech",
+"https://bitcoinops.org/en/newsletters/2026/11/27/"
 ]
+],
+"p": 60530
+},
+{
+"h": "Bitcoin Optech Newsletter #432",
+"k": "protocol",
+"d": "2026-11-20T00:00Z",
+"o": [
+[
+"Bitcoin Optech",
+"https://bitcoinops.org/en/newsletters/2026/11/20/"
+]
+],
+"p": 61941
 }
 ]
 }
