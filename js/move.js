@@ -3,9 +3,10 @@
 (function(){
 const F = window.BWFeed, els = document.querySelectorAll('[data-bw-move]'); if (!els.length || !F) return;
 const hm = t => new Date(t).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}), day = t => new Date(t).toDateString() === new Date().toDateString() ? 'today' : 'yesterday';
-const load = () => Promise.all([F.candles(3600, 25), F.get('/data/news.json').catch(() => ({stories: []})), F.daily()]).then(([c, news, D]) => {
+const load = () => Promise.all([F.candles(3600, 25), F.get('/data/news.json').catch(() => ({stories: []})), F.daily(), F.get(F.CB + 'stats').catch(() => null)]).then(([c, news, D, st]) => {
   c = c.filter(r => r[0] >= Date.now() - 25 * 36e5); if (c.length < 12) throw 0;
-  const f = Math.min(1, Math.max(0, (Date.now() - 864e5 - c[0][0]) / 36e5)), a = c[0][3] + (c[0][4] - c[0][3]) * f, z = c[c.length - 1][4], ch = (z / a - 1) * 100, moves = [];
+  const f = Math.min(1, Math.max(0, (Date.now() - 864e5 - c[0][0]) / 36e5)), a = st && +st.open || c[0][3] + (c[0][4] - c[0][3]) * f, z = st && +st.last || c[c.length - 1][4],   // same 24-hour figures as the price at the top
+     ch = (z / a - 1) * 100, moves = [];
   for (let i = D.c.length - 365; i < D.c.length; i++) if (D.c[i] && D.c[i - 1]) moves.push(Math.abs(D.c[i] / D.c[i - 1] - 1) * 100);
   const more = Math.round(moves.filter(m => m < Math.abs(ch)).length / moves.length * 100), hr = c.slice(-24).map(r => [r[0], (r[4] / r[3] - 1) * 100]);
   const top = hr.slice().sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 2).filter(x => Math.abs(x[1]) >= .4).sort((x, y) => x[0] - y[0]), mx = Math.max(.5, ...hr.map(x => Math.abs(x[1]))), used = new Set();
