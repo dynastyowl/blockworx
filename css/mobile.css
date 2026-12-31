@@ -239,3 +239,14 @@ code{overflow-wrap:anywhere}
 .mk-lad button{gap:8px;padding:0 4px;font-size:14.5px}
 .mk-how dl{grid-template-columns:minmax(0,1fr);gap:20px}
 #mkRec{grid-template-columns:1fr 1fr}
+
+/* bitcoin news */
+.nw-fp{padding:18px 0 34px}.nw-g{grid-template-columns:minmax(0,1fr)}
+.nw-lead .nw-art{aspect-ratio:16/10}
+#nwTops{grid-template-columns:minmax(0,1fr)}.nw-tops .nw-st:nth-child(2){border-top:1px solid var(--line)}
+.nw-four h3{font-size:15.5px}
+#nwCh{height:270px}
+.nw-sel{grid-template-columns:minmax(0,1fr)}.nw-sel .nw-art{display:none}.nw-sel h3{font-size:19px;min-height:3.4em}
+.nw-seg button{padding:0 11px}
+.nw-row{grid-template-columns:92px minmax(0,1fr);gap:4px 14px;align-items:start}.nw-row .nw-art{aspect-ratio:1;grid-row:1/3}.nw-row h3{font-size:16px}
+.nw-row .nw-px{text-align:left;grid-column:2}.nw-row .nw-px>*{display:inline}.nw-row .nw-px i{font:700 14px Inter,sans-serif}

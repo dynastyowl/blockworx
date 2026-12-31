@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p70'  # cache-busting version for shared assets on built pages
+V = 'p71'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -65,7 +65,8 @@ MENU = {
                         ('/custody.html', 'Self-custody guide', 'Moving coins off an exchange', ''),
                         ('/scams.html', 'Scam alerts', 'The patterns that cost people most', ''),
                         ('/glossary.html', 'Glossary', 'Every term on the site', '')]),
-        ('Stories and news', [('/weekly/', 'This week in bitcoin', 'The weekly issue and archive', ''),
+        ('Stories and news', [('/news.html', 'Bitcoin news', 'Headlines, with the price at the time', ''),
+                              ('/weekly/', 'This week in bitcoin', 'The weekly issue and archive', ''),
                               ('/history.html', 'Bitcoin history', 'Every big moment, block by block', ''),
                               ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
                               ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', ''),
@@ -73,7 +74,7 @@ MENU = {
     ]),
 }
 ORDER = [('today', 'Today', '/'), ('research', None, None),
-         ('tools', None, None), ('learn', None, None), ('military', None, None)]
+         ('tools', None, None), ('news', 'News', '/news.html'), ('learn', None, None), ('military', None, None)]
 
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
@@ -92,7 +93,7 @@ SEC = {
     'learn.html': ('learn', ''), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('learn', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
-    'charts.html': ('research', 'Chart library'), 'index.html': ('today', ''),
+    'news.html': ('news', ''), 'charts.html': ('research', 'Chart library'), 'index.html': ('today', ''),
 }
 
 CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
@@ -204,6 +205,7 @@ RELATED = {
     'seasonality.html': ['/regime.html', '/originals.html', '/indicators.html', '/charts.html#cycles-halvings'],
     'etfs.html': ['/who-owns.html', '/treasuries.html', '/money.html', '/charts.html#etfs'],
     'who-owns.html': ['/etfs.html', '/treasuries.html', '/satoshi.html', '/charts.html#on-chain'],
+    'news.html': ['/weekly/', '/market.html', '/scorecard.html', '/history.html'],
     'market.html': ['/battle.html', '/what-happened-next.html', '/regime.html', '/boredom-meter.html'],
     'battle.html': ['/market.html', '/regime.html', '/money.html', '/charts.html#on-chain'],
     'network.html': ['/fees.html', '/blocks.html', '/energy.html', '/charts.html#mining'],
@@ -600,7 +602,19 @@ def fill_prices(s):
     return s
 
 
+def news_list(s):
+    """Latest headlines written into news.html so the page has them before (or without) its script."""
+    if '<!--news-->' not in s: return s
+    try:
+        st = json.load(open('data/news.json', encoding='utf-8'))['stories'][:30]
+    except Exception:
+        return s
+    e = html.escape
+    return s.replace('<!--news-->', '<ul class="nw-plain">' + ''.join(f'<li><a href="{e(x["o"][0][1])}" rel="noopener">{e(x["h"])}</a> <span>{e(x["o"][0][0])}, {e(x["d"][:10])}</span></li>' for x in st) + '</ul>')
+
+
 def fill_counts(s):
+    s = news_list(s)
     s = fill_prices(s)
     n, k = chart_counts()
     if not n: return s

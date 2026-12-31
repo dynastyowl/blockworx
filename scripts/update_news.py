@@ -24,7 +24,7 @@ R = lambda p: re.compile(p, re.I)
 
 # --- what counts as a bitcoin story (judged on the headline) ---
 IN = R(r"\bbitcoin|\bbtc\b|\bsatoshi|\bsats\b|\bhalving\b|\bhash ?rate\b|\blightning network\b|\bmt\.? ?gox\b|\bsaylor\b|\bmicrostrategy\b|\bstrc\b|\bmstr\b|\bmining difficulty\b|\bcrypto min(?:ing|er|ers)\b|\btaproot\b|\bbip[- ]?\d+")
-OUT_ = R(r"\bether(?:eum)?\b|\beth\b|\bsolana\b|\bsol\b|\bxrp\b|\bripple\b|\bzcash\b|\bzec\b|\bdoge(?:coin)?\b|\bcardano\b|\bada\b|\bbnb\b|\blitecoin\b|\bltc\b|\bavalanche\b|\bpolygon\b|\btron\b|\btrx\b|\bbittensor\b|\bhyperliquid\b|\bhype\b|\bmonero\b|\bsui\b|\bton\b|\bstablecoins?\b|\busdt\b|\busdc\b|\baltcoins?\b|\baltseason\b|\bmeme ?coins?\b|\bnfts?\b|\bpresales?\b|\bairdrops?\b|\bdefi\b|\bbitcoin cash\b|\bbch\b|\bprice predictions?\b|\bpredicts?\b|\bwhat happened in crypto\b|\bhere.s what happened\b|\bsponsored\b|\bpromo|\bbonus\b|\bcasinos?\b|\bbest (?:bitcoin|crypto)\b|\bpodcast\b|\brecap\b")
+OUT_ = R(r"\bether(?:eum)?\b|\beth\b|\bsolana\b|\bsol\b|\bxrp\b|\bripple\b|\bzcash\b|\bzec\b|\bdoge(?:coin)?\b|\bcardano\b|\bada\b|\bbnb\b|\blitecoin\b|\bltc\b|\bavalanche\b|\bpolygon\b|\btron\b|\btrx\b|\bbittensor\b|\bhyperliquid\b|\bhype\b|\bmonero\b|\bsui\b|\bton\b|\bstablecoins?\b|\busdt\b|\busdc\b|\baltcoins?\b|\baltseason\b|\bmeme ?coins?\b|\bnfts?\b|\bpresales?\b|\bairdrops?\b|\bdefi\b|\bbitcoin cash\b|\bbch\b|\bprice predictions?\b|\bpredicts?\b|\bwhat happened in crypto\b|\bhere.s what happened\b|\bsponsored\b|\bpromo|\bbonus\b|\bcasinos?\b|\bbest (?:bitcoin|crypto)\b|\bpodcast\b|\brecap\b|\bdigest\b")
 PAID = R(r'sponsor|press release|partner|promoted|advertis|salt lending|paid')
 
 # --- topics: first match wins ---
@@ -37,6 +37,7 @@ TOPICS = [
     ('companies', R(r'\bstrategy\b|saylor|strive|metaplanet|holdings?\b|treasur(?:y|ies) (?:compan|firm|stock)|blackrock|fidelity|coinbase|gox|galaxy|\bblock inc|tesla|gamestop|acqui|merger|\bipo\b|shares?\b|\bstrc\b|\bmstr\b|reserve|adds [\d,]+ btc|buys [\d,]+|sells [\d,]+')),
     ('markets', R(r'.')),
 ]
+MOVE = R(r'^bitcoin(?: price)? (?:briefly |now )?(?:tops|taps|nears|slips|pares|holds|trades|tests|falls|drops|rises|jumps|climbs|surges|roars|slides|dips|hits|reclaims|sinks|gains|rallies)\b.*\$')
 ETF = R(r'\betfs?\b')
 PRICE = R(r'\$\d+(?:\.\d+)?k\b|\bprice\b|rally|breakout|traders?\b|\bbulls?\b|\bbears?\b|\byields?\b|\bfed\b|downside|upside|support\b|resistance')
 LINKS = [  # the Blockworx page with the data behind the story
@@ -68,7 +69,7 @@ def same(a, b):
 
 
 def topic(h):
-    if ETF.search(h): return 'markets'
+    if ETF.search(h) or MOVE.search(h): return 'markets'
     for k, r in TOPICS:
         if r.search(h):
             return 'markets' if k == 'companies' and PRICE.search(h) and not re.search(r'\bstrategy\b|saylor|gox|holdings', h, re.I) else k
@@ -163,7 +164,10 @@ def main():
             if x not in kept and lo < x['d'] and '-v' in sys.argv: print('   left out:', x['h'])
         items += [(outlet, x) for x in kept]
     if not ok: print('every feed failed'); sys.exit(1)
-    st = [s for s in merge(old['stories'], items) if s['d'] > lo]
+    st = [s for s in merge(old['stories'], items) if s['d'] > lo and wanted(s['o'][0][0], s['h'], [], s['o'][0][1])]
+    for s in st:  # re-sort older stories too, so a change to the rules reaches all of them
+        s['k'] = topic(s['h']); l = link(s['h'], s['k']); s.pop('l', None)
+        if l: s['l'] = l
     st = sorted(st, key=lambda s: s['d'], reverse=True)[:KEEP_MAX]
     for s in st:
         if 'p' not in s:
@@ -198,6 +202,7 @@ def test():
     assert not same('Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%', 'Strategy skips bitcoin purchases, spends $243 million on STRC buyback as Strive adds 94 BTC')
     x = parse(b'<rss><channel><item><title><![CDATA[A &amp; <b>B</b> bitcoin]]></title><link>https://www.theblock.co/a?utm=1</link><pubDate>Wed, 30 Dec 2026 22:31:02 +0000</pubDate></item><item><title>Bad bitcoin</title><link>https://evil.example/a</link><pubDate>Wed, 30 Dec 2026 22:31:02 +0000</pubDate></item></channel></rss>', T, 'theblock.co')
     assert len(x) == 1 and x[0]['h'] == 'A & B bitcoin' and x[0]['u'] == 'https://www.theblock.co/a', x
+    assert topic('Bitcoin pares gains after rallying to $49K on Anthropic quantum review') == 'markets'
     print('rules OK')
 
 
