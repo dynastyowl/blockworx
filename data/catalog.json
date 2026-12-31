@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31T08:32Z",
+ "built": "2026-12-31T09:04Z",
  "note": "Free JSON files behind every Blockworx chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.",
  "files": [
   {
@@ -125,8 +125,8 @@
    "title": "Derivatives",
    "holds": "Daily funding rate since 2016, open interest, futures basis, options open interest and put/call history.",
    "terms": "BitMEX, Deribit, OKX, Kraken, Hyperliquid public APIs. Blockworx. Free to use with a link to blockworx.org.",
-   "kb": 63,
-   "newest": "2026-12-30"
+   "kb": 64,
+   "newest": "2026-12-31"
   },
   {
    "file": "onchain.json",
