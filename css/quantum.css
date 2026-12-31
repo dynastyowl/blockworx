@@ -34,3 +34,5 @@
 .qa{padding:44px 0}.qa-r{padding:20px;min-height:0;border-radius:20px}.qa-k{gap:4px}.qa-t button{flex:1 1 40%}.qa-y button{flex:1}.qe-m{gap:5px}.qe li button{padding:13px 0}.qp-2{grid-template-columns:minmax(0,1fr)}.qp-2 a{padding:22px}.qp-z>div{grid-template-columns:minmax(0,1fr);gap:6px}.qp-3 a{padding:18px 0}
 .ql li{grid-template-columns:24px minmax(0,1fr);gap:0 16px}.ql li>b{grid-column:2;grid-row:1;text-align:left;font-size:17px}.ql li>i{grid-column:1;grid-row:1/3}.ql li a,.ql li>span{grid-column:2;font-size:17px}}
 @media(prefers-reduced-motion:reduce){.qs *,.qs *::before,.qs *::after,.qa *,.qe *,.qe *::before,.qp *,.ql *,.ql *::before,.ql *::after{animation:none!important;transition:none!important}}
+/* the two design cards slide in from the sides; keep that from widening the page */
+.qp{overflow-x:clip}
