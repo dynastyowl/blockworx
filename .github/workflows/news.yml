@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '7 * * * *'   # hourly
+  workflow_run:      # GitHub can run hourly timers late, so this also runs after each data update
+    workflows: ['Update price and on-chain data']
+    types: [completed]
   push:
     branches: [main]
     paths: ['scripts/update_news.py', '.github/workflows/news.yml']

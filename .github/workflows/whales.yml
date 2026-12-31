@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '23 * * * *'   # hourly; catches up from the last block read if GitHub runs it late
+  workflow_run:      # GitHub can run hourly timers late, so this also runs after each data update
+    workflows: ['Update price and on-chain data']
+    types: [completed]
   push:
     branches: [main]
     paths: ['scripts/update_whales.py', '.github/workflows/whales.yml']

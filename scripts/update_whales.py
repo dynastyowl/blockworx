@@ -14,6 +14,7 @@ HOSTS = ['https://blockstream.info/api', 'https://mempool.space/api']
 API = HOSTS[0]
 DAY, YEAR = 86400, 31557600
 OLD, MIN, TOP, MAX, BACK, KEEP = 5 * YEAR, 100, 12, 432, 450, 7 * DAY
+BUDGET, used = 600, 0      # requests per run, to stay under the free limit; the next run carries on from there
 
 
 def fetch(url, timeout=30):
@@ -32,14 +33,17 @@ def connect():
 
 
 def get(path, raw=False, tries=4):
+    global used
+    used += 1
+    if used > BUDGET: raise RuntimeError('request budget used up')
     for i in range(tries):
         try:
             d = fetch(API + path); time.sleep(.3)
             if raw: return d
             t = d.decode(); return json.loads(t) if t[:1] in '[{"' else t
         except urllib.error.HTTPError as e:
-            if e.code == 404 or i == tries - 1: raise
-            time.sleep(20 * (i + 1) if e.code == 429 else 3 * (i + 1))
+            if e.code in (404, 429) or i == tries - 1: raise      # 429 is "too many requests": stop and leave the rest for later
+            time.sleep(3 * (i + 1))
         except Exception:
             if i == tries - 1: raise
             time.sleep(3 * (i + 1))
@@ -107,7 +111,8 @@ def trim(moves, now):
 
 
 def block_moves(h):
-    hsh = get(f'/block-height/{h}'); block = get(f'/block/{hsh}'); txs = parse(get(f'/block/{hsh}/raw', raw=True))
+    hsh = get(f'/block-height/{h}'); raw = get(f'/block/{hsh}/raw', raw=True); txs = parse(raw)
+    block = {'height': h, 'timestamp': int.from_bytes(raw[68:72], 'little')}
     got = [read(get(f'/tx/{i}'), block, lambda p: get(f'/tx/{p}')) for i in pick(txs)]
     got = [m for m in got if m]
     if '-v' in sys.argv: print(h, [(m['v'], round(m['a'] / YEAR, 1)) for m in got], flush=True)
