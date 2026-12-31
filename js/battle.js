@@ -5,12 +5,17 @@
 //   Kraken Futures     trade feed, type "liquidation"      OKX  liquidation-orders (perpetual swaps)
 //   Coinbase candles   one-minute prices for the last 24 hours, replayed into past rounds
 //   mempool.space      new blocks, through js/live.js ('bw:block')
+// The "Blue vs Red" view (battle.html#jets) draws this same battle as an air battle: see setJets() below and js/battle-jets.js.
 // The scene is drawn with three.js r160 (js/vendor/three.min.js, MIT). Without WebGL a 2D view of the same battle is drawn instead.
 {
 // The homepage shows a small version (data-mini on the stage): same engine, fewer parts. Parts a page leaves out get a stand-in, so nothing here has to check.
 const spare = {}, $ = i => document.getElementById(i) || (spare[i] = spare[i] || document.createElement('div'));
 // Phones on the homepage skip the 3D library and draw the 2D view, so without it every 3D object is a do-nothing stand-in.
 const blank = () => new Proxy(function () {}, {get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : k !== 'name' && k !== 'length' && k in t && k !== 'prototype' ? t[k] : blank(), apply: blank, construct: blank}), T = window.THREE || blank();
+const ownSrc = document.currentScript ? document.currentScript.src : '';
+// Blue vs Red view: J is the air battle once loaded. Its words and colors differ, so text goes through these.
+let J = null, jetsOn = false;
+const cB = () => jetsOn ? '#6bb0ff' : '#3ddc84', nm = s => jetsOn ? s > 0 ? 'Blue' : 'Red' : s > 0 ? 'Buyers' : 'Sellers', low = s => jetsOn ? nm(s) : nm(s).toLowerCase(), are = () => jetsOn ? 'is' : 'are', es = () => jetsOn ? 's' : '';
 const mini = document.getElementById('btStage').dataset.mini !== undefined;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, coarse = matchMedia('(pointer:coarse)').matches;
 const usd = v => '$' + Math.round(v).toLocaleString('en-US');
@@ -34,7 +39,7 @@ const median = () => { const a = []; for (let b = center - HALF; b < center + HA
 function setRound() {               // price step and block size follow the market, so the walls stay readable at any price
   const s = stepFor || (mid < 25e3 ? 2 : mid < 75e3 ? 5 : mid < 15e4 ? 10 : mid < 4e5 ? 25 : 50);
   if (s !== STEP) { STEP = s; regroup(); }
-  walled.clear(); round = {t: wall(), big: 0, bigSide: 1, buy: 0, sell: 0, smashed: 0, pulled: 0, locked: false}; if (days && dayStep !== STEP) recount();
+  walled.clear(); if (J) J.round(); round = {t: wall(), big: 0, bigSide: 1, buy: 0, sell: 0, smashed: 0, pulled: 0, locked: false}; if (days && dayStep !== STEP) recount();
   front = center = Math.round(mid / STEP);
   const want = median() / 14; UNIT = [.01, .02, .05, .1, .25, .5, 1, 2, 5].reduce((a, u) => Math.abs(Math.log(u / want)) < Math.abs(Math.log(a / want)) ? u : a, .25);
   $('btUnit').textContent = UNIT === 1 ? '1 bitcoin' : UNIT + ' bitcoin'; $('btRange').textContent = $('btRange2').textContent = usd(HALF * STEP);
@@ -104,7 +109,7 @@ function trade(side, btc, p) {
   tape.push([wall(), side, btc]); const v = btc * p;
   if (!over && round.t) { round[side > 0 ? 'buy' : 'sell'] += btc; if (btc > round.big) { round.big = btc; round.bigSide = side; } }
   if (v >= 1e6) whale(side, btc, v); else if (v >= 5) throwBlock(side, btc);
-  if (v >= 1e5) feed(side > 0 ? 'Big buy' : 'Big sell', `${btcT(btc)} BTC, ${big(v)}`, side > 0 ? '#3ddc84' : '#ff5c5c');
+  if (v >= 1e5) feed(side > 0 ? 'Big buy' : 'Big sell', `${btcT(btc)} BTC, ${big(v)}`, side > 0 ? cB() : '#ff5c5c'); if (jetsOn && !over) J.trade(side, v);
 }
 
 /* ---------- whales: any single order of $1M or more gets slow motion and its own camera shot ---------- */
@@ -113,7 +118,7 @@ function whale(side, btc, v) {
   if (over || !center) return; if (!mini) slowT = 1.5; cutTo('whale', 3.2, side); callout(`${big(v)} ${side > 0 ? 'buy' : 'sell'}`, 'A whale just stepped in', side);
   throwBlock(side, btc, 'whale', () => { shake = still ? 0 : 1.3; thump(1); });
 }
-function callout(a, b, side) { $('btCallT').textContent = a; $('btCallS').textContent = b; $('btCall').style.setProperty('--c', side > 0 ? '#3ddc84' : '#ff5c5c'); $('btCall').classList.add('on'); clearTimeout(callT); callT = setTimeout(() => $('btCall').classList.remove('on'), 2600); }
+function callout(a, b, side) { $('btCallT').textContent = a; $('btCallS').textContent = b; $('btCall').style.setProperty('--c', side > 0 ? cB() : '#ff5c5c'); $('btCall').classList.add('on'); clearTimeout(callT); callT = setTimeout(() => $('btCall').classList.remove('on'), 2600); }
 
 /* ---------- walls: spotted in the order book, then judged by how they end ----------
    A wall is a price step holding at least four times the usual amount and $300K. Its end is judged by comparing what
@@ -139,7 +144,7 @@ function judge() {
   }
 }
 function end(w, share) {
-  const kind = w.side > 0 ? 'sell' : 'buy', name = `${btcT(w.peak)} BTC ${kind} wall`, i = Math.max(0, Math.min(N - 1, w.b - center + HALF)), pct = Math.round(share * 100);
+  const kind = w.side > 0 ? 'sell' : 'buy', name = `${btcT(w.peak)} BTC ${kind} wall`, i = Math.max(0, Math.min(N - 1, w.b - center + HALF)), pct = Math.round(share * 100); if (jetsOn) J.wallEnd(w, share >= .5);
   if (share >= .5) { fates.smashed++; round.smashed++; feed('Wall smashed', `${name}, ${pct}% traded`, '#ffb347'); verdict(w, 'Smashed', '#ffb347'); shake = still ? 0 : 1.1; thump(.9);
     if (!still && !flat2) for (let k = 0; k < 150; k++) debris(i - HALF + rnd(-.5, 1.5), rnd(.5, 11), rnd(-4, 4), w.side > 0 ? cR : cG, 1.3); }
   else { fates.pulled++; round.pulled++; feed('Wall pulled', pct < 3 ? `${name}, never touched` : `${name}, only ${pct}% traded`, '#b9c4ff'); verdict(w, 'Pulled', '#b9c4ff'); whoosh();
@@ -151,7 +156,7 @@ function end(w, share) {
 /* ---------- liquidations: Kraken Futures and OKX. Either one may be blocked where the visitor is ---------- */
 function liquidated(side, btc, p, where) {          // side 1 = shorts forced to buy, -1 = longs forced to sell
   const v = btc * p; if (!(v >= 1000) || !ready) return;
-  throwBlock(side, btc, 'liq');
+  throwBlock(side, btc, 'liq'); if (jetsOn) J.liq(side, v);
   if (v >= 1e4) feed(side > 0 ? 'Shorts liquidated' : 'Longs liquidated', `${big(v)} on ${where}`, '#ffad4d');
 }
 sock({urls: ['wss://futures.kraken.com/ws/v1'], hello: {event: 'subscribe', feed: 'trade', product_ids: ['PF_XBTUSD']}, on(m) {
@@ -187,10 +192,10 @@ function tally() {
   const nowS = Date.now() / 1e3; past = past.filter(r => r.t > nowS - 86400);
   wins = [past.filter(r => r.s > 0).length, past.filter(r => r.s < 0).length]; $('btB').textContent = wins[0]; $('btS').textContent = wins[1];
   let n = 0; const s = past.length ? past[past.length - 1].s : 0; for (let i = past.length - 1; i >= 0 && past[i].s === s; i--) n++;
-  const who = s > 0 ? 'Buyers' : 'Sellers', lead = wins[0] === wins[1] ? 'All square' : wins[0] > wins[1] ? 'Buyers lead' : 'Sellers lead';
+  const who = nm(s), lead = wins[0] === wins[1] ? 'All square' : `${nm(wins[0] - wins[1])} lead${es()}`;
   $('btStreak').textContent = n > 1 ? `${who} on a ${n}-round streak` : `${who} won the last round`; if (!past.length) $('btStreak').textContent = ''; $('btLead').textContent = `${lead}, ${Math.max(...wins)} to ${Math.min(...wins)}`;
   $('btScoreT').textContent = days ? 'Rounds won, last 24 hours' : 'Rounds won this visit';
-  $('btDay').replaceChildren(...past.slice(-48).map((r, i, a) => { const e = document.createElement('i'), m = Math.round((nowS - r.t) / 60), h = Math.floor(m / 60); e.className = (r.s > 0 ? 'b' : 's') + (r.live && nowS - r.t < 5 && i === a.length - 1 ? ' new' : ''); e.title = `${r.s > 0 ? 'Buyers' : 'Sellers'} won, ${h ? h + ' h' : m + ' min'} ago`; return e; }));
+  $('btDay').replaceChildren(...past.slice(-48).map((r, i, a) => { const e = document.createElement('i'), m = Math.round((nowS - r.t) / 60), h = Math.floor(m / 60); e.className = (r.s > 0 ? 'b' : 's') + (r.live && nowS - r.t < 5 && i === a.length - 1 ? ' new' : ''); e.title = `${nm(r.s)} won, ${h ? h + ' h' : m + ' min'} ago`; return e; }));
 }
 let me = {streak: 0, best: 0, right: 0, total: 0}, pick = 0, queued = 0;
 try { me = {...me, ...JSON.parse(localStorage.getItem('bw-battle') || '{}')}; } catch (e) {}
@@ -198,16 +203,16 @@ function choose(s) { if (!center) return; if (over || round.locked) queued = que
 function drawPick() {
   if (!center) return;
   if (!round.locked && Math.abs(mid / STEP - center) > HALF * .3) round.locked = true;
-  const nx = over || round.locked, shown = nx ? queued : pick, name = s => s > 0 ? 'buyers' : 'sellers';
-  $('btQ').textContent = !nx ? pick ? `You're with the ${name(pick)}` : 'Who wins this round?' : pick && !over ? `Locked in with the ${name(pick)}. Next round?` : 'Call the next round';
+  const nx = over || round.locked, shown = nx ? queued : pick, name = s => jetsOn ? nm(s) : 'the ' + low(s);
+  $('btQ').textContent = !nx ? pick ? `You're with ${name(pick)}` : 'Who wins this round?' : pick && !over ? `Locked in with ${name(pick)}. Next round?` : 'Call the next round';
   $('btPickB').classList.toggle('on', shown > 0); $('btPickS').classList.toggle('on', shown < 0); $('btPickB').setAttribute('aria-pressed', shown > 0); $('btPickS').setAttribute('aria-pressed', shown < 0);
   $('btMe').textContent = me.total ? `Your streak ${me.streak}, best ${me.best}. ${me.right} of ${me.total} right.` : 'Calls lock once the price is a third of the way there.';
 }
 function win(side) {
-  if (over) return; push = 0; over = now + (mini ? 4 : 7); forget(); const col = side > 0 ? '#3ddc84' : '#ff5c5c', s = Math.round(wall() - round.t);
+  if (over) return; push = 0; over = now + (mini ? 4 : 7); forget(); const col = side > 0 ? cB() : '#ff5c5c', s = Math.round(wall() - round.t);
   past.push({s: side, t: Date.now() / 1e3, live: true}); tally(); stage.classList.remove('push');
-  $('btWinT').textContent = side > 0 ? 'Buyers win' : 'Sellers win'; $('btWinT').style.color = col; $('btWinS').textContent = `They pushed bitcoin through ${usd((center + side * HALF) * STEP)}`;
-  const facts = [['Time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`], ['Biggest trade', `${btcT(round.big)} BTC ${round.bigSide > 0 ? 'buy' : 'sell'}`], ['Bought', btcT(round.buy) + ' BTC'], ['Sold', btcT(round.sell) + ' BTC'], ['Walls smashed', round.smashed], ['Walls pulled', round.pulled]];
+  $('btWinT').textContent = `${nm(side)} win${es()}`; log(`${nm(side)} won the round`, `at ${usd((center + side * HALF) * STEP)}`, col); $('btWinT').style.color = col; $('btWinS').textContent = `They pushed bitcoin through ${usd((center + side * HALF) * STEP)}`;
+  const facts = [['Time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`], ['Biggest trade', `${btcT(round.big)} BTC ${round.bigSide > 0 ? 'buy' : 'sell'}`], ['Bought', btcT(round.buy) + ' BTC'], ['Sold', btcT(round.sell) + ' BTC'], ['Walls smashed', round.smashed], ['Walls pulled', round.pulled]]; if (jetsOn) facts.splice(2, 2, ['Blue jets lost', J.down()[0]], ['Red jets lost', J.down()[1]]);
   $('btRecap').replaceChildren(...facts.map(([a, b]) => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = a; v.textContent = b; d.append(t, v); return d; }));
   $('btYou').textContent = '';
   if (pick) { const ok = pick === side; me.total++; if (ok) { me.right++; me.streak++; me.best = Math.max(me.best, me.streak); } else me.streak = 0;
@@ -219,7 +224,7 @@ function nextRound() { over = 0; setRound(); pick = queued; queued = 0; sc.fill(
 function finalPush(dt) {               // the last fifth of the way to a goal
   if (!center) return;
   const g = (mid / STEP - center), s = g > 0 ? 1 : -1, left = HALF - Math.abs(g);
-  if (!over && !push && left <= HALF / 5) { push = s; stage.style.setProperty('--p', s > 0 ? '#3ddc84' : '#ff5c5c'); stage.classList.add('push'); }
+  if (!over && !push && left <= HALF / 5) { push = s; stage.style.setProperty('--p', s > 0 ? cB() : '#ff5c5c'); stage.classList.add('push'); }
   else if (push && (over || left > 8 || s !== push)) { push = 0; stage.classList.remove('push'); }
   if (push) { beat -= dt; if (beat < 0) { beat = .35 + left * .09; thump(.25); } }
   for (const k of [-1, 1]) goals[k].emissiveIntensity = push === k ? 1.6 + (still ? 0 : Math.sin(now * 9) * 1.1) : .8;
@@ -371,7 +376,7 @@ function moveCam(dt, t) {
   shake = Math.max(0, shake - dt * 2.4); const j = still ? 0 : shake * shake * .5;
   cam.position.set(tx + Math.sin(a) * Math.sin(pol) * d + rnd(-j, j), 2 + Math.cos(pol) * d + rnd(-j, j), Math.cos(a) * Math.sin(pol) * d); cam.lookAt(tx, narrow ? 3.6 : mini ? 4 : 1, -1);
 }
-stage.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { aim = [...CAMS[b.dataset.cam]]; if (ren) setFlat(false); stage.querySelectorAll('[data-cam]').forEach(x => x.classList.toggle('on', x === b)); });
+stage.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { aim = [...CAMS[b.dataset.cam]]; if (ren) setFlat(false); if (J) J.view(b.dataset.cam); stage.querySelectorAll('[data-cam]').forEach(x => x.classList.toggle('on', x === b)); });
 let dragX = null, dragY = 0;
 view.addEventListener('pointerdown', e => { dragX = e.clientX; dragY = e.clientY; handsOn = wall(); view.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
 view.addEventListener('pointermove', e => { if (dragX === null) return; handsOn = wall(); aim[0] = Math.max(-1.35, Math.min(1.35, aim[0] - (e.clientX - dragX) * .006)); if (e.pointerType === 'mouse') aim[1] = Math.max(.2, Math.min(1.42, aim[1] - (e.clientY - dragY) * .005)); dragX = e.clientX; dragY = e.clientY; });
@@ -384,33 +389,36 @@ function thump(v) { if (!sndOn || !ac) return; const t = ac.currentTime, o = ac.
 
 /* ---------- readouts ---------- */
 const pos = () => center ? Math.max(-HALF - 1, Math.min(HALF + 1, mid / STEP - center)) : 0;
-function feed(a, b, c) { const li = document.createElement('li'), s = document.createElement('b'); s.textContent = a; s.style.setProperty('--c', c); li.append(s, ' ' + b); $('btFeed').prepend(li); while ($('btFeed').children.length > 5) $('btFeed').lastChild.remove(); }
+function log(a, b, c) {               // the full list beside the Blue vs Red view
+  if (mini) return; const li = document.createElement('li'), t = document.createElement('time'), s = document.createElement('b'); t.textContent = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', second: '2-digit'}); s.textContent = a; s.style.color = c; if (c === '#3ddc84' || c === '#6bb0ff') s.className = 'buy'; li.append(t, s, ' ' + b); $('btLog').prepend(li); while ($('btLog').children.length > 40) $('btLog').lastChild.remove();
+}
+function feed(a, b, c) { log(a, b, c);  const li = document.createElement('li'), s = document.createElement('b'); s.textContent = a; s.style.setProperty('--c', c); if (c === '#3ddc84' || c === '#6bb0ff') s.className = 'buy'; li.append(s, ' ' + b); $('btFeed').prepend(li); while ($('btFeed').children.length > 5) $('btFeed').lastChild.remove(); }
 let lastP = 0, lastSay = [-99, ''], sumB = 0, sumA = 0;
 function depthChart() {
   const c = $('btDepth'), w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !center) return; if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
   const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
   const run = s => { let a = 0, o = []; for (let k = 0; k < HALF; k++) { a += Q(s > 0 ? front + k : front - 1 - k); o.push(a); } return o; }, B = run(-1), A = run(1), mx = Math.max(B[HALF - 1], A[HALF - 1]) || 1;
   sumB = B[HALF - 1]; sumA = A[HALF - 1];
-  for (const [o, s, col] of [[B, -1, '61,220,132'], [A, 1, '255,92,92']]) { x.beginPath(); x.moveTo(w / 2, h); o.forEach((v, k) => { const y = h - v / mx * (h - 6); x.lineTo(w / 2 + s * k / HALF * w / 2, y); x.lineTo(w / 2 + s * (k + 1) / HALF * w / 2, y); }); x.lineTo(w / 2 + s * w / 2, h); x.closePath(); x.fillStyle = `rgba(${col},.28)`; x.fill(); x.strokeStyle = `rgb(${col})`; x.lineWidth = 1.5; x.stroke(); }
+  for (const [o, s, col] of [[B, -1, jetsOn ? '107,176,255' : '61,220,132'], [A, 1, '255,92,92']]) { x.beginPath(); x.moveTo(w / 2, h); o.forEach((v, k) => { const y = h - v / mx * (h - 6); x.lineTo(w / 2 + s * k / HALF * w / 2, y); x.lineTo(w / 2 + s * (k + 1) / HALF * w / 2, y); }); x.lineTo(w / 2 + s * w / 2, h); x.closePath(); x.fillStyle = `rgba(${col},.28)`; x.fill(); x.strokeStyle = `rgb(${col})`; x.lineWidth = 1.5; x.stroke(); }
   x.fillStyle = '#f7931a'; x.fillRect(w / 2 - 1, 0, 2, h);
 }
 function say(vb, vs) {
   if (wall() - lastSay[0] < 5) return lastSay[1];
   if (!(vb + vs)) return 'Waiting for the next trade.';
-  const lean = (vb - vs) / (vb + vs), s = lean >= 0 ? 1 : -1; if (Math.abs(lean) < .08) return 'Buyers and sellers are evenly matched right now.';
-  const who = s > 0 ? 'Buyers' : 'Sellers', left = Math.abs((center + s * HALF) * STEP - mid); let best = 0, at = 0;
+  const lean = (vb - vs) / (vb + vs), s = lean >= 0 ? 1 : -1; if (Math.abs(lean) < .08) return `${nm(1)} and ${low(-1)} are evenly matched right now.`;
+  const who = nm(s), left = Math.abs((center + s * HALF) * STEP - mid); let best = 0, at = 0;
   for (let k = 0; k < 10; k++) { const b = s > 0 ? front + k : front - 1 - k; if (Q(b) > best) { best = Q(b); at = b; } }
-  if (left <= STEP * 7) return `${who} need ${usd(left)} more to win the round.`;
-  if (best > median() * 3.5) return `${who} are trading harder, with ${/^(8|11(\D|$)|18(\D|$))/.test(btcT(best)) ? 'an' : 'a'} ${btcT(best)} BTC ${s > 0 ? 'sell' : 'buy'} wall ${at === front || at === front - 1 ? 'right in front of them' : 'ahead'} at ${usd(at * STEP)}.`;
-  return `${who} are trading harder, with no big wall close by.`;
+  if (left <= STEP * 7) return `${who} need${es()} ${usd(left)} more to win the round.`;
+  if (best > median() * 3.5) return `${who} ${are()} trading harder, with ${/^(8|11(\D|$)|18(\D|$))/.test(btcT(best)) ? 'an' : 'a'} ${btcT(best)} BTC ${s > 0 ? 'sell' : 'buy'} wall ${at === front || at === front - 1 ? 'right in front of them' : 'ahead'} at ${usd(at * STEP)}.`;
+  return `${who} ${are()} trading harder, with no big wall close by.`;
 }
 function readouts() {
   const t = wall(); while (tape.length && tape[0][0] < t - 60) tape.shift(); if (!center) return;
   const el = $('btPrice'), p = Math.round(mid); if (p !== lastP) { el.textContent = usd(p); el.className = lastP ? p > lastP ? 'up' : 'dn' : ''; lastP = p; } else el.className = '';
   $('btRound').textContent = `Round started at ${usd(center * STEP)}`;
   let b = 0, s = 0; for (const x of tape) x[1] > 0 ? b += x[2] : s += x[2]; const pc = b + s ? Math.round(b / (b + s) * 100) : 50;
-  $('btPB').textContent = `Buyers ${pc}%`; $('btPS').textContent = `${100 - pc}% Sellers`; $('btPBar').style.width = pc + '%';
-  depthChart(); $('btDTxt').textContent = `Within ${usd(HALF * STEP)}: ${btcT(sumB)} BTC to buy, ${btcT(sumA)} BTC to sell`; $('btSay').textContent = over ? '' : push ? `Final push: ${push > 0 ? 'buyers' : 'sellers'} are ${usd(Math.max(1, HALF * STEP - Math.abs(mid - center * STEP)))} from winning.` : say(b, s); drawPick(); remember();
+  $('btPB').textContent = `${nm(1)} ${pc}%`; $('btPS').textContent = `${100 - pc}% ${nm(-1)}`; $('btPBar').style.width = pc + '%';
+  depthChart(); $('btDTxt').textContent = `Within ${usd(HALF * STEP)}: ${btcT(sumB)} BTC to buy, ${btcT(sumA)} BTC to sell`; $('btSay').textContent = over ? '' : push ? `Final push: ${low(push)} ${are()} ${usd(Math.max(1, HALF * STEP - Math.abs(mid - center * STEP)))} from winning.` : say(b, s); drawPick(); remember();
   if (mini) {                        // the homepage's range card shows the nearest big walls and this sentence
     const top = s => { let best = 0, at = 0; for (let b = s > 0 ? front : front - 1, n = 0; n < 60; n++, b += s) if (sideQ(s, b) > best) { best = sideQ(s, b); at = b; } return best ? {btc: btcT(best), p: at * STEP} : null; };
     if (over) $('btSay').textContent = `${$('btWinT').textContent.replace('win', 'won')} the round. ${$('btYou').textContent}`;
@@ -428,6 +436,7 @@ function drawGhosts(dt) {
   ghostM.count = n; ghostM.instanceMatrix.needsUpdate = true; ghostM.instanceColor.needsUpdate = true;
 }
 function place(b, y) {                             // screen position of a price step
+  if (jetsOn) return J.at(b);
   if (flat2) { const g = grid(); return [g.x0 + (b - center + HALF + .5) * g.w, g.y0 - y / .94 * g.h]; }
   V.set(b - center + .5, y, 0).project(cam); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H];
 }
@@ -437,7 +446,7 @@ const said = [];
 function verdict(w, txt, col) { const e = document.createElement('div'); e.className = 'bt-verdict'; e.style.setProperty('--c', col); const b = document.createElement('b'); b.textContent = txt; e.append(b, `${btcT(w.peak)} BTC ${w.side > 0 ? 'sell' : 'buy'} wall`); $('btTags').append(e); said.push({e, b: w.b, y: Math.min(11, w.peak / UNIT / ROW * .94), end: now + 2.6}); }
 function drawTags() {
   for (const s of [1, -1]) {
-    const e = $(s > 0 ? 'btBossS' : 'btBossB'); let w = null; if (!over) for (const o of walled.values()) if (o.side === s && (!w || o.peak > w.peak)) w = o;
+    const e = $(s > 0 ? 'btBossS' : 'btBossB'); let w = null; if (!over && !jetsOn) for (const o of walled.values()) if (o.side === s && (!w || o.peak > w.peak)) w = o;
     if (w && said.some(o => Math.abs(o.b - w.b) < 9)) w = null; e.hidden = !w; if (!w) continue; const hp = Math.max(0, Math.min(1, w.q / w.peak));
     const name = `${btcT(w.q)} BTC ${s > 0 ? 'sell' : 'buy'} wall`; if (e.firstChild.textContent !== name) e.firstChild.textContent = name; e.lastChild.firstChild.style.width = hp * 100 + '%'; put(e, w.b, topOf(w.b) + .6);
   }
@@ -468,13 +477,39 @@ $('btAct').onclick = () => { action = !action; $('btAct').textContent = action ?
 $('btPickB').onclick = () => choose(1); $('btPickS').onclick = () => choose(-1);
 function whoosh() { if (!sndOn || !ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(720, t + .7); g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.09, t + .2); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1); }
 
+/* ---------- Blue vs Red: the same battle drawn as an air battle. Loads js/battle-jets.js the first time it's picked ---------- */
+const SEEN = 'bw-battle-view';
+let wantJets = false;
+async function setJets(v, quiet) {
+  wantJets = v = v && !!ren && !mini;
+  if (v && !J) {
+    $('btMj').textContent = 'Loading';
+    try {
+      if (!window.BWJets) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = ownSrc.replace('battle.js', 'battle-jets.js'); e.onload = ok; e.onerror = no; document.head.append(e); });
+      if (!J) J = window.BWJets({HALF, still, usd, btcT, pos, Q, median, front: () => front, center: () => center, mid: () => mid, step: () => STEP, over: () => !!over, walls: () => over ? [] : [...walled.values()], wins: () => wins, day: () => !!days, log,
+        share: () => { let b = 0, a = 0; for (const x of tape) { a += x[2]; if (x[1] > 0) b += x[2]; } return a ? b / a : .5; }, view: () => ({W, H, az: aim[0] + .16, pitch: Math.max(.15, Math.min(1.35, 1.63 - aim[1]))})});
+    } catch (e) { v = false; feed('Blue vs Red', 'didn’t load. Try again in a moment', '#ffb347'); }
+    $('btMj').textContent = 'Blue vs Red'; if (v && !wantJets) return;
+  }
+  jetsOn = v; if (v) setFlat(false); document.documentElement.toggleAttribute('data-jets', v);
+  for (const [id, on] of [['btMb', !v], ['btMj', v]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
+  $('btPickB').textContent = v ? 'Blue (buyers)' : 'Buyers'; $('btPickS').textContent = v ? 'Red (sellers)' : 'Sellers'; const c = stage.querySelector('[data-cam=front]'); if (c) c.textContent = v ? 'Follow a jet' : 'Front line';
+  if (v) { J.open(); $('btFly').textContent = J.pause(still) ? 'Play' : 'Pause'; } if (ren) stage.querySelector('[data-cam=wide]').click(); size(); tally(); drawPick(); if (center) readouts();
+  if (!quiet) { try { localStorage.setItem(SEEN, v ? 'jets' : 'blocks'); } catch (e) {} history.replaceState(null, '', v ? '#jets' : location.pathname + location.search); }
+}
+if (!mini) {
+  $('btMode').hidden = !ren; $('btMb').onclick = () => setJets(false); $('btMj').onclick = () => setJets(true); $('btFly').onclick = () => { if (J) $('btFly').textContent = J.pause() ? 'Play' : 'Pause'; };
+  addEventListener('hashchange', () => { if (location.hash === '#jets') setJets(true, true); });
+}
+
 /* ---------- loop: rests off screen, and the feeds hang up after two minutes in a hidden tab ---------- */
 let vis = true, last = performance.now(), rT = 0, jT = 0, raf = 0, napT = 0;
 function frame(t) {
   raf = 0; const real = Math.min(.05, Math.max(0, t - last) / 1000); last = t; slowT = Math.max(0, slowT - real); slow += ((slowT && !still ? .38 : 1) - slow) * Math.min(1, real * 9); const dt = real * slow; now += dt;
   if (over && now > over && ready) nextRound();
   if (t - jT > 120) { jT = t; judge(); } finalPush(dt); drawShots(dt);
-  if (flat2) { for (let i = ghosts.length - 1; i >= 0; i--) { const g = ghosts[i]; g.l -= dt; g.y += g.v * dt; if (g.l <= 0) ghosts.splice(i, 1); } draw2d(dt); }
+  if (jetsOn) { J.frame(dt, real); shake = 0; ren.render(J.scene, J.cam); }
+  else if (flat2) { for (let i = ghosts.length - 1; i >= 0; i--) { const g = ghosts[i]; g.l -= dt; g.y += g.v * dt; if (g.l <= 0) ghosts.splice(i, 1); } draw2d(dt); }
   else {
     drawWalls(dt); drawGhosts(dt); drawChain(dt);
     const px = pos(), gw = Math.max(.01, px + HALF), rw = Math.max(.01, HALF - px);
@@ -497,4 +532,5 @@ new ResizeObserver(size).observe(view);
 if (document.fonts) document.fonts.load('800 64px Archivo').then(() => { labels(); links.forEach((g, i) => topH && tag(g, topH - (links.length - 1 - i))); }).catch(() => {});
 window.addEventListener('bw:block', e => onBlock(e.detail)); if (window.BWLive && BWLive.block) onBlock(BWLive.block);
 size(); wake(); loadDay(); socks.forEach(o => o.open());
+if (!mini) { let v = location.hash === '#jets'; try { v = v || localStorage.getItem(SEEN) === 'jets'; } catch (e) {} if (v) setJets(true, true); }
 }
