@@ -1,4 +1,4 @@
-2026-12-31T06:43:36.987748+00:00
+2026-12-31T06:50:45.245100+00:00
 bitstamp: empty page {'data': {'pair': 'BTC/USD', 'ohlc': []}}
 bitstamp days: 5614 from 2011-08-18
 coinmetrics days: 6010
