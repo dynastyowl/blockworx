@@ -25,6 +25,7 @@ Bitcoin-only website for blockworx.org. Plain HTML, CSS and JavaScript on GitHub
   - `dca-race.html`: `data/dca-race.json`, weekly closes. `slideshow.html`: plays charts from the library; `?set=start|fav|desk|<section>&s=<seconds>&play=1`. Favorites are in localStorage `bw-fav-charts`, set by the star on chart pages.
   - Node Count chart: `scripts/update_nodes.py` (daily job) → `data/nodes.json`. The feed keeps a limited window; our file keeps everything it has seen.
 - Extra panels under a chart: a chart definition can return `panels: () => [...]` (built by the `...Panel` functions in `js/chart-defs.js`, drawn by `infoPanels` in `js/charts-page.js`). Used by Cycle Gauge, Bollinger Bands, Fed Balance Sheet (ribbon and golden cross), Fed Net Liquidity, Monthly RSI and BTC vs S&P 500 RSI.
+- `bitcoin-defense.html`: the scorecard “What he asked for in 2023” is hand-kept in `pages/bitcoin-defense.html`; recheck it when the reserve or mining bills move. `js/defense-math.js` runs the gain-against-cost sliders.
 - Zoom and image saving live in `js/chart-engine.js`, so every chart drawn with `BWChart` has them.
 - `growing-up.html`: shrinking crashes, peaks and volatility. `scripts/build_growing.py` (called by `build_pages.py`) writes `data/growing.json`; the page changes its own wording if the pattern breaks.
 - `what-happened-next.html`: past days that match today and what followed. `scripts/build_next.py` (called by `build_pages.py`) writes `data/next.json` and the headline odds; `js/next.js` does the matching in the browser.
