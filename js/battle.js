@@ -508,7 +508,7 @@ function frame(t) {
   raf = 0; const real = Math.min(.05, Math.max(0, t - last) / 1000); last = t; slowT = Math.max(0, slowT - real); slow += ((slowT && !still ? .38 : 1) - slow) * Math.min(1, real * 9); const dt = real * slow; now += dt;
   if (over && now > over && ready) nextRound();
   if (t - jT > 120) { jT = t; judge(); } finalPush(dt); drawShots(dt);
-  if (jetsOn) { J.frame(dt, real); shake = 0; ren.render(J.scene, J.cam); }
+  if (jetsOn) { J.frame(dt, real); shake = 0; J.render(ren); }
   else if (flat2) { for (let i = ghosts.length - 1; i >= 0; i--) { const g = ghosts[i]; g.l -= dt; g.y += g.v * dt; if (g.l <= 0) ghosts.splice(i, 1); } draw2d(dt); }
   else {
     drawWalls(dt); drawGhosts(dt); drawChain(dt);

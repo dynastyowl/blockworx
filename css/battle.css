@@ -109,3 +109,4 @@ html:not([data-jets]) .v-j,html[data-jets] .v-b{display:none!important}
 @media(min-width:901px){[data-jets] .bt-cams{left:auto;right:16px;transform:none}[data-jets] .bt-depth{bottom:12px;width:min(24vw,270px);background:#07080cb0;border-radius:10px;padding:8px 10px}[data-jets] .bt-depth canvas{height:62px}[data-jets] .bt-say{text-shadow:0 0 6px #000,0 1px 14px #000}}
 @media(max-width:1100px){.bj-key ul{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.bj-key ul{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px}}
 @media(max-width:600px){.bj-wall b{font-size:13px}.bj-wall{padding:3px 7px 4px}}
+@media(min-width:1101px) and (max-width:1360px){[data-jets] .bt-push{width:min(36%,300px)}}@media(min-width:1101px) and (max-width:1270px){[data-jets] .bt-depth{display:none}}
