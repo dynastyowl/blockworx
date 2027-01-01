@@ -74,7 +74,7 @@ MENU = {
         ('Printable briefs', [('/brief-clearance.html', 'Bitcoin and your clearance', 'One page to print or send', ''),
                               ('/brief-tsp.html', 'Bitcoin and the TSP', 'Why the match comes first', '')]),
         ('Big picture', [('/bitcoin-defense.html', 'Bitcoin and national defense', 'Turning electricity into a shield', ''),
-                         ('/battle.html#jets', 'Blue vs Red', 'The live price as a 3D dogfight', '')]),
+                         ('/service-members.html#battlefields', 'Battlefields by branch', 'The live price as six 3D battles', '')]),
     ]),
     'learn': ('Learn', '/guides.html', 'All of Learn', [
         ('Start here', [('/learn.html', 'Bitcoin 101', 'The whole idea in ten minutes', ''),

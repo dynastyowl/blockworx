@@ -5,7 +5,7 @@
 //   Kraken Futures     trade feed, type "liquidation"      OKX  liquidation-orders (perpetual swaps)
 //   Coinbase candles   one-minute prices for the last 24 hours, replayed into past rounds
 //   mempool.space      new blocks, through js/live.js ('bw:block')
-// The "Blue vs Red" view (battle.html#jets) draws this same battle as an air battle: see setJets() below and js/battle-jets.js.
+// The service branch battlefields (battle.html#army, #navy, #marines, #air, #space, #coast) draw this same battle: see setField() below.
 // The scene is drawn with three.js r160 (js/vendor/three.min.js, MIT). Without WebGL a 2D view of the same battle is drawn instead.
 {
 // The homepage shows a small version (data-mini on the stage): same engine, fewer parts. Parts a page leaves out get a stand-in, so nothing here has to check.
@@ -13,7 +13,7 @@ const spare = {}, $ = i => document.getElementById(i) || (spare[i] = spare[i] ||
 // Phones on the homepage skip the 3D library and draw the 2D view, so without it every 3D object is a do-nothing stand-in.
 const blank = () => new Proxy(function () {}, {get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : k !== 'name' && k !== 'length' && k in t && k !== 'prototype' ? t[k] : blank(), apply: blank, construct: blank}), T = window.THREE || blank();
 const ownSrc = document.currentScript ? document.currentScript.src : '';
-// Blue vs Red view: J is the air battle once loaded. Its words and colors differ, so text goes through these.
+// Battlefields: J is the one on show, if any. Its words and colors differ, so text goes through these.
 let J = null, jetsOn = false;
 const cB = () => jetsOn ? '#6bb0ff' : '#3ddc84', nm = s => jetsOn ? s > 0 ? 'Blue' : 'Red' : s > 0 ? 'Buyers' : 'Sellers', low = s => jetsOn ? nm(s) : nm(s).toLowerCase(), are = () => jetsOn ? 'is' : 'are', es = () => jetsOn ? 's' : '';
 const mini = document.getElementById('btStage').dataset.mini !== undefined;
@@ -213,7 +213,7 @@ function win(side) {
   if (over) return; push = 0; over = now + (mini ? 4 : 7); forget(); const col = side > 0 ? cB() : '#ff5c5c', s = Math.round(wall() - round.t);
   past.push({s: side, t: Date.now() / 1e3, live: true}); tally(); stage.classList.remove('push');
   $('btWinT').textContent = `${nm(side)} win${es()}`; log(`${nm(side)} won the round`, `at ${usd((center + side * HALF) * STEP)}`, col); $('btWinT').style.color = col; $('btWinS').textContent = `They pushed bitcoin through ${usd((center + side * HALF) * STEP)}`;
-  const facts = [['Time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`], ['Biggest trade', `${btcT(round.big)} BTC ${round.bigSide > 0 ? 'buy' : 'sell'}`], ['Bought', btcT(round.buy) + ' BTC'], ['Sold', btcT(round.sell) + ' BTC'], ['Walls smashed', round.smashed], ['Walls pulled', round.pulled]]; if (jetsOn) facts.splice(2, 2, ['Blue jets lost', J.down()[0]], ['Red jets lost', J.down()[1]]);
+  const facts = [['Time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`], ['Biggest trade', `${btcT(round.big)} BTC ${round.bigSide > 0 ? 'buy' : 'sell'}`], ['Bought', btcT(round.buy) + ' BTC'], ['Sold', btcT(round.sell) + ' BTC'], ['Walls smashed', round.smashed], ['Walls pulled', round.pulled]]; if (jetsOn) facts.splice(2, 2, [field === 'air' ? 'Blue jets lost' : 'Blue losses', J.down()[0]], [field === 'air' ? 'Red jets lost' : 'Red losses', J.down()[1]]);
   $('btRecap').replaceChildren(...facts.map(([a, b]) => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = a; v.textContent = b; d.append(t, v); return d; }));
   $('btYou').textContent = '';
   if (pick) { const ok = pick === side; me.total++; if (ok) { me.right++; me.streak++; me.best = Math.max(me.best, me.streak); } else me.streak = 0;
@@ -479,29 +479,37 @@ $('btAct').onclick = () => { action = !action; $('btAct').textContent = action ?
 $('btPickB').onclick = () => choose(1); $('btPickS').onclick = () => choose(-1);
 function whoosh() { if (!sndOn || !ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(720, t + .7); g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.09, t + .2); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1); }
 
-/* ---------- Blue vs Red: the same battle drawn as an air battle. Loads js/battle-jets.js the first time it's picked ---------- */
-const SEEN = 'bw-battle-view';
-let wantJets = false;
-async function setJets(v, quiet) {
-  wantJets = v = v && !!ren && !mini;
-  if (v && !J) {
-    $('btMj').textContent = 'Loading';
-    try {
-      if (!window.BWJets) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = ownSrc.replace('battle.js', 'battle-jets.js'); e.onload = ok; e.onerror = no; document.head.append(e); });
-      if (!J) J = window.BWJets({HALF, still, usd, btcT, pos, Q, median, front: () => front, center: () => center, mid: () => mid, step: () => STEP, over: () => !!over, walls: () => over ? [] : [...walled.values()], wins: () => wins, day: () => !!days, log,
-        share: () => { let b = 0, a = 0; for (const x of tape) { a += x[2]; if (x[1] > 0) b += x[2]; } return a ? b / a : .5; }, view: () => ({W, H, az: aim[0] + .16, pitch: Math.max(.15, Math.min(1.35, 1.63 - aim[1]))})});
-    } catch (e) { v = false; feed('Blue vs Red', 'didn’t load. Try again in a moment', '#ffb347'); }
-    $('btMj').textContent = 'Blue vs Red'; if (v && !wantJets) return;
-  }
-  jetsOn = v; if (v) setFlat(false); document.documentElement.toggleAttribute('data-jets', v);
-  for (const [id, on] of [['btMb', !v], ['btMj', v]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
-  $('btPickB').textContent = v ? 'Blue (buyers)' : 'Buyers'; $('btPickS').textContent = v ? 'Red (sellers)' : 'Sellers'; const c = stage.querySelector('[data-cam=front]'); if (c) c.textContent = v ? 'Follow a jet' : 'Front line';
-  if (v) { J.open(); $('btFly').textContent = J.pause(still) ? 'Play' : 'Pause'; } if (ren) stage.querySelector('[data-cam=wide]').click(); size(); tally(); drawPick(); if (center) readouts();
-  if (!quiet) { try { localStorage.setItem(SEEN, v ? 'jets' : 'blocks'); } catch (e) {} history.replaceState(null, '', v ? '#jets' : location.pathname + location.search); }
+/* ---------- battlefields: the same live battle, drawn for each service branch. The Air Force view is js/battle-jets.js; the other five
+   share js/battle-forces.js (models in battle-models.js, film look in battle-cine.js, words in battle-branches.js). Each loads the first time it's picked ---------- */
+const SEEN = 'bw-battle-view', FIELDS = ['army', 'navy', 'marines', 'air', 'space', 'coast'], fields = new Map(); let wantField = '', field = '';
+const fetchJs = n => new Promise((ok, no) => { const e = document.createElement('script'); e.src = ownSrc.replace('battle.js', n); e.onload = ok; e.onerror = no; document.head.append(e); });
+const feedOf = () => ({HALF, still, usd, btcT, pos, Q, median, front: () => front, center: () => center, mid: () => mid, step: () => STEP, over: () => !!over, walls: () => over ? [] : [...walled.values()], wins: () => wins, day: () => !!days, log,
+  share: () => { let b = 0, a = 0; for (const x of tape) { a += x[2]; if (x[1] > 0) b += x[2]; } return a ? b / a : .5; }, view: () => ({W, H, az: aim[0] + .16, pitch: Math.max(.15, Math.min(1.35, 1.63 - aim[1]))})});
+async function openField(v) {
+  if (v === 'air') { if (!window.BWJets) await fetchJs('battle-jets.js'); const g = window.BWJets(feedOf()); return {g, sym: $('btSym').onclick, on: true}; }
+  if (!window.BWForces || !window.BWBranches) { await Promise.all(['battle-models.js', 'battle-cine.js', 'battle-branches.js'].map(fetchJs)); await fetchJs('battle-forces.js'); }
+  const tags = document.createElement('div'); tags.className = 'bf-tags'; $('btTags').append(tags);
+  try { const g = window.BWForces({...feedOf(), ren, tags, assets: new URL('../assets/earth/', ownSrc).href}, v), o = {g, tags, on: true}; o.sym = () => { const on = g.symbols(); $('btSym').classList.toggle('on', on); $('btSym').setAttribute('aria-pressed', on); }; return o; } catch (e) { tags.remove(); throw e; }
 }
+async function setField(v, quiet) {          // v: '' for the plain blocks, or one of FIELDS
+  wantField = v = ren && !mini && FIELDS.includes(v) ? v : ''; const btn = k => stage.ownerDocument.querySelector(`#btMode [data-field="${k}"]`);
+  if (v && !fields.has(v)) {
+    const b = btn(v); b.classList.add('wait'); b.setAttribute('aria-busy', 'true'); await new Promise(r => setTimeout(r, 30));
+    try { if (!fields.has(v)) fields.set(v, await openField(v)); } catch (e) { feed(b.textContent, 'didn’t load. Try again in a moment', '#ffb347'); v = field; if (wantField !== v && fields.has(wantField)) v = wantField; wantField = v; }
+    b.classList.remove('wait'); b.removeAttribute('aria-busy'); if (v !== wantField) return;
+  }
+  const was = fields.get(field); if (was) was.on = $('btSym').classList.contains('on'); field = v; const o = fields.get(v); J = o ? o.g : null; jetsOn = !!o;
+  for (const [k, x] of fields) { if (x.tags) x.tags.hidden = k !== v; if (k !== v && k !== 'air' && v && v !== 'air') { x.g.close(); x.tags.remove(); fields.delete(k); } }      // keep one of the five in memory at a time
+  if (v) { setFlat(false); document.documentElement.dataset.jets = v; } else delete document.documentElement.dataset.jets;
+  for (const b of $('btMode').querySelectorAll('button')) { const on = b.dataset.field === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  $('btPickB').textContent = v ? 'Blue (buyers)' : 'Buyers'; $('btPickS').textContent = v ? 'Red (sellers)' : 'Sellers'; const c = stage.querySelector('[data-cam=front]'); if (c) c.textContent = v ? v === 'air' ? 'Follow a jet' : BWBranches.all[v].follow : 'Front line';
+  if (v) { $('btSym').onclick = o.sym; $('btSym').classList.toggle('on', o.on); $('btSym').setAttribute('aria-pressed', o.on); if (v !== 'air') BWBranches.write(v); J.open(); $('btFly').textContent = J.pause(still) ? 'Play' : 'Pause'; } if (ren) stage.querySelector('[data-cam=wide]').click(); size(); tally(); drawPick(); if (center) readouts();
+  if (!quiet) { try { localStorage.setItem(SEEN, v || 'blocks'); } catch (e) {} history.replaceState(null, '', v ? '#' + v : location.pathname + location.search); }
+}
+const fromHash = () => { const h = location.hash.slice(1); return h === 'jets' ? 'air' : FIELDS.includes(h) ? h : ''; };      // #jets is the old link to the air battle
 if (!mini) {
-  $('btMode').hidden = !ren; $('btMb').onclick = () => setJets(false); $('btMj').onclick = () => setJets(true); $('btFly').onclick = () => { if (J) $('btFly').textContent = J.pause() ? 'Play' : 'Pause'; };
-  addEventListener('hashchange', () => { if (location.hash === '#jets') setJets(true, true); });
+  $('btMode').hidden = !ren; $('btMode').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.field !== field) setField(b.dataset.field); }; $('btFly').onclick = () => { if (J) $('btFly').textContent = J.pause() ? 'Play' : 'Pause'; };
+  addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== field) setField(h, true); });
 }
 
 /* ---------- loop: rests off screen, and the feeds hang up after two minutes in a hidden tab ---------- */
@@ -539,5 +547,5 @@ function dimmer() {                   // "Lights down" on the battle page; the c
 }
 if (ren && ownSrc) { const e = document.createElement('script'); e.src = ownSrc.replace('battle.js', 'battle-look.js'); e.onload = () => { try { L = window.BWLook({T, scene, cam, HALF, coarse, still, mini, walls, shotM, bitM, floor, sun, hemi, glow, pane, goals, links, shots, cG, cR}); if (!mini) dimmer(); } catch (x) { L = null; } }; document.head.append(e); }
 size(); wake(); loadDay(); socks.forEach(o => o.open());
-if (!mini) { let v = location.hash === '#jets'; try { v = v || localStorage.getItem(SEEN) === 'jets'; } catch (e) {} if (v) setJets(true, true); }
+if (!mini) { let v = fromHash(); try { v = v || (localStorage.getItem(SEEN) || '').replace('jets', 'air'); } catch (e) {} if (v) setField(v, true); }
 }
