@@ -1,4 +1,4 @@
-/* Embeddable chart: blockworx.org/embed.html?c=<chart id>[&oc=series,series][&r=1y]
+/* Embeddable chart: keysandbones.com/embed.html?c=<chart id>[&oc=series,series][&r=1y]
    Draws one chart from the library with a range picker and a credit link back to its page. */
 (function () {
   'use strict';
@@ -8,12 +8,12 @@
   var cur = (window.BW_CHARTS || []).find(function (c) { return c.id === id; });
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fail(msg) {
-    $('cbox').innerHTML = '<p class="loading">' + msg + ' <a href="https://blockworx.org/charts.html" target="_blank" rel="noopener">Browse the charts</a></p>';
+    $('cbox').innerHTML = '<p class="loading">' + msg + ' <a href="https://keysandbones.com/charts.html" target="_blank" rel="noopener">Browse the charts</a></p>';
   }
-  if (!cur) { $('emTitle').textContent = 'Blockworx charts'; return fail('That chart wasn’t found.'); }
-  var page = 'https://blockworx.org/charts/' + cur.id + '/';
+  if (!cur) { $('emTitle').textContent = 'Keys and Bones charts'; return fail('That chart wasn’t found.'); }
+  var page = 'https://keysandbones.com/charts/' + cur.id + '/';
   $('emTitle').textContent = cur.title; $('emTitle').href = page; $('emLink').href = page;
-  document.title = cur.title + ' | Blockworx';
+  document.title = cur.title + ' | Keys and Bones';
 
   var day = new Date().toISOString().slice(0, 10);
   var oc = (q.get('oc') || '').split(',').filter(function (s) { return /^[A-Za-z0-9_]+$/.test(s); });
@@ -33,7 +33,7 @@
     if ((cur.needs || []).indexOf('onchain') >= 0 && built.xType !== 'num' && built.xMin == null && !built.X) built.xMin = Date.UTC(2011, 0, 1);
     built.X = built.X || D.T;
     var rd = window.BWRead ? BWRead.read(cur, built) : {marks: []}; built.marks = rd.marks;
-    built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, find: rd.find, source: rd.source};
+    built.image = {title: cur.title, file: cur.id, url: 'keysandbones.com/charts/' + cur.id, find: rd.find, source: rd.source};
     var ch = BWChart.create($('cbox'), built);
     var last = built.X[built.X.length - 1];
     if (built.xType !== 'num' && last) { var d = new Date(last); $('emAsOf').textContent = 'Data through ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(); }

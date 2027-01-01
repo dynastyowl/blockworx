@@ -190,7 +190,7 @@ window.BWRead = (() => {
     'cpi-inflation': x => { const e = x.ext('CPI', '2021-01-01', '2023-07-01', 1); return e && [{...e, t: `${yr(e.x)} peak: ${e.y.toFixed(1)}%`}]; },
     'vix': x => { const e = x.ext('VIX', '2020-01-01', '2021-01-01', 1); return e && [{...e, t: `${my(e.x)} crash: ${Math.round(e.y)}`}]; }};
 
-  const SRC = {onchain: 'Coin Metrics, Blockchain.com', fng: 'alternative.me', macro: 'FRED', gold: 'COMEX gold via Yahoo Finance', derivs: 'Kraken, OKX, Deribit, Hyperliquid', liquidity: 'FRED and central banks', energy: 'Blockworx model', etfs: 'SEC filings, Yahoo Finance', originals: 'Blockworx', consensus: 'Blockworx', froth: 'SEC filings, Blockworx', risk: 'Blockworx, FRED'};
+  const SRC = {onchain: 'Coin Metrics, Blockchain.com', fng: 'alternative.me', macro: 'FRED', gold: 'COMEX gold via Yahoo Finance', derivs: 'Kraken, OKX, Deribit, Hyperliquid', liquidity: 'FRED and central banks', energy: 'Keys and Bones model', etfs: 'SEC filings, Yahoo Finance', originals: 'Keys and Bones', consensus: 'Keys and Bones', froth: 'SEC filings, Keys and Bones', risk: 'Keys and Bones, FRED'};
   const NOPX = ['cycle-gauge-parts', 'optimism-gap', 'network-power', 'difficulty-adjustments', 'blocks-per-day', 'block-time', 'transactions', 'utxo-count', 'circulating-supply', 'fees-per-block', 'etf-holdings', 'etf-flows'];
   const NOCH = ['daily-returns', 'difficulty-adjustments', 'exchange-netflow', 'yoy-change', 'block-subsidy', 'days-since-high', 'leveraged-etf-decay'];   // readings that are changes themselves
   function source(c, b){

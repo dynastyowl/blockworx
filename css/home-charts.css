@@ -44,7 +44,7 @@
 .hc-cta p{margin:0;color:var(--mut);font-size:14px}
 @media(max-width:640px){.hc-frame{padding:12px 10px 6px;border-radius:14px}.hc-top{flex-direction:column;gap:10px}.hc-open{padding:6px 10px;font-size:13px}.hc-box{min-height:320px}.hc-box .bwc-plot canvas{height:300px}.hc-btn{width:100%;justify-content:center}}
 
-/* Blockworx Originals on the homepage */
+/* Keys and Bones Originals on the homepage */
 .orh-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px;margin-bottom:18px}
 .orh-top h2{margin:8px 0 0}
 .orh-all{font-weight:700;color:var(--orD);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 14px}

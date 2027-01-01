@@ -11,7 +11,7 @@ rows = []
 for name, art in PAGES:
     u = f'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/{urllib.parse.quote(art, safe="")}/daily/{START:%Y%m%d}/{END:%Y%m%d}'
     try:
-        j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'blockworx.org daily data job (https://github.com/dynastyowl/blockworx)'}), timeout=30))
+        j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'keysandbones.com daily data job (https://github.com/dynastyowl/blockworx)'}), timeout=30))
         v = {i['timestamp'][:8]: i['views'] for i in j['items']}
         rows.append({'n': name, 'u': 'https://en.wikipedia.org/wiki/' + art, 'v': [v.get(f'{START + D.timedelta(k):%Y%m%d}') for k in range((END - START).days + 1)]})
     except Exception as e:

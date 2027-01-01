@@ -21,7 +21,7 @@ Run daily after update_prices: python scripts/update_etfs.py
 import json, math, os, statistics, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
-UA = {'User-Agent': 'Blockworx data job admin@blockworx.org', 'Accept': 'application/json'}
+UA = {'User-Agent': 'Keys and Bones data job admin@keysandbones.com', 'Accept': 'application/json'}
 YUA = {'User-Agent': 'Mozilla/5.0'}
 SRC = 'data/etfs-src.json'
 CONVERTED = '2024-01-11'   # first day of trading for US spot bitcoin ETFs (GBTC converted the same day)
@@ -298,7 +298,7 @@ except Exception:
 
 out = {
     'updated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
-    'source': 'SEC EDGAR XBRL filings (share counts, GBTC NAV per share), Yahoo Finance (closes, volume), Blockworx bitcoin price',
+    'source': 'SEC EDGAR XBRL filings (share counts, GBTC NAV per share), Yahoo Finance (closes, volume), Keys and Bones bitcoin price',
     'supply': supply,
     'funds': sorted(funds_out, key=lambda f: -(f['held'] or 0)),
     'quarters': total_q,

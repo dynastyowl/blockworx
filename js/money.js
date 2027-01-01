@@ -35,7 +35,7 @@ fetch('/data/money.json').then(r => r.json()).then(d => {
     t.ll.forEach(o => { if (o.r == null) return; const big = Math.abs(o.r) >= t.crit; s += `<rect x="${X(o.L) - bw / 2}" y="${Math.min(Y(o.r), Y(0))}" width="${bw}" height="${Math.abs(Y(o.r) - Y(0))}" fill="${COL[sel]}" opacity="${big ? 1 : .45}" rx="2"><title>${o.L} weeks: ${o.r}</title></rect>`; });
     for (let L = 0; L <= 26; L += 2) s += `<text x="${X(L)}" y="${H - 8}" text-anchor="middle">${L}</text>`;
     s += `<text x="${W - pr}" y="${pt + 10}" text-anchor="end" style="font-weight:600">weeks of head start →</text>`;
-    s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
+    s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Keys and Bones</tspan></text>`;
 
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
     $('mnLlNote').textContent = `${t.name}: ${t.v.toLowerCase()}. Best head start ${t.lag ? t.lag + ' weeks' : 'none'} (correlation ${t.r}); 2012–2019 ${t.sp[0]}, 2020–2026 ${t.sp[1]}. Data from ${nice(t.first)}.`;
@@ -61,7 +61,7 @@ fetch('/data/money.json').then(r => r.json()).then(d => {
     s += xTicks(t0, t1, X, W, H);
     const path = (a, yf) => { let p = '', on = false; a.forEach((v, k) => { if (v == null){ on = false; return; } p += (on ? 'L' : 'M') + X(ms(d.wt[k])).toFixed(1) + ' ' + yf(v).toFixed(1); on = true; }); return p; };
     s += `<path d="${path(m, Y2)}" fill="none" stroke="${COL[id]}" stroke-width="2"/><path d="${path(b, Y)}" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".8"/>`;
-    s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
+    s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Keys and Bones</tspan></text>`;
 
     svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
     $('mnOvLeg').innerHTML = `<span><i style="background:currentColor"></i>Bitcoin (left, log)</span><span><i style="background:${COL[id]}"></i>${lab} (right${log ? ', log' : ''})</span>`;
@@ -81,7 +81,7 @@ fetch('/data/money.json').then(r => r.json()).then(d => {
     let s = ''; lt.forEach(v => s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`);
     s += xTicks(t0, t1, X, W, H);
     [[d.capPctM2, '#f7931a'], [d.capPctG, '#4da3ff']].forEach(([a, c]) => { let p = '', on = false; a.forEach((v, k) => { if (k < k0 || !(v > 0)){ on = false; return; } p += (on ? 'L' : 'M') + X(ms(d.wt[k])).toFixed(1) + ' ' + Y(v).toFixed(1); on = true; }); s += `<path d="${p}" fill="none" stroke="${c}" stroke-width="2"/>`; });
-    s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Blockworx</tspan></text>`;
+    s += `<text class="bw-credit" x="${pl + 8}" y="${pt + 20}">Charts by <tspan>Keys and Bones</tspan></text>`;
 
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
   };

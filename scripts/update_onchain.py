@@ -4,7 +4,7 @@ Each metric is fetched separately so one missing metric never breaks the rest. L
 import json, os, time, traceback, datetime as dt, urllib.request
 os.makedirs('data', exist_ok=True)
 UTC = dt.timezone.utc
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; blockworx-data/1.1; +https://blockworx.org)', 'Accept': 'application/json'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; keysandbones-data/1.1; +https://keysandbones.com)', 'Accept': 'application/json'}
 LOG = []
 def log(*a):
     s = ' '.join(str(x) for x in a); print(s); LOG.append(s)

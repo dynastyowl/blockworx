@@ -113,7 +113,7 @@ function shareCard(r){
   const F = (w, z) => `${w} ${z}px Inter, "Helvetica Neue", Arial, sans-serif`;
   x.fillStyle = '#0d0d0f'; x.fillRect(0, 0, W, H);
   const gr = x.createRadialGradient(W, 0, 0, W, 0, 700); gr.addColorStop(0, 'rgba(247,147,26,.28)'); gr.addColorStop(1, 'rgba(247,147,26,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#f7931a'; x.font = F(900, 34); x.fillText('Blockworx', 60, 78);
+  x.fillStyle = '#f7931a'; x.font = F(900, 34); x.fillText('Keys and Bones', 60, 78);
   x.fillStyle = '#9a9aa3'; x.font = F(500, 24); x.fillText('Can you beat just holding?', 270, 76);
   x.fillStyle = r.win ? '#1f9d55' : r.tie ? '#6b6b75' : '#d64545'; const badge = r.win ? 'I BEAT HOLDING' : r.tie ? 'TIED THE HOLDER' : 'HOLDING WON'; x.font = F(800, 22);
   const bw = x.measureText(badge).width + 36; x.beginPath(); x.roundRect(60, 112, bw, 44, 22); x.fill(); x.fillStyle = '#fff'; x.fillText(badge, 78, 142);
@@ -130,9 +130,9 @@ function shareCard(r){
   x.fillStyle = '#fff'; x.font = F(700, 28); const d = r.you - r.hold; x.fillText(`${d >= 0 ? 'Ahead by' : 'Behind by'} ${usd(Math.abs(d))}, starting with ${usd(r.a)}`, 60, 500);
   x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(60, 540, W - 120, 2);
   x.fillStyle = '#9a9aa3'; x.font = F(500, 22); x.fillText('Real bitcoin price history. Think you can beat it?', 60, 588);
-  x.fillStyle = '#f7931a'; x.font = F(800, 24); x.textAlign = 'right'; x.fillText('blockworx.org/hodl', W - 60, 588);
+  x.fillStyle = '#f7931a'; x.font = F(800, 24); x.textAlign = 'right'; x.fillText('keysandbones.com/hodl', W - 60, 588);
   c.toBlob(async b => {
-    const file = new File([b], 'blockworx-hodl-result.png', {type: 'image/png'}), text = `${r.win ? 'I beat' : 'I lost to'} just holding bitcoin from ${r.from} to ${r.to}. Try it: https://blockworx.org/hodl`;
+    const file = new File([b], 'keys-and-bones-hodl-result.png', {type: 'image/png'}), text = `${r.win ? 'I beat' : 'I lost to'} just holding bitcoin from ${r.from} to ${r.to}. Try it: https://keysandbones.com/hodl`;
     try { if (navigator.canShare && navigator.canShare({files: [file]})) return await navigator.share({files: [file], text}); } catch(e){ if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     msg('Saved your result card as an image. Post it anywhere.');
@@ -203,7 +203,7 @@ function svgChart(el, series, opt){
     ${series.map(s => (s.area ? `<path d="${path(s.pts)}L${X(s.pts[s.pts.length - 1][0])},${H - pb}L${X(s.pts[0][0])},${H - pb}Z" fill="${s.color}" opacity=".12"/>` : '') + `<path d="${path(s.pts)}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`).join('')}
     ${(opt.marks || []).map(m => { const x = X(m.t), y = Y(m.p); return m.a === 'buy' ? `<path d="M${x},${y + 4}l-6,10h12z" class="mk buy"/>` : `<path d="M${x},${y - 4}l-6,-10h12z" class="mk sell"/>`; }).join('')}
     ${series[0].pts.length ? (() => { const p = series[0].pts[series[0].pts.length - 1]; return `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${series[0].color}" stroke="var(--card)" stroke-width="2"/>`; })() : ''}
-  ${`<text class="bw-credit" x="${pre.length ? X(0) + 8 : pl + 8}" y="${(() => { let cy = pt + (pre.length ? 34 : 18); const q = series[0].pts, d = q.length ? Y(q[q.length - 1][1]) : null; if (d != null && Math.abs(d - cy) < 18 && X(q[q.length - 1][0]) < (pre.length ? X(0) : pl) + 150) cy = d + 24 > H - pb - 8 ? d - 20 : d + 24; return cy; })()}">Charts by <tspan>Blockworx</tspan></text>`}</svg>`;
+  ${`<text class="bw-credit" x="${pre.length ? X(0) + 8 : pl + 8}" y="${(() => { let cy = pt + (pre.length ? 34 : 18); const q = series[0].pts, d = q.length ? Y(q[q.length - 1][1]) : null; if (d != null && Math.abs(d - cy) < 18 && X(q[q.length - 1][0]) < (pre.length ? X(0) : pl) + 150) cy = d + 24 > H - pb - 8 ? d - 20 : d + 24; return cy; })()}">Charts by <tspan>Keys and Bones</tspan></text>`}</svg>`;
   return log;
 }
 function draw(){

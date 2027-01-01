@@ -15,7 +15,7 @@ Run daily after update_treasuries.py and valuation.js: python scripts/update_fro
 import html, json, os, re, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
-UA = {'User-Agent': 'Blockworx data job admin@blockworx.org', 'Accept': 'application/json'}
+UA = {'User-Agent': 'Keys and Bones data job admin@keysandbones.com', 'Accept': 'application/json'}
 CIK = '0001050446'          # Strategy Inc (formerly MicroStrategy)
 SPLIT = ('2024-08-08', 10)  # 10-for-1 stock split; SEC share counts before this date are pre-split
 SRC = 'data/froth-src.json'
@@ -164,7 +164,7 @@ def main():
     try:
         p1 = int(datetime(2020, 8, 1, tzinfo=timezone.utc).timestamp())
         y = get(f'https://query1.finance.yahoo.com/v8/finance/chart/MSTR?period1={p1}&period2={int(time.time())}&interval=1d',
-                {'User-Agent': 'Mozilla/5.0 (blockworx.org data job)'})['chart']['result'][0]
+                {'User-Agent': 'Mozilla/5.0 (keysandbones.com data job)'})['chart']['result'][0]
         px = {datetime.fromtimestamp(t, timezone.utc).date().isoformat(): c for t, c in zip(y['timestamp'], y['indicators']['quote'][0]['close']) if c}
         src['mstrPx'] = px
         print('froth: MSTR prices', len(px), 'newest', max(px))

@@ -14,7 +14,7 @@ def get(u):
     for k in range(9):
         try:
             calls += 1
-            return json.load(urllib.request.urlopen(urllib.request.Request(API + u, headers={'User-Agent': 'blockworx.org one-time early block study'}), timeout=30))
+            return json.load(urllib.request.urlopen(urllib.request.Request(API + u, headers={'User-Agent': 'keysandbones.com one-time early block study'}), timeout=30))
         except Exception as e:
             print(u, repr(e)[:90], flush=True); time.sleep(min(90, 3 * 2 ** k))
     raise SystemExit('gave up at ' + u)

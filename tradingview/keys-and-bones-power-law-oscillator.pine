@@ -1,11 +1,11 @@
-// Blockworx Power Law Oscillator
-// From Blockworx (https://blockworx.org). Where price sits between the power-law floor (0) and ceiling (1), as on blockworx.org/charts/power-law-oscillator/
+// Keys and Bones Power Law Oscillator
+// From Keys and Bones (https://keysandbones.com). Where price sits between the power-law floor (0) and ceiling (1), as on keysandbones.com/charts/power-law-oscillator/
 // Free to use and share. Best on a long-history bitcoin chart such as INDEX:BTCUSD or BITSTAMP:BTCUSD, daily timeframe.
 //@version=6
-indicator("Blockworx Power Law Oscillator", shorttitle="BW PL Osc", overlay=false)
-// Power-law fit by Blockworx: log10(price) = A + B * log10(days since Jan 3, 2009), least squares on every
+indicator("Keys and Bones Power Law Oscillator", shorttitle="BW PL Osc", overlay=false)
+// Power-law fit by Keys and Bones: log10(price) = A + B * log10(days since Jan 3, 2009), least squares on every
 // daily close since July 17, 2010. Floor and ceiling are the 0.5% and 99.5% percentiles of the distance from the fit.
-// Refitted 2026-12-31; the live version is at blockworx.org/charts/power-law/
+// Refitted 2026-12-31; the live version is at keysandbones.com/charts/power-law/
 A = -16.259737
 B = 5.613790
 LO = -0.596927

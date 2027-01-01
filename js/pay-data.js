@@ -1,4 +1,4 @@
-// Blockworx military pay data. Sources: DFAS 2026 basic pay tables (DoD FMR Vol. 7A, Ch. 1),
+// Keys and Bones military pay data. Sources: DFAS 2026 basic pay tables (DoD FMR Vol. 7A, Ch. 1),
 // DoD BAS rates, IRS Rev. Proc. 2025-32, SSA 2026 wage base, DTMO 2026 CONUS COLA locations.
 // Columns are cumulative years of service: <2, over 2, 3, 4, 6, 8 ... 40. A 0 means no rate at that column.
 window.BW_PAY = {

@@ -1,4 +1,4 @@
-// Chart builder, formula mode: type a formula over Blockworx series (price / sma(price, 200)) and chart it against price.
+// Chart builder, formula mode: type a formula over Keys and Bones series (price / sma(price, 200)) and chart it against price.
 // Series load only when a formula uses them. Formulas save in this browser and share by link (#f=...).
 (() => {
   const $ = id => document.getElementById(id); if (!$('fml')) return;
@@ -29,7 +29,7 @@
     vix: ['VIX', ['macro'], D => D.x('VIXCLS')],
     realyield: ['10-year real yield (TIPS), %', ['liquidity'], D => D.lq('DFII10')],
     nfci: ['Chicago Fed financial conditions', ['liquidity'], D => D.lq('NFCI')],
-    recession: ['Blockworx recession risk, 0–100', ['risk'], D => D.rk('rec')],
+    recession: ['Keys and Bones recession risk, 0–100', ['risk'], D => D.rk('rec')],
     bubble: ['Price vs 20-week average, %', ['risk'], D => D.rk('bub')],
   };
   const sma = (x, n) => { const o = new Array(x.length).fill(null); let s = 0, c = 0; for (let i = 0; i < x.length; i++){ const v = x[i]; if (v == null){ s = 0; c = 0; continue; } s += v; c++; if (c > n){ s -= x[i - n]; c = n; } if (c === n) o[i] = s / n; } return o; };

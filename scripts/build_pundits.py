@@ -87,20 +87,20 @@ for sl, cs in by.items():
     cs.sort(key=lambda c: c['made'], reverse=True)
     name, cat, R = cs[0]['by'], cs[0]['cat'], record(cs)
     rate = f"{R['h']} of {R['t']}" if R['t'] else 'No calls graded yet'
-    open(f'badges/{sl}.svg', 'w').write(badge('Blockworx record', f"{R['h']}/{R['t']} calls hit" if R['t'] else f"{R['open']} open", '#1f9d55' if R['t'] and R['h'] / R['t'] >= 0.5 else '#d64545' if R['t'] else '#8a8a94'))
+    open(f'badges/{sl}.svg', 'w').write(badge('Keys and Bones record', f"{R['h']}/{R['t']} calls hit" if R['t'] else f"{R['open']} open", '#1f9d55' if R['t'] and R['h'] / R['t'] >= 0.5 else '#d64545' if R['t'] else '#8a8a94'))
     others = [f'<a href="/calls/{s2}/">{e(c2[0]["by"])}</a>' for s2, c2 in board if s2 != sl][:12]
     body = f'''<section class="pg"><div class="wrap">
 <div class="pd-stats"><div><span>Record</span><b>{rate}</b><small>{'graded calls hit their target' if R['t'] else ''}</small></div><div><span>Open calls</span><b>{R['open']}</b><small>deadline still ahead</small></div><div><span>Average reach</span><b>{str(R['reach']) + '%' if R['reach'] is not None else '—'}</b><small>of the target, on graded calls</small></div><div><span>Type</span><b>{e(G['cats'][cat])}</b><small><a href="/calls/">See all callers</a></small></div></div>
 <figure class="chartbox pd-chart"><figcaption>Bitcoin price and every target <small>log scale · line runs from the call to its deadline</small></figcaption>{chart(cs)}<div class="leg"><span><i style="background:{RC['hit']}"></i>Hit</span><span><i style="background:{RC['miss']}"></i>Miss</span><span><i style="background:{RC['open']}"></i>Open</span></div></figure>
 <h2 class="pd-h">All {len(cs)} call{'s' if len(cs) != 1 else ''}</h2>
 <div class="pd-calls">{''.join(card(c) for c in cs)}</div>
-<div class="pd-embed"><div><h2>Embed this record</h2><p>Add this badge to an article or post. It updates itself as calls are graded.</p><img src="/badges/{sl}.svg" alt="Blockworx record for {e(name)}" height="20"></div>
-<label><span>HTML</span><input readonly value='&lt;a href="https://blockworx.org/calls/{sl}/"&gt;&lt;img src="https://blockworx.org/badges/{sl}.svg" alt="Blockworx record: {e(name)}"&gt;&lt;/a&gt;' onclick="this.select()"></label>
-<label><span>Markdown</span><input readonly value="[![Blockworx record](https://blockworx.org/badges/{sl}.svg)](https://blockworx.org/calls/{sl}/)" onclick="this.select()"></label></div>
+<div class="pd-embed"><div><h2>Embed this record</h2><p>Add this badge to an article or post. It updates itself as calls are graded.</p><img src="/badges/{sl}.svg" alt="Keys and Bones record for {e(name)}" height="20"></div>
+<label><span>HTML</span><input readonly value='&lt;a href="https://keysandbones.com/calls/{sl}/"&gt;&lt;img src="https://keysandbones.com/badges/{sl}.svg" alt="Keys and Bones record: {e(name)}"&gt;&lt;/a&gt;' onclick="this.select()"></label>
+<label><span>Markdown</span><input readonly value="[![Keys and Bones record](https://keysandbones.com/badges/{sl}.svg)](https://keysandbones.com/calls/{sl}/)" onclick="this.select()"></label></div>
 <div class="prose"><p>Every call links to where it was made. A bullish call is a <b>hit</b> if bitcoin traded at or above the target on any day from the call to the deadline; a bearish call needs bitcoin at or below the target. Graded automatically every day against Bitstamp daily highs and lows, as of {nice(upd)}. Know of a call that's missing? <a href="{SUBMIT}" rel="noopener">Submit it</a> (needs a free GitHub account).</p>
 <p class="src">More callers: {' · '.join(others)}</p></div>
 </div></section>'''
-    meta = {'title': f"{name}'s bitcoin price predictions, graded | Blockworx", 'description': f"Every public bitcoin price call from {name} on record, with sources, graded automatically against actual prices: {rate} hit{', ' + str(R['open']) + ' still open' if R['open'] else ''}.",
+    meta = {'title': f"{name}'s bitcoin price predictions, graded | Keys and Bones", 'description': f"Every public bitcoin price call from {name} on record, with sources, graded automatically against actual prices: {rate} hit{', ' + str(R['open']) + ' still open' if R['open'] else ''}.",
             'h1': f"{e(name)}'s bitcoin calls", 'lede': f"Every public bitcoin price prediction from {e(name)} that we've found, graded against what bitcoin actually did.",
             'crumb': '<a href="/scorecard.html">Scorecard</a> / <a href="/calls/">Callers</a> / ' + e(name), 'og': 'og-calls.png', 'css': 'pundits.css', 'current': ''}
     os.makedirs(f'calls/{sl}'); open(f'calls/{sl}/index.html', 'w').write(absl(page(meta, body, f'calls/{sl}/')))
@@ -128,13 +128,13 @@ body = f'''<section class="pg"><div class="wrap">
 <div class="prose"><p>Callers with at least {MIN_RANK} graded calls are ranked by hit rate, then by average reach. "Reach" is how close the best price got to the target. All calls are graded automatically every day; see the full list with filters on the <a href="/scorecard.html">scorecard</a>. Missing someone? <a href="{SUBMIT}" rel="noopener">Submit a call</a>.</p>
 <p>Want a badge? Every caller's page has an embeddable record badge, and every indicator on the <a href="/indicators.html">report cards</a> has one too.</p></div>
 </div></section>'''
-meta = {'title': 'Bitcoin price prediction track records: every caller, graded | Blockworx', 'description': f"Track records for {len(by)} banks, funds, executives and media personalities who made public bitcoin price calls. {tot['h']} of {tot['t']} graded calls hit their target.",
+meta = {'title': 'Bitcoin price prediction track records: every caller, graded | Keys and Bones', 'description': f"Track records for {len(by)} banks, funds, executives and media personalities who made public bitcoin price calls. {tot['h']} of {tot['t']} graded calls hit their target.",
         'h1': 'Who gets bitcoin right?', 'lede': 'Every caller in our prediction archive, ranked by how often their public bitcoin price targets actually hit.', 'crumb': '<a href="/scorecard.html">Scorecard</a> / Callers', 'og': 'og-calls.png', 'css': 'pundits.css', 'current': ''}
 open('calls/index.html', 'w').write(absl(page(meta, body, 'calls/')))
 # indicator badges
 try:
     I = json.load(open('data/indicator-grades.json'))
     GC = {'A': '#1f9d55', 'B': '#3fa86b', 'C': '#c99700', 'D': '#e07b24', 'F': '#d64545', 'N/A': '#8a8a94'}
-    for x in I['indicators']: open(f"badges/indicator-{x['id']}.svg", 'w').write(badge(x['name'], f"Blockworx grade {x['grade']}", GC[x['grade']]))
+    for x in I['indicators']: open(f"badges/indicator-{x['id']}.svg", 'w').write(badge(x['name'], f"Keys and Bones grade {x['grade']}", GC[x['grade']]))
 except FileNotFoundError: pass
 print(len(by), 'caller pages + leaderboard +', len(os.listdir('badges')), 'badges')

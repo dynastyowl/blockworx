@@ -5,14 +5,14 @@ import json, os, re
 from datetime import datetime, timezone
 
 # file: (title, what it holds, source and terms)
-OWN = 'Blockworx. Free to use with a link to blockworx.org.'
+OWN = 'Keys and Bones. Free to use with a link to keysandbones.com.'
 CM = 'Built on Coin Metrics community data (CC BY-NC 4.0: non-commercial use, with attribution).'
 FILES = {
     'btc-daily.json': ('Bitcoin daily price', 'Daily close, high and low in USD since July 17, 2010. Arrays start at "start", one value per day.', 'Bitstamp, Coinbase. ' + OWN),
     'last.json': ('Latest close', 'Newest daily close, its date, and the block height at the end of the last full day.', OWN),
     'today.json': ('Today’s readings', 'The homepage verdict, readings, quick takes and menu numbers.', OWN),
-    'originals.json': ('Blockworx originals, history', 'Cycle Gauge (and its six parts), Signal Consensus, Cycle Rhyme Score, Miner Stress, Leverage Heat and more, one value per day.', OWN),
-    'originals-latest.json': ('Blockworx originals, today', 'Today’s value of every original indicator.', OWN),
+    'originals.json': ('Keys and Bones originals, history', 'Cycle Gauge (and its six parts), Signal Consensus, Cycle Rhyme Score, Miner Stress, Leverage Heat and more, one value per day.', OWN),
+    'originals-latest.json': ('Keys and Bones originals, today', 'Today’s value of every original indicator.', OWN),
     'indicator-grades.json': ('Indicator report cards', 'Every graded top and bottom signal, the dates it fired, whether each was right, and the grade.', OWN),
     'boredom.json': ('Boredom Meter', 'Daily market quietness score from 0 (wild) to 100 (bored) since July 2012, with price, daily range and today’s readings.', CM),
     'boredom-backtest.json': ('Boredom Meter backtest', 'Frozen test through December 27, 2026: what followed each zone, and every Buy the Quiet signal.', CM),
@@ -53,40 +53,40 @@ for f, (title, what, terms) in FILES.items():
     if not os.path.exists(p): continue
     try: j = json.load(open(p))
     except Exception: j = None
-    cat.append({'file': f, 'url': f'https://blockworx.org/data/{f}', 'title': title, 'holds': what, 'terms': terms,
+    cat.append({'file': f, 'url': f'https://keysandbones.com/data/{f}', 'title': title, 'holds': what, 'terms': terms,
                 'kb': round(os.path.getsize(p) / 1024), 'newest': newest(j)})
 json.dump({'built': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
-           'note': 'Free JSON files behind every Blockworx chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.',
+           'note': 'Free JSON files behind every Keys and Bones chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.',
            'files': cat}, open('data/catalog.json', 'w'), indent=1)
 
 # llms.txt: what the site is and where things are
 meta = json.load(open('data/chart-meta.json'))['charts']
 secs = {}
 for cid, m in meta.items(): secs.setdefault(m['section'], []).append((cid, m))
-lines = ['# Blockworx', '',
+lines = ['# Keys and Bones', '',
          '> Bitcoin-only research, charts and tools, free and without ads. Every indicator is graded against bitcoin’s real history, '
          'and the data behind each page is published as plain JSON.', '',
          '## Key pages',
-         '- [Today](https://blockworx.org/): where bitcoin stands today, Cycle Gauge, regime and readings',
-         '- [Research](https://blockworx.org/research.html): every study, grouped by question',
-         '- [Indicator report cards](https://blockworx.org/indicators.html): popular cycle indicators graded A to F against every cycle top and bottom',
-         '- [Cycle Gauge and originals](https://blockworx.org/originals.html): indicators built at Blockworx',
-         '- [Valuation models](https://blockworx.org/valuation.html), [Energy and cost to mine](https://blockworx.org/energy.html), [Money vs bitcoin](https://blockworx.org/money.html)',
-         '- [US spot ETFs](https://blockworx.org/etfs.html): holdings and flows from SEC filings',
-         '- [Who owns bitcoin](https://blockworx.org/who-owns.html): ETFs, companies, governments, exchanges, Satoshi, lost coins',
-         '- [Treasury companies](https://blockworx.org/treasuries.html), [Prediction scorecard](https://blockworx.org/scorecard.html)',
-         '- [Chart builder](https://blockworx.org/builder.html), [Stack tracker](https://blockworx.org/stack.html), [Tools](https://blockworx.org/tools.html)',
-         '- [Bitcoin for service members](https://blockworx.org/service-members.html)',
-         '- [Best places to buy bitcoin](https://blockworx.org/exchanges.html): well-known exchanges ranked by real cost, filtered by US state or country',
-         '- [Bitcoin news](https://blockworx.org/news.html): bitcoin-only headlines, with the price when each story came out',
-         '- [This week in bitcoin](https://blockworx.org/weekly/): weekly summary written from the data',
+         '- [Today](https://keysandbones.com/): where bitcoin stands today, Cycle Gauge, regime and readings',
+         '- [Research](https://keysandbones.com/research.html): every study, grouped by question',
+         '- [Indicator report cards](https://keysandbones.com/indicators.html): popular cycle indicators graded A to F against every cycle top and bottom',
+         '- [Cycle Gauge and originals](https://keysandbones.com/originals.html): indicators built at Keys and Bones',
+         '- [Valuation models](https://keysandbones.com/valuation.html), [Energy and cost to mine](https://keysandbones.com/energy.html), [Money vs bitcoin](https://keysandbones.com/money.html)',
+         '- [US spot ETFs](https://keysandbones.com/etfs.html): holdings and flows from SEC filings',
+         '- [Who owns bitcoin](https://keysandbones.com/who-owns.html): ETFs, companies, governments, exchanges, Satoshi, lost coins',
+         '- [Treasury companies](https://keysandbones.com/treasuries.html), [Prediction scorecard](https://keysandbones.com/scorecard.html)',
+         '- [Chart builder](https://keysandbones.com/builder.html), [Stack tracker](https://keysandbones.com/stack.html), [Tools](https://keysandbones.com/tools.html)',
+         '- [Bitcoin for service members](https://keysandbones.com/service-members.html)',
+         '- [Best places to buy bitcoin](https://keysandbones.com/exchanges.html): well-known exchanges ranked by real cost, filtered by US state or country',
+         '- [Bitcoin news](https://keysandbones.com/news.html): bitcoin-only headlines, with the price when each story came out',
+         '- [This week in bitcoin](https://keysandbones.com/weekly/): weekly summary written from the data',
          '', '## Open data',
-         '- [Data catalog](https://blockworx.org/data/catalog.json): every JSON file, what it holds, its terms',
-         '- [Open data page](https://blockworx.org/data.html): how to use the files',
+         '- [Data catalog](https://keysandbones.com/data/catalog.json): every JSON file, what it holds, its terms',
+         '- [Open data page](https://keysandbones.com/data.html): how to use the files',
          '', '## Charts']
 for sec in sorted(secs):
     lines.append(f'### {sec}')
     for cid, m in sorted(secs[sec], key=lambda x: x[1]['title']):
-        lines.append(f"- [{m['title']}](https://blockworx.org/charts/{cid}/): {m.get('desc', '')}")
+        lines.append(f"- [{m['title']}](https://keysandbones.com/charts/{cid}/): {m.get('desc', '')}")
 open('llms.txt', 'w').write('\n'.join(lines) + '\n')
 print(f'catalog: {len(cat)} files; llms.txt: {sum(len(v) for v in secs.values())} charts')

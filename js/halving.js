@@ -75,7 +75,7 @@ fetch('https://mempool.space/api/v1/difficulty-adjustment').then(r => r.ok ? r.j
 }).catch(() => {});
 (window.BWToday || Promise.resolve(null)).then(t => { if (height == null && t && t.height) setHeight(t.height); });
 setInterval(draw, 30000);
-if (window.BWShare) $('#hvShare').appendChild(BWShare.bar({label: 'Share the countdown', url: 'https://blockworx.org/halving.html', text: () => `The next bitcoin halving is about ${ETA ? Math.floor((ETA - Date.now()) / 864e5) : '–'} days away (${LEFT != null ? LEFT.toLocaleString('en-US') : '–'} blocks).`}));
+if (window.BWShare) $('#hvShare').appendChild(BWShare.bar({label: 'Share the countdown', url: 'https://keysandbones.com/halving.html', text: () => `The next bitcoin halving is about ${ETA ? Math.floor((ETA - Date.now()) / 864e5) : '–'} days away (${LEFT != null ? LEFT.toLocaleString('en-US') : '–'} blocks).`}));
 fetch('/data/btc-daily.json').then(r => r.json()).then(J => {
   const t0 = Date.parse(J.start + 'T00:00:00Z'), C = J.c, n = C.length, at = s => Math.round((Date.parse(s + 'T00:00:00Z') - t0) / DAY);
   const rows = PAST.map(([blk, date, from, to], k) => {

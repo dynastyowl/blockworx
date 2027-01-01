@@ -9,7 +9,7 @@ Run: python scripts/build_sitemap.py
 """
 import datetime, hashlib, json, os, re
 
-BASE = 'https://blockworx.org/'
+BASE = 'https://keysandbones.com/'
 STATE = 'data/sitemap-dates.json'
 PENDING = '.indexnow-pending.json'
 

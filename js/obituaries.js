@@ -88,7 +88,7 @@ function drawOv(){
   if ((tEnd - t0) / DAY < 1100) BWRange.ticks(t0, tEnd, sm).forEach(([t, l]) => s += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${l}</text>`);
   else for (let y = new Date(t0).getUTCFullYear() + 1; y <= new Date(tEnd).getUTCFullYear(); y += sm ? 3 : 1) s += `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 6}" text-anchor="middle">${y}</text>`;
   let p = ''; const st = (tEnd - t0) / DAY > 1500 ? 2 : 1; for (let i = i0; i < P.c.length; i += st){ const v = P.c[i]; if (v > 0) p += (p ? 'L' : 'M') + X(P.t0 + i * DAY).toFixed(1) + ' ' + Y(v).toFixed(1); }
-  s += `<path d="${p}" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/><text class="bw-credit" x="${pl + 8}" y="${pt + 14}">Charts by <tspan>Blockworx</tspan></text>`;
+  s += `<path d="${p}" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/><text class="bw-credit" x="${pl + 8}" y="${pt + 14}">Charts by <tspan>Keys and Bones</tspan></text>`;
   EV.forEach(e => { const v = priceOn(e.d), t = ms(e.d); if (!v || t < t0 || (sel !== 'all' && e.c !== sel)) return; s += `<g class="st" tabindex="0" role="link" aria-label="${nice(e.d)}: ${e.title}" data-k="${e.k}" style="--c:${CAUSE[e.c][1]}" transform="translate(${X(t).toFixed(1)} ${Y(v).toFixed(1)})"><path d="M-6 0V-10A6 6 0 0 1 6 -10V0Z"/></g>`; });
   svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
 }

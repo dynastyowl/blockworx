@@ -75,7 +75,7 @@ function paint(now){ raf = 0; if (!geo) return; const {P, X, Y, W, H, R, T, B, a
   // hours that moved most
   if (key === '1d') for (const m of moves){ const x = Math.max(0, X(m.t)), w = X(m.t + 36e5) - x; if (w > 0){ const g = cx.createLinearGradient(0, 30, 0, B), c = m.c >= 0 ? '61,220,132' : '255,123,123'; g.addColorStop(0, `rgba(${c},${.26 * k})`); g.addColorStop(1, `rgba(${c},0)`); cx.fillStyle = g; cx.fillRect(x, 30, Math.min(w, R - x), B - 30); } }
   cx.globalAlpha = k; cx.textAlign = 'left'; for (const q of ty){ const y = Y(q); cx.strokeStyle = '#212127'; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(R, y); cx.stroke(); if (Math.abs(y - Y(P[P.length - 1][1])) > 22){ cx.fillStyle = '#a3a3ad'; cx.fillText(lab(q), R + 12, y); } }
-  cx.font = '600 12px Inter, sans-serif'; cx.fillStyle = '#75757f'; cx.fillText('Charts by ', 14, 18); const cw = cx.measureText('Charts by ').width; cx.fillStyle = '#b86d14'; cx.fillText('Blockworx', 14 + cw, 18); cx.font = '500 13px Inter, sans-serif'; cx.fillStyle = '#a3a3ad';
+  cx.font = '600 12px Inter, sans-serif'; cx.fillStyle = '#75757f'; cx.fillText('Charts by ', 14, 18); const cw = cx.measureText('Charts by ').width; cx.fillStyle = '#b86d14'; cx.fillText('Keys and Bones', 14 + cw, 18); cx.font = '500 13px Inter, sans-serif'; cx.fillStyle = '#a3a3ad';
   cx.textAlign = 'center'; for (const [t, l] of xt){ const x = X(t); if (x > 24 && x < R - 20) cx.fillText(l, x, H - 13); }
   if (vol.length){ const mx = Math.max(...vol.map(v => v[1])), w = Math.max(1, R / vol.length - 1.5); for (const v of vol){ const h = Math.sqrt(v[1] / mx) * 56 * k, x = X(v[0]); if (x < 0 || x > R - w) continue; cx.fillStyle = v[2] ? 'rgba(61,220,132,.24)' : 'rgba(255,123,123,.24)'; cx.fillRect(x, B - h, w, h); } }
   cx.globalAlpha = 1;

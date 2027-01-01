@@ -51,7 +51,7 @@ function letter(){
   ${(() => { const rows = line('Executor', [S.exec, S.execC].filter(Boolean).join(' · ')) + line('Technical helper', [S.tech, S.techC].filter(Boolean).join(' · ')) + line('Legal help', S.legal) + line('Will', S.will) + line('Power of attorney', S.poa) + line('Named beneficiaries', S.bene); return `<h3>Who can help</h3>${rows ? `<table>${rows}</table>` : '<p><i>Fill in section 3 so they know who to call.</i></p>'}`; })()}
   ${S.extra ? `<h3>Also</h3><p>${esc(S.extra)}</p>` : ''}
   <h3>Before doing anything</h3><ol><li>Read this whole letter. Gather the items listed above.</li><li>Contact the technical helper. Do the first recovery with them, on a small amount if possible.</li><li>Move funds only to an account or wallet you control. Never to an address someone sends you.</li><li>Keep this letter private. It doesn’t contain secrets, but it shows where they are.</li></ol>
-  <p class="kit-foot">Prepared with the Blockworx family emergency kit (blockworx.org/family-kit.html). Review this letter every year and after any move.</p>`;
+  <p class="kit-foot">Prepared with the Keys and Bones family emergency kit (keysandbones.com/family-kit.html). Review this letter every year and after any move.</p>`;
 }
 function persist(){ try { if (S.save) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); } catch(e){} }
 function guard(el){

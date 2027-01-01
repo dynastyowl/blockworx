@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 url = 'https://www.okx.com/api/v5/public/opt-summary?uly=BTC-USD'
 try:
-    req = urllib.request.Request(url, headers={'User-Agent': 'blockworx.org data job'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'keysandbones.com data job'})
     rows = json.load(urllib.request.urlopen(req, timeout=30))['data']
 except Exception as e:
     print(f'options: OKX FAILED {e}', file=sys.stderr); sys.exit(0)

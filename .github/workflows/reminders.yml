@@ -36,19 +36,19 @@ jobs:
           - [ ] **TSP limits** mentioned in guides, and the deployment/SDP rules if they changed
           - [ ] Bump the \`?v=\` cache tags and rebuild pages: \`python scripts/build_pages.py\`
 
-          Ask Claude: "Do the yearly Blockworx pay update" and point it at this issue.
+          Ask Claude: "Do the yearly Keys and Bones pay update" and point it at this issue.
           EOT
           elif [ "$WHICH" = "fees" ]; then
             T="Recheck exchange fees ($(date -u +%b) $Y)"
             cat > body.md <<EOT
-          Time to recheck the fees on https://blockworx.org/exchanges.html. Everything is in \`data/exchanges.json\`:
+          Time to recheck the fees on https://keysandbones.com/exchanges.html. Everything is in \`data/exchanges.json\`:
 
           - [ ] Open each \`f\` link (fees) and \`pl\` link (where it works) and compare
           - [ ] Look for news: hacks, state or country changes, closures
           - [ ] Update the numbers and notes, then set \`checked\` to today
           - [ ] Rebuild pages: \`python scripts/build_pages.py\`
 
-          Ask Claude: "Recheck the exchange fees on Blockworx" and point it at this issue.
+          Ask Claude: "Recheck the exchange fees on Keys and Bones" and point it at this issue.
           EOT
           else
             T="Add new prediction calls ($(date -u +%b) $Y)"
@@ -60,7 +60,7 @@ jobs:
           - [ ] Add each with a source link, the date it was made, the target, and a deadline → \`js/calls-data.js\`
           - [ ] Only add calls with a specific price and date. Grading stays automatic.
 
-          Ask Claude: "Add new bitcoin price calls to the Blockworx scorecard" and point it at this issue.
+          Ask Claude: "Add new bitcoin price calls to the Keys and Bones scorecard" and point it at this issue.
           EOT
           fi
           sed -i 's/^          //' body.md

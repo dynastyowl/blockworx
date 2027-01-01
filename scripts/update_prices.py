@@ -4,7 +4,7 @@ Big Mac: US price from The Economist's Big Mac index, github.com/TheEconomist/bi
 import csv, io, json, os, urllib.request, datetime as dt
 os.makedirs('data', exist_ok=True)
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'blockworx-data/1.1'}), timeout=60) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'keysandbones-data/1.1'}), timeout=60) as r:
         return r.read().decode('utf-8')
 out, log = {}, []
 try:
