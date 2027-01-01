@@ -1,11 +1,11 @@
 // Battle of the Blocks, "Blue vs Red" view (battle.html#jets): the same live battle as js/battle.js, drawn as an air battle.
 // battle.js owns the feeds, rounds, walls and calls. It loads this file when the view is first picked and passes in `api`.
 // What means what: jets in the dogfight = share of the last minute's trading. Missiles = trades of $1,000 or more; $10,000 or more
-// brings a jet down. Stacks = the biggest walls battle.js has spotted, one block per $100,000, one patrol jet per $750,000.
+// brings a jet down. Stacks = the biggest walls battle.js has spotted, one block per $100,000, one patrol jet each, or a pair over $1.5 million.
 // Ground height = bitcoin waiting at each price. Ground blasts = liquidations. Flight paths, flares and flak are only for show.
 // Everything is drawn in code: no models or images to load. Blue and Red also differ by shape, for anyone who can't tell the colors apart.
 window.BWJets = api => {
-const T = window.THREE, {HALF, still, usd, btcT} = api, SHOT = 1000, KILL = 1e4, BLOCK = 1e5, PATROL = 7.5e5;
+const T = window.THREE, {HALF, still, usd, btcT} = api, SHOT = 1000, KILL = 1e4, BLOCK = 1e5, PATROL = 1.5e6;
 const $ = i => document.getElementById(i), rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pickOne = a => a[Math.floor(Math.random() * a.length)];
 const BLUE = '#6bb0ff', RED = '#ff6b6b', OR = '#f7931a', GH = '#c3c9ea', col = s => s > 0 ? RED : BLUE, team = s => s > 0 ? 'Blue' : 'Red', wn = s => s > 0 ? 'sell wall' : 'buy wall';
 let paused = still, down = [0, 0], posts = [];        // posts: the walls on show, {b, s, z, q, peak, show, hit}. s: 1 = sellers, -1 = buyers
@@ -171,12 +171,20 @@ function jet(side, role, w) {
 }
 function lose(j, why) { if (j.role === 'down') return; j.role = 'down'; j.fall = 0; down[j.side > 0 ? 0 : 1]++; boom(j.pos, 3.6); if (why) pop(j.pos, `${team(j.side)} jet down`, why, j.side > 0 ? BLUE : RED); }
 const money = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : '$' + Math.round(v / 1e3) + 'K';
-function trade(side, v) {              // a real trade of v dollars: side 1 bought, -1 sold
-  if (v < SHOT || shots.length > 26) return; const kill = v >= KILL, w = kill ? null : posts.find(o => o.s === side && Math.abs(o.b - api.front()) <= 2);
+// Trades wait their turn: one launch at a time on each side, from a flight that's pointed at the enemy. Big trades go first
+const PACE = 1.05, queue = {1: [], '-1': []}, clockOf = {1: 0, '-1': 0};
+function trade(side, v) { if (v < SHOT) return; const q = queue[side]; if (v < KILL && q.length > 1) return; q.push({v, t: clock}); q.sort((a, b) => b.v - a.v); if (q.length > 7) q.length = 7; }
+function volley(dt) {
+  for (const s of [1, -1]) { const q = queue[s]; while (q.length && q[q.length - 1].v < KILL && clock - q[q.length - 1].t > 3) q.pop(); if ((clockOf[s] -= dt) > 0 || !q.length) continue;
+    const A = jets.filter(j => j.side === s && j.role === 'front' && Math.abs(j.pos.x) < 50 && !(j.dodge > 0)), nose = A.filter(j => j.d.x * s > .5), wait = clock - Math.min(...q.map(o => o.t)); if (!A.length || (!nose.length && wait < 3)) continue;
+    const a = (nose.length ? nose : A).reduce((x, y) => (y.shot || 0) < (x.shot || 0) ? y : x), o = q.shift(); a.shot = clock; fire(s, o.v, a); if (a.F) a.F.crank = 3.2; clockOf[s] = PACE * rnd(.85, 1.25) * (q.length > 3 ? .6 : 1); }
+}
+function fire(side, v, a0) {           // a real trade of v dollars: side 1 bought, -1 sold
+  if (shots.length > 26) return; const kill = v >= KILL, w = kill ? null : posts.find(o => o.s === side && Math.abs(o.b - api.front()) <= 2);
   const mine = jets.filter(j => j.side === side && j.role === 'front'), foes = jets.filter(j => j.side === -side && j.role === 'front' && !j.marked); if (!mine.length) return;
   for (let i = 0, n = v >= 1e6 ? 4 : 1; i < n; i++) {
-    const a = pickOne(mine); let to = null; if (w) to = V(X(w.b) + rnd(-1.5, 1.5), rnd(2, 4), w.z + rnd(-1.5, 1.5)); else if (foes.length) { foes.sort((x, y) => x.pos.distanceTo(a.pos) - y.pos.distanceTo(a.pos)); to = foes.shift(); if (kill) to.marked = true; } if (!to) continue;
-    const m = new T.Mesh(rocketGeo, rocketMat); m.scale.setScalar(kill ? 1.25 : .85); m.visible = false; scene.add(m); shots.push({m, by: a, pos: a.pos.clone(), d: a.d.clone(), to, kill: kill && !!to.pos, side, v, t: -i * .25, tr: []});
+    const a = i ? mine.filter(j => j.F === a0.F)[i] || pickOne(mine) : a0; let to = null; if (w) to = V(X(w.b) + rnd(-1.5, 1.5), rnd(2, 4), w.z + rnd(-1.5, 1.5)); else if (foes.length) { foes.sort((x, y) => x.pos.distanceTo(a.pos) - y.pos.distanceTo(a.pos)); to = foes.shift(); if (kill) to.marked = true; } if (!to) continue;
+    const m = new T.Mesh(rocketGeo, rocketMat); m.scale.setScalar(kill ? 1.25 : .85); m.visible = false; scene.add(m); shots.push({m, by: a, pos: a.pos.clone(), d: a.d.clone(), to, kill: kill && !!to.pos, side, v, t: -i * .55, tr: []});
   }
 }
 function liq(side, v) { const x = clamp(api.pos() * K + side * rnd(4, 17), -48, 48), z = rnd(-16, 16), q = V(x, H(x, z) + .8, z); boom(q, clamp(2.4 + Math.log10(v / 1000) * 2.4, 2.4, 9), true); if (v >= 5000) pop(q, `${money(v)} liquidated`, side > 0 ? 'Bets on a fall, force-closed' : 'Bets on a rise, force-closed', '#ffb347'); }   // closed shorts land on Red, closed longs on Blue
@@ -245,25 +253,35 @@ function track(o, dt) { o.tt = (o.tt || 0) - dt; if (o.tt < 0) { o.tt = .045; co
 // Keep-out: each jet looks ahead to where it will pass closest to every other jet (and the follow camera) and steers clear before it gets there.
 const CLEAR = 10.5, NEAR = 7, away = V(), rel = V(), rv = V(), camAt = {pos: V(), d: V(), sp: 0, u: UP};
 function avoid(j) {
-  away.set(0, 0, 0); let worst = 0; const all = mode === 'chase' && seen && seen !== j && seen.role !== 'down' ? [...jets, camAt] : jets;
+  away.set(0, 0, 0); let worst = 0; const team = o => o.F && o.F === j.F, all = mode === 'chase' && seen && seen !== j && seen.role !== 'down' ? [...jets, camAt] : jets;
   for (const o of all) {
-    if (o === j) continue; rel.subVectors(o.pos, j.pos); if (rel.lengthSq() > 1600) continue; rv.copy(o.d).multiplyScalar(o.sp).addScaledVector(j.d, -j.sp); const vv = rv.lengthSq(), t = vv > .01 ? clamp(-rel.dot(rv) / vv, 0, 1.7) : 0; rel.addScaledVector(rv, t); const d = rel.length(); if (d >= CLEAR) continue;
+    if (o === j || team(o) || (j.F && Math.abs(o.pos.y - j.pos.y) > 3) || (o === camAt && seen && team(seen))) continue; rel.subVectors(o.pos, j.pos); if (rel.lengthSq() > 1600) continue; rv.copy(o.d).multiplyScalar(o.sp).addScaledVector(j.d, -j.sp); const vv = rv.lengthSq(), t = vv > .01 ? clamp(-rel.dot(rv) / vv, 0, 1.7) : 0; rel.addScaledVector(rv, t); const d = rel.length(); if (d >= CLEAR) continue;
     const k = (1 - d / CLEAR) * (1 - t / 2.1); worst = Math.max(worst, k); if (d < 1.5) rel.set(-j.r.x, j.id > (o.id || 0) ? -1.2 : 1.2, -j.r.z); else { rel.divideScalar(d); rel.y += (j.id > (o.id || 0) ? -.35 : .35); } away.addScaledVector(rel, -k);
   }
   return worst;
 }
 function spread(dt) {                   // last resort: ease apart any pair that still gets too close
-  const n = jets.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const p = jets[a], q = jets[b]; rel.subVectors(q.pos, p.pos); const d = rel.length(); if (d >= NEAR || d < .001) continue; const m = Math.min((NEAR - d) * .5, dt * 9 * (1 - d / NEAR) + dt * 2); rel.multiplyScalar(m / d); if (p.role !== 'down') p.pos.sub(rel); if (q.role !== 'down') q.pos.add(rel); }
+  const n = jets.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const p = jets[a], q = jets[b]; rel.subVectors(q.pos, p.pos); const d = rel.length(), near = p.F && p.F === q.F ? 5.4 : p.F && q.F ? 5 : p.F || q.F ? 4.5 : NEAR; if (d >= near || d < .001) continue; const m = Math.min((near - d) * .5, dt * 9 * (1 - d / near) + dt * 2); rel.multiplyScalar(m / d); if (p.role !== 'down') p.pos.sub(rel); if (q.role !== 'down') q.pos.add(rel); }
   if (mode === 'chase' && seen) for (const j of jets) if (j !== seen) { rel.subVectors(j.pos, eye); const d = rel.length(); if (d < 9 && d > .001 && j.role !== 'down') j.pos.addScaledVector(rel, dt * 14 * (1 - d / 9) / d); j.m.visible = d > 5; } else j.m.visible = true; else for (const j of jets) j.m.visible = true;
   for (const j of jets) if (j.role !== 'down' && j.pos.y < 8) j.pos.y += (8 - j.pos.y) * Math.min(1, dt * 4);
 }
 let ids = 1;
+// Flights of four in a loose finger-four: [ahead, across, up] from the leader. Each side's two flights take turns: one faces the enemy while the other turns back to reset
+const FOUR = [[0, 0, 0], [-5.5, -6, -.9], [-8, 6, 1], [-13, 11.5, -1.700]], flights = {};
+function flightOf(s, n) { const k = s + '/' + n; return flights[k] || (flights[k] = {s, n, p: V(clamp(api.pos() * K, -30, 30) - s * (n ? 36 : 22), 0, n ? 8 : -12), h: (s > 0 ? 0 : Math.PI) + (n ? Math.PI : 0), hot: !n, alt: n ? 20 : 14.4, d: V(s, 0, 0), sp: 8.4, tight: 0, crank: 0, w: 0}); }
+function lead(F, dt) {                  // the leader's track: a long oval on its own side of the price
+  const s = F.s, back = (clamp(api.pos() * K, -32, 32) - F.p.x) * s, o = flights[s + '/' + (1 - F.n)], mate = o && jets.some(j => j.F === o && j.role === 'front'); F.crank -= dt; if (F.hot ? back < 16.5 : back > 33 || back > 26 && !(mate && o.hot)) F.hot = !F.hot;
+  const ahead = (F.hot ? 1 : -1) * s, z = (F.hot ? 1 : -1) * s * (F.n ? -11 : 11) - 2; let a = Math.atan2(clamp(z - F.p.z, -16, 16), ahead * 10); if (F.hot && F.crank > 0) a += .5 * (F.n ? 1 : -1);      // turns away a little after a launch, to keep its distance
+  const dy = Math.atan2(Math.sin(a - F.h), Math.cos(a - F.h)), w = clamp(dy * 1.6, -.7, .7); F.w += (w - F.w) * Math.min(1, dt * 2.5); F.h += F.w * dt; F.tight += (Math.min(1, Math.abs(F.w) / .6) - F.tight) * Math.min(1, dt * 1.2); F.d.set(Math.cos(F.h), 0, Math.sin(F.h)); F.p.addScaledVector(F.d, F.sp * dt); F.p.y = F.alt;
+}
+function slotOf(j, out) { const F = j.F, [a, b, y] = FOUR[j.q % 4], x = a * (1 + F.tight * .35), z = b * (1 - F.tight * .6); return out.set(F.p.x + F.d.x * x - F.d.z * z, F.p.y + y, F.p.z + F.d.z * x + F.d.x * z); }
+const place4 = V();
 function fly(dt) {
-  const f = api.pos() * K, want = {1: clamp(Math.round(11 * api.share()), 3, 8)}; want[-1] = 11 - want[1];
-  for (const s of [1, -1]) { const a = jets.filter(j => j.side === s && j.role === 'front'); if (a.length < want[s]) { if ((fly.t = (fly.t || 0) - dt) < 0) { jet(s, 'front'); fly.t = .35; } } else if (a.length > want[s] + 1) a[0].role = 'home'; }
-  for (const w of posts) { const a = jets.filter(j => j.w === w && j.role === 'wall'), n = clamp(Math.ceil(w.q * api.mid() / PATROL), 1, 5); if (a.length < n && jets.length < 44) jet(-w.s, 'wall', w); else if (a.length > n) { const j = a[0]; j.w = null; if (w.hit) lose(j, 'Its wall is shrinking'); else j.role = 'home'; } }
-  const act = jets.filter(j => j.role === 'front'); for (const j of act) j.hunted = 0; for (const j of act) if (j.e) j.e.hunted++;
-  for (const w of posts) { w.turn = (w.turn || 0) + dt * 1.25; const a = jets.filter(j => j.w === w && j.role === 'wall'); a.forEach((j, i) => { j.slot = w.turn + i / a.length * Math.PI * 2; }); }
+  volley(dt); const f = api.pos() * K, want = {1: clamp(Math.round(11 * api.share()), 3, 8)}; want[-1] = 11 - want[1];
+  for (const s of [1, -1]) { const a = jets.filter(j => j.side === s && j.role === 'front'); if (a.length < want[s]) { if ((fly.t = (fly.t || 0) - dt) < 0) { jet(s, 'front'); fly.t = .35; } } else if (a.length > want[s] + 1) a.reduce((x, y) => y.q > x.q ? y : x).role = 'home';
+    for (const j of a) if (j.q === undefined) { j.q = 0; while (a.some(o => o !== j && o.q === j.q)) j.q++; j.F = flightOf(s, j.q >> 2); } for (const n of [0, 1]) if (flights[s + '/' + n]) lead(flights[s + '/' + n], dt); }
+  for (const w of posts) { const a = jets.filter(j => j.w === w && j.role === 'wall'), n = w.q * api.mid() > PATROL ? 2 : 1; if (a.length < n && jets.length < 44) jet(-w.s, 'wall', w); else if (a.length > n) { const j = a[0]; j.w = null; if (w.hit) lose(j, 'Its wall is shrinking'); else j.role = 'home'; } }
+  for (const w of posts) { w.turn = (w.turn || 0) + dt * 1.25; const a = jets.filter(j => j.w === w && j.role === 'wall'); a.forEach((j, i) => { j.slot = w.turn - i * 1.05; }); }
   if (seen) { camAt.pos.copy(eye); camAt.d.copy(seen.d); camAt.sp = seen.sp; }
   for (const j of [...jets]) {
     const q = j.pos;
@@ -273,10 +291,9 @@ function fly(dt) {
       if (j.role === 'home') g.set(-j.side * 95, 13, q.z);
       else if (j.role === 'wall') { g.set(X(j.w.b) + Math.cos(j.slot + .5) * 7.4, 9.4 + (j.w.z > 0 ? 1 : 0), j.w.z + Math.sin(j.slot + .5) * 7.4); turn = 2.6; }
       else {
-        let e = null, best = 1e9; for (const o of act) if (o.side !== j.side) { const d = o.pos.distanceToSquared(q) * (o === j.e ? .5 : 1 + o.hunted * 1.5); if (d < best) { best = d; e = o; } } j.e = e; j.dodge -= dt;
-        if (e && best < 60 && j.dodge < -2) { j.dodge = rnd(.7, 1.5); j.ds = Math.random() < .5 ? 1 : -1; }
-        if (Math.abs(q.x - f) > 21 || Math.abs(q.z) > 21) g.set(f + j.side * -2, j.alt, clamp(q.z, -8, 8)); else if (j.dodge > 0) g.copy(q).addScaledVector(j.d, 5).addScaledVector(j.r, j.ds * 9).setY(j.alt); else if (e) g.copy(e.pos).addScaledVector(e.d, -13).setY(e.pos.y * .4 + j.alt * .6); else g.set(f, j.alt, 0);
-        g.y = clamp(g.y, 11, 21);
+        const F = j.F; if (!F) { q.addScaledVector(j.d, j.sp * dt); continue; } j.dodge -= dt; slotOf(j, place4); g.subVectors(place4, q); const gap = g.length(), lag = g.dot(F.d); turn = 1.75;
+        if (j.dodge > 0) { g.copy(q).addScaledVector(j.d, 5).addScaledVector(j.r, j.ds * 9).setY(F.alt - 1.5); j.sp += (13 - j.sp) * Math.min(1, dt * 2); } else { const far = sm(8, 22, gap); g.copy(place4).addScaledVector(F.d, 9 * (1 - far)); j.sp += (clamp(far > .5 ? 17 : F.sp + lag * .6, 5, 17) - j.sp) * Math.min(1, dt * 2.5); }
+        if (j.dodge > 0) g.y = clamp(g.y, 11, 21);
       }
       g.sub(q).normalize(); const danger = avoid(j); if (danger > 0) { g.addScaledVector(away, 2.6).normalize(); turn += danger * 2.4; } t2.copy(j.d); let yaw = Math.atan2(j.d.z, j.d.x), dy = Math.atan2(g.z, g.x) - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); let up = Math.asin(clamp(j.d.y, -1, 1)), wu = clamp(Math.asin(clamp(g.y, -1, 1)), -.42, .48); if (q.y < 9.5) wu = Math.max(wu, .16); yaw += clamp(dy, -turn * dt, turn * dt); up += clamp(wu - up, -1.2 * dt, 1.2 * dt); j.d.set(Math.cos(yaw) * Math.cos(up), Math.sin(up), Math.sin(yaw) * Math.cos(up)); t2.subVectors(j.d, t2).divideScalar(Math.max(dt, .001)); j.g = t2.length(); t2.y *= .3; t3.copy(UP).addScaledVector(t2, 1.25); j.u.lerp(t3.normalize(), Math.min(1, dt * 5)).normalize();
       q.addScaledVector(j.d, j.sp * (j.role === 'wall' ? .8 : 1) * dt); if (j.role === 'home' && Math.abs(q.x) > 68) { off(j); continue; }
@@ -286,7 +303,7 @@ function fly(dt) {
   spread(dt); for (const j of jets) j.m.position.copy(j.pos);
   for (const s of [...shots]) {
     s.t += dt; if (s.t < 0) continue; s.m.visible = true; const jt = s.to.pos, to = jt || s.to; t1.subVectors(to, s.pos); const dist = t1.length(), sp = 22 + s.t * 17;
-    if (jt && !s.kill && dist < 9 && !s.fl) { s.fl = true; const j = s.to; j.dodge = 1.1; j.ds = Math.random() < .5 ? 1 : -1; for (let i = 0; i < 5; i++) flares.push({p: j.pos.clone(), v: j.d.clone().multiplyScalar(5).add(V(rnd(-3, 3), rnd(-1, 2), rnd(-3, 3))), t: -i * .07, l: 1.3}); s.to = flares[flares.length - 3].p; continue; }   // a miss: the target drops flares and the missile follows them
+    if (jt && !s.kill && dist < 9 && !s.fl) { s.fl = true; const j = s.to; j.dodge = j.F ? .8 : 1.1; j.ds = Math.random() < .5 ? 1 : -1; for (let i = 0; i < 5; i++) flares.push({p: j.pos.clone(), v: j.d.clone().multiplyScalar(5).add(V(rnd(-3, 3), rnd(-1, 2), rnd(-3, 3))), t: -i * .07, l: 1.3}); s.to = flares[flares.length - 3].p; continue; }   // a miss: the target drops flares and the missile follows them
     if (dist < sp * dt + 1.1 || s.t > 4) { scene.remove(s.m); shots.splice(shots.indexOf(s), 1); wisps.push({tr: s.tr, pos: s.pos.clone(), t: 1}); if (s.kill && jets.includes(s.to)) lose(s.to, `${money(s.v)} ${s.side > 0 ? 'buy' : 'sell'}`); else boom(s.pos, s.fl ? 1.1 : 2.1); continue; }
     t1.normalize(); s.d.lerp(t1, Math.min(1, dt * (3 + s.t * 5))).normalize(); s.pos.addScaledVector(s.d, sp * dt); s.m.position.copy(s.pos); s.m.quaternion.setFromUnitVectors(t3.set(1, 0, 0), s.d); track(s, dt); if (Math.random() < dt * 40) emit(t0.copy(s.pos).addScaledVector(s.d, -1.1), '#ffb050', .9, .3, .12, 1, true);
   }
@@ -406,7 +423,7 @@ return {
     if (!paused) fly(dt); paint(paused ? 0 : dt); camera(real); labels(real); scope(real); if ((wT -= real) < 0) { wT = 1; words(); }
   },
   wallEnd(w, smashed) { const o = posts.find(o => o.b === w.b && o.s === w.side); if (o) { o.peak = w.peak; leave(o, smashed ? 1 : 2); } },
-  round() { down = [0, 0]; }, open() { opened = clock; wT = 0; for (const [, d] of wt) d.w = 0; mk.forEach(m => m.d.w = 0); if (labels.p) labels.p.w = 0; },
+  round() { down = [0, 0]; queue[1].length = queue[-1].length = 0; }, open() { opened = clock; wT = 0; for (const [, d] of wt) d.w = 0; mk.forEach(m => m.d.w = 0); if (labels.p) labels.p.w = 0; },
   view(m) { mode = m === 'front' ? 'chase' : m; seen = null; camera(.01, true); }, pause(x) { return paused = x === undefined ? !paused : x; },
   at(b) { const {W, H: VH} = api.view(), o = posts.find(o => o.b === b); t1.set(X(b), 9, o ? o.z : 0).project(cam); return [(t1.x + 1) / 2 * W, (1 - t1.y) / 2 * VH]; }
 };
