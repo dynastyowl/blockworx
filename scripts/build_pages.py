@@ -90,6 +90,7 @@ MENU = {
                               ('/2026-in-bitcoin.html', '2026 in Bitcoin', 'What spiked, and when', ''),
                               ('/bitcoin-obituaries.html', 'Bitcoin obituaries', 'Declared dead, year after year', ''),
                               ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
+                              ('/one-piece-and-bitcoin.html', 'One Piece and bitcoin', 'Would Luffy back the freest money?', ''),
                               ('/satoshi-fingerprint.html', 'The Satoshi fingerprint', 'One early miner, hiding in plain sight', ''),
                               ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', '')]),
         ('See it for yourself', [('/guess-the-key.html', 'Guess the key', 'Pick one number, take the coins', ''),
@@ -105,7 +106,7 @@ ORDER = [('today', 'Today', '/'), ('research', None, None),
 
 # Where each built page sits, for the menu highlight and the breadcrumb.
 SEC = {
-    'is-bitcoin-bad-for-the-planet.html': ('learn', 'Is bitcoin bad for the planet?'), 'but-what-about.html': ('learn', 'But what about…?'), 'who-bitcoin-helps.html': ('learn', 'Who bitcoin helps'), 'satoshi-fingerprint.html': ('learn', 'The Satoshi fingerprint'),
+    'is-bitcoin-bad-for-the-planet.html': ('learn', 'Is bitcoin bad for the planet?'), 'but-what-about.html': ('learn', 'But what about…?'), 'who-bitcoin-helps.html': ('learn', 'Who bitcoin helps'), 'one-piece-and-bitcoin.html': ('learn', 'One Piece and bitcoin'), 'satoshi-fingerprint.html': ('learn', 'The Satoshi fingerprint'),
     'dca-race.html': ('tools', 'Weekly buy race'), 'slideshow.html': ('tools', 'Chart slideshow'),
     'bottom-checklist.html': ('research', 'Bottom checklist'), 'supply-clock.html': ('research', 'Supply clock'), 'analyst-desk.html': ('tools', 'Analyst desk'),
     '2026-in-bitcoin.html': ('learn', '2026 in Bitcoin'), 'guess-the-key.html': ('learn', 'Guess the key'), 'kings-of-money.html': ('learn', 'Kings of money'), 'bank-penalties.html': ('learn', 'Bank penalties'),
@@ -239,6 +240,7 @@ RELATED = {
     'is-bitcoin-bad-for-the-planet.html': ['/energy.html', '/but-what-about.html', '/who-bitcoin-helps.html', '/network.html'],
     'but-what-about.html': ['/is-bitcoin-bad-for-the-planet.html', '/who-bitcoin-helps.html', '/bitcoin-obituaries.html', '/learn.html'],
     'who-bitcoin-helps.html': ['/but-what-about.html', '/is-bitcoin-bad-for-the-planet.html', '/spend.html', '/custody.html'],
+    'one-piece-and-bitcoin.html': ['/who-bitcoin-helps.html', '/custody.html', '/network.html', '/satoshi.html'],
     'satoshi-fingerprint.html': ['/satoshi.html', '/blocks.html', '/who-owns.html', '/quantum.html'],
     'dca-race.html': ['/regime.html', '/hodl.html', '/bitcoin-investment-calculator.html', '/exit-plan.html'],
     'slideshow.html': ['/analyst-desk.html', '/charts.html', '/embeds.html', '/builder.html'],
