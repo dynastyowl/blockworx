@@ -504,7 +504,7 @@ def page(meta, body, slug):
 <script src="js/live.js?v={V}"></script>
 <script src="js/ticker.js?v={V}"></script>
 {SITE_JS.format(V=V)}{js}
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "608ede1f8b64473787abb16dc8131432"}}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "f1077d8e9fcc4559ac3fb16e750d7ddc"}}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 '''
