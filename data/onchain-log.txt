@@ -1,4 +1,4 @@
-2027-01-01T09:21:09.252934+00:00
+2027-01-01T09:25:56.153256+00:00
 coinmetrics CapMrktCurUSD 6011
 coinmetrics CapMVRVCur 6011
 coinmetrics SplyCur 6572
