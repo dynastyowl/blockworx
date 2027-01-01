@@ -1,6 +1,6 @@
 {
  "checked": "2027-01-01",
- "checked_at": "2027-01-01T09:51:18Z",
+ "checked_at": "2027-01-01T17:35:06Z",
  "ok": true,
  "stale": [],
  "minor": [
@@ -569,16 +569,16 @@
   },
   {
    "feed": "Liquidity: DFEDTARU",
-   "newest": "2026-12-31",
-   "age_days": 1,
+   "newest": "2027-01-01",
+   "age_days": 0,
    "allowed_days": 32,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Liquidity: DFEDTARL",
-   "newest": "2026-12-31",
-   "age_days": 1,
+   "newest": "2027-01-01",
+   "age_days": 0,
    "allowed_days": 32,
    "ok": true,
    "minor": false
