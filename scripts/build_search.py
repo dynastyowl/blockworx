@@ -18,7 +18,7 @@ ALIAS = {'/one-piece-and-bitcoin.html': 'one piece|luffy|anime|manga|pirate|pira
          '/halving.html': 'halving|next halving|countdown', '/etfs.html': 'etf|etfs|spot etf|ibit|fbtc|gbtc', '/network.html': 'network|mempool|blocks',
          '/whale-watch.html': 'whale|whales|dormant', '/bitcoin-defense.html': 'softwar|hashcash|second amendment|billy mitchell|cost of attack|lowery|jason lowery|defense|national defense|national security|cyber|power projection|proof of work|space force', '/quantum.html': 'quantum|post-quantum|bip-360|bip-363', '/liquidations.html': 'liquidation|liquidations|leverage',
          '/spend.html': 'spending|where to spend|pay with bitcoin|spend|spend bitcoin|shops|merchants', '/custody.html': 'custody|self custody|self-custody|seed phrase', '/service-members.html': 'military|service members|army|navy|air force',
-         '/bitcoin-investment-calculator.html': 'calculator|what if', '/where-do-you-rank.html': 'rank|percentile|rich list', '/learn.html': 'learn|bitcoin 101|beginner|what is bitcoin'}
+         '/bitcoin-investment-calculator.html': 'calculator|what if', '/where-do-you-rank.html': 'rank|percentile|rich list', '/learn.html': 'learn|bitcoin 101|beginner|what is bitcoin', '/about.html#flag': 'jolly roger|flag|skull|logo|keys and bones', '/charts/dca-calculator/': 'dca|dollar cost averaging|calculator', '/charts/loan-calculator/': 'loan|borrow|borrow against bitcoin|collateral|calculator', '/charts/retirement-calculator/': 'retire|retirement|calculator', '/charts/cagr-calculator/': 'cagr|growth rate|calculator', '/charts/lump-sum-vs-dca/': 'lump sum|calculator'}
 items, seen = [], set()
 def add(t, u, k, d='', s=''):
     if not t or u in seen: return

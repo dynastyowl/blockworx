@@ -72,6 +72,10 @@ def what_if():
     a, d = back(10); return usd(100 * last()[0] / a), f'from $100 in {d:%B %Y}', spark(px()[0][-3652:], log=True)
 
 
+def dca_10y():
+    c = px()[0][-3652::7]; return usd(sum(10 * last()[0] / x for x in c)), f'from $10 a week, {usd(10 * len(c))} in, over 10 years', spark([sum(1 / x for x in c[:i + 1]) * c[i] for i in range(len(c))], GR)
+
+
 def cheapest():
     fee = []
     for x in J('exchanges')['x']:
@@ -185,6 +189,11 @@ FACES = {
     '/regime.html#tester': lambda: (metric('regime')['v'], 'the regime today', prev('ma-200w')),
     '/exit-plan.html': dial,
     '/valuation.html#adoption': lambda: (metric('valuation', 3)['v'], 'what options price in, 1 year', prev('mvrv')),
+    '/charts/dca-calculator/': dca_10y,
+    '/charts/lump-sum-vs-dca/': lambda: ('Now or slowly?', 'tested on real history', svg(f'<path d="M0 30H200" stroke="{OR}" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 80H25V72H50V64H75V56H100V48H125V42H150V36H200" fill="none" stroke="{GR}" stroke-width="2" vector-effect="non-scaling-stroke"/>')),
+    '/charts/retirement-calculator/': lambda: ('Your stack', 'at the growth you choose', spark([1.12 ** i for i in range(30)], GR)),
+    '/charts/cagr-calculator/': lambda: (f'{((L_() / back(10)[0]) ** .1 - 1) * 100:.0f}% a year', 'over the past ten years', spark(C_()[-3652:], log=True)),
+    '/charts/loan-calculator/': lambda: ('Margin call', 'know the price before you borrow', svg(f'<path d="M0 62H200" stroke="{RD}" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><path d="M0 20 40 28 80 18 120 42 160 36 200 56" fill="none" stroke="{OR}" stroke-width="2" vector-effect="non-scaling-stroke"/>')),
     '/analyst-desk.html': lambda: ('20 charts', 'on one screen', grid()),
     '/slideshow.html': lambda: (f'{len(J("chart-previews"))}+ charts', 'on any big screen', grid()),
     '/builder.html': lambda: ('f(x)', 'write your own indicator', prev('mayer-multiple')),

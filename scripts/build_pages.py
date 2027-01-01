@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p110'  # cache-busting version for shared assets on built pages
+V = 'p111'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -56,6 +56,11 @@ MENU = {
         ('Plan and test', [('/regime.html#tester', 'Strategy and DCA tester', 'Back-test a plan on real history', ''),
                             ('/exit-plan.html', 'Exit plan tester', 'Take profit in steps, tested', ''),
                             ('/valuation.html#adoption', 'Valuation calculators', 'Your own adoption DCF', '')]),
+        ('Calculators', [('/charts/dca-calculator/', 'DCA calculator', 'A fixed amount, on a schedule', ''),
+                         ('/charts/lump-sum-vs-dca/', 'Lump sum vs. DCA', 'All at once, or spread out', ''),
+                         ('/charts/retirement-calculator/', 'Retirement calculator', 'Your stack, years from now', ''),
+                         ('/charts/cagr-calculator/', 'CAGR calculator', 'Yearly growth between two dates', ''),
+                         ('/charts/loan-calculator/', 'Bitcoin-backed loan calculator', 'Margin call and liquidation prices', '')]),
         ('Build your own', [('/analyst-desk.html', 'Analyst desk', 'Twenty charts and a stack simulator', ''),
                             ('/slideshow.html', 'Chart slideshow', 'Your favorites, full screen', ''),
                             ('/builder.html', 'Chart builder', 'Overlay series or write a formula', ''),
@@ -84,21 +89,22 @@ MENU = {
                         ('/desktop-wallets.html', 'Desktop wallets, ranked', 'Free apps where you hold the keys', ''),
                         ('/scams.html', 'Scam alerts', 'The patterns that cost people most', ''),
                         ('/glossary.html', 'Glossary', 'Every term on the site', '')]),
-        ('Stories and news', [('/news.html', 'Bitcoin news', 'Headlines, with the price at the time', ''),
-                              ('/weekly/', 'This week in bitcoin', 'The weekly issue and archive', ''),
-                              ('/history.html', 'Bitcoin history', 'Every big moment, block by block', ''),
-                              ('/2026-in-bitcoin.html', '2026 in Bitcoin', 'What spiked, and when', ''),
-                              ('/bitcoin-obituaries.html', 'Bitcoin obituaries', 'Declared dead, year after year', ''),
-                              ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
-                              ('/one-piece-and-bitcoin.html', 'One Piece and bitcoin', 'Would Luffy back the freest money?', ''),
-                              ('/satoshi-fingerprint.html', 'The Satoshi fingerprint', 'One early miner, hiding in plain sight', ''),
-                              ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', '')]),
-        ('See it for yourself', [('/guess-the-key.html', 'Guess the key', 'Pick one number, take the coins', ''),
-                                 ('/kings-of-money.html', 'Kings of money', 'What central banks held since 1913', ''),
-                                 ('/bank-penalties.html', 'Bank penalties', '$290 billion, block by block', '')]),
+        ('Why bitcoin', [('/why-bitcoin-only.html', 'Why Bitcoin only', 'One coin, and no others', ''),
+                         ('/who-bitcoin-helps.html', 'Who bitcoin helps', 'Seven true stories, and the catch', ''),
+                         ('/kings-of-money.html', 'Kings of money', 'What central banks held since 1913', ''),
+                         ('/bank-penalties.html', 'Bank penalties', '$290 billion, block by block', '')]),
         ('Hard questions', [('/but-what-about.html', 'But what about…?', 'Twelve objections, answered fairly', ''),
-                            ('/is-bitcoin-bad-for-the-planet.html', 'Is it bad for the planet?', 'The energy case, both sides', ''),
-                            ('/who-bitcoin-helps.html', 'Who bitcoin helps', 'Seven true stories, and the catch', '')]),
+                            ('/is-bitcoin-bad-for-the-planet.html', 'Is it bad for the planet?', 'The energy case, both sides', '')]),
+        ('Stories', [('/history.html', 'Bitcoin history', 'Every big moment, block by block', ''),
+                     ('/satoshi.html', 'Who is Satoshi?', 'The suspects and our odds', ''),
+                     ('/satoshi-fingerprint.html', 'The Satoshi fingerprint', 'One early miner, hiding in plain sight', ''),
+                     ('/blocks.html', 'Block archaeology', 'Famous blocks and today’s newest', ''),
+                     ('/guess-the-key.html', 'Guess the key', 'Pick one number, take the coins', ''),
+                     ('/bitcoin-obituaries.html', 'Bitcoin obituaries', 'Declared dead, year after year', ''),
+                     ('/one-piece-and-bitcoin.html', 'One Piece and bitcoin', 'Would Luffy back the freest money?', '')]),
+        ('News', [('/news.html', 'Bitcoin news', 'Headlines, with the price at the time', ''),
+                  ('/weekly/', 'This week in bitcoin', 'The weekly issue and archive', ''),
+                  ('/2026-in-bitcoin.html', '2026 in Bitcoin', 'What spiked, and when', '')]),
     ]),
 }
 ORDER = [('today', 'Today', '/'), ('research', None, None),
@@ -124,7 +130,7 @@ SEC = {
     'market.html': ('research', 'Live market'), 'battle.html': ('research', 'Battle of the Blocks'), 'etfs.html': ('research', 'Spot ETFs'), 'who-owns.html': ('research', 'Who owns bitcoin?'),
     'service-members.html': ('military', ''), 'military-pay.html': ('military', 'Military pay calculator'), 'bitcoin-defense.html': ('military', 'Bitcoin and national defense'), 'tsp-vs-bitcoin.html': ('military', 'TSP vs. bitcoin'), 'sdp.html': ('military', 'Savings Deposit Program'),
     'career.html': ('military', 'Career stack projector'), 'family-kit.html': ('military', 'Family emergency kit'), 'pcs.html': ('military', 'PCS move planner'), 'brief-clearance.html': ('military', 'Clearance brief'), 'brief-tsp.html': ('military', 'TSP brief'),
-    'guides.html': ('learn', ''), 'exchanges.html': ('learn', 'Where to buy bitcoin'), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
+    'guides.html': ('learn', ''), 'why-bitcoin-only.html': ('learn', 'Why Bitcoin only'), 'exchanges.html': ('learn', 'Where to buy bitcoin'), 'learn.html': ('learn', 'Bitcoin 101'), 'history.html': ('learn', 'Bitcoin history'), 'satoshi.html': ('learn', 'Who is Satoshi?'), 'bitcoin-obituaries.html': ('learn', 'Bitcoin obituaries'),
     'glossary.html': ('learn', 'Glossary'), 'custody.html': ('learn', 'Self-custody'), 'hardware-wallets.html': ('learn', 'Hardware wallets'), 'desktop-wallets.html': ('learn', 'Desktop wallets'), 'scams.html': ('learn', 'Scam alerts'),
     'blocks.html': ('learn', 'Block archaeology'), 'network.html': ('research', 'The network right now'), 'weekly/': ('learn', 'This week in bitcoin'),
     'news.html': ('news', ''), 'charts.html': ('charts', ''), 'index.html': ('today', ''),
@@ -138,7 +144,8 @@ FOOT_GROUPS = {'Chart library'}
 # Dropdown columns, left to right. Groups listed together share a column, so no dropdown is taller than a small laptop screen.
 STACK = {'research': [['Is bitcoin cheap?', 'What moves it?'], ['Where in the cycle?'], ['Live right now'], ['Who got it right?', 'Big questions']],
          'military': [['Pay and savings'], ['Career and family'], ['Printable briefs', 'Big picture']],
-         'tools': [['Quick answers'], ['Use bitcoin'], ['Try it with your numbers', 'Plan and test'], ['Build your own']]}
+         'tools': [['Quick answers', 'Plan and test'], ['Use bitcoin', 'Try it with your numbers'], ['Calculators'], ['Build your own']],
+         'learn': [['Start here'], ['Why bitcoin', 'Hard questions'], ['Stories'], ['News']]}
 
 
 def panel(key):
@@ -752,7 +759,7 @@ def fill_counts(s):
     return re.sub(r'<!--n:calcs-->.*?<!--/n:calcs-->', f'<!--n:calcs-->{k}<!--/n:calcs-->', s)
 
 
-NO_MENU = {'about.html', 'legal.html', 'sources.html', 'status.html', 'why-bitcoin-only.html',      # footer
+NO_MENU = {'about.html', 'legal.html', 'sources.html', 'status.html',      # footer
            'quiet-markets.html',      # on the Research page
            'embed.html', 'widget.html', '404.html', 'index.html'}
 

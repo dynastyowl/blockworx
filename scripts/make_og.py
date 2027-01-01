@@ -103,7 +103,9 @@ for fn, (title, sub) in CARDS.items():
     lines.append(cur)
     y = H - 150 - len(lines) * 88
     for l in lines: d.text((72, y), l, font=tf, fill=(255, 255, 255)); y += 88
-    d.text((74, y + 14), sub, font=font('Inter:weight=500', 34), fill=(201, 201, 209))
+    size = 34
+    while d.textlength(sub, font=font('Inter:weight=500', size)) > W - 148: size -= 1   # long lines shrink instead of running off the edge
+    d.text((74, y + 14), sub, font=font('Inter:weight=500', size), fill=(201, 201, 209))
     d.text((W - 72, 92), 'keysandbones.com', font=font('Inter:weight=600', 28), fill=(247, 147, 26), anchor='ra')
     im.save('assets/' + fn)
 print('ok', len(CARDS))
