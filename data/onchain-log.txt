@@ -1,36 +1,37 @@
-2026-12-31T22:29:25.863908+00:00
-coinmetrics CapMrktCurUSD 6010
-coinmetrics CapMVRVCur 6010
-coinmetrics SplyCur 6571
-coinmetrics HashRate 6565
-coinmetrics BlkCnt 6571
-coinmetrics TxCnt 6571
-coinmetrics AdrActCnt 6571
-coinmetrics FeeTotNtv 6571
-coinmetrics IssTotNtv 6565
-coinmetrics IssTotUSD 6010
-coinmetrics SplyExNtv 227 new days
-coinmetrics FlowInExNtv 227 new days
-coinmetrics FlowOutExNtv 227 new days
-coinmetrics AdrBalCnt 227 new days
+2027-01-01T07:04:21.642085+00:00
+coinmetrics CapMrktCurUSD 6011
+coinmetrics CapMVRVCur 6011
+coinmetrics SplyCur 6572
+coinmetrics HashRate 6566
+coinmetrics BlkCnt 6572
+coinmetrics TxCnt 6572
+coinmetrics AdrActCnt 6572
+coinmetrics FeeTotNtv 6572
+coinmetrics IssTotNtv 6566
+coinmetrics IssTotUSD 6011
+coinmetrics SplyExNtv 228 new days
+coinmetrics FlowInExNtv 228 new days
+coinmetrics FlowOutExNtv 228 new days
+coinmetrics AdrBalCnt 228 new days
 blockchain.com utxo-count 60days FAILED https://api.blockchain.info/charts/utxo-count?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com utxo-count 6535 newest 2026-12-09
 blockchain.com hash-rate 6546 newest 2026-12-08
 blockchain.com difficulty 6546 newest 2026-12-08
 blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
+blockchain.com estimated-transaction-volume-usd 60days FAILED https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=60days&sampled=false&format=json: <HTTPError 503: 'Service Unavailable'>
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
 mempool.space difficulty newest retarget 2026-12-27
-miner revenue: filled 22 recent days from Coin Metrics
-tx volume: estimated 22 recent days from transaction count, 0.326 BTC per transaction
+miner revenue: filled 23 recent days from Coin Metrics
+tx volume: estimated 23 recent days from transaction count, 0.326 BTC per transaction
 newest UTXOCnt 2026-12-09
-newest bc_minerrev 2026-12-30
-newest bc_txvolusd 2026-12-30
-newest DiffMean 2026-12-30
-newest SplyExNtv 2026-12-30
-newest FlowInExNtv 2026-12-30
-newest FlowOutExNtv 2026-12-30
-newest AdrBalCnt 2026-12-30
+newest bc_minerrev 2026-12-31
+newest bc_txvolusd 2026-12-31
+newest DiffMean 2026-12-31
+newest SplyExNtv 2026-12-31
+newest FlowInExNtv 2026-12-31
+newest FlowOutExNtv 2026-12-31
+newest AdrBalCnt 2026-12-31
 wrote onchain.json with 18 metrics
-wrote fng.json 3256 days
+wrote fng.json 3257 days
