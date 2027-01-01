@@ -7,7 +7,7 @@ span{color:var(--mut);font-size:13px}b{display:block;font-weight:800;font-size:3
 .bar{position:relative;height:9px;border-radius:9px;background:linear-gradient(90deg,#4da3ff,#8cc4ff 30%,#8a8a94 50%,#f7a64a 72%,#ff5c5c);margin:10px 0 4px}.bar i{position:absolute;top:-4px;width:5px;height:17px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transition:left 1s}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row b{font-size:24px}a{color:var(--mut);font-size:12px;text-decoration:none}a em{font-style:normal;font-weight:700;color:var(--o)}
 </style>
-<link rel="stylesheet" href="/css/mobile.css?v=p104" media="(max-width: 760px)" data-mobile>
+<link rel="stylesheet" href="/css/mobile.css?v=p105" media="(max-width: 760px)" data-mobile>
 </head><body><div id="w"><span>Loading…</span></div><a id="l" target="_blank" rel="noopener">Free bitcoin data by <em>Blockworx</em></a>
 <script src="js/live.js"></script><script>
 {const q=new URLSearchParams(location.search),k=q.get('w')||'price',t=q.get('t'),w=document.getElementById('w'),L=window.BWLive;if(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))document.body.className='light';
@@ -19,5 +19,5 @@ halving(){const h=L.height||(last&&last.height);if(!h)return;const e=210000,x=Ma
 fees(){const f=L.fees;w.innerHTML='<span>Bitcoin network fees, sat/vB</span>'+(f?'<div class="row" style="margin-top:8px">'+[['Next block',f.fastestFee],['1 hour',f.hourFee],['No rush',f.economyFee]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'</div>':'<b>…</b>');}},go=()=>(D[k]||D.price)();
 get('last').then(j=>{last=j;go();}).catch(go);if(k!=='gauge')for(const e of['bw:price','bw:block','bw:fees'])addEventListener(e,go);}
 </script>
-<script src="/js/mobile.js?v=p104" defer data-mobile></script>
+<script src="/js/mobile.js?v=p105" defer data-mobile></script>
 </body></html>

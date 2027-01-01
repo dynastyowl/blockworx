@@ -37,3 +37,8 @@
 /* browsers with 3D switched off get a still of the base */
 .df .df-no3d{background:url(/assets/defense-still-w.jpg) center/cover}.df .df-no3d canvas{display:none}.df .df-dv[hidden]{display:block;height:24px}
 @media(max-width:820px){.df .df-no3d{background-image:url(/assets/defense-still-n.jpg)}}
+/* the cinematic look (js/defense-look.js) */
+.df .df-he:not(.df-no3d) .df-t::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);top:0;width:62vw;height:520px;background:radial-gradient(ellipse at 18% 38%,#1a0d18b0,#1a0d1800 70%)}.df .df-he .df-t{z-index:1}.df .df-pn{z-index:1}
+.df .df-nt{pointer-events:auto;margin-top:18px;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid #ffffff66;background:#14101acc;color:#fff}.df .df-nt:hover{border-color:#f7931a}.df .df-nt[hidden]{display:none}
+.df .df-dv.df-lit{height:490px;margin:28px 0 24px;background:#08090c}
+@media(max-width:820px){.df .df-dv.df-lit{height:360px;margin:20px 0}}
