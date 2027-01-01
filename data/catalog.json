@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T08:39Z",
+ "built": "2027-01-01T09:01Z",
  "note": "Free JSON files behind every Keys and Bones chart and page. No key, CORS enabled, refreshed daily. Please cache: they change once a day.",
  "files": [
   {
@@ -126,7 +126,7 @@
    "holds": "Daily funding rate since 2016, open interest, futures basis, options open interest and put/call history.",
    "terms": "BitMEX, Deribit, OKX, Kraken, Hyperliquid public APIs. Keys and Bones. Free to use with a link to keysandbones.com.",
    "kb": 64,
-   "newest": "2026-12-31"
+   "newest": "2027-01-01"
   },
   {
    "file": "onchain.json",
@@ -134,7 +134,7 @@
    "title": "On-chain metrics",
    "holds": "Market cap, MVRV, supply, hashrate, blocks, transactions, addresses, fees, exchange balances and flows, daily.",
    "terms": "Built on Coin Metrics community data (CC BY-NC 4.0: non-commercial use, with attribution). Blockchain.com for some series.",
-   "kb": 1046,
+   "kb": 987,
    "newest": "2027-01-01"
   },
   {
