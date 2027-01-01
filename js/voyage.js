@@ -14,8 +14,8 @@ const bone=a=>`<g transform="rotate(${a} 150 120)"><path d="M48 120H250" stroke=
 const art=`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 300 200"><path fill="#121115" d="M0 0h300v200H0z"/><g fill="#fff3df">${bone(27)}${bone(-27)}</g><g transform="translate(150 96) scale(.84) translate(-150 -96)"><g fill="#fff3df"><path stroke="#121115" stroke-width="9" paint-order="stroke" d="M150 20L201 48Q207 52 207 60V104Q207 112 200 117L182 128V150Q182 157 175 157H125Q118 157 118 150V128L100 117Q93 112 93 104V60Q93 52 99 48Z"/></g><path fill="#121115" d="M110 88l28 9v12l-12 7-16-9zM190 88l-28 9v12l12 7 16-9zM150 114l8 14h-16zM133 139h4v18h-4zM148 139h4v18h-4zM163 139h4v18h-4z"/><path fill="none" stroke="#f7931a" stroke-width="6.5" stroke-linejoin="round" d="M142 44V80M136 44H153a8.5 8.5 0 0 1 0 17H142M153 61h2a9.500 9.500 0 0 1 0 19H136M147 36v8M155 36v8M147 80v8M155 80v8"/></g></svg>`;
 const FI=new Image();let fok=false;
 function wave(g,X,Y,w,h,T){if(!fok)return;X=Math.round(X);w=Math.round(w);const q=w>200?2:1;for(let k=0;k<w;k+=q){const u=k/w,z=Math.min(q,w-k),a=u*7-T*2.6,e=Math.min(1,u*2.2),y=Y+Math.sin(a)*h*.07*e,v=Math.cos(a)*e;g.drawImage(FI,u*900,0,z/w*900,600,X+k,y,z,h);g.fillStyle=v>0?`rgba(0,0,0,${.26*v})`:`rgba(255,255,255,${-.12*v})`;g.fillRect(X+k,y,z,h)}}
-const $=i=>document.getElementById("vy-"+i),c=$("sea"),x=c.getContext("2d"),he=$("he"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const N=32,B=7;let W=0,H=0,hz=0,bot=0,run=true,last=0;
+const $=i=>document.getElementById("vy-"+i),c=$("sea"),sea=c.getContext("2d"),he=$("he"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const N=32,B=7;let x=sea,W=0,H=0,hz=0,bot=0,run=true,last=0;
 let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const cnt=[7,7,6,5,4,2,1],S=[];
 cnt.forEach((m,b)=>{for(let k=0;k<m;k++)S.push({b,u:b==6?.7:(k+.5+(R()-.5)*.55)/m,p:R()*6.3,up:true,t:0,x:0,y:0,s:0})});
@@ -64,4 +64,24 @@ let p0=0;function tick(ms){const T=ms/1000,d=Math.min(.05,T-p0);p0=T;if(run){S.f
 const ro=new ResizeObserver(size);ro.observe(he);if(document.fonts)document.fonts.ready.then(size);
 const io=new IntersectionObserver(e=>{run=e[0].isIntersecting});io.observe(he);
 size();say();if(!still)requestAnimationFrame(tick);
+
+/* the navigator's chart: daily closes since 2012 as a sea route (from 2014 on phones, where the early storms would overlap) */
+fetch("data/btc-daily.json").then(r=>r.json()).then(d=>{
+ const t0=Date.parse(d.start+"T00:00Z"),DAY=864e5,Y0=innerWidth<600?2014:2012,i0=Math.round((Date.UTC(Y0,0,1)-t0)/DAY),all=d.c,A=all.slice(i0),n=A.length,mc=$("map"),g=mc.getContext("2d"),go=$("go"),dt=i=>new Date(t0+(i0+i)*DAY);
+ const PK=[],ST=[];let pk=0,lo=null;all.forEach((v,j)=>{const i=j-i0;if(v>=pk){if(lo&&lo.d>=.6&&lo.i>=0)ST.push(lo);pk=v;lo=null}else{const q=1-v/pk;if(!lo||q>lo.d)lo={d:q,i}}if(i>=0)PK[i]=pk});if(lo&&lo.d>=.6&&lo.i>=0)ST.push(lo);
+ const y0=Math.log10(2),y1=Math.log10(4e5),usd=v=>"$"+(v<100?v.toFixed(2):Math.round(v).toLocaleString("en-US"));
+ function chart(){const w=mc.clientWidth,h=mc.clientHeight,q=Math.min(devicePixelRatio||1,2),sm=w<600,L=sm?54:64,Rr=sm?34:46,T=26,Bt=34;if(!w)return;mc.width=w*q;mc.height=h*q;g.setTransform(q,0,0,q,0,0);
+  const X=i=>L+(w-L-Rr)*i/(n-1),Y=v=>h-Bt-(h-T-Bt)*(Math.log10(v)-y0)/(y1-y0),at=Math.round(go.value/1000*(n-1));
+  g.fillStyle="#f6e9c9";g.fillRect(0,0,w,h);
+  const rx=w-(sm?62:130),ry=h-Bt-(sm?62:95);g.strokeStyle="#c9a86a66";g.lineWidth=1;for(let k=0;k<16;k++){const a=k*Math.PI/8;g.beginPath();g.moveTo(rx,ry);g.lineTo(rx+Math.cos(a)*w*1.5,ry+Math.sin(a)*w*1.5);g.stroke()}
+  for(let k=0;k<8;k++){const a=k*Math.PI/4,r=(k%2?.6:1)*(sm?28:50);g.fillStyle=k%2?"#c9a86a":"#a9783a";g.beginPath();g.moveTo(rx+Math.sin(a)*r,ry-Math.cos(a)*r);g.lineTo(rx+Math.sin(a+.4)*r*.25,ry-Math.cos(a+.4)*r*.25);g.lineTo(rx,ry);g.lineTo(rx+Math.sin(a-.4)*r*.25,ry-Math.cos(a-.4)*r*.25);g.fill()}
+  g.font="600 13px Inter,sans-serif";g.fillStyle="#5b4324";g.textBaseline="middle";g.textAlign="right";[10,100,1e3,1e4,1e5].forEach(v=>{g.fillText(v<1e3?"$"+v:"$"+v/1e3+"K",L-8,Y(v));g.strokeStyle="#b8935455";g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-Rr,Y(v));g.stroke()});
+  g.textAlign="center";for(let y=Y0;y<=dt(n-1).getUTCFullYear();y+=sm?4:2){const i=Math.round((Date.UTC(y,0,1)-t0)/DAY)-i0;if(i<n-60)g.fillText(y,Math.max(X(i),L+14),h-Bt/2)}
+  const path=(a,b)=>{g.beginPath();for(let i=a;i<=b;i+=4)g[i==a?"moveTo":"lineTo"](X(i),Y(A[i]));g.lineTo(X(b),Y(A[b]));g.stroke()};g.lineJoin="round";
+  g.strokeStyle="#a9783a";g.lineWidth=2;g.setLineDash([3,6]);if(at<n-1)path(at,n-1);g.setLineDash([]);g.strokeStyle="#c2410c";g.lineWidth=3;path(0,at);
+  ST.forEach(s=>{const a=s.i<=at,cx=X(s.i),cy=Math.min(Y(A[s.i])+30,h-Bt-26);g.globalAlpha=a?1:.35;g.fillStyle="#34495a";g.beginPath();g.arc(cx-9,cy,8,0,7);g.arc(cx+1,cy-5,10,0,7);g.arc(cx+11,cy,8,0,7);g.fill();g.fillRect(cx-9,cy,20,8);g.fillStyle="#f7931a";g.beginPath();g.moveTo(cx+3,cy+4);g.lineTo(cx-4,cy+14);g.lineTo(cx,cy+14);g.lineTo(cx-2,cy+22);g.lineTo(cx+6,cy+11);g.lineTo(cx+2,cy+11);g.fill();g.fillStyle="#1d1710";g.font="800 14px Archivo,Inter,sans-serif";g.fillText("−"+Math.round(s.d*100)+"%",cx,cy+31);g.globalAlpha=1});
+  x=g;ship({s:sm?40:56,b:6,t:0,p:0,x:Math.min(X(at),w-(sm?30:42)),y:Y(A[at])-4},0);x=sea;
+  const D=Math.round((1-A[at]/PK[at])*100);$("rd").textContent=dt(at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})+": "+usd(A[at])+(D>0?", "+D+"% below its high":", a new high")}
+ go.oninput=chart;const mo=new ResizeObserver(chart);mo.observe(mc);if(document.fonts)document.fonts.ready.then(chart);FI.addEventListener("load",chart);chart()
+}).catch(()=>{$("rd").textContent="The price history didn’t load. Refresh to try again."});
 }
