@@ -258,3 +258,6 @@ table.ctr-t{width:100%;border-collapse:separate;border-spacing:3px;font-variant-
 
 /* favorite star (feeds the slideshow) */
 .fav{display:inline-flex;align-items:center;gap:7px}.fav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.fav[aria-pressed=true]{border-color:#f7931a}.fav[aria-pressed=true] svg{fill:#f7931a;stroke:#f7931a}.fav[hidden]{display:none}#favMsg{margin:-4px 0 12px}
+
+/* the phone scroll helper sets position:relative, which pushed this row over the cards */
+.chips.m-scrollx{position:sticky}

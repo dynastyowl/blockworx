@@ -115,7 +115,7 @@ ${(X1.related || []).filter(byId).length ? `<h3>Related charts</h3><p class="cex
 <p style="margin-top:12px"><a href="/indicators.html"><b>See every indicator’s report card →</b></a></p></section>` : '';
   const og = fs.existsSync(path.join(ROOT, `assets/og/${c.id}.png`)) ? `https://keysandbones.com/assets/og/${c.id}.png` : 'https://keysandbones.com/assets/og-charts.png';
   const lat = sum && sum.latest.length ? sum.latest : null;
-  const desc = c.desc.replace(/\.?$/, '.') + (lat ? ` Latest: ${lat[0].name} ${lat[0].text}${(c.needs || []).includes('macro') ? '' : ` (${day(lat[0].date)})`}.` : '') + ' Free, updated daily.';
+  const desc = c.desc.replace(/\.?$/, '.') + (lat ? ` Latest: ${lat[0].name} ${lat[0].text}${(c.needs || []).includes('macro') ? '' : ` (${day(lat[0].date)})`}.` : '') + (lat && !(c.needs || []).includes('macro') && Date.now() - lat[0].date > 7 * 864e5 ? ' Free.' : ' Free, updated daily.');
   const k = O.indexOf(c), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length];
   const main = `<div class="chead"><div><p class="crumb"><a href="/research.html">Research</a> / <a href="/charts.html">Chart library</a> / <a href="/charts.html#${slug(c.section)}">${esc(c.section)}</a></p><h1>${esc(c.title)}</h1><p class="lede">${esc(c.desc)}</p></div></div>
 ${rd ? window.BWRead.html(rd) : ''}

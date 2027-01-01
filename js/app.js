@@ -110,7 +110,7 @@ function drawHero(){
   else { const every = hRange === 'all' ? (w < 520 ? 4 : 2) : 1; for (let yy = d0.getUTCFullYear() + 1; yy <= d1.getUTCFullYear(); yy++) if ((yy - 2010) % every === 0) yrs.push([Date.UTC(yy, 0, 1), String(yy)]); }
   yrs.forEach(([t, l]) => g += `<text x="${x(t)}" y="${h - 8}" text-anchor="middle" font-size="12" fill="#8a8a94">${l}</text>`);
   // halvings
-  if (log) D.halvings.forEach(([d, l]) => { const t = Date.parse(d); if (t < t0 || t > t1) return; const X = x(t); g += `<line x1="${X}" x2="${X}" y1="${pt}" y2="${h - pb}" stroke="#4a4a55" stroke-dasharray="3 4"/><text x="${X + 5}" y="${pt + 10}" font-size="11" fill="#8a8a94">${w < 520 ? 'H' + l[0] : l}</text>`; });
+  if (log) D.halvings.forEach(([d, l]) => { const t = Date.parse(d); if (t < t0 || t > t1) return; const X = x(t); g += `<line x1="${X}" x2="${X}" y1="${pt}" y2="${h - pb}" stroke="#4a4a55" stroke-dasharray="3 4"/><text x="${X + 5}" y="${w < 520 ? h - pb - 6 : pt + 10}" font-size="11" fill="#8a8a94">${w < 520 ? 'H' + l[0] : l}</text>`; });
   const line = pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
   const area = line + `L${x(t1).toFixed(1)} ${h - pb}L${x(t0).toFixed(1)} ${h - pb}Z`;
   // all-time high in view
@@ -256,7 +256,7 @@ $('tl').addEventListener('click', e => { const t = e.target.closest('button'); i
 }
 
 /* ---------- boot ---------- */
-$('year').textContent = new Date().getFullYear();
+
 renderPrice(); payDraw(); if ($('feat')) feat(doy % B.length);
 let hLiveAt = 0;
 window.addEventListener('bw:price', () => { renderPrice(); payDraw(); if (Date.now() - hLiveAt > 15000){ hLiveAt = Date.now(); if (tip.hidden && !hSel && !hDrag) drawHero(); } });

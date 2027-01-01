@@ -36,9 +36,16 @@ window.BW_PAY = {
   e1Under4mo: 2225.70,
   capO7up: 18999.90, capO6down: 15408.30,
   bas: {enlisted: 476.95, officer: 328.48},
-  // 2027 preview: BAH is DTMO's official 2027 release; the basic pay raise is the FY2027 NDAA
-  // conference text (6%, 5% for O-5 and above), pending enactment.
-  raise2027: g => /^O-(5|6|7|8|9|10)$/.test(g) ? 0.05 : 0.06,
+  // 2027 basic pay is NOT official yet (checked Jan 1, 2027: no pay order, no DFAS table, no defense bill).
+  // These are the President's planned raises (House Doc. 119-189, Aug 26, 2026), due Jan 1, 2027. The legal default is 3.6%.
+  // When DFAS posts the table: put it in `basic`, move the rest of y2027 up, and drop the "planned" wording
+  // in paycalc.js, career.js, pages/career.html and pages/originals.html.
+  raise2027: g => /^E-[1-5]$/.test(g) ? 0.07 : /^O-(4|5|6|7|8|9|10)$/.test(g) ? 0.05 : 0.06,
+  // Planned 2027 monthly rate, held at the 2026 legal caps because the 2027 caps aren't published.
+  plan2027(g, v){
+    const cap = /^O-(7|8|9|10)$/.test(g) ? this.capO7up : this.capO6down;
+    return Math.min(Math.round(v * (1 + this.raise2027(g)) * 10) / 10, cap);
+  },
   grades: ["E-1", "E-2", "E-3", "E-4", "E-5", "E-6", "E-7", "E-8", "E-9", "W-1", "W-2", "W-3", "W-4", "W-5", "O-1E", "O-2E", "O-3E", "O-1", "O-2", "O-3", "O-4", "O-5", "O-6", "O-7", "O-8", "O-9", "O-10"],
   bahIdx: {'E-1':0,'E-2':1,'E-3':2,'E-4':3,'E-5':4,'E-6':5,'E-7':6,'E-8':7,'E-9':8,'W-1':9,'W-2':10,'W-3':11,'W-4':12,'W-5':13,'O-1E':14,'O-2E':15,'O-3E':16,'O-1':17,'O-2':18,'O-3':19,'O-4':20,'O-5':21,'O-6':22,'O-7':23,'O-8':24,'O-9':25,'O-10':26},
   ranks: {
@@ -68,5 +75,20 @@ window.BW_PAY = {
   },
   stateNames: {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'},
   // DTMO 2026 CONUS COLA index by military housing area
-  conusCola: {CA024:1,CA037:3,CA027:1,CA018:6,CA034:3,CA038:1,CA019:8,CA044:5,IL325:1,MD129:1,MA119:1,NY218:2,NY219:4,NY413:5,NY349:2,VA302:1,WA307:2,WA309:5}
+  conusCola: {CA024:1,CA037:3,CA027:1,CA018:6,CA034:3,CA038:1,CA019:8,CA044:5,IL325:1,MD129:1,MA119:1,NY218:2,NY219:4,NY413:5,NY349:2,VA302:1,WA307:2,WA309:5},
+  // Published for 2027: BAS, IRS Rev. Proc. 2026-35, SSA 2027 wage base, DTMO 2027 CONUS COLA list (8 areas, posted Dec 23, 2026).
+  y2027: {
+    bas: {enlisted: 486.80, officer: 335.38},
+    tax: {
+      std: {single: 16600, mfj: 33200, hoh: 24925},
+      brackets: {
+        single: [[12800, .10], [52025, .12], [109125, .22], [208325, .24], [264550, .32], [661375, .35], [Infinity, .37]],
+        mfj: [[25600, .10], [104050, .12], [218250, .22], [416650, .24], [529100, .32], [793650, .35], [Infinity, .37]],
+        hoh: [[18250, .10], [69650, .12], [109100, .22], [208300, .24], [264550, .32], [661375, .35], [Infinity, .37]]
+      },
+      ctc: 2300, ssRate: .062, ssBase: 192300, medRate: .0145,
+      cztOfficerCap: 11166.80 * 1.06 + 225   // planned 6% on the top enlisted rate
+    },
+    conusCola: {CA019:4,CA044:3,NY413:3,CA018:2,CA037:2,WA309:2,NY218:1,NY219:1}
+  }
 };

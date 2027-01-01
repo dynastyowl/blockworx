@@ -28,7 +28,7 @@ function ui(){
     <label><span>Retirement system</span><select data-k="brs"><option value="brs"${S.brs === 'brs' ? ' selected' : ''}>Blended (BRS): match + 2.0% pension</option><option value="legacy"${S.brs === 'legacy' ? ' selected' : ''}>Legacy High-3: 2.5% pension, no match</option></select></label>
     <label><span>Your TSP contribution</span><div class="money suf"><input type="number" data-k="tsp" min="0" max="60" step="1" value="${S.tsp}"><b>% of base</b></div><small>5% collects the full BRS match.</small></label>
     <label><span>TSP return assumption</span><div class="money suf"><input type="number" data-k="tspRet" min="-5" max="15" step="0.5" value="${S.tspRet}"><b>%/yr</b></div><small>The C Fund averaged about 10%/yr since 1988; 6% is a cautious long-run guess.</small></label>
-    <label><span>Pay raise after 2027</span><div class="money suf"><input type="number" data-k="raise" min="0" max="10" step="0.5" value="${S.raise}"><b>%/yr</b></div><small>2027 uses the enacted raise.</small></label>
+    <label><span>Pay raise after 2027</span><div class="money suf"><input type="number" data-k="raise" min="0" max="10" step="0.5" value="${S.raise}"><b>%/yr</b></div><small>2027 uses the planned raise, not yet confirmed by DFAS.</small></label>
   </form>
   <div class="mixbox"><div class="mixh"><span>Stack <b id="stkPct">${S.stack}%</b> of basic pay in bitcoin every month</span><b id="stkAmt"></b></div><input type="range" data-k="stack" min="0" max="30" step="1" value="${S.stack}" aria-label="Percent of basic pay to bitcoin">
     <div class="mixh" style="margin-top:12px"><span>Assume bitcoin grows <b id="grPct">${S.growth}%</b> a year</span><b class="src">past 4-year average: <span id="cgr">${CGR || '…'}</span></b></div><input type="range" data-k="growth" min="-20" max="50" step="1" value="${S.growth}" aria-label="Bitcoin growth assumption">
@@ -49,7 +49,7 @@ function gradeAt(yos){
 function basic(g, yos, yr){
   const row = P.basic[g]; let i = 0; P.cols.forEach((c, k) => { if (yos >= c) i = k; });
   let v = row[i] || row.find(x => x > 0); if (g === 'E-1' && yos < 0.34) v = P.e1Under4mo;
-  if (yr >= 2027) v *= 1 + P.raise2027(g);
+  if (yr >= 2027) v = P.plan2027(g, v);
   if (yr > 2027) v *= Math.pow(1 + (+S.raise || 0) / 100, yr - 2027);
   return v;
 }
@@ -84,7 +84,7 @@ function calc(){
   draw(R, F);
   const sc = [-10, 0, 10, 20, 30].map(gr => [gr, run(gr)]);
   $('#scen').innerHTML = `<table class="tbl"><caption class="src" style="text-align:left;padding:0 0 6px">The same stack under different bitcoin growth rates, at separation (${R.finalGrade}, ${Math.floor(R.end)} years):</caption><thead><tr><th>Bitcoin grows</th><th>BTC price at the end</th><th>Stack value</th><th>vs. your TSP</th></tr></thead><tbody>${sc.map(([gr, x]) => `<tr${gr === +S.growth ? ' class="on-row"' : ''}><td>${gr}%/yr</td><td>${big(x.px)}</td><td><b>${big(x.btcVal)}</b></td><td class="${x.btcVal >= R.tsp ? 'pos' : 'neg'}">${x.btcVal >= R.tsp ? '+' : '−'}${big(Math.abs(x.btcVal - R.tsp))}</td></tr>`).join('')}</tbody></table>`;
-  $('#note').innerHTML = `A projection, not a prediction. Uses the 2026 basic pay tables, the enacted 2027 raise, then ${S.raise}%/yr. Excludes BAH, BAS, special pays, bonuses, taxes and inflation. Grades follow the promotion timeline above. Bitcoin starts at ${big(BTC)}, the latest daily close. Bitcoin is volatile: the growth slider is an assumption, not a forecast, and real paths swing far above and below a smooth line.`;
+  $('#note').innerHTML = `A projection, not a prediction. Uses the 2026 basic pay tables, the planned 2027 raise (7% for E-1 to E-5, 6% for E-6 to O-3, 5% for O-4 and above; not yet confirmed by DFAS), then ${S.raise}%/yr. Excludes BAH, BAS, special pays, bonuses, taxes and inflation. Grades follow the promotion timeline above. Bitcoin starts at ${big(BTC)}, the latest daily close. Bitcoin is volatile: the growth slider is an assumption, not a forecast, and real paths swing far above and below a smooth line.`;
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
 }
 function draw(R, F){

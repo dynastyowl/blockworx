@@ -1,4 +1,5 @@
 // Site-wide: header search (Ctrl/Cmd+K or "/") and the footer data-freshness line.
+{ const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear(); }
 (function(){
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const norm = t => String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ');

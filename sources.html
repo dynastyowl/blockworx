@@ -19,9 +19,9 @@
 <link rel="alternate" type="application/rss+xml" title="Keys and Bones signal alerts" href="https://keysandbones.com/data/alerts.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=p107">
-<link rel="stylesheet" href="css/page.css?v=p107">
-<link rel="stylesheet" href="/css/mobile.css?v=p107" media="(max-width: 760px)" data-mobile>
+<link rel="stylesheet" href="css/site.css?v=p108">
+<link rel="stylesheet" href="css/page.css?v=p108">
+<link rel="stylesheet" href="/css/mobile.css?v=p108" media="(max-width: 760px)" data-mobile>
 </head>
 <body>
 
@@ -56,7 +56,7 @@
 <tr><td><a href="https://docs.cdp.coinbase.com/exchange/docs/welcome" rel="noopener">Coinbase Exchange</a></td><td>Live price ticker, recent daily candles, and the live order book, trades and last 24 hours of rounds on Battle of the Blocks</td><td>Live</td><td>Public market data API</td></tr>
 <tr><td><a href="https://docs.kraken.com/api/" rel="noopener">Kraken</a> and <a href="https://www.okx.com/docs-v5/en/" rel="noopener">OKX</a></td><td>Kraken’s live order book and trades, and live bitcoin liquidations from both, on Battle of the Blocks</td><td>Live</td><td>Public market data APIs</td></tr>
 <tr><td><a href="https://mempool.space/docs/api" rel="noopener">mempool.space</a></td><td>Latest blocks, fees, difficulty, fee history</td><td>Live</td><td>Free public API from an open-source project</td></tr>
-<tr><td><a href="https://blockstream.info/" rel="noopener">Blockstream Explorer</a></td><td>The past week of big moves on Whale watch</td><td>Hourly</td><td>Free public API. Falls back to mempool.space</td></tr>
+<tr><td><a href="https://blockstream.info/" rel="noopener">Blockstream Explorer</a></td><td>The past week of big moves on Whale watch</td><td>Several times a day</td><td>Free public API. Falls back to mempool.space</td></tr>
 <tr><td><a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/" rel="noopener">Wikimedia page views</a></td><td>What people looked up, on 2026 in Bitcoin</td><td>Daily</td><td>CC0, public domain.</td></tr>
 <tr><td><a href="https://violationtracker.goodjobsfirst.org/" rel="noopener">Violation Tracker, Good Jobs First</a></td><td>Bank penalty totals</td><td>Checked by hand</td><td>Figures cited with credit.</td></tr>
 <tr><td><a href="https://coinmetrics.io/community-network-data/" rel="noopener">Coin Metrics Community</a></td><td>Market cap, MVRV, supply, hashrate, transactions, addresses</td><td>Daily</td><td>Community data. Its license limits commercial use</td></tr>
@@ -85,7 +85,7 @@
 </tbody></table>
 <h2>News</h2>
 <p>Fees and places on <a href="/exchanges.html">Where to buy bitcoin</a> are read by hand from each company’s own site, linked beside each entry. The page shows the date they were last checked.</p>
-<p>Headlines on the <a href="/news.html">news page</a> come from the public feeds of <a href="https://bitcoinmagazine.com/" rel="noopener">Bitcoin Magazine</a>, <a href="https://cointelegraph.com/" rel="noopener">Cointelegraph</a>, <a href="https://www.theblock.co/" rel="noopener">The Block</a> and <a href="https://bitcoinops.org/" rel="noopener">Bitcoin Optech</a>, checked every hour. We show the headline, the outlet and the time, and link to the story on the outlet’s own site. We don’t copy articles or photos. The price at the time comes from Coinbase.</p>
+<p>Headlines on the <a href="/news.html">news page</a> come from the public feeds of <a href="https://bitcoinmagazine.com/" rel="noopener">Bitcoin Magazine</a>, <a href="https://cointelegraph.com/" rel="noopener">Cointelegraph</a>, <a href="https://www.theblock.co/" rel="noopener">The Block</a> and <a href="https://bitcoinops.org/" rel="noopener">Bitcoin Optech</a>, checked several times a day. We show the headline, the outlet and the time, and link to the story on the outlet’s own site. We don’t copy articles or photos. The price at the time comes from Coinbase.</p>
 <h2>Places that take bitcoin</h2>
 <p>The map on <a href="/spend.html">Where to spend bitcoin</a> uses <a href="https://btcmap.org" rel="noopener">BTC Map</a> data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, available under the Open Database License, refreshed weekly. Our copy is free to use under the same license: <a href="/data/places.json">places.json</a>. City names come from <a href="https://www.geonames.org" rel="noopener">GeoNames</a> (CC BY 4.0). Outlines come from Natural Earth and the US Census Bureau, public domain. The company list is checked by hand, with a source on each card.</p>
 <h2>Wallet rankings</h2>
@@ -93,7 +93,7 @@
 <h2>Prediction scorecard</h2>
 <p>Each price call links to the news report or publication where it was made. Calls are graded with the daily highs and lows listed above.</p>
 <h2>How updates work</h2>
-<p>A scheduled job runs every day at 00:17 UTC, downloads the latest data from these sources and publishes it to the site. If a source stops updating, the job flags it so it can be fixed. Pay, allowance and tax tables are updated by hand each January when the new official tables are published.</p>
+<p>A scheduled job runs every day after the midnight UTC close, usually finishing within about eight hours. It downloads the latest data from these sources and publishes it to the site. If a source stops updating, the job flags it so it can be fixed. Pay, allowance and tax tables are updated by hand each January when the new official tables are published.</p>
 </div></section>
 
 <footer><div class="wrap">
@@ -103,14 +103,14 @@
 </div>
 <div class="ft-end"><p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Keys and Bones is not affiliated with the Department of Defense or any branch of the armed forces.</p>
 <p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
-<p class="ft-note">© <span id="year">2026</span> Keys and Bones</p></div>
+<p class="ft-note">© <span id="year">2027</span> Keys and Bones</p></div>
 </div></footer>
 
-<script src="js/data.js?v=p107"></script>
-<script src="js/live.js?v=p107"></script>
-<script src="js/ticker.js?v=p107"></script>
-<script src="js/site.js?v=p107"></script>
+<script src="js/data.js?v=p108"></script>
+<script src="js/live.js?v=p108"></script>
+<script src="js/ticker.js?v=p108"></script>
+<script src="js/site.js?v=p108"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f1077d8e9fcc4559ac3fb16e750d7ddc"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="/js/mobile.js?v=p107" defer data-mobile></script>
+<script src="/js/mobile.js?v=p108" defer data-mobile></script>
 </body>
 </html>

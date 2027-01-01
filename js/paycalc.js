@@ -31,7 +31,7 @@ root.innerHTML = `
    </div>
    <div class="pc-row">
     ${field('Years of service', `<div class="pc-step"><button type="button" data-step="-1" aria-label="One year less">−</button><input data-k="yos" type="number" min="0" max="40" step="1" inputmode="numeric" value="${esc(S.yos)}"><button type="button" data-step="1" aria-label="One year more">+</button></div>`, 'Cumulative years for pay (your pay date).')}
-    ${field('Pay year', `<select data-k="year">${opt('2026', '2026 rates', S.year)}${opt('2027', '2027 preview', S.year)}</select>`, '', 'pc-year')}
+    ${field('Pay year', `<select data-k="year">${opt('2026', '2026 rates', S.year)}${opt('2027', '2027, planned raise', S.year)}</select>`, '', 'pc-year')}
    </div>
   </fieldset>
   <fieldset><legend><i>2</i>Duty station and family</legend>
@@ -116,11 +116,11 @@ function basicPay(g, yos, year){
   let v = row[i], note = '';
   if (!v){ const k = row.findIndex(x => x > 0); v = row[k]; note = `${g} pay tables start at over ${P.cols[k]} years, so the first listed rate is used.`; }
   if (g === 'E-1' && yos < 0.34){ v = P.e1Under4mo; note = 'E-1 with under 4 months of service.'; }
-  if (year === '2027') v = Math.round(v * (1 + P.raise2027(g)) * 10) / 10;
+  if (year === '2027') v = P.plan2027(g, v);
   return [v, note];
 }
-function fedTax(taxable, filing){
-  const br = P.tax.brackets[filing]; let t = 0, lo = 0, marg = br[0][1];
+function fedTax(taxable, filing, TAX){
+  const br = TAX.brackets[filing]; let t = 0, lo = 0, marg = br[0][1];
   for (const [hi, r] of br){ if (taxable > lo){ t += (Math.min(taxable, hi) - lo) * r; marg = r; } lo = hi; }
   return [t, marg];
 }
@@ -129,6 +129,7 @@ function fedTax(taxable, filing){
 let last = null;
 async function calc(){
   const g = S.grade, enl = g[0] === 'E', off = g[0] === 'O', yos = Math.max(0, +S.yos || 0);
+  const Y = S.year === '2027' ? P.y2027 : P, TAX = Y.tax;
   const year = S.year, drill = S.status === 'dr';
   const [basic, bnote] = basicPay(g, yos, year);
   const d = /^\d{5}$/.test(S.zip.trim()) ? await loadBah(year) : null, mha = mhaFor(d, S.zip.trim());
@@ -139,16 +140,16 @@ async function calc(){
   if (area){ bah = area[withDeps ? 1 : 2][P.bahIdx[g]]; areaTxt = `${esc(niceName(area[0]))} (${mha}). ${year} BAH ${withDeps ? 'with' : 'without'} dependents: <b>${usd(bah)}</b>`; }
   $('#pcArea').innerHTML = areaTxt;
   if (S.housing === 'on' || drill) bah = 0;
-  let bas = drill ? 0 : (enl ? P.bas.enlisted : P.bas.officer);
+  let bas = drill ? 0 : (enl ? Y.bas.enlisted : Y.bas.officer);
 
   // COLA
-  const ak = mha && /^(AK|HI)/.test(mha), idx = mha && P.conusCola[mha];
+  const ak = mha && /^(AK|HI)/.test(mha), idx = mha && Y.conusCola[mha];
   let cola = 0, colaTaxable = false, colaNote = 'Leave blank to estimate.';
   if (S.cola !== '' && !isNaN(+S.cola)){ cola = +S.cola; colaTaxable = !ak; colaNote = 'Using your amount.'; }
   else if (idx && !drill){
     const rmc = basic + bas, pt = 1.47 * Math.pow(rmc, 0.39) * (withDeps ? 1 : 0.8);
     cola = Math.round(pt * idx); colaTaxable = true;
-    colaNote = `${area ? esc(niceName(area[0])) : 'This area'} has a ${idx}% CONUS COLA index (DTMO 2026 list). Amount is an estimate; check DTMO’s COLA calculator.`;
+    colaNote = `${area ? esc(niceName(area[0])) : 'This area'} has a ${idx}% CONUS COLA index (DTMO ${year} list). Amount is an estimate; check DTMO’s COLA calculator.`;
   } else if (ak) colaNote = 'Alaska and Hawaii pay overseas COLA (tax-free). Enter your amount from DTMO’s OCONUS COLA calculator.';
   $('#pcColaNote').innerHTML = colaNote;
 
@@ -165,12 +166,12 @@ async function calc(){
   $('#pcFiling').textContent = S.filing === 'auto' ? `Using ${({single: 'single', mfj: 'married filing jointly', hoh: 'head of household'})[filing]}.` : '';
   let taxablePay = basicMo + special + (colaTaxable ? cola : 0);
   let excluded = 0;
-  if (S.czte && !drill){ const cap = off ? P.tax.cztOfficerCap : Infinity; excluded = Math.min(taxablePay, cap); }
+  if (S.czte && !drill){ const cap = off ? TAX.cztOfficerCap : Infinity; excluded = Math.min(taxablePay, cap); }
   const fedWages = Math.max(0, (taxablePay - excluded) * 12 - (S.tspType === 'trad' ? Math.min(tsp, Math.max(0, taxablePay - excluded)) * 12 : 0));
-  const [preCredit, marg] = fedTax(Math.max(0, fedWages - P.tax.std[filing]), filing);
-  const fed = Math.max(0, preCredit - P.tax.ctc * (+S.kids || 0)) / 12;
+  const [preCredit, marg] = fedTax(Math.max(0, fedWages - TAX.std[filing]), filing, TAX);
+  const fed = Math.max(0, preCredit - TAX.ctc * (+S.kids || 0)) / 12;
   const ficaBase = taxablePay * 12;
-  const ss = Math.min(ficaBase, P.tax.ssBase) * P.tax.ssRate / 12, med = ficaBase * P.tax.medRate / 12;
+  const ss = Math.min(ficaBase, TAX.ssBase) * TAX.ssRate / 12, med = ficaBase * TAX.medRate / 12;
   const st = P.states[S.state] || [0];
   let rate = typeof st[0] === 'number' ? st[0] : 0, stNote = '';
   if (st[0] === 'none') stNote = 'No state tax on wages.';
@@ -185,7 +186,7 @@ async function calc(){
   const deductions = fed + ss + med + state + tsp;
   const net = gross - deductions;
   const taxFree = bah + bas + (colaTaxable ? 0 : cola) + idp + excluded;
-  const fica = ficaBase < P.tax.ssBase ? 0.0765 : 0.0145;
+  const fica = ficaBase < TAX.ssBase ? 0.0765 : 0.0145;
   const civ = (gross - taxFree) * 12 + taxFree * 12 / (1 - Math.min(0.6, marg + rate / 100 + fica));
 
   last = {net, gross};
@@ -221,10 +222,11 @@ async function calc(){
   </tfoot>`;
   const notes = [];
   if (bnote) notes.push(bnote);
-  if (year === '2027') notes.push('2027 preview: official 2027 BAH; basic pay uses the 6% raise (5% for O-5 and above) in the final FY2027 defense bill, which is not law yet. BAS, COLA and taxes use 2026 rates.');
+  if (year === '2027') notes.push(`Planned, not confirmed by DFAS. Basic pay uses the President’s plan for January 1, 2027: 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above. The official table wasn’t out when we checked on January 1, and the legal default is 3.6%. Top officer rates are held at the 2026 caps. BAH, BAS, COLA and federal tax use published 2027 figures.`);
+  else notes.push('These are 2026 rates. DFAS hadn’t posted the 2027 pay table when we checked on January 1. Pick 2027 under Pay year to see the planned raise.');
   if (drill) notes.push('Drilling estimate: 4 drill periods a month plus 14 days of annual training, averaged monthly. BAH and BAS for training days are not included.');
   if (S.czte) notes.push(off ? 'Officers’ combat zone exclusion is capped at the top enlisted pay rate plus $225 a month.' : 'Enlisted and warrant pay earned in a combat zone is fully tax-free.');
-  notes.push('Estimate only. Taxes are annual estimates spread across 12 months; your actual withholding depends on your W-4. Not tax or financial advice. Sources: DFAS 2026 pay tables, DTMO BAH data, IRS 2026 tax brackets.');
+  notes.push('Estimate only. Taxes are annual estimates spread across 12 months; your actual withholding depends on your W-4. Not tax or financial advice. Sources: DFAS 2026 pay tables, DTMO ' + year + ' BAH, IRS ' + year + ' tax brackets.');
   $('#pcNote').innerHTML = notes.map(esc).join('<br>');
   drawSats();
 }

@@ -70,7 +70,6 @@ html:has(.mn-burger[aria-expanded=true]) .topbar::after{content:"";position:fixe
 .rh-g h2{font-size:22px}
 
 /* ---------- Depth pages (quick take / full / data) ---------- */
-.lv-tabs{margin-top:10px}
 .lv-tabs button{min-height:46px;padding:0 12px}
 .lv-tabs button small{display:none}
 .lv-kpis{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}

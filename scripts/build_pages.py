@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p107'  # cache-busting version for shared assets on built pages
+V = 'p108'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -219,7 +219,7 @@ FOOTER = '''<footer><div class="wrap">
 </div>
 <div class="ft-end"><p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Keys and Bones is not affiliated with the Department of Defense or any branch of the armed forces.</p>
 <p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
-<p class="ft-note">© <span id="year">2026</span> Keys and Bones</p></div>
+<p class="ft-note">© <span id="year">2027</span> Keys and Bones</p></div>
 </div></footer>'''
 
 SEARCH_BTN = '<button type="button" class="srch-btn" data-search aria-label="Search Keys and Bones"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>'

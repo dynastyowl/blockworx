@@ -6,7 +6,7 @@ const P = window.BW_PAY, $ = s => root.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const usd = v => (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US');
 const KEY = 'bw-pcs', BAH = {};
-let S = {grade: 'E-5', deps: 'yes', from: '', to: '', year: String(P.year), state: 'TX', done: {}};
+let S = {grade: 'E-5', deps: 'yes', from: '', to: '', year: String(Math.max(P.year, 2027)), state: 'TX', done: {}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
 let price = null;
 const LIST = [
