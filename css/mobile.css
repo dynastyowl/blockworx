@@ -1,4 +1,4 @@
-/* Blockworx phone layer.
+/* Keys and Bones phone layer.
    Linked with media="(max-width: 760px)", so nothing in this file ever reaches
    a desktop or a wide tablet. Put every phone-only change here (and phone-only
    behaviour in js/mobile.js); leave the other stylesheets for the desktop look.

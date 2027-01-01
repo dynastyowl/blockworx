@@ -1,4 +1,4 @@
-/* Blockworx phone behaviour. Loaded on every page, but nothing runs unless the
+/* Keys and Bones phone behaviour. Loaded on every page, but nothing runs unless the
    phone media query matches (the same 760px breakpoint as css/mobile.css), so
    desktop pages are untouched. Each feature mounts on phones and unmounts if
    the window grows past the breakpoint. */

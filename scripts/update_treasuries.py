@@ -22,7 +22,7 @@ def quote(sym):
     url = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=5d&interval=1d'
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (blockworx.org data job)'})
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (keysandbones.com data job)'})
             m = json.load(urllib.request.urlopen(req, timeout=20))['chart']['result'][0]['meta']
             return {'p': m['regularMarketPrice'], 'cur': m.get('currency'), 't': datetime.fromtimestamp(m['regularMarketTime'], timezone.utc).strftime('%Y-%m-%d')}
         except Exception as e:

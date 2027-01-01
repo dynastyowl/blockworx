@@ -42,8 +42,8 @@ const SIG = [
   ['nupl-high', 'top', 'NUPL euphoria', 'nupl', 'Unrealized profit at least 75% of market cap', above('NUPL', 0.75)],
   ['puell-high', 'top', 'Puell Multiple above 4', 'puell-multiple', 'Miner revenue at least 4× its yearly average', above('Puell Multiple', 4)],
   ['rsi-high', 'top', 'Weekly RSI above 90', 'rsi-weekly', 'Weekly RSI at 90 or higher', above('Weekly RSI', 90)],
-  ['gauge-hot', 'top', 'Blockworx Cycle Gauge 80+', 'cycle-gauge', 'Our own composite reading 80 or higher (version 2; same thresholds as version 1, locked before testing)', above('Cycle Gauge', 80)],
-  ['gauge-conf-top', 'top', 'Blockworx Confirmed Top', 'cycle-gauge', 'A valuation-heavy version of our gauge at 80 or higher in the past 90 days, then money flowing into bitcoin slows (30-day realized cap growth below its 90-day average)', own('confTop')],
+  ['gauge-hot', 'top', 'Keys and Bones Cycle Gauge 80+', 'cycle-gauge', 'Our own composite reading 80 or higher (version 2; same thresholds as version 1, locked before testing)', above('Cycle Gauge', 80)],
+  ['gauge-conf-top', 'top', 'Keys and Bones Confirmed Top', 'cycle-gauge', 'A valuation-heavy version of our gauge at 80 or higher in the past 90 days, then money flowing into bitcoin slows (30-day realized cap growth below its 90-day average)', own('confTop')],
   ['gauge1-hot', 'top', 'Cycle Gauge version 1, 80+', 'cycle-gauge', 'The original five-part gauge ranked against all history, kept for comparison', above('Cycle Gauge v1', 80)],
   ['fg-high', 'top', 'Extreme greed (90+)', 'fear-greed', 'Fear & Greed Index at 90 or higher', above('Fear & Greed', 90)],
   ['pi-cycle-bottom', 'bottom', 'Pi Cycle Bottom', 'pi-cycle-bottom', 'The 150-day EMA crosses below 0.745× the 471-day average', s => evs(s)],
@@ -56,8 +56,8 @@ const SIG = [
   ['below-cost', 'bottom', 'Price below the cost to mine', 'cost-to-mine', 'Daily close below the estimated electricity cost to mine one bitcoin at 5¢/kWh (data from 2016)', s => { const p = ser(s, 'BTC price'), m = ser(s, 'Cost at 5¢/kWh'); return p.map((x, i) => x != null && m[i] != null && x < m[i]); }],
   ['hash-ribbons', 'bottom', 'Hash Ribbons buy signal', 'hash-ribbons', 'Hashrate recovers after a miner capitulation', s => evs(s, true)],
   ['rsi-low', 'bottom', 'Weekly RSI below 30', 'rsi-weekly', 'Weekly RSI at 30 or lower', below('Weekly RSI', 30)],
-  ['gauge-cold', 'bottom', 'Blockworx Cycle Gauge 20 or less', 'cycle-gauge', 'Our own composite reading 20 or lower (version 2; same thresholds as version 1, locked before testing)', below('Cycle Gauge', 20)],
-  ['gauge-conf-bottom', 'bottom', 'Blockworx Confirmed Bottom', 'cycle-gauge', 'Cycle Gauge at 20 or lower in the past 90 days, then money flowing into bitcoin picks up (30-day realized cap growth above its 90-day average)', own('confBottom')],
+  ['gauge-cold', 'bottom', 'Keys and Bones Cycle Gauge 20 or less', 'cycle-gauge', 'Our own composite reading 20 or lower (version 2; same thresholds as version 1, locked before testing)', below('Cycle Gauge', 20)],
+  ['gauge-conf-bottom', 'bottom', 'Keys and Bones Confirmed Bottom', 'cycle-gauge', 'Cycle Gauge at 20 or lower in the past 90 days, then money flowing into bitcoin picks up (30-day realized cap growth above its 90-day average)', own('confBottom')],
   ['gauge1-cold', 'bottom', 'Cycle Gauge version 1, 20 or less', 'cycle-gauge', 'The original five-part gauge ranked against all history, kept for comparison', below('Cycle Gauge v1', 20)],
   ['fg-low', 'bottom', 'Extreme fear (10 or less)', 'fear-greed', 'Fear & Greed Index at 10 or lower', below('Fear & Greed', 10)]
 ];

@@ -67,7 +67,7 @@
     ].filter(Boolean);
     rows.forEach(([k, v], i) => { const y = 322 + i * 48; g.fillStyle = '#8a8a94'; g.font = F('500', 22); g.fillText(k, 64, y); g.fillStyle = '#f1f1f3'; g.font = F('700', 28); g.fillText(v, 520, y); });
     g.fillStyle = '#2a2a30'; g.fillRect(64, H - 84, W - 128, 1);
-    g.fillStyle = '#a3a3ad'; g.font = F('500', 22); g.fillText('Track yours privately at blockworx.org/stack', 64, H - 40);
+    g.fillStyle = '#a3a3ad'; g.font = F('500', 22); g.fillText('Track yours privately at keysandbones.com/stack', 64, H - 40);
     const logo = new Image(); logo.onload = () => { const w = 200, h = w * logo.height / logo.width; g.drawImage(logo, W - 64 - w, 46, w, h); }; logo.src = '/assets/wordmark.webp';
     c.hidden = false; $('skDl').hidden = false;
     $('skSend').hidden = !(navigator.canShare && window.File);
@@ -76,7 +76,7 @@
   $('skShowAmt').onchange = () => { if (!$('skCard').hidden) card(); };
   const blob = () => new Promise(r => $('skCard').toBlob(r, 'image/png'));
   $('skDl').onclick = () => blob().then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-bitcoin-stack.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); });
-  $('skSend').onclick = () => blob().then(b => { const f = new File([b], 'my-bitcoin-stack.png', {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f], title: 'My bitcoin stack', text: 'Tracked privately on blockworx.org'}).catch(() => {}); else $('skDl').click(); });
+  $('skSend').onclick = () => blob().then(b => { const f = new File([b], 'my-bitcoin-stack.png', {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f], title: 'My bitcoin stack', text: 'Tracked privately on keysandbones.com'}).catch(() => {}); else $('skDl').click(); });
   function drawChart(){
     if (!E.length){ $('skChart').innerHTML = '<p class="note sk-empty">Your stack’s value and what you put in will chart here.</p>'; $('rng').innerHTML = ''; return; }
     const i0 = Math.max(0, idx(E[0].d)), val = new Array(D.n).fill(null), inv = new Array(D.n).fill(null), sats = new Array(D.n).fill(null);
@@ -106,7 +106,7 @@
   };
   $('skTbl').addEventListener('click', e => { if (e.target.classList.contains('sk-del')){ E.splice(+e.target.dataset.k, 1); save(); } });
   $('skClear').onclick = () => { if (E.length && confirm('Delete every entry? Export a backup first if you want to keep them.')){ E = []; save(); } };
-  $('skExport').onclick = () => { const csv = ['date,type,usd,btc', ...E.map(e => `${e.d},${e.t},${e.u},${e.b}`)].join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = `blockworx-stack-${today}.csv`; a.click(); };
+  $('skExport').onclick = () => { const csv = ['date,type,usd,btc', ...E.map(e => `${e.d},${e.t},${e.u},${e.b}`)].join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = `keys-and-bones-stack-${today}.csv`; a.click(); };
   $('skImport').onchange = ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(txt => {
     const rows = txt.trim().split(/\r?\n/).filter(l => /^\d{4}-\d{2}-\d{2},/.test(l)).map(l => { const [d, t, u, b] = l.split(','); return {d, t: t === 'sell' ? 'sell' : 'buy', u: +u, b: +b || +(+u / close(d)).toFixed(8)}; }).filter(e => e.u > 0 && e.b > 0);
     if (!rows.length){ alert('No entries found. The format is date,type,usd,btc.'); return; }

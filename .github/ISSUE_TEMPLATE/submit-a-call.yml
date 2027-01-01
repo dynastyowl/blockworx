@@ -1,5 +1,5 @@
 name: Submit a bitcoin price call
-description: Suggest a public bitcoin price prediction for the Blockworx scorecard.
+description: Suggest a public bitcoin price prediction for the Keys and Bones scorecard.
 title: "Call: "
 labels: ["new call"]
 body:

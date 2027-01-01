@@ -10,7 +10,7 @@ async function candles(from, to){
   const out = new Map();
   for (let a = from; a < to; a += 299 * 3600){
     const b = Math.min(to, a + 298 * 3600), url = `https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&start=${new Date(a * 1e3).toISOString()}&end=${new Date(b * 1e3).toISOString()}`;
-    let j = null; for (let k = 0; k < 3 && !j; k++){ try { const r = await fetch(url, {headers: {'User-Agent': 'blockworx-data/1.1 (+https://blockworx.org)'}}); if (r.ok) j = await r.json(); else throw new Error(r.status); } catch (e) { console.log('retry', String(e)); await new Promise(s => setTimeout(s, 2000 * (k + 1))); } }
+    let j = null; for (let k = 0; k < 3 && !j; k++){ try { const r = await fetch(url, {headers: {'User-Agent': 'keysandbones-data/1.1 (+https://keysandbones.com)'}}); if (r.ok) j = await r.json(); else throw new Error(r.status); } catch (e) { console.log('retry', String(e)); await new Promise(s => setTimeout(s, 2000 * (k + 1))); } }
     if (!j) throw new Error('Coinbase candles unavailable');
     for (const [t, l, h, , c] of j) out.set(t, [h, l, c]); await new Promise(s => setTimeout(s, 250));
   }

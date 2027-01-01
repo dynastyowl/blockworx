@@ -26,7 +26,7 @@ for sid, label in SERIES.items():
     url = f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={KEY}&file_type=json&observation_start=2009-01-01'
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'blockworx-data/1.1'}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'keysandbones-data/1.1'}), timeout=60) as r:
                 obs = json.load(r)['observations']
             d, v = [], []
             for o in obs:
@@ -49,7 +49,7 @@ for sid in DXY_W:
     url = f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={KEY}&file_type=json&observation_start=2009-01-01'
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'blockworx-data/1.1'}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'keysandbones-data/1.1'}), timeout=60) as r:
                 fx6[sid] = {o['date']: float(o['value']) for o in json.load(r)['observations'] if o['value'] not in ('.', '')}
             log('dxy input', sid, len(fx6[sid])); break
         except Exception as e:
@@ -95,7 +95,7 @@ for sid, label in LIQ.items():
     url = f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={KEY}&file_type=json&observation_start=2009-01-01'
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'blockworx-data/1.1'}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'keysandbones-data/1.1'}), timeout=60) as r:
                 obs = json.load(r)['observations']
             d, v = [], []
             for o in obs:
@@ -113,7 +113,7 @@ for sid, label in LIQ.items():
     time.sleep(0.6)
 # total stablecoin supply (USD-pegged), DefiLlama, free and keyless
 try:
-    with urllib.request.urlopen(urllib.request.Request('https://stablecoins.llama.fi/stablecoincharts/all', headers={'User-Agent': 'blockworx-data/1.1'}), timeout=60) as r:
+    with urllib.request.urlopen(urllib.request.Request('https://stablecoins.llama.fi/stablecoincharts/all', headers={'User-Agent': 'keysandbones-data/1.1'}), timeout=60) as r:
         rows = json.load(r)
     wk = {}
     for x in rows:
@@ -131,7 +131,7 @@ if liq:
 # ---- global money straight from central banks (FRED's OECD copies stopped in 2023) ----
 import csv as _csv, io as _io
 def _get(url, headers=None):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; blockworx-data/1.1)', **(headers or {})}), timeout=60) as r: return r.read().decode('utf-8', 'replace')
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; keysandbones-data/1.1)', **(headers or {})}), timeout=60) as r: return r.read().decode('utf-8', 'replace')
 GM = {}
 try:   # ECB: euro area M2, outstanding amounts, EUR millions, monthly
     rows = list(_csv.DictReader(_io.StringIO(_get('https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E?format=csvdata&startPeriod=2009-01'))))

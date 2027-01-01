@@ -1,4 +1,4 @@
-// Blockworx chart engine: canvas time-series charts with dual axes, log scales,
+// Keys and Bones chart engine: canvas time-series charts with dual axes, log scales,
 // percentile-colored dots, bars around a baseline, bands, reference lines, hover readout.
 window.BWChart = (() => {
   let SYM = '$';   // currency symbol for money values; a spec converted to another currency sets spec.ccySym
@@ -324,7 +324,7 @@ window.BWChart = (() => {
         for (let k = 0; k < 6 && refBoxes.some(m => Math.abs(cy - m) < 14); k++) cy = Math.max(...refBoxes.filter(m => Math.abs(cy - m) < 14)) + 15;
         if (lanes.length){ ctx.font = '600 12.5px Inter, system-ui, sans-serif'; cx = pl + 4 + ctx.measureText(lanes[0].name).width + 72; cy = lanes[0].t + 11; }
         ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `600 ${small ? 10.5 : 11.5}px Inter, system-ui, sans-serif`; ctx.lineJoin = 'round';
-        const a = 'Charts by ', b = 'Blockworx', aw = ctx.measureText(a).width;
+        const a = 'Charts by ', b = 'Keys and Bones', aw = ctx.measureText(a).width;
         ctx.strokeStyle = 'rgba(14,14,18,.85)'; ctx.lineWidth = 4; ctx.strokeText(a + b, cx, cy);
         ctx.fillStyle = 'rgba(232,232,238,.62)'; ctx.fillText(a, cx, cy); ctx.fillStyle = 'rgba(247,147,26,.9)'; ctx.fillText(b, cx + aw, cy);
         ctx.restore();
@@ -446,7 +446,7 @@ window.BWChart = (() => {
     items.forEach(l => { const y = top + 16 + l.row * 22; if (l.colors){ const q = g.createLinearGradient(l.x, 0, l.x + 16, 0); l.colors.forEach((c, i) => q.addColorStop(i / (l.colors.length - 1), c)); g.fillStyle = q; } else g.fillStyle = l.color; l.line ? g.fillRect(l.x, y - 1, 16, 3) : g.fillRect(l.x, y - 6, 12, 12); g.fillStyle = '#c9c9d1'; g.font = '500 13px Inter, system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText(l.name, l.x + 22, y + .5); });
     g.save(); g.translate(P - 8, top + lh); o.paint(g, W - 2 * P + 16, ch); g.restore();
     if (logo){ const h = 32; g.drawImage(logo, P, H - 46, logo.width / logo.height * h, h); }
-    g.fillStyle = '#a3a3ad'; g.font = '600 14px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(o.url || 'blockworx.org', W - P, H - (o.source ? 39 : 29));
+    g.fillStyle = '#a3a3ad'; g.font = '600 14px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(o.url || 'keysandbones.com', W - P, H - (o.source ? 39 : 29));
     if (o.source){ g.font = '400 12px Inter, system-ui, sans-serif'; g.fillStyle = '#8a8a94'; g.fillText('Source: ' + o.source, W - P, H - 19); }
     return {cv, file: o.file};
   }
@@ -456,14 +456,14 @@ window.BWChart = (() => {
     const legend = ch.legendFor(1040).map(s => s.type === 'dots' ? {name: s.name, colors: s.colorBy ? [ramp(0), ramp(.25), ramp(.5), ramp(.75), ramp(1)] : [s.color, s.color]} : {name: s.name, color: s.type === 'band' ? s.fill.replace(/([\d.]+)\)$/, (m, v) => Math.max(+v, .3) + ')') : s.up || s.color, line: s.type === 'line'});
     // the finding is about today, so it heads the picture only when the picture runs to today
     const g0 = ch.state.geo, find = o.find && g0 && (sp.xType === 'num' || g0.x1 >= sp.X[sp.X.length - 1] - 2 * DAY) ? o.find : '';
-    return frame({title: find || title, source: o.source, sub: [find ? title : '', o.sub, ch.span()].filter(Boolean).join(' · '), legend, h: sp.lanes ? 860 : 500, url: o.url || 'blockworx.org' + (/^\/(index\.html|embed\.html)?$/.test(location.pathname) ? '' : location.pathname.replace(/index\.html$/, '')), file: o.file || title, paint: (c, w, h) => ch.drawTo({ctx: c, w, h})});
+    return frame({title: find || title, source: o.source, sub: [find ? title : '', o.sub, ch.span()].filter(Boolean).join(' · '), legend, h: sp.lanes ? 860 : 500, url: o.url || 'keysandbones.com' + (/^\/(index\.html|embed\.html)?$/.test(location.pathname) ? '' : location.pathname.replace(/index\.html$/, '')), file: o.file || title, paint: (c, w, h) => ch.drawTo({ctx: c, w, h})});
   }
   // phones get the share sheet (save to photos, send, post); computers download the file
   async function saveFrom(btn, make){
     const t = btn.querySelector('span') || btn, was = t.textContent; if (btn.disabled) return; btn.disabled = true; t.textContent = 'Saving…';
     let done = 'Saved';
     try {
-      const {cv, file} = await make(), blob = await new Promise(ok => cv.toBlob(ok, 'image/png')), name = 'blockworx-' + file.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '.png';
+      const {cv, file} = await make(), blob = await new Promise(ok => cv.toBlob(ok, 'image/png')), name = 'keys-and-bones-' + file.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '.png';
       const f = new File([blob], name, {type: 'image/png'});
       let shared = false;
       if (matchMedia('(hover: none)').matches && navigator.canShare && navigator.canShare({files: [f]})){ try { await navigator.share({files: [f]}); shared = true; } catch(e){ if (e.name === 'AbortError'){ shared = true; done = was; } } }

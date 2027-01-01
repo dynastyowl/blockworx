@@ -264,8 +264,8 @@ tips_d = f'''<section class="pg wl-tips" id="before-you-install"><div class="wra
 <p class="wl-next">{A('/hardware-wallets.html', 'Next: pick a hardware wallet →')}</p><p class="wl-src">General education, not security or financial advice.</p></div></section>'''
 hd = lambda t, d, h, l, og: f'title: {t}\ndescription: {d}\nh1: {h}\nlede: {l}\nog: {og}\ncss: wallets.css\njs: wallets.js\n'
 out = {
- HW['slug']: page(HW, sim, chk, tips_h, hd('Best bitcoin hardware wallets, ranked | Blockworx', 'Ten bitcoin hardware wallets ranked on their security record, open code, protection, ease and price, with the 2026 hacks and fixes taken into account.', 'Bitcoin hardware wallets, ranked', '2026 was a rough year for these devices. Here’s who still deserves your trust.', 'og-hardware-wallets.png')),
- DW['slug']: page(DW, desk, '', tips_d, hd('Best bitcoin desktop wallets, ranked | Blockworx', 'Nine bitcoin wallets for Windows, Mac and Linux, ranked on track record, open code, privacy and ease, plus the popular names that aren’t really wallets.', 'Bitcoin desktop wallets, ranked', 'Free apps for Windows, Mac and Linux that leave you holding the keys.', 'og-desktop-wallets.png')),
+ HW['slug']: page(HW, sim, chk, tips_h, hd('Best bitcoin hardware wallets, ranked | Keys and Bones', 'Ten bitcoin hardware wallets ranked on their security record, open code, protection, ease and price, with the 2026 hacks and fixes taken into account.', 'Bitcoin hardware wallets, ranked', '2026 was a rough year for these devices. Here’s who still deserves your trust.', 'og-hardware-wallets.png')),
+ DW['slug']: page(DW, desk, '', tips_d, hd('Best bitcoin desktop wallets, ranked | Keys and Bones', 'Nine bitcoin wallets for Windows, Mac and Linux, ranked on track record, open code, privacy and ease, plus the popular names that aren’t really wallets.', 'Bitcoin desktop wallets, ranked', 'Free apps for Windows, Mac and Linux that leave you holding the keys.', 'og-desktop-wallets.png')),
 }
 for k, v in out.items():
     open(f'{ROOT}/pages/{k}.html', 'w').write(v)

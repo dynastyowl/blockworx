@@ -26,7 +26,7 @@ module.exports = function(){
   const sg = G.indicators.filter(x => 'AB'.includes(x.grade)).flatMap(x => x.signals.map(s => ({d: s.date, type: 'signal', id: x.id, kind: x.kind, name: x.name, grade: x.grade, caught: x.caught, turns: x.turns, hits: x.hits, graded: x.graded, chart: x.chart})));
   const up1 = d => { const i = ix(d); return i + 365 < N ? +((C[i + 365] / C[i] - 1) * 100).toFixed(1) : null; };
   const side = e => e.type === 'signal' ? (e.kind === 'top' ? 'hot' : 'cold') : e.to < 2 ? 'cold' : e.to > 2 ? 'hot' : 'mid';
-  const title = e => e.type === 'signal' ? `${e.name.replace(/^Blockworx /, '')} fired: grade ${e.grade} ${e.kind === 'top' ? 'top' : 'bottom'} signal` : `Cycle Gauge moved from ${ZONES[e.from]} to ${ZONES[e.to]} (${e.v})`;
+  const title = e => e.type === 'signal' ? `${e.name.replace(/^Keys and Bones /, '')} fired: grade ${e.grade} ${e.kind === 'top' ? 'top' : 'bottom'} signal` : `Cycle Gauge moved from ${ZONES[e.from]} to ${ZONES[e.to]} (${e.v})`;
   const key = e => e.type === 'signal' ? e.id : 'zone-' + e.to;
   const href = e => e.type === 'signal' ? `/charts/${e.chart}/` : '/originals.html#gauge';
   const bundle = es => { const by = {}; es.forEach(e => (by[e.d] ??= []).push(e)); return Object.keys(by).sort().map(d => ({d, price: C[ix(d)], items: by[d].map(e => ({k: key(e), type: e.type, side: side(e), t: title(e), href: href(e)}))})); };
@@ -52,11 +52,11 @@ module.exports = function(){
     any: Math.round(upAll / nAll * 100), rec, telegram: (old && old.telegram) || '', ...(old && old.tgWelcome ? {tgWelcome: true} : {}), live, replay};
   fs.writeFileSync(path.join(ROOT, 'data/alerts.json'), JSON.stringify(out));
   // feed: a pinned "you're set" entry plus every live alert, newest first
-  const rfc = d => new Date(d + 'T23:59:59Z').toUTCString(), it = (t, l, g, d, b) => `<item><title>${esc(t)}</title><link>https://blockworx.org${l}</link><guid isPermaLink="false">${esc(g)}</guid><pubDate>${rfc(d)}</pubDate><description>${esc(b)}</description></item>`;
+  const rfc = d => new Date(d + 'T23:59:59Z').toUTCString(), it = (t, l, g, d, b) => `<item><title>${esc(t)}</title><link>https://keysandbones.com${l}</link><guid isPermaLink="false">${esc(g)}</guid><pubDate>${rfc(d)}</pubDate><description>${esc(b)}</description></item>`;
   const items = live.slice().reverse().map(a => it(a.items.map(i => i.t).join('; '), a.items[0].href, 'bw-alert-' + a.id, a.d, `Bitcoin closed at ${usd(a.price)}. ${a.items.map(i => i.note).filter(Boolean).join(' ')} Educational only, not financial advice.`)).join('\n');
   fs.writeFileSync(path.join(ROOT, 'data/alerts.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Blockworx signal alerts</title><link>https://blockworx.org/alerts.html</link><atom:link href="https://blockworx.org/data/alerts.xml" rel="self" type="application/rss+xml"/><description>When the Cycle Gauge changes zone or an A or B graded bitcoin signal fires. About ten a year.</description><language>en-us</language>
-${items}${items ? '\n' : ''}${it('You’re subscribed to Blockworx signal alerts', '/alerts.html', 'bw-alert-welcome', LAUNCH, 'New entries appear here when the Cycle Gauge changes zone or an A or B graded signal fires, after the daily close.')}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Keys and Bones signal alerts</title><link>https://keysandbones.com/alerts.html</link><atom:link href="https://keysandbones.com/data/alerts.xml" rel="self" type="application/rss+xml"/><description>When the Cycle Gauge changes zone or an A or B graded bitcoin signal fires. About ten a year.</description><language>en-us</language>
+${items}${items ? '\n' : ''}${it('You’re subscribed to Keys and Bones signal alerts', '/alerts.html', 'bw-alert-welcome', LAUNCH, 'New entries appear here when the Cycle Gauge changes zone or an A or B graded signal fires, after the daily close.')}
 </channel></rss>
 `);
   return out;

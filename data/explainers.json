@@ -227,7 +227,7 @@
  },
  "cycle-gauge": {
   "series": "Cycle Gauge",
-  "q": "What is the Blockworx Cycle Gauge?",
+  "q": "What is the Keys and Bones Cycle Gauge?",
   "p": [
    "The gauge answers one question: compared with the last four years, is bitcoin running cold or hot? It takes six different kinds of evidence, scores each from 0 to 100, and averages them.",
    "Four years is one halving cycle. Comparing today with a single cycle matters because each cycle’s extremes have been smaller than the last, so old highs would make today look calm when it isn’t."

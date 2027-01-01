@@ -1,8 +1,8 @@
-// Blockworx 1458 Day MA Multiple
-// From Blockworx (https://blockworx.org). Price divided by its four-year (1458-day) average, as on blockworx.org/charts/sma-1458-multiple/. Needs at least 1458 daily bars.
+// Keys and Bones 1458 Day MA Multiple
+// From Keys and Bones (https://keysandbones.com). Price divided by its four-year (1458-day) average, as on keysandbones.com/charts/sma-1458-multiple/. Needs at least 1458 daily bars.
 // Free to use and share. Best on a long-history bitcoin chart such as INDEX:BTCUSD or BITSTAMP:BTCUSD, daily timeframe.
 //@version=6
-indicator("Blockworx 4-Year MA Multiple", shorttitle="BW 4Y Multiple", overlay=false)
+indicator("Keys and Bones 4-Year MA Multiple", shorttitle="BW 4Y Multiple", overlay=false)
 dClose = request.security(syminfo.tickerid, "D", close)
 dAvg = request.security(syminfo.tickerid, "D", ta.sma(close, 1458))
 m = dClose / dAvg

@@ -16,7 +16,7 @@ New data is merged into what's already saved, so a failed run never erases histo
 import json, os, time, datetime as dt, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT, LOG = os.path.join(ROOT, 'data', 'derivs.json'), os.path.join(ROOT, 'data', 'derivs-log.txt')
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; BlockworxData/1.0; +https://blockworx.org)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; Keys and BonesData/1.0; +https://keysandbones.com)'}
 log = []
 def get(url, timeout=30):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r: return json.loads(r.read())

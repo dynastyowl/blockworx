@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p106'  # cache-busting version for shared assets on built pages
+V = 'p107'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -35,7 +35,7 @@ MENU = {
                             ('/supply-clock.html', 'Supply clock', 'Does the schedule shrink the bubbles?', ''),
                             ('/quantum.html', 'Quantum readiness', 'How far bitcoin’s upgrade has come', '')]),
         ('Chart library', [('/charts.html', 'All charts', 'Every chart, searchable', ''),
-                           ('/charts.html#blockworx-originals', 'Our original indicators', 'Gauge, Consensus, Rhyme and more', ''),
+                           ('/charts.html#keys-and-bones-originals', 'Our original indicators', 'Gauge, Consensus, Rhyme and more', ''),
                            ('/charts.html#on-chain', 'On-chain and mining', 'Addresses, fees, hashrate, miners', ''),
                            ('/charts.html#macro', 'Macro and money', 'M2, rates, the dollar, gold', '')]),
     ]),
@@ -211,25 +211,24 @@ def _ft_col(key):
     return f'<div><h4><a href="{hub}">{title}</a></h4>{links}<a class="ft-all" href="{hub}">{hub_lbl} &rarr;</a></div>'
 
 
-# The skull-and-keys emblem in the footer. foot() leaves it off every Service Members page.
-FLAG_MARK = '''<a class="ft-fl" href="/why-bitcoin-only.html" aria-label="Why Bitcoin only"><svg viewBox="24 18 252 180" fill="currentColor" aria-hidden="true"><defs><mask id="ffa" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="200"><path fill="#fff" d="M0 0h300v200H0z"/><path transform="translate(150 96) scale(.84) translate(-150 -96)" d="M150 20L201 48Q207 52 207 60V104Q207 112 200 117L182 128V150Q182 157 175 157H125Q118 157 118 150V128L100 117Q93 112 93 104V60Q93 52 99 48Z" stroke="#000" stroke-width="9"/></mask><mask id="ffb" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="200"><path fill="#fff" d="M0 0h300v200H0z"/><path d="M110 88l28 9v12l-12 7-16-9zM190 88l-28 9v12l12 7 16-9zM150 114l8 14h-16zM133 139h4v18h-4zM148 139h4v18h-4zM163 139h4v18h-4z"/></mask></defs><g><g mask="url(#ffa)"><g transform="rotate(27 150 120)"><path d="M48 120H250" stroke="currentColor" stroke-width="13"/><circle cx="44" cy="111" r="11"/><circle cx="44" cy="129" r="11"/><path d="M222 126v20h10v-9h8v9h10v-20z"/><circle cx="252" cy="120" r="6.5"/></g><g transform="rotate(-27 150 120)"><path d="M48 120H250" stroke="currentColor" stroke-width="13"/><circle cx="44" cy="111" r="11"/><circle cx="44" cy="129" r="11"/><path d="M222 114v-20h10v9h8v-9h10v20z"/><circle cx="252" cy="120" r="6.5"/></g></g><g transform="translate(150 96) scale(.84) translate(-150 -96)"><path mask="url(#ffb)" d="M150 20L201 48Q207 52 207 60V104Q207 112 200 117L182 128V150Q182 157 175 157H125Q118 157 118 150V128L100 117Q93 112 93 104V60Q93 52 99 48Z"/><path d="M142 44V80M136 44H153a8.5 8.5 0 0 1 0 17H142M153 61h2a9.5 9.5 0 0 1 0 19H136M147 36v8M155 36v8M147 80v8M155 80v8" fill="none" stroke="#f7931a" stroke-width="6.5"/></g></g></svg></a>'''
+FLAG_MARK = ''  # the logo carries the skull, so the footer has no separate emblem
 FOOTER = '''<footer><div class="wrap">
-<div class="ft-top"><a href="/" aria-label="Blockworx home"><img src="/assets/wordmark.webp" alt="Blockworx" width="110" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p><a class="ft-ch ft-chm" href="/charts.html">''' + CH_ICON + '''All charts</a>''' + FLAG_MARK + '''</div>
+<div class="ft-top"><a href="/" aria-label="Keys and Bones home"><img src="/assets/wordmark.webp" alt="Keys and Bones" width="168" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p><a class="ft-ch ft-chm" href="/charts.html">''' + CH_ICON + '''All charts</a>''' + FLAG_MARK + '''</div>
 <div class="ft-cols ft-cols5">''' + _ft_col('research') + _ft_col('tools') + _ft_col('learn') + _ft_col('military') + '''
-<div><h4>About</h4><a href="/about.html">About Blockworx</a><a href="/why-bitcoin-only.html">Why Bitcoin only</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
+<div><h4>About</h4><a href="/about.html">About Keys and Bones</a><a href="/why-bitcoin-only.html">Why Bitcoin only</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
-<div class="ft-end"><p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Blockworx is not affiliated with the Department of Defense or any branch of the armed forces.</p>
+<div class="ft-end"><p class="ft-note">Educational information only. Nothing on this site is financial, legal or tax advice. Keys and Bones is not affiliated with the Department of Defense or any branch of the armed forces.</p>
 <p class="ft-note ft-fresh"><a href="/status.html" id="ftFresh"><i></i>Data status</a></p>
-<p class="ft-note">© <span id="year">2026</span> Blockworx</p></div>
+<p class="ft-note">© <span id="year">2026</span> Keys and Bones</p></div>
 </div></footer>'''
 
-SEARCH_BTN = '<button type="button" class="srch-btn" data-search aria-label="Search Blockworx"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>'
+SEARCH_BTN = '<button type="button" class="srch-btn" data-search aria-label="Search Keys and Bones"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>'
 SITE_JS = '<script src="js/site.js?v={V}"></script>'
 
 def topbar(current):
     return f'''<div class="topbar">
 <header><div class="wrap">
-<a class="logo" href="/" aria-label="Blockworx home"><img src="/assets/wordmark.webp" alt="Blockworx" width="139" height="38"></a>
+<a class="logo" href="/" aria-label="Keys and Bones home"><img src="/assets/wordmark.webp" alt="Keys and Bones" width="213" height="38"></a>
 {nav(current)}
 </div></header>
 {TICKER}
@@ -375,8 +374,8 @@ def ld(slug, meta):
     if sec and name and sec in MENU:
         title, hub = MENU[sec][0], MENU[sec][1]
         items.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-            {'@type': 'ListItem', 'position': 1, 'name': 'Blockworx', 'item': 'https://blockworx.org/'},
-            {'@type': 'ListItem', 'position': 2, 'name': title, 'item': 'https://blockworx.org' + hub},
+            {'@type': 'ListItem', 'position': 1, 'name': 'Keys and Bones', 'item': 'https://keysandbones.com/'},
+            {'@type': 'ListItem', 'position': 2, 'name': title, 'item': 'https://keysandbones.com' + hub},
             {'@type': 'ListItem', 'position': 3, 'name': name}]})
     qs = json.load(open('pages/faq.json', encoding='utf-8')).get(slug)
     if qs:
@@ -385,10 +384,10 @@ def ld(slug, meta):
     if slug == 'data.html':
         try:
             cat = json.load(open('data/catalog.json', encoding='utf-8'))
-            items.append({'@context': 'https://schema.org', '@type': 'Dataset', 'name': 'Blockworx open bitcoin data',
-                          'description': cat.get('note', meta.get('description', '')), 'url': 'https://blockworx.org/data.html',
-                          'isAccessibleForFree': True, 'license': 'https://blockworx.org/sources.html',
-                          'creator': {'@type': 'Organization', 'name': 'Blockworx', 'url': 'https://blockworx.org/'},
+            items.append({'@context': 'https://schema.org', '@type': 'Dataset', 'name': 'Keys and Bones open bitcoin data',
+                          'description': cat.get('note', meta.get('description', '')), 'url': 'https://keysandbones.com/data.html',
+                          'isAccessibleForFree': True, 'license': 'https://keysandbones.com/sources.html',
+                          'creator': {'@type': 'Organization', 'name': 'Keys and Bones', 'url': 'https://keysandbones.com/'},
                           'keywords': ['bitcoin', 'on-chain', 'valuation', 'mining', 'ETF'],
                           'dateModified': cat.get('built', '')[:10],
                           'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json', 'name': f.get('title', ''), 'contentUrl': f['url']}
@@ -476,18 +475,18 @@ def page(meta, body, slug):
 <meta name="viewport" content="width=device-width,initial-scale=1">{NOT_FOUND if slug == '404.html' else ''}
 <title>{html.escape(t)}</title>
 <meta name="description" content="{html.escape(d)}">
-<link rel="canonical" href="https://blockworx.org/{slug}">
+<link rel="canonical" href="https://keysandbones.com/{slug}">
 <meta property="og:title" content="{html.escape(t)}">
 <meta property="og:description" content="{html.escape(d)}">
-<meta property="og:image" content="https://blockworx.org/assets/{og}">
-<meta property="og:url" content="https://blockworx.org/{slug}">
+<meta property="og:image" content="https://keysandbones.com/assets/{og}">
+<meta property="og:url" content="https://keysandbones.com/{slug}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e10">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">
-<link rel="alternate" type="application/rss+xml" title="Blockworx signal alerts" href="https://blockworx.org/data/alerts.xml">
+<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://keysandbones.com/weekly/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Keys and Bones signal alerts" href="https://keysandbones.com/data/alerts.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v={V}">
@@ -783,11 +782,11 @@ def build():
         s = open(f, encoding='utf-8').read()
         s = re.sub(r'<nav aria-label="Sections"[^>]*>.*?</nav>', lambda m: nav(f), s, count=1, flags=re.S)
         s = re.sub(r'<div class="ticker" aria-live="off">.*?<span id="tState">Connecting</span></div>\s*</div></div>', lambda m: TICKER, s, count=1, flags=re.S)
-        s = s.replace('<a class="logo" href="#top"', '<a class="logo" href="/"').replace('<img src="assets/wordmark.webp" alt="Blockworx" width="139"', '<img src="/assets/wordmark.webp" alt="Blockworx" width="139"')
+        s = s.replace('<a class="logo" href="#top"', '<a class="logo" href="/"').replace('<img src="assets/wordmark.webp" alt="Keys and Bones" width="213"', '<img src="/assets/wordmark.webp" alt="Keys and Bones" width="213"')
         s = re.sub(r'<footer>.*?</footer>', lambda m: foot(f), s, count=1, flags=re.S)
         s = re.sub(r'\?v=p\d+', f'?v={V}', s)
         if f == 'index.html': s = fill_prices(home_inject(s))
-        if 'application/rss+xml' not in s: s = s.replace('<link rel="manifest" href="site.webmanifest">', '<link rel="manifest" href="site.webmanifest">\n<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://blockworx.org/weekly/feed.xml">', 1)
+        if 'application/rss+xml' not in s: s = s.replace('<link rel="manifest" href="site.webmanifest">', '<link rel="manifest" href="site.webmanifest">\n<link rel="alternate" type="application/rss+xml" title="This week in bitcoin" href="https://keysandbones.com/weekly/feed.xml">', 1)
         if 'js/site.js' not in s: s = s.replace('<script src="js/ticker.js', SITE_JS.format(V=V) + '\n<script src="js/ticker.js', 1)
         open(f, 'w', encoding='utf-8').write(s)
     # chart names for the embed builder
@@ -800,7 +799,7 @@ def build():
     weeks = (['weekly/'] + sorted(f'weekly/{d}/' for d in os.listdir('weekly') if os.path.isfile(f'weekly/{d}/index.html'))) if os.path.isdir('weekly') else []
     urls = ['', 'charts.html', 'service-members.html'] + [b for b in built if b not in ('index.html', '404.html')] + charts + callers + weeks
     open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        ''.join(f'<url><loc>https://blockworx.org/{u}</loc></url>' for u in urls) + '</urlset>\n')
+        ''.join(f'<url><loc>https://keysandbones.com/{u}</loc></url>' for u in urls) + '</urlset>\n')
     print('built', built)
     check_directory()
 

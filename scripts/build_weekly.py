@@ -49,16 +49,16 @@ def body_of(j, k):
 <nav class="wk-nav">{f'<a href="/weekly/{prev["week"]}/"><small>← Previous week</small><b>{e(prev["title"])}</b></a>' if prev else '<span></span>'}{f'<a class="nx" href="/weekly/{nxt["week"]}/"><small>Next week →</small><b>{e(nxt["title"])}</b></a>' if nxt else ''}</nav>
 <p class="src">Written automatically from the data every Monday. Prices are daily closes (UTC) from Bitstamp; indicators match the charts. Educational only, not financial advice. {RSS_LINK}</p>'''
 for k, j in enumerate(issues):
-    meta = {'title': f"{j['title']} | This week in bitcoin, {span(j['start'], j['week'])} | Blockworx", 'description': short_desc(' '.join(f['t'] for f in j['facts'][:2])),
+    meta = {'title': f"{j['title']} | This week in bitcoin, {span(j['start'], j['week'])} | Keys and Bones", 'description': short_desc(' '.join(f['t'] for f in j['facts'][:2])),
             'h1': e(j['title']), 'lede': f"This week in bitcoin: {span(j['start'], j['week'])}.", 'crumb': '<a href="/weekly/">This week in bitcoin</a> / ' + span(j['start'], j['week']),
             'og': 'og-weekly.png', 'css': 'weekly.css', 'current': ''}
     os.makedirs(f"weekly/{j['week']}")
     pub = (dt.datetime.combine(D(j['week']) + dt.timedelta(days=1), dt.time(6), dt.timezone.utc)).isoformat()
-    url = f"https://blockworx.org/weekly/{j['week']}/"
-    org = {'@type': 'Organization', 'name': 'Blockworx', 'url': 'https://blockworx.org/', 'logo': {'@type': 'ImageObject', 'url': 'https://blockworx.org/assets/icon-512.png'}}
+    url = f"https://keysandbones.com/weekly/{j['week']}/"
+    org = {'@type': 'Organization', 'name': 'Keys and Bones', 'url': 'https://keysandbones.com/', 'logo': {'@type': 'ImageObject', 'url': 'https://keysandbones.com/assets/icon-512.png'}}
     art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': j['title'][:110], 'description': meta['description'], 'url': url, 'mainEntityOfPage': url,
-           'datePublished': pub, 'dateModified': pub, 'image': ['https://blockworx.org/assets/og-weekly.png'], 'author': org, 'publisher': org,
-           'isPartOf': {'@type': 'CreativeWorkSeries', 'name': 'This week in bitcoin', 'url': 'https://blockworx.org/weekly/'}, 'about': {'@type': 'Thing', 'name': 'Bitcoin'}}
+           'datePublished': pub, 'dateModified': pub, 'image': ['https://keysandbones.com/assets/og-weekly.png'], 'author': org, 'publisher': org,
+           'isPartOf': {'@type': 'CreativeWorkSeries', 'name': 'This week in bitcoin', 'url': 'https://keysandbones.com/weekly/'}, 'about': {'@type': 'Thing', 'name': 'Bitcoin'}}
     html_out = absl(page(meta, f'<section class="pg"><div class="wrap wk">{body_of(j, k)}</div></section>', f"weekly/{j['week']}/"))
     html_out = html_out.replace('</head>', f'<script type="application/ld+json">{json.dumps(art, ensure_ascii=False)}</script>\n<meta property="article:published_time" content="{pub}">\n</head>', 1)
     open(f"weekly/{j['week']}/index.html", 'w').write(html_out)
@@ -68,12 +68,12 @@ if issues:
     body = f'''<section class="pg"><div class="wrap wk"><p class="wk-sub">Latest: <b>{span(j['start'], j['week'])}</b> · <a href="/weekly/{j['week']}/">Permalink</a> · {RSS_LINK}</p>
 <h2 class="wk-h">{e(j['title'])}</h2>{body_of(j, 0)}
 {f'<div class="wk-sec"><h2>Earlier weeks</h2><ul class="wk-arch">{arch}</ul></div>' if arch else ''}</div></section>'''
-    meta = {'title': 'This week in bitcoin: price, indicators and predictions | Blockworx', 'description': 'A weekly summary written from the data: how bitcoin moved, which indicators crossed key levels, new report card signals and which predictions hit.',
+    meta = {'title': 'This week in bitcoin: price, indicators and predictions | Keys and Bones', 'description': 'A weekly summary written from the data: how bitcoin moved, which indicators crossed key levels, new report card signals and which predictions hit.',
             'h1': 'This week in bitcoin', 'lede': 'What changed this week, written straight from the data every Monday: the price, indicators that crossed key levels, new signals and graded predictions. No opinions.', 'og': 'og-weekly.png', 'css': 'weekly.css', 'current': ''}
     open('weekly/index.html', 'w').write(absl(page(meta, body, 'weekly/')))
-    items = ''.join(f'''<item><title>{e(x['title'])}</title><link>https://blockworx.org/weekly/{x['week']}/</link><guid isPermaLink="true">https://blockworx.org/weekly/{x['week']}/</guid><pubDate>{format_datetime(dt.datetime.combine(D(x['week']) + dt.timedelta(days=1), dt.time(6), dt.timezone.utc))}</pubDate><description>{e(' '.join(f['t'] for f in x['facts'] + x.get('regime', []) + x['cross'] + x['signals'] + x['calls']))}</description></item>''' for x in issues[:30])
+    items = ''.join(f'''<item><title>{e(x['title'])}</title><link>https://keysandbones.com/weekly/{x['week']}/</link><guid isPermaLink="true">https://keysandbones.com/weekly/{x['week']}/</guid><pubDate>{format_datetime(dt.datetime.combine(D(x['week']) + dt.timedelta(days=1), dt.time(6), dt.timezone.utc))}</pubDate><description>{e(' '.join(f['t'] for f in x['facts'] + x.get('regime', []) + x['cross'] + x['signals'] + x['calls']))}</description></item>''' for x in issues[:30])
     open('weekly/feed.xml', 'w').write(f'''<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>This week in bitcoin | Blockworx</title><link>https://blockworx.org/weekly/</link><atom:link href="https://blockworx.org/weekly/feed.xml" rel="self" type="application/rss+xml"/><description>A weekly bitcoin summary written from the data: price, indicators, signals and graded predictions.</description><language>en-us</language><lastBuildDate>{format_datetime(dt.datetime.now(dt.timezone.utc))}</lastBuildDate>{items}</channel></rss>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>This week in bitcoin | Keys and Bones</title><link>https://keysandbones.com/weekly/</link><atom:link href="https://keysandbones.com/weekly/feed.xml" rel="self" type="application/rss+xml"/><description>A weekly bitcoin summary written from the data: price, indicators, signals and graded predictions.</description><language>en-us</language><lastBuildDate>{format_datetime(dt.datetime.now(dt.timezone.utc))}</lastBuildDate>{items}</channel></rss>
 ''')
     json.dump({'week': j['week'], 'start': j['start'], 'title': j['title'], 'change': j['change'], 'price': j['price']}, open('data/weekly/latest.json', 'w'))
 print(len(issues), 'weekly issues built')

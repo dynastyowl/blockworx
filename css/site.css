@@ -161,7 +161,7 @@ html.srch-open{overflow:hidden}
 .wk-strip em{flex:none;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#111;background:var(--or);border-radius:999px;padding:4px 10px}
 .wk-strip b{flex:1;font-size:16px}.wk-strip span{color:var(--orD);font-weight:800}.wk-strip:hover{border-color:var(--or)}
 @media(max-width:640px){.wk-strip{flex-wrap:wrap;gap:8px}.wk-strip b{flex-basis:100%;order:3}}
-/* "Charts by Blockworx" credit on SVG charts (canvas charts draw it in js/chart-engine.js) */
+/* "Charts by Keys and Bones" credit on SVG charts (canvas charts draw it in js/chart-engine.js) */
 svg text.bw-credit{font:600 11.5px Inter,system-ui,sans-serif;fill:var(--mut,#8a8a94);stroke:var(--card,#16161a);stroke-width:4px;stroke-linejoin:round;paint-order:stroke;opacity:.9}
 svg text.bw-credit tspan{fill:#f7931a}
 @media(max-width:600px){svg text.bw-credit{font-size:10.5px}}
@@ -347,3 +347,6 @@ footer .ft-end{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:10px;padding-
 /* flag emblem in the footer */
 footer .ft-fl{margin-left:auto;color:#fff3df;line-height:0;padding:4px;border-radius:8px;transition:transform .2s}footer .ft-fl svg{width:70px;height:50px}footer .ft-fl:hover{transform:rotate(-4deg) scale(1.08)}
 @media(max-width:760px){footer .ft-top>p,footer .ft-top>.ft-chm{order:2}footer .ft-fl{order:1}}
+
+/* move notice (js/site.js), until March 1, 2027 */
+.mvd{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;position:relative;background:#f7931a;color:#141416;padding:8px 52px 8px 20px;font-size:14px}.mvd p{margin:0}.mvd button{font:600 14px Inter,system-ui,sans-serif;color:#141416;background:none;border:0;cursor:pointer}.mvd .mvd-b{min-height:36px;padding:0 14px;border:1.5px solid #141416;border-radius:9px}.mvd .mvd-b:hover{background:#141416;color:#fff}.mvd .mvd-x{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:24px}.mvd :focus-visible{outline:3px solid #141416;outline-offset:2px}@media print{.mvd{display:none}}

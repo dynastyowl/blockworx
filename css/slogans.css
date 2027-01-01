@@ -138,3 +138,6 @@
 @media(max-width:760px){.sl-close .wrap{padding-block:84px}}
 .sl-close+footer{border-top:1px solid #2a2a30}
 @media (prefers-reduced-motion:reduce){.sl *,.sl::before{animation:none!important;transition:none!important}}
+
+.sl-home canvas.sl-flag{inset:56px 4vw 0 auto;width:min(36vw,600px);height:calc(100% - 56px)}
+@media(max-width:760px){.sl-home canvas.sl-flag{inset:auto 20px 0 20px;width:calc(100% - 40px);max-width:420px;height:300px}}

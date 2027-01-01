@@ -1,4 +1,4 @@
-// Blockworx military pay calculator. Mounts into #paycalc. Needs js/pay-data.js; uses BWLive for sats.
+// Keys and Bones military pay calculator. Mounts into #paycalc. Needs js/pay-data.js; uses BWLive for sats.
 (function(){
 const root = document.getElementById('paycalc');
 if (!root || !window.BW_PAY) return;

@@ -1,4 +1,4 @@
-/* Blockworx block strip: blocks waiting to be mined on the left, mined blocks on the right.
+/* Keys and Bones block strip: blocks waiting to be mined on the left, mined blocks on the right.
    Live from mempool.space's public API, in the visitor's browser. Shared by the network page
    (and the homepage, if it goes there). Also exposes the site's fee colour scale as BWFee. */
 (function () {

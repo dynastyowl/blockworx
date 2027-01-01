@@ -1,5 +1,5 @@
 /* Shared live-data helpers for the price, whale watch, liquidations and network pages, the "Why did bitcoin move?"
-   box and the 1H/24H/7D chart ranges. Everything runs in the visitor's browser; nothing is stored by Blockworx. */
+   box and the 1H/24H/7D chart ranges. Everything runs in the visitor's browser; nothing is stored by Keys and Bones. */
 window.BWFeed = (function(){
   const CB = 'https://api.exchange.coinbase.com/products/BTC-USD/', MP = 'https://mempool.space/api';
   const get = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(r.status); return r.json(); };

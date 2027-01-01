@@ -1,4 +1,4 @@
-// Static reference data for Blockworx. Historical figures are approximate.
+// Static reference data for Keys and Bones. Historical figures are approximate.
 // Update yearly averages and the quarterly series once a year (or swap in a cached feed).
 window.BW = {
   // Approximate quarter-end BTC/USD closes, Q1 2013 through Q4 2025

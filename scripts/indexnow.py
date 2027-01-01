@@ -9,7 +9,7 @@ Run after the daily commit is pushed: python scripts/indexnow.py
 import json, sys, urllib.request
 
 KEY = 'c6413e449836cfcfa383aef696d67803'
-HOST = 'blockworx.org'
+HOST = 'keysandbones.com'
 
 
 def main():

@@ -1,9 +1,7 @@
 """Generate 1200x630 social preview images in assets/ (run locally: python scripts/make_og.py)."""
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import subprocess
 def font(name, size):
-    path = subprocess.run(['fc-match', '-f', '%{file}', name], capture_output=True, text=True).stdout
-    return ImageFont.truetype(path, size)
+    return ImageFont.truetype('scripts/fonts/' + {'Archivo Black': 'ArchivoBlack-Regular.ttf', 'Inter:weight=500': 'Inter-Medium.otf', 'Inter:weight=600': 'Inter-SemiBold.otf'}[name], size)
 CARDS = {
  'og-planet.png': ('Is bitcoin bad for the planet?', 'Half a percent of the world’s power. Both sides, sourced.'),
  'og-objections.png': ('But what about…?', 'Twelve objections to bitcoin, answered fairly.'),
@@ -32,7 +30,7 @@ CARDS = {
  'og-news.png': ('Bitcoin news', 'Only bitcoin, with the price when each story came out.'),
  'og-market.png': ('Live bitcoin market', 'Where the price could go next, and the walls in its way.'),
  'og-battle.png': ('Battle of the Blocks', 'Bitcoin buyers vs sellers, live in 3D.'),
- 'og-about.png': ('About Blockworx', 'Free, independent, bitcoin-only. Sourced data, no ads.'),
+ 'og-about.png': ('About Keys and Bones', 'Free, independent, bitcoin-only. Sourced data, no ads.'),
  'og-why.png': ('Why Bitcoin only', 'Give me hard money, or give me death.'),
  'og-alerts.png': ('Signal alerts', 'Hear when the bitcoin cycle turns. About ten a year.'),
  'og-growing.png': ('Bitcoin is growing up', 'Every cycle has crashed less than the one before.'),
@@ -53,7 +51,7 @@ CARDS = {
  'og-family.png': ('Family emergency kit', 'A letter that tells your family how to recover your bitcoin.'),
  'og-pcs.png': ('PCS move planner', 'BAH, state taxes and a moving checklist for bitcoin holders.'),
  'og-weekly.png': ('This week in bitcoin', 'Price, indicators, signals and graded predictions. Every Monday.'),
- 'og-originals.png': ('Blockworx Originals', 'The Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap.'),
+ 'og-originals.png': ('Keys and Bones Originals', 'The Cycle Gauge, Paycheck Multiple, work-hours and Optimism Gap.'),
  'og-regime.png': ('Regime map', 'Where bitcoin is in its cycle, the trap detector and a strategy tester.'),
  'og-valuation.png': ('What is bitcoin worth?', 'DCF, monetary and network valuation models, run daily.'),
  'og-treasuries.png': ('Bitcoin treasury companies', 'Holdings, mNAV, dilution and debt for every bitcoin bank.'),
@@ -69,7 +67,7 @@ CARDS = {
  'og-builder.png': ('Bitcoin chart builder', 'Overlay any series from 140+ charts. Save and share.'),
  'og-stack.png': ('Bitcoin stack tracker', 'Your cost basis and profit, kept privately in your browser.'),
  'og-data.png': ('Free bitcoin data', 'The JSON files behind every chart. No key, updated daily.'),
- 'og-tradingview.png': ('TradingView scripts', 'Blockworx indicators as free Pine Script.'),
+ 'og-tradingview.png': ('TradingView scripts', 'Keys and Bones indicators as free Pine Script.'),
  'og-blocks.png': ('Block archaeology', 'The blocks that changed bitcoin, and what is inside them.'),
  'og-hodl.png': ('Can you beat just holding?', 'Trade real bitcoin history blind. Most people lose to the holder.'),
  'og-exit.png': ('Exit plan tester', 'Take profit in steps as the Cycle Gauge heats up, tested on every cycle.'),
@@ -106,6 +104,6 @@ for fn, (title, sub) in CARDS.items():
     y = H - 150 - len(lines) * 88
     for l in lines: d.text((72, y), l, font=tf, fill=(255, 255, 255)); y += 88
     d.text((74, y + 14), sub, font=font('Inter:weight=500', 34), fill=(201, 201, 209))
-    d.text((W - 72, 92), 'blockworx.org', font=font('Inter:weight=600', 28), fill=(247, 147, 26), anchor='ra')
+    d.text((W - 72, 92), 'keysandbones.com', font=font('Inter:weight=600', 28), fill=(247, 147, 26), anchor='ra')
     im.save('assets/' + fn)
 print('ok', len(CARDS))

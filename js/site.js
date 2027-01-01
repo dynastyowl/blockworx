@@ -20,7 +20,7 @@ const KIND = {Chart: '#f7931a', Tool: '#3ddc84', Guide: '#8fa8ff', Page: '#b18cf
 function open(){
   if (!box){
     box = document.createElement('div'); box.className = 'srch'; box.hidden = true;
-    box.innerHTML = `<div class="srch-bg" data-close></div><div class="srch-panel" role="dialog" aria-modal="true" aria-label="Search Blockworx">
+    box.innerHTML = `<div class="srch-bg" data-close></div><div class="srch-panel" role="dialog" aria-modal="true" aria-label="Search Keys and Bones">
       <div class="srch-in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input type="search" placeholder="Search charts, tools, guides and terms" aria-label="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="srchList"><button type="button" data-close aria-label="Close search">Esc</button></div>
       <ul class="srch-list" id="srchList" role="listbox"></ul><p class="srch-foot">↑ ↓ to move · Enter to open · Esc to close</p></div>`;
@@ -419,4 +419,26 @@ window.BWShare = (function(){
     }
   });
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
+})();
+
+// ---- the move from blockworx.org (shows until March 1, 2027; delete this block after that) ----
+// Saved data lives in the browser under the old address. The button opens the old address in a small window, which
+// hands the bw- entries back with postMessage (cloudflare/old-domain-worker.js). Nothing passes through a server.
+(function(){
+  const OLD = 'https://blockworx.org', DONE = 'bw-moved', bar = document.querySelector('.topbar');
+  const ls = f => { try { return f(localStorage); } catch(e){ return null; } };
+  if (!bar || window.top !== window || Date.now() > Date.UTC(2027, 2, 1) || ls(s => s.getItem(DONE))) return;
+  const el = document.createElement('div'); el.className = 'mvd'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'New name');
+  el.innerHTML = '<p><b>Blockworx is now Keys and Bones.</b> Same site, new name.</p><button type="button" class="mvd-b">Bring my saved data</button><button type="button" class="mvd-x" aria-label="Close">&times;</button>';
+  const msg = t => { el.querySelector('p').textContent = t; }, done = () => ls(s => s.setItem(DONE, '1'));
+  el.querySelector('.mvd-x').onclick = () => { done(); el.remove(); };
+  el.querySelector('.mvd-b').onclick = () => { if (!window.open(OLD + '/carry', 'bwcarry', 'width=460,height=340')) msg('Your browser blocked the window. Allow pop-ups for this site and try again.'); };
+  addEventListener('message', e => {
+    if (e.origin !== OLD || !e.data || e.data.t !== 'bw-carry' || typeof e.data.d !== 'object') return;
+    const rows = Object.entries(e.data.d || {}).filter(([k, v]) => k.startsWith('bw-') && k !== DONE && typeof v === 'string');
+    rows.forEach(([k, v]) => ls(s => s.setItem(k, v)));
+    if (!rows.length) return msg('Nothing was saved on the old site in this browser.');
+    done(); msg('Your saved data is here. Reloading…'); setTimeout(() => location.reload(), 900);
+  });
+  bar.before(el);
 })();

@@ -37,7 +37,7 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     f = ROOT / 'places-map.json'
     if f.exists() and now - dt.datetime.fromisoformat(json.loads(f.read_text())['updated']) < dt.timedelta(days=6.5): return print('places: refreshed weekly, not due yet')
-    req = urllib.request.Request('https://api.btcmap.org/v4/places?fields=' + F, headers={'User-Agent': 'blockworx.org weekly update'})
+    req = urllib.request.Request('https://api.btcmap.org/v4/places?fields=' + F, headers={'User-Agent': 'keysandbones.com weekly update'})
     yes = lambda p, k: p.get('osm:payment:' + k) == 'yes'
     build([[p['id'], round(p['lat'], 5), round(p['lon'], 5), p.get('icon') or 'storefront', (p.get('name') or '')[:70], (p.get('address') or p.get('osm:addr:city') or '')[:90], (p.get('verified_at') or '')[:10],
             yes(p, 'lightning') | yes(p, 'onchain') * 2 | yes(p, 'lightning_contactless') * 4] for p in json.load(urllib.request.urlopen(req, timeout=180)) if p.get('lat') is not None and p.get('lon') is not None and not p.get('deleted_at')], now)

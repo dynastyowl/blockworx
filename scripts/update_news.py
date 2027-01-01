@@ -40,7 +40,7 @@ TOPICS = [
 MOVE = R(r'^bitcoin(?: price)? (?:briefly |now )?(?:tops|taps|nears|slips|pares|holds|trades|tests|falls|drops|rises|jumps|climbs|surges|roars|slides|dips|hits|reclaims|sinks|gains|rallies)\b.*\$')
 ETF = R(r'\betfs?\b')
 PRICE = R(r'\$\d+(?:\.\d+)?k\b|\bprice\b|rally|breakout|traders?\b|\bbulls?\b|\bbears?\b|\byields?\b|\bfed\b|downside|upside|support\b|resistance')
-LINKS = [  # the Blockworx page with the data behind the story
+LINKS = [  # the Keys and Bones page with the data behind the story
     (R(r'\betfs?\b'), 'etfs.html', 'See ETF holdings and flows'),
     (R(r'\bsatoshi\b'), 'satoshi.html', 'See the evidence on Satoshi'),
     (R(r'\bstrategy\b|saylor|strive|metaplanet|\bstrc\b|\bmstr\b|treasur(?:y|ies) (?:compan|firm)'), 'treasuries.html', 'See company holdings'),
@@ -89,7 +89,7 @@ def wanted(outlet, h, tags, url):
 def get(url, tries=2):
     for k in range(tries):
         try:
-            q = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; BlockworxNews/1.0; +https://blockworx.org/news.html)', 'Accept': 'application/rss+xml, application/atom+xml, application/xml, application/json, */*'})
+            q = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; Keys and BonesNews/1.0; +https://keysandbones.com/news.html)', 'Accept': 'application/rss+xml, application/atom+xml, application/xml, application/json, */*'})
             with urllib.request.urlopen(q, timeout=40) as r: return r.read()
         except Exception as e:
             last = e; time.sleep(3 * (k + 1))

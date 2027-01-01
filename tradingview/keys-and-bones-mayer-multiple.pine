@@ -1,8 +1,8 @@
-// Blockworx Mayer Multiple
-// From Blockworx (https://blockworx.org). Price divided by its 200-day average, with the 0.8, 1.0 and 2.4 levels used on blockworx.org/charts/mayer-multiple/
+// Keys and Bones Mayer Multiple
+// From Keys and Bones (https://keysandbones.com). Price divided by its 200-day average, with the 0.8, 1.0 and 2.4 levels used on keysandbones.com/charts/mayer-multiple/
 // Free to use and share. Best on a long-history bitcoin chart such as INDEX:BTCUSD or BITSTAMP:BTCUSD, daily timeframe.
 //@version=6
-indicator("Blockworx Mayer Multiple", shorttitle="BW Mayer", overlay=false)
+indicator("Keys and Bones Mayer Multiple", shorttitle="BW Mayer", overlay=false)
 dClose = request.security(syminfo.tickerid, "D", close)
 dAvg = request.security(syminfo.tickerid, "D", ta.sma(close, 200))
 mm = dClose / dAvg

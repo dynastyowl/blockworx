@@ -1,4 +1,4 @@
-// Blockworx Originals page: today's readings, the Cycle Gauge dial and its honest test, turn tables and the share card.
+// Keys and Bones Originals page: today's readings, the Cycle Gauge dial and its honest test, turn tables and the share card.
 (function(){
 const $ = id => document.getElementById(id); if (!$('orToday')) return;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -110,7 +110,7 @@ $('orShare') && $('orShare').addEventListener('click', () => {
   const F = (w, z) => `${w} ${z}px Inter, "Helvetica Neue", Arial, sans-serif`;
   x.fillStyle = '#0d0d0f'; x.fillRect(0, 0, W, H);
   const gr = x.createRadialGradient(W, 0, 0, W, 0, 760); gr.addColorStop(0, 'rgba(247,147,26,.3)'); gr.addColorStop(1, 'rgba(247,147,26,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#f7931a'; x.font = F(900, 34); x.fillText('Blockworx', 64, 84);
+  x.fillStyle = '#f7931a'; x.font = F(900, 34); x.fillText('Keys and Bones', 64, 84);
   x.fillStyle = '#a3a3ad'; x.font = F(600, 24); x.fillText('Paycheck Multiple', 270, 82);
   x.fillStyle = '#fff'; x.font = F(800, 64); x.fillText('1 bitcoin =', 64, 210);
   x.fillStyle = '#f7931a'; x.font = F(900, 128); x.fillText(`${L.paycheck.now.toFixed(1)} months`, 60, 340);
@@ -122,9 +122,9 @@ $('orShare') && $('orShare').addEventListener('click', () => {
   x.fillStyle = '#a3a3ad'; x.font = F(500, 20); x.fillText('last 4 years', 860, 262);
   x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(64, 470, W - 128, 2);
   x.fillStyle = '#a3a3ad'; x.font = F(500, 24); x.fillText(`E-4 over 2 years: ${usd(L.paycheck.pay)}/month · BTC ${usd(L.price)} · ${nice(L.asof)}`, 64, 530);
-  x.fillStyle = '#f7931a'; x.font = F(800, 26); x.textAlign = 'right'; x.fillText('blockworx.org/originals.html', W - 64, 590);
+  x.fillStyle = '#f7931a'; x.font = F(800, 26); x.textAlign = 'right'; x.fillText('keysandbones.com/originals.html', W - 64, 590);
   c.toBlob(async b => {
-    const file = new File([b], 'blockworx-paycheck-multiple.png', {type: 'image/png'}), text = `1 bitcoin = ${L.paycheck.now.toFixed(1)} months of E-4 basic pay. https://blockworx.org/originals.html#paycheck`;
+    const file = new File([b], 'keys-and-bones-paycheck-multiple.png', {type: 'image/png'}), text = `1 bitcoin = ${L.paycheck.now.toFixed(1)} months of E-4 basic pay. https://keysandbones.com/originals.html#paycheck`;
     try { if (navigator.canShare && navigator.canShare({files: [file]})) return await navigator.share({files: [file], text}); } catch(e){ if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, 'image/png');

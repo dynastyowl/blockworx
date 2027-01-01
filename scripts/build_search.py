@@ -29,7 +29,7 @@ for f in sorted(glob.glob('*.html')):
     title = strip(re.search(r'<title>(.*?)</title>', s, re.S).group(1)).split(' | ')[0]
     desc = (re.search(r'<meta name="description" content="([^"]*)"', s) or [None, ''])[1]
     url = '/' if f == 'index.html' else '/' + f
-    add('Blockworx home' if f == 'index.html' else title, url, 'Tool' if f in TOOLS else 'Page', html.unescape(desc))
+    add('Keys and Bones home' if f == 'index.html' else title, url, 'Tool' if f in TOOLS else 'Page', html.unescape(desc))
     body = s.split('</header>', 1)[-1].split('<footer>', 1)[0]
     # homepage and long guides: sections and headings that carry an id
     for m in re.finditer(r'<section id="([\w-]+)"[^>]*>(.*?)</section>', body, re.S):

@@ -18,7 +18,7 @@ BUDGET, used = 600, 0      # requests per run, to stay under the free limit; the
 
 
 def fetch(url, timeout=30):
-    r = urllib.request.Request(url, headers={'User-Agent': 'blockworx.org whale watch'})
+    r = urllib.request.Request(url, headers={'User-Agent': 'keysandbones.com whale watch'})
     with urllib.request.urlopen(r, timeout=timeout) as f: return f.read()
 
 

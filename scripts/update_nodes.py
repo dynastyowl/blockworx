@@ -8,7 +8,7 @@ URL = 'https://luke.dashjr.org/programs/bitcoin/files/charts/data/history.txt'
 raw = None
 for k in range(4):
     try:
-        raw = urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'blockworx.org node chart (once a day)'}), timeout=60).read().decode('utf-8', 'replace'); break
+        raw = urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'keysandbones.com node chart (once a day)'}), timeout=60).read().decode('utf-8', 'replace'); break
     except Exception as e:
         print('nodes:', repr(e)[:120]); time.sleep(5 * (k + 1))
 if raw is None: sys.exit(0)   # keep yesterday's file

@@ -1,4 +1,4 @@
-// Blockworx Originals: computes the four site-made indicators from the repo's data files.
+// Keys and Bones Originals: computes the four site-made indicators from the repo's data files.
 //   Cycle Gauge        average of five expanding-window percentiles (no look-ahead)
 //   Paycheck Multiple  BTC price ÷ monthly basic pay of an E-4 with over 2 years of service
 //   Work-hours         BTC price ÷ average hourly earnings, all private employees (BLS via FRED)

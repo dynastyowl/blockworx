@@ -5,7 +5,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;',
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], nice = d => { const [y, m, x] = d.split('-'); return `${MON[+m - 1]} ${+x}, ${y}`; };
 const COL = {cold: '#4da3ff', mid: '#8a8a94', hot: '#ff5c5c'}, usd = v => '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)), cap = s => s[0].toUpperCase() + s.slice(1), pct = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)).toLocaleString('en-US') + '%';
 const root = document.querySelector('.al'), day = new Date().toISOString().slice(0, 10);
-const FEED = 'https://blockworx.org/data/alerts.xml';
+const FEED = 'https://keysandbones.com/data/alerts.xml';
 $('alCopy').onclick = () => { const b = $('alCopy'), done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy the feed address'; }, 2200); }; (navigator.clipboard ? navigator.clipboard.writeText(FEED) : Promise.reject()).then(() => done('Copied'), () => done(FEED)); };
 fetch('/data/alerts.json?d=' + day).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(j => {
   const all = [...j.live.map(a => ({...a, live: true})), ...j.replay].sort((a, b) => a.d < b.d ? 1 : -1), n = j.now;
@@ -26,7 +26,7 @@ fetch('/data/alerts.json?d=' + day).then(r => { if (!r.ok) throw r.status; retur
     $('alLog').innerHTML = `<div class="al-e hd"><i style="background:none"></i><time>Date</time><div>Alert</div><span>Price</span><b>A year later</b></div>` + L.slice(0, lim).map(a => `<div class="al-e" style="--c:${COL[a.items[0].side]}"><i></i><time datetime="${a.d}">${nice(a.d)}</time><div>${a.items.map((i, k) => `<a href="${esc(i.href)}">${esc(i.t)}${a.live && !k ? '<em>Live</em>' : ''}</a>`).join('')}</div><span>${usd(a.price)}</span>${a.y1 == null ? '<b class="so">Too soon</b>' : `<b class="${a.y1 >= 0 ? 'pos' : 'neg'}">${pct(a.y1)}</b>`}</div>`).join('');
     $('alMore').hidden = L.length <= lim;
     if (D){ const at = d => Math.round((Date.parse(d) - D.T[0]) / 864e5), ev = s => L.flatMap(a => a.items.filter(i => i.side === s).slice(0, 1).map(() => ({x: D.T[at(a.d)], y: D.c[at(a.d)], up: s === 'cold', color: COL[s]}))).filter(e => e.y);
-      $('alChart').innerHTML = ''; ch = BWChart.create($('alChart'), {X: D.T, xMin: Date.UTC(2012, 0, 1), left: {log: true, min: 2, max: 400000, label: 'Price (USD)', fmt: {money: true}}, image: {title: 'Every Blockworx signal alert', file: 'signal-alerts', url: 'blockworx.org/alerts'},
+      $('alChart').innerHTML = ''; ch = BWChart.create($('alChart'), {X: D.T, xMin: Date.UTC(2012, 0, 1), left: {log: true, min: 2, max: 400000, label: 'Price (USD)', fmt: {money: true}}, image: {title: 'Every Keys and Bones signal alert', file: 'signal-alerts', url: 'keysandbones.com/alerts'},
         series: [{type: 'line', name: 'BTC price', y: D.c, color: '#f7931a', width: 1.8, fmt: {money: true}}, {type: 'events', name: 'Cold side', color: COL.cold, events: ev('cold')}, {type: 'events', name: 'Hot side', color: COL.hot, events: ev('hot')}, {type: 'events', name: 'Neutral', color: COL.mid, events: ev('mid')}],
         tipExtra: i => { const d = new Date(D.T[i]).toISOString().slice(0, 10), a = L.find(x => x.d === d); return a ? a.items.map(q => `<div><i style="background:${COL[q.side]}"></i>${esc(q.t)}</div>`).join('') : ''; }}); ch.setRange(-Infinity, null); }
   }

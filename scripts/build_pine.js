@@ -1,4 +1,4 @@
-// TradingView (Pine Script v6) versions of Blockworx indicators that only need price -> tradingview/*.pine.
+// TradingView (Pine Script v6) versions of Keys and Bones indicators that only need price -> tradingview/*.pine.
 // The power-law fit is refitted to all daily closes each time this runs, so the constants match the site.
 // Run after the data update: node scripts/build_pine.js
 const fs = require('fs'), path = require('path');
@@ -16,13 +16,13 @@ const LO = res[Math.floor(0.005 * (n - 1))], HI = res[Math.floor(0.995 * (n - 1)
 const f = v => v.toFixed(6);
 
 const HEAD = (title, what) => `// ${title}
-// From Blockworx (https://blockworx.org). ${what}
+// From Keys and Bones (https://keysandbones.com). ${what}
 // Free to use and share. Best on a long-history bitcoin chart such as INDEX:BTCUSD or BITSTAMP:BTCUSD, daily timeframe.
 //@version=6
 `;
-const FIT = `// Power-law fit by Blockworx: log10(price) = A + B * log10(days since Jan 3, 2009), least squares on every
+const FIT = `// Power-law fit by Keys and Bones: log10(price) = A + B * log10(days since Jan 3, 2009), least squares on every
 // daily close since July 17, 2010. Floor and ceiling are the 0.5% and 99.5% percentiles of the distance from the fit.
-// Refitted ${today}; the live version is at blockworx.org/charts/power-law/
+// Refitted ${today}; the live version is at keysandbones.com/charts/power-law/
 A = ${f(A)}
 B = ${f(B)}
 LO = ${f(LO)}
@@ -33,7 +33,7 @@ fitLog = A + B * math.log10(days)
 `;
 
 const files = {
-  'blockworx-mayer-multiple.pine': HEAD('Blockworx Mayer Multiple', 'Price divided by its 200-day average, with the 0.8, 1.0 and 2.4 levels used on blockworx.org/charts/mayer-multiple/') + `indicator("Blockworx Mayer Multiple", shorttitle="BW Mayer", overlay=false)
+  'keys-and-bones-mayer-multiple.pine': HEAD('Keys and Bones Mayer Multiple', 'Price divided by its 200-day average, with the 0.8, 1.0 and 2.4 levels used on keysandbones.com/charts/mayer-multiple/') + `indicator("Keys and Bones Mayer Multiple", shorttitle="BW Mayer", overlay=false)
 dClose = request.security(syminfo.tickerid, "D", close)
 dAvg = request.security(syminfo.tickerid, "D", ta.sma(close, 200))
 mm = dClose / dAvg
@@ -43,7 +43,7 @@ hline(1.0, "At the 200-day average", color=color.gray, linestyle=hline.style_dot
 hline(0.8, "Cheap (0.8)", color=color.green, linestyle=hline.style_dashed)
 bgcolor(mm > 2.4 ? color.new(color.red, 85) : mm < 0.8 ? color.new(color.green, 85) : na)
 `,
-  'blockworx-mayer-bands.pine': HEAD('Blockworx Mayer Bands', 'The 200-day average times 0.6, 0.8, 1, 1.6 and 2.4, as on blockworx.org/charts/mayer-bands/') + `indicator("Blockworx Mayer Bands", shorttitle="BW Mayer Bands", overlay=true)
+  'keys-and-bones-mayer-bands.pine': HEAD('Keys and Bones Mayer Bands', 'The 200-day average times 0.6, 0.8, 1, 1.6 and 2.4, as on keysandbones.com/charts/mayer-bands/') + `indicator("Keys and Bones Mayer Bands", shorttitle="BW Mayer Bands", overlay=true)
 avg = request.security(syminfo.tickerid, "D", ta.sma(close, 200))
 plot(avg * 2.4, "2.4x (tops)", color=color.red)
 plot(avg * 1.6, "1.6x", color=color.yellow)
@@ -51,7 +51,7 @@ plot(avg, "200-day average", color=color.white)
 plot(avg * 0.8, "0.8x", color=color.green)
 plot(avg * 0.6, "0.6x (deep lows)", color=color.blue)
 `,
-  'blockworx-four-year-multiple.pine': HEAD('Blockworx 1458 Day MA Multiple', 'Price divided by its four-year (1458-day) average, as on blockworx.org/charts/sma-1458-multiple/. Needs at least 1458 daily bars.') + `indicator("Blockworx 4-Year MA Multiple", shorttitle="BW 4Y Multiple", overlay=false)
+  'keys-and-bones-four-year-multiple.pine': HEAD('Keys and Bones 1458 Day MA Multiple', 'Price divided by its four-year (1458-day) average, as on keysandbones.com/charts/sma-1458-multiple/. Needs at least 1458 daily bars.') + `indicator("Keys and Bones 4-Year MA Multiple", shorttitle="BW 4Y Multiple", overlay=false)
 dClose = request.security(syminfo.tickerid, "D", close)
 dAvg = request.security(syminfo.tickerid, "D", ta.sma(close, 1458))
 m = dClose / dAvg
@@ -59,12 +59,12 @@ plot(m, "Price / 1458-day average", color=color.orange, linewidth=2)
 hline(1.0, "At the four-year average", color=color.gray, linestyle=hline.style_dotted)
 bgcolor(m < 1.0 ? color.new(color.green, 85) : na)
 `,
-  'blockworx-power-law-bands.pine': HEAD('Blockworx Power Law Bands', 'The long-run power-law trend of bitcoin with its historical floor and ceiling.') + `indicator("Blockworx Power Law Bands", shorttitle="BW Power Law", overlay=true)
+  'keys-and-bones-power-law-bands.pine': HEAD('Keys and Bones Power Law Bands', 'The long-run power-law trend of bitcoin with its historical floor and ceiling.') + `indicator("Keys and Bones Power Law Bands", shorttitle="BW Power Law", overlay=true)
 ${FIT}plot(math.pow(10, fitLog + HI), "Ceiling", color=color.red)
 plot(math.pow(10, fitLog), "Power-law trend", color=color.orange, linewidth=2)
 plot(math.pow(10, fitLog + LO), "Floor", color=color.green)
 `,
-  'blockworx-power-law-oscillator.pine': HEAD('Blockworx Power Law Oscillator', 'Where price sits between the power-law floor (0) and ceiling (1), as on blockworx.org/charts/power-law-oscillator/') + `indicator("Blockworx Power Law Oscillator", shorttitle="BW PL Osc", overlay=false)
+  'keys-and-bones-power-law-oscillator.pine': HEAD('Keys and Bones Power Law Oscillator', 'Where price sits between the power-law floor (0) and ceiling (1), as on keysandbones.com/charts/power-law-oscillator/') + `indicator("Keys and Bones Power Law Oscillator", shorttitle="BW PL Osc", overlay=false)
 ${FIT}osc = (math.log10(close) - fitLog - LO) / (HI - LO)
 plot(osc, "Oscillator", color=color.orange, linewidth=2)
 hline(1.0, "Ceiling", color=color.red, linestyle=hline.style_dashed)

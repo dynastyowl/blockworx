@@ -10,7 +10,7 @@ import csv, io, json, os, time, datetime as dt, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT, LOG = os.path.join(ROOT, 'data', 'gold.json'), os.path.join(ROOT, 'data', 'gold-log.txt')
 START = '2010-07-01'
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; BlockworxData/1.0; +https://blockworx.org)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; Keys and BonesData/1.0; +https://keysandbones.com)'}
 log = []
 def get(url, timeout=40):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r: return r.read()

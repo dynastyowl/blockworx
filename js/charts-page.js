@@ -11,7 +11,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-');
 // section look: icon, color, one-line blurb
 const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const META = {
-  'Blockworx Originals': ['#ffb000', '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', 'Indicators made here: the Cycle Gauge, Signal Consensus, the Cycle Rhyme Score, Miner Stress, Treasury Froth, Leverage Heat, the Paycheck Multiple and more.'],
+  'Keys and Bones Originals': ['#ffb000', '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', 'Indicators made here: the Cycle Gauge, Signal Consensus, the Cycle Rhyme Score, Miner Stress, Treasury Froth, Leverage Heat, the Paycheck Multiple and more.'],
   'Moving Averages': ['#f7931a', '<path d="M3 17c4-9 6-9 9-3s5 6 9-5"/>', 'Price against its long-run averages and the multiples that marked past tops and bottoms.'],
   'Price': ['#ffb347', '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', 'Price history, drawdowns, returns by day, month, quarter and year.'],
   'Indicators': ['#5ac8fa', '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/>', 'Momentum oscillators like RSI and MACD.'],
@@ -60,7 +60,7 @@ $('pick').innerHTML = `<option value="">All charts</option>` + SECS.map(s => `<o
 $('pick').addEventListener('change', e => { location.href = e.target.value ? '/charts/' + e.target.value + '/' : '/charts.html'; });
 
 if (!cur){
-  document.title = 'Bitcoin Charts | Blockworx';
+  document.title = 'Bitcoin Charts | Keys and Bones';
   document.body.classList.add('cindex');
   const tools = CH.filter(isTool).length;
   $('main').innerHTML = `<div class="ihero"><h1>Bitcoin charts</h1>
@@ -92,7 +92,7 @@ if (!cur){
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ links.forEach(a => a.classList.toggle('on', a.dataset.s === en.target.dataset.s)); const a = links.find(l => l.dataset.s === en.target.dataset.s); if (a) chips.scrollTo({left: a.offsetLeft - chips.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth'}); } }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('#main .grp[data-s]').forEach(g => io.observe(g));
 } else {
-  document.title = cur.title + ' | Blockworx Charts';
+  document.title = cur.title + ' | Keys and Bones Charts';
   const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', cur.desc);
   const keep = [...$('main').querySelectorAll('.ckeep')];   // server-rendered extras (e.g. seasonality) survive the redraw
   const read0 = ($('main').querySelector('.cread') || {}).outerHTML || '';   // today's finding from the static page, refreshed below with the live price
@@ -138,7 +138,7 @@ if (!cur){
     if (built.table) return drawTable(built.table);
     if (built.catbars) return drawBars(built);
     $('cbox').innerHTML = '';
-    built.image = {title: cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, find: built.find, source: built.source};
+    built.image = {title: cur.title, file: cur.id, url: 'keysandbones.com/charts/' + cur.id, find: built.find, source: built.source};
     const ch = BWChart.create($('cbox'), built), low = built.below ? linkPanel(built, ch) : null, more = built.panels ? infoPanels(built.panels(), cur.id) : [];
     const last = built.X[built.X.length - 1];
     if (built.xType !== 'num' && last){
@@ -187,8 +187,8 @@ if (!cur){
     $('embBtn').onclick = () => {
       let b = $('embBox');
       if (b){ b.remove(); $('embBtn').setAttribute('aria-expanded', 'false'); $('embBtn').classList.remove('active'); return; }
-      const src = `https://blockworx.org/embed.html?c=${cur.id}` + (Array.isArray(window.BW_OC) && window.BW_OC.length ? `&oc=${window.BW_OC.join(',')}` : '');
-      const code = `<iframe src="${src}" title="${esc(cur.title)}, by Blockworx" width="100%" height="440" style="border:0;border-radius:12px;max-width:900px" loading="lazy"></iframe>`;
+      const src = `https://keysandbones.com/embed.html?c=${cur.id}` + (Array.isArray(window.BW_OC) && window.BW_OC.length ? `&oc=${window.BW_OC.join(',')}` : '');
+      const code = `<iframe src="${src}" title="${esc(cur.title)}, by Keys and Bones" width="100%" height="440" style="border:0;border-radius:12px;max-width:900px" loading="lazy"></iframe>`;
       b = document.createElement('div'); b.id = 'embBox'; b.className = 'embbox';
       b.innerHTML = `<p><b>Put this chart on your own site.</b> Paste this where you want it. It updates daily and links back here.</p><textarea readonly rows="3" aria-label="Embed code">${esc(code)}</textarea><div><button type="button" class="tbtn" id="embCopy">Copy code</button> <a href="${esc(src)}" target="_blank" rel="noopener">Preview</a> · <a href="/embeds.html?w=chart&c=${cur.id}">Theme, size and widgets</a></div>`;
       $('cbox').after(b); $('embBtn').setAttribute('aria-expanded', 'true'); $('embBtn').classList.add('active');
@@ -237,7 +237,7 @@ function drawTable(t){
 }
 // the same image frame for heat tables and bar lists, which are HTML on the page
 function flatImage(b){
-  const o = {title: b.find || cur.title, file: cur.id, url: 'blockworx.org/charts/' + cur.id, sub: b.find ? cur.title + ' · ' + cur.desc : cur.desc, source: b.source};
+  const o = {title: b.find || cur.title, file: cur.id, url: 'keysandbones.com/charts/' + cur.id, sub: b.find ? cur.title + ' · ' + cur.desc : cur.desc, source: b.source};
   if (b.table){
     const t = b.table, rows = t.rows, rh = Math.min(30, Math.max(22, 560 / rows.length));
     return BWChart.frame({...o, h: (rows.length + 1) * rh + 6, paint(g, w){ const c0 = 58, cw = (w - c0) / t.cols.length; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 12px Inter, sans-serif'; g.fillStyle = '#a3a3ad'; t.cols.forEach((c, i) => g.fillText(c, c0 + cw * (i + .5), rh / 2));
@@ -270,7 +270,7 @@ function linkPanel(built, top){
     q('.lk-f').textContent = v <= -w.chance ? `Over the last ${w.name.replace('1 year', 'year')}, bitcoin has tended to fall when the dollar rises.` : v >= w.chance ? `Over the last ${w.name.replace('1 year', 'year')}, bitcoin and the dollar have tended to move together.` : `Over the last ${w.name.replace('1 year', 'year')}, there’s no clear link between the two.`;
     q('.lk-k').innerHTML = [[num(v), `Now, on a scale from −1 to +1`], [pc(v * v), 'Of bitcoin’s weekly swings can be tied to the dollar'], [pc(share(cut, Infinity)), 'Of days since 2020 were below zero'], [pc(share(0, cut)), 'Of days before 2020 were below zero']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
     q('.lk-n').textContent = `Correlation of weekly moves (5 trading days) in DXY and bitcoin over the last ${w.n} trading days, through ${BWChart.MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}. The gray band is where 95% of readings land when the two histories are shuffled so they have nothing to do with each other. Shorter windows react faster but need a stronger reading to mean anything.`;
-    const S = top.state, z = S.zoomed ? [S.from, S.to] : null; spec.onZoom = mirror(() => top); spec.image = {title: 'Do the dollar and bitcoin move together?', file: 'dxy-bitcoin-correlation', url: 'blockworx.org/charts/dxy'};
+    const S = top.state, z = S.zoomed ? [S.from, S.to] : null; spec.onZoom = mirror(() => top); spec.image = {title: 'Do the dollar and bitcoin move together?', file: 'dxy-bitcoin-correlation', url: 'keysandbones.com/charts/dxy'};
     ch = BWChart.create(q('.lk-c'), spec); ch.setRange(from, null); if (z){ busy = true; ch.zoomTo(z[0], z[1], true); busy = false; }
   }
   built.onZoom = mirror(() => ch); q('.lk-w').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); };
@@ -285,7 +285,7 @@ function infoPanels(list, id){
     const box = document.createElement('section'); box.className = 'lk'; box.id = p.id; at.after(box); at = box;
     box.innerHTML = `<div class="lk-h"><div><h2>${p.h}</h2><p>${p.sub}</p></div>${p.views ? `<div class="lk-w" role="group" aria-label="Dates">${p.views.map((v, i) => `<button type="button" class="tbtn" data-i="${i}">${v[0]}</button>`).join('')}</div>` : ''}</div>${p.find ? `<p class="lk-f">${p.find}</p>` : ''}${p.kpis ? `<div class="lk-k">${p.kpis.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>` : ''}${p.spec ? '<div class="cbox lk-c"></div>' : ''}${p.table ? `<div class="tscroll"><table class="lk-t"><thead><tr>${p.table.cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map(r => `<tr>${r.join('')}</tr>`).join('')}</tbody></table></div>` : ''}${p.note ? `<p class="note lk-n">${p.note}</p>` : ''}`;
     if (!p.spec) return;
-    p.spec.image = {title: p.h, file: `${id}-${p.id}`, url: 'blockworx.org/charts/' + id};
+    p.spec.image = {title: p.h, file: `${id}-${p.id}`, url: 'keysandbones.com/charts/' + id};
     const ch = BWChart.create(box.querySelector('.lk-c'), p.spec); ch.setRange(p.spec.xMin != null ? p.spec.xMin : -Infinity, null);
     if (p.views){
       const show = i => { const v = p.views[i], X = p.spec.X; box.querySelectorAll('.lk-w button').forEach((b, k) => { b.classList.toggle('active', k === i); b.setAttribute('aria-pressed', k === i); }); ch.setRange(Math.max(X[0], v[1]), v[2] >= X[X.length - 1] ? null : v[2]); };

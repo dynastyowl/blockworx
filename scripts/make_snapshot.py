@@ -40,7 +40,7 @@ im = Image.new('RGB', (W, H), (13, 13, 15)); d = ImageDraw.Draw(im)
 for r in range(700, 0, -10):  # soft orange glow top right
     a = int(42 * (1 - r / 700)); d.ellipse((W - r, -r, W + r, r), fill=(13 + a, 13 + a // 2, 15))
 OR, MUT, WH = (247, 147, 26), (154, 154, 163), (255, 255, 255)
-d.text((64, 64), 'Blockworx', font=F('ArchivoBlack-Regular.ttf', 40), fill=OR)
+d.text((64, 64), 'Keys and Bones', font=F('ArchivoBlack-Regular.ttf', 40), fill=OR)
 d.text((W - 64, 74), today.strftime('Week of %b %-d, %Y'), font=F('Inter-SemiBold.otf', 26), fill=MUT, anchor='ra')
 # Headline follows the data: only claim "cheaper" when most items really cost fewer sats than a year ago.
 cheaper = sum(1 for r in rows if r[3] and r[2] < r[3])
@@ -70,5 +70,5 @@ for name, cur, sats, y1s, y5s in rows:
     y += 106
 d.line((64, H - 110, W - 64, H - 110), fill=(40, 40, 46), width=2)
 d.text((64, H - 78), 'Green: fewer sats than before. Red: more. Data: BLS, EIA, Economist, Bitstamp.', font=F('Inter-Medium.otf', 21), fill=MUT)
-d.text((W - 64, H - 80), 'blockworx.org', font=F('Inter-ExtraBold.otf', 26), fill=OR, anchor='ra')
+d.text((W - 64, H - 80), 'keysandbones.com', font=F('Inter-ExtraBold.otf', 26), fill=OR, anchor='ra')
 im.save(OUT); print('wrote', OUT, len(rows), 'items')

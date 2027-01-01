@@ -1,11 +1,11 @@
-"""Post new signal alerts to the Blockworx Telegram channel.
-Does nothing until two repository secrets exist: TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL (like @blockworx).
+"""Post new signal alerts to the Keys and Bones Telegram channel.
+Does nothing until two repository secrets exist: TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL (like @keysandbones).
 Each live alert is sent once: data/alerts.json records it, and the daily job commits that file.
 The first run with the secrets posts one welcome message, which proves the connection works."""
 import datetime as dt, html, json, os, sys, urllib.parse, urllib.request
 
 TOKEN, CHAT = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip(), os.environ.get('TELEGRAM_CHANNEL', '').strip()
-API, F, SITE = os.environ.get('TELEGRAM_API', 'https://api.telegram.org'), 'data/alerts.json', 'https://blockworx.org'
+API, F, SITE = os.environ.get('TELEGRAM_API', 'https://api.telegram.org'), 'data/alerts.json', 'https://keysandbones.com'
 
 
 def post(text):
@@ -36,7 +36,7 @@ def main():
     j = json.load(open(F, encoding='utf-8'))
     ok = True
     if not j.get('tgWelcome'):
-        ok = post(f'<b>Blockworx signal alerts are on.</b>\nYou’ll hear from us when the Cycle Gauge changes zone or an A or B graded signal fires, about ten times a year.\n\nRight now the gauge reads {j["now"]["gauge"]} out of 100: {j["now"]["zone"]}.\n<a href="{SITE}/alerts.html">How the alerts work</a>')
+        ok = post(f'<b>Keys and Bones signal alerts are on.</b>\nYou’ll hear from us when the Cycle Gauge changes zone or an A or B graded signal fires, about ten times a year.\n\nRight now the gauge reads {j["now"]["gauge"]} out of 100: {j["now"]["zone"]}.\n<a href="{SITE}/alerts.html">How the alerts work</a>')
         if ok:
             j['tgWelcome'] = True
             if CHAT.startswith('@'):
