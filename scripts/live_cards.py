@@ -176,7 +176,7 @@ FACES = {
     '/halving.html': halving,
     '/price-history.html': lambda: (usd(back(1)[0]), 'a year ago', spark(C_()[-366:])),
     '/exchanges.html': cheapest,
-    '/spend.html': lambda: (f'{J("places-map")["fresh"]:,}', 'places checked this year', world()),
+    '/spend.html': lambda: (f'{J("places-map")["fresh"]:,}', 'places checked in the past year', world()),
     '/fees.html': lambda: ('Live', 'next-block fee', bars(J('desk')['fees']), 'fee'),
     '/custody.html': lambda: ('4 ways', 'to hold your bitcoin', icon(KEY)),
     '/where-do-you-rank.html': rank, '/sats-index.html': eggs, '/dca-race.html': race,
