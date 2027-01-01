@@ -15,7 +15,7 @@
 .or-card span{font-size:13px;font-weight:700;color:var(--mut)}.or-card b{display:block;font-size:30px;font-weight:800;line-height:1.1}
 .or-card small{display:block;font-size:13px;color:var(--mut)}
 .or-card svg{grid-row:1/4;grid-column:2;width:120px;height:54px}
-.or-card em{font-style:normal;font-size:11px;font-weight:800;color:var(--orD);background:rgba(247,147,26,.14);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.or-card em{font-style:normal;font-size:12px;font-weight:800;color:var(--orD);background:rgba(247,147,26,.14);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .or-asof{font-size:13px;color:var(--mut);margin:0 0 30px}
 .or-sec{border-top:1px solid var(--line);padding:34px 0 10px}
 .or-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}

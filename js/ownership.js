@@ -6,7 +6,7 @@
   const day = d => new Date((d.length === 7 ? d + '-01' : d) + 'T00:00:00Z').toLocaleDateString('en-US', d.length === 7 ? {month: 'short', year: 'numeric', timeZone: 'UTC'} : {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'});
   const get = f => fetch(`/data/${f}.json?d=${new Date().toISOString().slice(0, 10)}`).then(r => r.ok ? r.json() : null).catch(() => null);
   const lastOf = s => { if (!s) return [null, null]; for (let i = s.v.length - 1; i >= 0; i--) if (s.v[i] != null) return [s.v[i], new Date(Date.parse(s.start + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10)]; return [null, null]; };
-  Promise.all([get('ownership'), get('etfs'), get('onchain')]).then(([O, E, C]) => {
+  Promise.all([get('ownership'), get('etfs'), Promise.all([get('onchain/SplyCur'), get('onchain/SplyExNtv')]).then(([a, b]) => ({m: {SplyCur: a, SplyExNtv: b}}))]).then(([O, E, C]) => {
     if (!O){ $('owTbl').querySelector('tbody').innerHTML = '<tr><td colspan="4" class="note">Data couldn’t load.</td></tr>'; return; }
     const [supply, supAt] = lastOf(C && C.m.SplyCur), mined = supply || 19.97e6;
     const etf = E ? E.funds.reduce((a, f) => a + (f.held || 0), 0) : null;

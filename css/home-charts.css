@@ -52,7 +52,7 @@
 .orh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .orh-t{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .orh-t:hover{border-color:var(--or)}
-.orh-t>span{font-size:13px;font-weight:700;color:var(--mut)}.orh-t em{font-style:normal;font-size:10px;font-weight:800;color:var(--orD);background:rgba(247,147,26,.14);border-radius:999px;padding:1px 7px;margin-left:4px}
+.orh-t>span{font-size:13px;font-weight:700;color:var(--mut)}.orh-t em{font-style:normal;font-size:12px;font-weight:800;color:var(--orD);background:rgba(247,147,26,.14);border-radius:999px;padding:1px 7px;margin-left:4px}
 .orh-t b{font-size:34px;font-weight:800;line-height:1.1}.orh-t b i{font-style:normal;font-size:17px;color:var(--mut);font-weight:600}
 .orh-t small{font-size:13px;color:var(--mut);min-height:2.6em}
 .orh-t svg{width:100%;height:40px;margin-top:auto}

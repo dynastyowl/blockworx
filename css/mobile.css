@@ -12,9 +12,9 @@ input,select,textarea{font-size:16px!important}
 em.tag,em.pc-tag,span.clr-tag,.hs-ch .ax,em.ss-long,em.ss-nowt{font-size:12px!important}
 /* Chart range picker: presets fill one row; year and date share the next. */
 .rp{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
-.rp-seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr)}
-.hchart .rp-seg{grid-template-columns:repeat(4,1fr)}
-.rp .rp-seg button{min-width:0;padding-inline:0}
+.rp .rp-seg{grid-column:1/-1;display:flex;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.rp-seg::-webkit-scrollbar{display:none}
+.rp .rp-seg button{flex:1 0 auto;min-width:50px;padding-inline:10px;scroll-snap-align:center}
 .rp-y,.rp-d{display:block;min-width:0;font-size:0}
 .rp select,.rp input[type=date]{width:100%;height:42px}
 .ctools,.rp-wrap,.hc-rng{width:100%}
@@ -58,7 +58,7 @@ html:has(.mn-burger[aria-expanded=true]) .topbar::after{content:"";position:fixe
 .hm-r b{font-size:20px}
 .hm-r b.hm-long{font-size:15px;line-height:1.3;white-space:normal}
 .hm-r small{font-size:12px;line-height:1.35}
-.hm-r em{font-size:11.5px}
+.hm-r em{font-size:12px}
 /* Path picker: 2x2 instead of a stack of four. */
 .hm-pick{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 .hm-pick button{padding:12px!important;min-height:0}
@@ -108,7 +108,7 @@ html.m-filtering .m-clip > *{display:revert}
 .m-dock.on{transform:none}
 .m-dock p{grid-column:1/-1;margin:0;display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
 .m-dock p b{color:var(--ink);font-variant-numeric:tabular-nums}
-.m-dock p b.pos{color:#1f9d55}.m-dock p b.neg{color:#d9363e}
+.m-dock p b.pos{color:light-dark(#137a3f,#3ecf7e)}.m-dock p b.neg{color:light-dark(#b3312f,#ff8585)}
 .m-dock button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif}
 .m-dock button:disabled{opacity:.4}
 .m-dock .b{background:#2fbf71;border-color:#2fbf71;color:#fff}
@@ -132,9 +132,9 @@ button.m-pill b{color:var(--or);font-size:16px}
 footer .ft-cols,footer .ft-cols5{display:block;margin:14px 0 6px}
 footer .ft-cols > div{border-top:1px solid #26262c}
 footer .ft-cols > div:last-child{border-bottom:0}
-footer .ft-cols h4{display:flex;justify-content:space-between;align-items:center;margin:0;padding:15px 0;cursor:pointer;font-size:15px;color:#f1f1f3}
-footer .ft-cols h4::after{content:"";width:8px;height:8px;border:solid #7d7d88;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
-footer .ft-cols > div.m-open h4::after{transform:rotate(-135deg);margin-top:4px}
+footer .ft-cols .ft-h{display:flex;justify-content:space-between;align-items:center;margin:0;padding:15px 0;cursor:pointer;font-size:15px;color:#f1f1f3}
+footer .ft-cols .ft-h::after{content:"";width:8px;height:8px;border:solid #7d7d88;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
+footer .ft-cols > div.m-open .ft-h::after{transform:rotate(-135deg);margin-top:4px}
 footer .ft-cols > div > a{display:none;padding:10px 0;font-size:15px}
 footer .ft-cols > div.m-open > a{display:block}
 /* the chart button sits above the folded sections, so it shows without opening one */
@@ -195,7 +195,7 @@ code{overflow-wrap:anywhere}
 .calcbox .kpis,.tool .kpis{grid-template-columns:1fr 1fr;gap:8px}
 .calcbox .kpis > div,.tool .kpis > div{padding:10px 12px;min-width:0}
 .calcbox .kpis b,.tool .kpis b{font-size:17px;overflow-wrap:anywhere}
-.calcbox .kpis span,.tool .kpis span{font-size:11.5px}
+.calcbox .kpis span,.tool .kpis span{font-size:12px}
 /* shortcut buttons scroll sideways in one row instead of wrapping into four */
 .t2-quick{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-16px;padding-right:16px}
 .t2-quick::-webkit-scrollbar{display:none}
@@ -262,6 +262,34 @@ code{overflow-wrap:anywhere}
 .xc-it .sr a{padding:10px 0;margin-right:16px;font-size:14px}
 .xc-kn dl{grid-template-columns:minmax(0,1fr);gap:18px}.xc-ot dl div{grid-template-columns:minmax(0,1fr)}
 /* whale watch */
-.wh-v .wh-seg{width:100%}.wh-seg button{flex:1 1 auto;padding:0 6px;font-size:14px}.wh-seg{width:100%}.wh-sea{height:660px}.wh-dm{left:12px;font-size:12px}.wh-wl span{font-size:14px;padding:2px 5px}.wh-wl small{display:none}.wh-bl{font-size:11px}.wh-no{padding-left:20px;font-size:14px}
+.wh-v .wh-seg{width:100%}.wh-seg button{flex:1 1 auto;padding:0 6px;font-size:14px}.wh-seg{width:100%}.wh-sea{height:660px}.wh-dm{left:12px;font-size:12px}.wh-wl span{font-size:14px;padding:2px 5px}.wh-wl small{display:none}.wh-bl{font-size:12px}.wh-no{padding-left:20px;font-size:14px}
 .wh-pk .wrap{grid-template-columns:minmax(0,1fr) auto;gap:14px 16px;min-height:230px;align-content:start}.wh-pk p,.wh-pk .f{grid-column:1/-1}.wh-go{grid-column:2;grid-row:1}.wh-pk .a{font-size:32px}
 .wh-hd{display:none}.wh-rw{grid-template-columns:86px minmax(0,1fr) auto;padding:14px 4px}.wh-rw canvas{width:82px;height:36px;grid-row:1/4;align-self:start}.wh-rw .a{grid-column:2;grid-row:1}.wh-rw .bk{grid-column:3;grid-row:1;align-self:start;padding-top:3px;font-size:13px}.wh-rw .wh-sl{grid-column:2/4}.wh-rw .wt{grid-column:2/4;font-size:14px}.wh-bar{gap:10px}.wh-sc{grid-template-columns:minmax(0,1fr)}.wh-mr{width:100%}
+
+/* ---------- Bigger tap targets (January 2027) ---------- */
+.yr-d{grid-template-columns:repeat(11,minmax(0,1fr))!important;gap:4px!important}
+.yr-d>:not(button){grid-column:1/-1;margin-top:8px;font-size:13px;font-weight:600}
+.yr-d button{height:30px!important;border-radius:4px!important}
+.ob-ft a,.rc-actions a,.rc-emb summary,.rc-card summary,.wl-off dd a,.wl-r dd a,.bs-h,.crumb a{display:inline-flex;align-items:center;min-height:32px}
+
+/* ---------- Chart pages: everything but the time range sits behind "Options" ---------- */
+.ctools.m-opt>:not(#rng):not(.m-optb),.ctools.m-opt .rp-y,.ctools.m-opt .rp-d{display:none}
+.ctools .m-optb{width:100%;min-height:44px;border-radius:10px;border:1px solid #2a2a30;background:#141418;color:#e9e9ee;font:600 14px Inter,sans-serif}
+/* ---------- Live cards: text on the left, the number on the right ---------- */
+.th-cards{gap:8px}
+.th-c,.th-c.s3,.th-c.s6{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 42%;grid-template-rows:auto 1fr;padding:0;min-height:104px}
+.th-c>.th-v{grid-column:2;grid-row:1/3;height:100%;padding:12px 12px}
+.th-c>b{grid-column:1;margin-top:14px;padding-inline:14px 10px;font-size:16px}.th-c>span{grid-column:1;padding:0 10px 14px 14px;font-size:14px}
+.th-v strong{font-size:19px}.th-v em{font-size:12px}.th-v>svg{height:40px}.th-v>svg.th-ic{width:44px;height:44px;right:8px;bottom:6px}
+.rh-c>.th-v{margin:-18px -18px 2px;height:100px}
+/* ---------- Long pages fold into sections ---------- */
+.m-foldb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:12px 16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:700 16px/1.3 Inter,sans-serif}
+.m-foldb::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-5px;transition:transform .2s}
+.m-foldb[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:5px}
+.m-foldb small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+section.m-fold{padding:5px 0!important;border-top:0!important}
+section.m-fold.m-openf{padding-bottom:26px!important}
+.m-fold:not(.m-openf)>.wrap>:not(.m-foldb){display:none!important}
+.m-fold.m-openf>.wrap>.m-foldb{margin-bottom:18px}
+.hx-chap .m-foldb{margin-top:10px}
+.hx-blk.m-hide{display:none}

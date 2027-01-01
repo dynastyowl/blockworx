@@ -31,21 +31,21 @@
   feature(() => {
     const cols = $$('footer .ft-cols > div');
     const click = (e) => {
-      const h = e.target.closest('footer .ft-cols h4');
+      const h = e.target.closest('footer .ft-cols .ft-h');
       if (!h) return;
       e.preventDefault();
       const col = h.parentElement, open = !col.classList.contains('m-open');
       col.classList.toggle('m-open', open);
       h.setAttribute('aria-expanded', open);
     };
-    cols.forEach(c => { const h = $('h4', c); if (h) { h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'false'); } });
-    const key = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('footer .ft-cols h4')) click(e); };
+    cols.forEach(c => { const h = $('.ft-h', c); if (h) { h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'false'); } });
+    const key = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('footer .ft-cols .ft-h')) click(e); };
     document.addEventListener('click', click, true);
     document.addEventListener('keydown', key);
     return () => {
       document.removeEventListener('click', click, true);
       document.removeEventListener('keydown', key);
-      cols.forEach(c => { c.classList.remove('m-open'); const h = $('h4', c); if (h) { h.removeAttribute('role'); h.removeAttribute('tabindex'); h.removeAttribute('aria-expanded'); } });
+      cols.forEach(c => { c.classList.remove('m-open'); const h = $('.ft-h', c); if (h) { h.removeAttribute('role'); h.removeAttribute('tabindex'); h.removeAttribute('aria-expanded'); } });
     };
   });
 
@@ -139,6 +139,57 @@
     mo.observe($('.hs-main') || document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
     sync();
     return () => { io.disconnect(); mo.disconnect(); dock.remove(); document.body.classList.remove('m-docked'); };
+  });
+
+  /* Chart pages: the time range stays out, the rest opens from one button. */
+  feature(() => {
+    const t = $('.ctools'), r = t && $('#rng', t);
+    if (!r) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'm-optb'; b.textContent = 'Options'; b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => { const open = t.classList.toggle('m-opt') === false; b.setAttribute('aria-expanded', open); b.textContent = open ? 'Hide options' : 'Options'; };
+    r.after(b); t.classList.add('m-opt');
+    return () => { b.remove(); t.classList.remove('m-opt'); };
+  });
+
+  /* Range rows swipe; keep the chosen range in view. */
+  feature(() => {
+    const see = () => $$('.rp-seg').forEach(s => { const on = $('.on', s); if (on) s.scrollLeft = on.offsetLeft - s.offsetLeft - s.clientWidth / 2 + on.clientWidth / 2; });
+    const t = [300, 1500].map(ms => setTimeout(see, ms));
+    return () => t.forEach(clearTimeout);
+  });
+
+  /* Service members page: each long guide opens from its heading. A link to any spot inside opens it first. */
+  feature(() => {
+    if (!/service-members/.test(location.pathname)) return;
+    const secs = $$('section[id]').filter(s => s.id !== 'pay' && $(':scope > .wrap', s) && $('h2, h3', s));
+    const set = (s, open) => { s.classList.toggle('m-openf', open); $('.m-foldb', s).setAttribute('aria-expanded', open); };
+    secs.forEach(s => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'm-foldb'; b.setAttribute('aria-expanded', 'false');
+      b.textContent = $('h2, h3', s).textContent.trim(); b.onclick = () => set(s, !s.classList.contains('m-openf'));
+      $(':scope > .wrap', s).prepend(b); s.classList.add('m-fold');
+    });
+    const go = () => { let e = null; try { e = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (x) {} const s = e && e.closest('.m-fold'); if (s) { set(s, true); requestAnimationFrame(() => e.scrollIntoView()); } };
+    const click = ev => { const a = ev.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) setTimeout(go); };
+    addEventListener('hashchange', go); document.addEventListener('click', click); go();
+    return () => { removeEventListener('hashchange', go); document.removeEventListener('click', click); secs.forEach(s => { s.classList.remove('m-fold', 'm-openf'); $('.m-foldb', s)?.remove(); }); };
+  });
+
+  /* History: each era opens from its heading. Filters, the year jump and links to an event open what they need. */
+  feature(() => {
+    const chain = $('#hxChain'), chaps = $$('.hx-chap[data-years]', chain || document);
+    if (!chain || !chaps.length) return;
+    const of = c => { const o = []; for (let e = c.nextElementSibling; e && e.classList.contains('hx-blk'); e = e.nextElementSibling) o.push(e); return o; };
+    const set = (c, open) => { of(c).forEach(e => e.classList.toggle('m-hide', !open)); const b = $('.m-foldb', c); b.setAttribute('aria-expanded', open); b.firstChild.textContent = open ? 'Hide these events' : `Show ${of(c).length} events`; };
+    chaps.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm-foldb'; b.append(document.createElement('span')); c.append(b); b.onclick = () => set(c, b.getAttribute('aria-expanded') !== 'true'); set(c, false); });
+    const openTo = e => { const b = e && e.closest('.hx-blk'); if (!b) return; const c = chaps.find(x => of(x).includes(b)); if (c) set(c, true); };
+    const go = () => { const e = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (e) { openTo(e); requestAnimationFrame(() => e.scrollIntoView()); } };
+    const year = () => { const y = $('#hxJump').value; if (y) openTo($(`.hx-blk[data-y="${y}"]`)); };
+    const filt = e => { const b = e.target.closest('button'); if (b) chaps.forEach(c => set(c, b.dataset.c !== 'all')); };
+    $('#hxJump').addEventListener('change', year, true); $('#hxChips').addEventListener('click', filt); addEventListener('hashchange', go); go();
+    const ov = $('#hxOv'), dot = e => { const d = e.target.closest('circle'); if (d) chaps.forEach(c => set(c, true)); };
+    ov && ov.addEventListener('click', dot, true);
+    return () => { $('#hxJump').removeEventListener('change', year, true); $('#hxChips').removeEventListener('click', filt); removeEventListener('hashchange', go); ov && ov.removeEventListener('click', dot, true); chaps.forEach(c => { set(c, true); $('.m-foldb', c).remove(); }); };
   });
 
   const apply = () => features.forEach(f => {

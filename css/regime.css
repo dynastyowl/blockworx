@@ -16,7 +16,7 @@
 .rg-tools button[aria-pressed=true]{background:var(--or);color:#111;border-color:var(--or)}
 .rg-presets button:hover,.rg-tools button:hover{border-color:var(--or)}
 .rg-chart{position:relative;color:var(--ink)}.rg-chart svg,.rg-out svg{display:block;width:100%}
-.rg-chart text,.rg-out text{fill:var(--mut);font:11px Inter,sans-serif}
+.rg-chart text,.rg-out text{fill:var(--mut);font:12px Inter,sans-serif}
 .rg-chart .gl,.rg-out .gl{stroke:var(--line)}
 .rg-px{fill:none;stroke:var(--ink);stroke-width:1.6}.rg-ma{fill:none;stroke:var(--ink);stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:4 3}
 .rg-chart .rg-pt{fill:var(--ink);font-weight:700}

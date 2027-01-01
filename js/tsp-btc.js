@@ -14,7 +14,7 @@ let T = null, B = null, months = [];
 
 root.innerHTML = `
 <form class="calc2" onsubmit="return false">
-  <label><span>Monthly basic pay</span><div class="money"><b>$</b><input data-k="pay" type="number" min="0" step="50" inputmode="decimal" value="${S.pay}"></div><small>Use the <a href="service-members.html#pay">pay calculator</a> for yours.</small></label>
+  <label><span>Monthly basic pay</span><div class="money"><b>$</b><input data-k="pay" type="number" min="0" step="50" inputmode="decimal" value="${S.pay}"></div><small>Use the <a href="/military-pay.html">pay calculator</a> for yours.</small></label>
   <label><span>Your contribution</span><div class="money suf"><input data-k="rate" type="number" min="0" max="100" step="1" inputmode="decimal" value="${S.rate}"><b>%</b></div><small>Share of basic pay you save each month.</small></label>
   <label><span>Retirement system</span><select data-k="brs"><option value="brs"${S.brs === 'brs' ? ' selected' : ''}>Blended Retirement System (gets a match)</option><option value="legacy"${S.brs === 'legacy' ? ' selected' : ''}>Legacy High-3 (no match)</option></select></label>
   <label><span>TSP fund</span><select data-k="fund">${Object.entries(FUNDS).map(([k, v]) => `<option value="${k}"${S.fund === k ? ' selected' : ''}>${v[0]}: ${v[1]}</option>`).join('')}</select></label>

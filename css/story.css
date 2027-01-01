@@ -7,7 +7,7 @@
 #syChart{display:block;width:100%;height:auto}
 #syChart text{font-family:Inter,sans-serif}
 .sy-steps{display:flex;flex-direction:column;gap:42vh;padding:16vh 0 28vh}
-.sy-st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;opacity:.35;transition:opacity .4s,border-color .4s}
+.sy-st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;opacity:.72;transition:opacity .4s,border-color .4s}
 .sy-st.on{opacity:1;border-color:rgba(247,147,26,.55)}
 .sy-st b{display:block;font-size:13px;color:var(--orD);font-weight:800;margin-bottom:4px}
 .sy-st h3{font-size:20px;margin:0 0 6px}

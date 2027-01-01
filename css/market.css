@@ -28,7 +28,7 @@
 .mk-odds label{display:block;font-weight:600;margin:18px 0 7px}.mk-inp{display:flex;gap:8px}
 #mkP{min-height:54px;padding:0 14px;border-radius:12px;background:var(--card);font:700 22px Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .mk-inp button{min-height:54px;min-width:54px;padding:0;border-radius:12px;background:var(--card);font:700 20px Archivo,sans-serif}
-#mkOd{display:block;font:800 clamp(76px,10vw,128px)/.95 Archivo,sans-serif;letter-spacing:-.05em;color:var(--or);margin-top:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#mkOd{display:block;font:800 clamp(76px,10vw,128px)/.95 Archivo,sans-serif;letter-spacing:-.05em;color:var(--orD);margin-top:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #mkOdT{font-size:18px;max-width:34ch;margin:6px 0 0}#mkOdC{margin-top:12px;max-width:46ch}
 .mk-lad button{display:grid;grid-template-columns:5.4em 4em minmax(0,1fr) 3.4em;gap:12px;align-items:center;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 15.5px Inter,sans-serif;font-variant-numeric:tabular-nums;text-align:left}
 .mk-lad button:hover{background:var(--card)}.mk-lad button>i{display:block;height:16px;border-radius:5px;min-width:3px;transition:width .3s}.mk-lad .u i{background:light-dark(#1fa85c,#3ddc84)}.mk-lad .d i{background:light-dark(#dc4a4a,#ff6b6b)}.mk-lad span:nth-child(2){color:var(--mut)}.mk-lad span:last-child{text-align:right;font-weight:700}

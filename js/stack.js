@@ -118,7 +118,7 @@
     E = demo; save();
   };
 
-  Promise.all([BWData.load(), fetch('/data/originals.json?d=' + today).then(r => r.json()).catch(() => null), fetch('/data/onchain/CapMVRVCur.json?d=' + today).then(r => r.json()).then(s => ({m: {CapMVRVCur: s}})).catch(() => null)]).then(([d, o, oc]) => {
+  Promise.all([BWData.load(), fetch('/data/originals/gauge.json?d=' + today).then(r => r.json()).then(s => ({start: s.start, gauge: s.v})).catch(() => null), fetch('/data/onchain/CapMVRVCur.json?d=' + today).then(r => r.json()).then(s => ({m: {CapMVRVCur: s}})).catch(() => null)]).then(([d, o, oc]) => {
     D = d; G = o;
     try { const m = oc.m.CapMVRVCur; for (let i = m.v.length - 1; i >= 0; i--) if (m.v[i]){ MV = m.v[i]; break; } } catch(e){}
     render();

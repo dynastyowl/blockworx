@@ -139,6 +139,11 @@ fs.writeFileSync(path.join(ROOT, 'data/originals.json'), JSON.stringify({start: 
   stress: stress.map(v => r(v, 1)), stressParts: Object.fromEntries(Object.entries(stressParts).map(([l, a]) => [l, a.map(v => r(v, 0))])),
   heat: heat.map(v => r(v, 1)), funding14: fund14.map(v => r(v, 4)),
   paycheck: paycheck.map(v => r(v, v < 1 ? 4 : 2)), hours: hours.map(v => r(v, v < 10 ? 2 : 0)), gap: gap.map(v => r(v, 2)), openCalls: openN}));
+// one small file per series, so a chart page fetches only what it draws
+{ const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/originals.json'), 'utf8')), dir = path.join(ROOT, 'data/originals');
+  fs.mkdirSync(dir, {recursive: true});
+  const put = (k, v) => fs.writeFileSync(path.join(dir, k.replace(/[^A-Za-z0-9]+/g, '_') + '.json'), JSON.stringify({start: all.start, v}));
+  for (const [k, v] of Object.entries(all)) if (Array.isArray(v)) put(k, v); else if (v && typeof v === 'object') for (const [p, a] of Object.entries(v)) put(k + '.' + p, a); }
 // latest + sparklines (weekly, last 4 years) for the homepage and hub
 const L = N - 1, wk = (a, d) => { const o = []; for (let i = Math.max(0, L - 4 * 365); i <= L; i += 7) o.push(r(a[i], d)); o.push(r(a[L], d)); return o; };
 const pct = a => { const v = a.filter(x => x != null); const now = a[L]; return Math.round(v.filter(x => x < now).length / v.length * 100); };

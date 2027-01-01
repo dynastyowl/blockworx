@@ -36,6 +36,6 @@ const near = new IntersectionObserver(async e => {
   if (!e.some(x => x.isIntersecting)) return; near.disconnect();
   Promise.all([fetch('/data/market-model.json').then(r => r.json()), add('/js/range-model.js')]).then(([m]) => { model = m; hour(); }).catch(() => { $('lvN').textContent = 'The range couldn’t load. Please refresh.'; });
   try { if (!matchMedia('(max-width:760px)').matches) await add('/js/vendor/three.min.js').catch(() => {}); await add('/js/battle.js'); } catch (x) { $('btWait').textContent = 'The live order book couldn’t load. Please refresh.'; }
-}, {rootMargin: '500px'});
+}, {rootMargin: '0px 0px -12% 0px'});
 near.observe(sec);
 }

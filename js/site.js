@@ -1,4 +1,7 @@
 // Site-wide: header search (Ctrl/Cmd+K or "/") and the footer data-freshness line.
+// Boxes that scroll sideways can be reached and scrolled from the keyboard.
+{ const go = () => document.querySelectorAll('pre, .scroll, .tscroll, .t2-wrap, .wl-tw, .nf-tw').forEach(e => { const on = e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1; if (on && !e.hasAttribute('tabindex')) e.tabIndex = 0; });
+  addEventListener('load', () => { go(); setTimeout(go, 1500); }); addEventListener('keydown', e => { if (e.key === 'Tab') go(); }, true); addEventListener('resize', go); }
 { const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear(); }
 (function(){
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -284,7 +287,7 @@ window.BWShare = (function(){
   };
   // Block field: drifts on every screen size (no mouse needed), reacts to the cursor where there is one.
   const field = () => {
-    const hero = document.querySelector('.hero#top'); if (!hero || !hero.querySelector('.hm-lead')) return;
+    const hero = document.querySelector('.hero#top'); if (!hero || !hero.querySelector('.hm-lead') || matchMedia('(max-width: 760px)').matches) return;
     const cv = document.createElement('canvas'); cv.className = 'mo-field'; cv.setAttribute('aria-hidden', 'true'); hero.classList.add('mo-hasfield'); hero.prepend(cv);
     const cx = cv.getContext('2d'); let W, H, B = [], mx = -1e4, my = -1e4, tx = 0, ty = 0, vis = true, raf = 0;
     const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);

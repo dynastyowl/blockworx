@@ -33,6 +33,7 @@ function summarize(spec, sparse){
 const tpl = read('charts.html')
   .replace(/(href|src)="(?!https?:|\/|#|mailto:)([^"]+)"/g, '$1="/$2"')   // root-relative links work from /charts/<id>/
   .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="__CANON__">')
+  .replace(/<meta property="og:url"[^>]*>\n?/, '<meta property="og:url" content="__CANON__">\n').replace(/<meta name="twitter:card"[^>]*>\n?/, '')
   .replace(/<title>[^<]*<\/title>/, '<title>__TITLE__</title>')
   .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="__DESC__">')
   .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="__TITLE__">\n<meta property="og:description" content="__DESC__">\n<meta name="twitter:card" content="summary_large_image">')
@@ -83,7 +84,7 @@ ${parts}
 const O = SECS.flatMap(s => CH.filter(c => c.section === s));
 for (const c of CH){
   let sum = null, spec = null;
-  const used = new Set();   // on-chain series this chart reads, so its page can fetch just those small files
+  const usedO = new Set(), used = new Set();   // on-chain series this chart reads, so its page can fetch just those small files
   try {
     if (window.BWMemoClear) window.BWMemoClear();
     const D = dataFor(c);
@@ -92,6 +93,7 @@ for (const c of CH){
       D.m = (name, ff) => { used.add(name); return m0(name, ff); };
       D.J.onchain = Object.assign({}, D.J.onchain, {m: new Proxy(raw, {get: (t, k) => { if (typeof k === 'string') used.add(k); return t[k]; }})});
     }
+    if (D.o){ const o0 = D.o; D.o = key => { usedO.add(key); return o0(key); }; }
     spec = c.build(D); spec.X = spec.X || D.T; sum = summarize(spec, (c.needs || []).includes('macro'));
   } catch(e){ console.warn('skip values for', c.id, e.message); }
   const rd = spec ? window.BWRead.read(c, spec) : null;   // today's one-line finding
@@ -115,7 +117,9 @@ ${(X1.related || []).filter(byId).length ? `<h3>Related charts</h3><p class="cex
 <p style="margin-top:12px"><a href="/indicators.html"><b>See every indicator’s report card →</b></a></p></section>` : '';
   const og = fs.existsSync(path.join(ROOT, `assets/og/${c.id}.png`)) ? `https://keysandbones.com/assets/og/${c.id}.png` : 'https://keysandbones.com/assets/og-charts.png';
   const lat = sum && sum.latest.length ? sum.latest : null;
-  const desc = c.desc.replace(/\.?$/, '.') + (lat ? ` Latest: ${lat[0].name} ${lat[0].text}${(c.needs || []).includes('macro') ? '' : ` (${day(lat[0].date)})`}.` : '') + (lat && !(c.needs || []).includes('macro') && Date.now() - lat[0].date > 7 * 864e5 ? ' Free.' : ' Free, updated daily.');
+  let desc = c.desc.replace(/\.?$/, '.') + (lat ? ` Latest: ${lat[0].name} ${lat[0].text}${(c.needs || []).includes('macro') ? '' : ` (${day(lat[0].date)})`}.` : '') + (lat && !(c.needs || []).includes('macro') && Date.now() - lat[0].date > 7 * 864e5 ? ' Free.' : ' Free, updated daily.');
+  if (desc.length < 90) desc = desc.replace(/ Free, updated daily\.$| Free\.$/, ' An interactive bitcoin chart with a data table and CSV download. Free, updated daily.');
+  if (desc.length > 165) desc = desc.replace(/ Free, updated daily\.$| Free\.$/, '');
   const k = O.indexOf(c), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length];
   const main = `<div class="chead"><div><p class="crumb"><a href="/research.html">Research</a> / <a href="/charts.html">Chart library</a> / <a href="/charts.html#${slug(c.section)}">${esc(c.section)}</a></p><h1>${esc(c.title)}</h1><p class="lede">${esc(c.desc)}</p></div></div>
 ${rd ? window.BWRead.html(rd) : ''}
@@ -131,7 +135,7 @@ ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</su
   const title = `${c.title} Chart | Keys and Bones`;
   const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: `https://keysandbones.com/charts/${c.id}/`, isPartOf: {'@type': 'WebSite', name: 'Keys and Bones', url: 'https://keysandbones.com/'}, breadcrumb: {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'Research', item: 'https://keysandbones.com/research.html'}, {'@type': 'ListItem', position: 2, name: 'Chart library', item: 'https://keysandbones.com/charts.html'}, {'@type': 'ListItem', position: 3, name: c.section, item: `https://keysandbones.com/charts.html#${slug(c.section)}`}, {'@type': 'ListItem', position: 4, name: c.title}]}};
   const html = tpl.split('__TITLE__').join(esc(title)).split('__DESC__').join(esc(desc)).split('__CANON__').join(`https://keysandbones.com/charts/${c.id}/`).split('__OG__').join(og).split('__ID__').join(c.id).replace('__MAIN__', main)
-    .replace(`window.BW_CHART_ID="${c.id}"`, `window.BW_CHART_ID="${c.id}"` + (ocList.length ? `;window.BW_OC=${JSON.stringify(ocList)}` : ''))
+    .replace(`window.BW_CHART_ID="${c.id}"`, `window.BW_CHART_ID="${c.id}"` + (ocList.length ? `;window.BW_OC=${JSON.stringify(ocList)}` : '') + (usedO.size ? `;window.BW_OR=${JSON.stringify([...usedO])}` : ''))
     .replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n</head>`);
   fs.mkdirSync(path.join(ROOT, 'charts', c.id), {recursive: true});
   fs.writeFileSync(path.join(ROOT, 'charts', c.id, 'index.html'), html);

@@ -1,0 +1,20 @@
+title: Military pay calculator: take-home in dollars and sats | Keys and Bones
+description: Your monthly military take-home: basic pay, BAH for your duty station, BAS, COLA and estimated taxes, with the 2027 planned raise and the total in sats.
+h1: Military pay calculator
+lede: Basic pay, BAH for your duty station, BAS, COLA and estimated taxes, rolled into one monthly take-home number.
+og: og-service.png
+css: paycalc.css
+js: pay-data.js, paycalc.js, pay-sats.js
+---
+<section class="pg" id="pay"><div class="wrap">
+<div id="paycalc"><p class="note">Loading the pay calculator…</p></div>
+<div class="sm-card sm-satscard">
+<h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i>Your take-home in sats</h3>
+<p class="note" style="margin-top:0">The take-home above, priced at each year's average bitcoin price.</p>
+<div id="payBars"></div>
+</div>
+<a class="pm-call" id="pmCall" href="originals.html#paycheck"><b>1 bitcoin = <span id="pmN">&hellip;</span> months of E-4 basic pay.</b><span>The Paycheck Multiple, a Keys and Bones original &rarr;</span></a>
+<script>fetch('/data/originals-latest.json').then(r=>r.json()).then(l=>{document.getElementById('pmN').textContent=l.paycheck.now.toFixed(1)}).catch(()=>{document.getElementById('pmCall').hidden=true});</script>
+<style>.pm-call{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:16px 0 0;padding:14px 18px;border-radius:14px;background:rgba(247,147,26,.1);border:1px solid rgba(247,147,26,.35);color:var(--ink);text-decoration:none}.pm-call b{font-size:18px}.pm-call span:last-child{font-size:14px;color:var(--orD);font-weight:700}.pm-call:hover{border-color:var(--or)}</style>
+<p class="note" style="margin-top:22px">General education only, not financial or tax advice. Your finance office and your LES have the final word.</p>
+</div></section>

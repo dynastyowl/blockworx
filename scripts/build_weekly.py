@@ -49,7 +49,7 @@ def body_of(j, k):
 <nav class="wk-nav">{f'<a href="/weekly/{prev["week"]}/"><small>← Previous week</small><b>{e(prev["title"])}</b></a>' if prev else '<span></span>'}{f'<a class="nx" href="/weekly/{nxt["week"]}/"><small>Next week →</small><b>{e(nxt["title"])}</b></a>' if nxt else ''}</nav>
 <p class="src">Written automatically from the data every Monday. Prices are daily closes (UTC) from Bitstamp; indicators match the charts. Educational only, not financial advice. {RSS_LINK}</p>'''
 for k, j in enumerate(issues):
-    meta = {'title': f"{j['title']} | This week in bitcoin, {span(j['start'], j['week'])} | Keys and Bones", 'description': short_desc(' '.join(f['t'] for f in j['facts'][:2])),
+    meta = {'title': (j['title'] if len(j['title']) <= 65 else j['title'].split(', ')[0]) + (f" | {span(j['start'], j['week'])}" if len(j['title']) <= 42 else ''), 'description': short_desc(' '.join(f['t'] for f in j['facts'][:2])),
             'h1': e(j['title']), 'lede': f"This week in bitcoin: {span(j['start'], j['week'])}.", 'crumb': '<a href="/weekly/">This week in bitcoin</a> / ' + span(j['start'], j['week']),
             'og': 'og-weekly.png', 'css': 'weekly.css', 'current': ''}
     os.makedirs(f"weekly/{j['week']}")

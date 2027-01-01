@@ -26,7 +26,7 @@ function dial(g){
     ${arc(0, 15, '#4da3ff')}${arc(15.6, 35, '#8cc4ff')}${arc(35.6, 65, '#55555f')}${arc(65.6, 85, '#f7a64a')}${arc(85.6, 100, '#ff5c5c')}
     <g class="or-ndl" data-deg="${(g * 1.8).toFixed(1)}" style="transform-origin:${cx}px ${cy}px;transform:rotate(${(g * 1.8).toFixed(1)}deg)"><line x1="${cx}" y1="${cy}" x2="${cx - R + 26}" y2="${cy}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/>
     <text class="or-dnum" data-v="${g.toFixed(0)}" x="${cx}" y="${cy + 32}" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)" font-family="Inter,sans-serif">${g.toFixed(0)}</text>
-    <text x="22" y="${cy + 20}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="Inter">0</text><text x="218" y="${cy + 20}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="Inter">100</text></svg>
+    <text x="22" y="${cy + 20}" text-anchor="middle" font-size="12" fill="var(--mut)" font-family="Inter">0</text><text x="218" y="${cy + 20}" text-anchor="middle" font-size="12" fill="var(--mut)" font-family="Inter">100</text></svg>
     <div class="lab" style="text-align:center;margin-top:-4px;color:${c};font-size:15px">${w}</div>`;
 }
 Promise.all([fetch('/data/originals-latest.json').then(r => r.json()), fetch('/data/indicator-grades.json').then(r => r.json()).catch(() => null), fetch('/data/consensus.json').then(r => r.json()).catch(() => null), fetch('/data/froth.json').then(r => r.json()).catch(() => null)]).then(([l, G, CS, FR]) => {

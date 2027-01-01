@@ -166,3 +166,11 @@ Motion, part 2 (end of `js/site.js` and `css/site.css` unless noted):
 - Reading progress bar on pages with more than about 6,000 characters of `.prose`/`article` text.
 - Shimmer: any element whose whole text is "Loading…" (or "Connecting…") shows grey shimmer lines until the page's script replaces it.
 - "The story so far" scroll story on `history.html#story` (`js/story.js`, `css/story.css`), every caption priced from `data/btc-daily.json`.
+
+## January 2027 design notes
+
+- Live cards on Tools, Learn and Research come from `scripts/live_cards.py` (numbers and drawings, rebuilt daily by `build_pages.py`); `js/live-cards.js` keeps the price, block and fee ones live. A new page on a hub needs an entry in `FACES`.
+- Light pages use the bone background (`--bg`, `--card`, `--bone` in `css/site.css`). Body text is never smaller than 12px. Orange text on light backgrounds uses `--orD`.
+- The pay calculator lives on `military-pay.html`. On phones, `js/mobile.js` folds the service member guides and the history eras, and puts chart controls behind "Options".
+- Chart pages that use our original indicators load only their own series from `data/originals/`.
+- `cloudflare/job-timer-worker.js` starts the scheduled jobs on time (GitHub's timer runs them hours late).

@@ -16,7 +16,7 @@
 .hs-fig figcaption small{font-weight:400;font-size:12px;color:var(--mut)}
 .hs-ch svg{display:block;width:100%;height:auto}
 .hs-ch .gl{stroke:var(--line)}
-.hs-ch .ax{font:11px Inter,sans-serif;fill:var(--mut)}
+.hs-ch .ax{font:12px Inter,sans-serif;fill:var(--mut)}
 .hs-ch .fog{fill:var(--bg);opacity:.55}
 .hs-ch .fogt{font:600 13px Inter,sans-serif;fill:var(--mut)}
 .hs-ch .mk.buy{fill:#2fbf71}.hs-ch .mk.sell{fill:#ff5c5c}
@@ -56,7 +56,7 @@
 .hs-go{grid-template-columns:1.6fr 1fr;margin-top:4px}
 .hs-go button{min-height:48px}
 .hs-keys{margin:2px 0 0;font-size:12px;color:var(--mut)}
-.hs-keys kbd{font:11px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.hs-keys kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 .hs-msg{font-size:14px;margin:12px 0 0;line-height:1.5;color:var(--ink)}
 .hs-end{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .hs-badge{display:inline-block;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}

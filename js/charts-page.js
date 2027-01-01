@@ -116,6 +116,9 @@ if (!cur){
   const getNeed = k => k === 'onchain' && Array.isArray(window.BW_OC) && window.BW_OC.length
     ? Promise.all(window.BW_OC.map(n => fetch(`/data/onchain/${n}.json?d=${day}`).then(r => r.json()).then(s => [n, s]))).then(a => ({m: Object.fromEntries(a)}))
         .catch(() => fetch(`/data/onchain.json?d=${day}`).then(r => r.json()))
+    : k === 'originals' && Array.isArray(window.BW_OR) && window.BW_OR.length
+    ? Promise.all(window.BW_OR.map(n => fetch(`/data/originals/${n.replace(/[^A-Za-z0-9]+/g, '_')}.json?d=${day}`).then(r => { if (!r.ok) throw r; return r.json(); }).then(s => [n, s]))).then(a => { const o = {start: a[0][1].start}; a.forEach(([n, s]) => { const [p, q] = n.split('.'); if (q) (o[p] = o[p] || {})[q] = s.v; else o[p] = s.v; }); return o; })
+        .catch(() => fetch(`/data/originals.json?d=${day}`).then(r => r.json()))
     : fetch(`/data/${k}.json?d=${day}`).then(r => r.json());
   Promise.all([BWData.load(), ...(cur.needs || []).map(getNeed), fxLoad]).then(([D, ...extra]) => {
     BWData.attach(D, cur.needs || [], extra);

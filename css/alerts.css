@@ -19,7 +19,7 @@
 .al-e{display:grid;grid-template-columns:14px 130px minmax(0,1fr) 110px 120px;gap:4px 18px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line)}
 .al-e>i{width:12px;height:12px;border-radius:3px;background:var(--c);align-self:start;margin-top:6px}.al-e time{color:var(--mut);font-variant-numeric:tabular-nums}.al-e a{display:block;color:var(--ink);font-weight:600;text-decoration:none}.al-e a:hover{color:var(--orD)}
 .al-e span{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}.al-e b{text-align:right;font:800 18px Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}.al-e b.so{color:var(--mut);font:500 14px Inter,sans-serif}
-.al-e em{display:inline-block;font:800 11px/1 Inter,sans-serif;font-style:normal;background:var(--or);color:#141416;border-radius:99px;padding:4px 9px;margin-left:8px}
+.al-e em{display:inline-block;font:800 12px/1 Inter,sans-serif;font-style:normal;background:var(--or);color:#141416;border-radius:99px;padding:4px 9px;margin-left:8px}
 .al-e.hd{color:var(--mut);font-size:14px;padding:10px 0}.al-e.hd>*{font:500 14px Inter,sans-serif;color:var(--mut)}
 .al-how{max-width:760px}
 @media(prefers-reduced-motion:no-preference){.al-bell svg{animation:al-ring 6s ease-in-out 1.2s infinite}}
