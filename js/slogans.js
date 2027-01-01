@@ -9,7 +9,7 @@
     const g = cv.getContext('2d'); let w = 0, h = 0, on = false, last = 0, t = 0, first = false;
     const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; if (!r.width) return; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); draw(g, w, h, still ? 99 : t); };
     new ResizeObserver(size).observe(cv);
-    if (still) return;
+    if (still) return size;
     const step = n => { if (!on) return; requestAnimationFrame(step); if (n - last < 24) return; t += Math.min(.06, (n - last) / 1000); last = n; g.clearRect(0, 0, w, h); draw(g, w, h, t); };
     new IntersectionObserver(e => { const v = e[e.length - 1]; const now = v.isIntersecting && (first || v.intersectionRatio > .25); if (now && !on){ first = on = true; last = performance.now(); requestAnimationFrame(step); } else if (!v.isIntersecting) on = false; }, {threshold: [0, .26]}).observe(cv);
   }
@@ -22,9 +22,10 @@
       host.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; });
       host.addEventListener('pointerleave', () => { px = py = -1e4; });
     }
-    loop(cv, (g, w, h, t) => {
+    const redraw = loop(cv, (g, w, h, t) => {
       const ph = w < 760, s = ph ? 27 : 41, a = s * .866, n = ph ? 10 : 13, ox = ph ? w * .56 : w * .85, oy = ph ? h - n * s * .72 : h * .5 - n * s * .42;
       const face = (c, p) => { g.fillStyle = c; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); };
+      const fl = cv.dataset.flag && window.BWFlag, fi = ph ? 3 : 4, fj = ph ? 6 : 9; let base = null;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
         const seed = (i * 73 + j * 151 + i * j * 17) % 97, k = i * n + j, x = ox + (i - j) * a, y0 = oy + (i + j) * s * .5;
         const wait = (i + j) * .055 + seed * .004, e = Math.max(0, Math.min(1, (t - wait) / .8)), up = 1 - Math.pow(1 - e, 3);
@@ -32,12 +33,18 @@
         lift[k] = (lift[k] || 0) + (want - (lift[k] || 0)) * .14;
         const H = up * (s * (.25 + seed / 97 * 1.15) + Math.sin(t * .9 + i * .55 + j * .4) * s * .28 + s * .3) + lift[k], y = y0 - H;
         if (up < .01) continue;
-        const c = dark && ((seed % 11 === 0 && (ph || x > w * .68)) || lift[k] > s * .35) ? L : C;
+        const c = dark && ((fl && i === fi && j === fj) || (seed % 11 === 0 && (ph || x > w * .68)) || lift[k] > s * .35) ? L : C;
         face(c.l, [[x - a, y + s * .5], [x, y + s], [x, y + s + H], [x - a, y + s * .5 + H]]);
         face(c.r, [[x + a, y + s * .5], [x, y + s], [x, y + s + H], [x + a, y + s * .5 + H]]);
         face(c.t, [[x, y], [x + a, y + s * .5], [x, y + s], [x - a, y + s * .5]]);
+        if (fl && i === fi && j === fj) base = [x, y + s * .5];
+      }
+      if (fl && base){  // the flag (js/flag.js), run up the pole once its block has risen
+        const q = Math.max(0, Math.min(1, (t - 1.3) / 1.1)), up = 1 - Math.pow(1 - q, 3), m = ph ? 6 : 10, W = ph ? Math.min(190, w * .5) : Math.min(370, w - base[0] - 30), P = W * (ph ? 1.05 : 1.1), top = base[1] - P;
+        if (q > 0){ fl.pole(g, base[0] - m / 2, base[1] - P * Math.min(1, q * 3), m, P * Math.min(1, q * 3)); g.globalAlpha = Math.min(1, q * 2); fl.wave(g, base[0] + m / 2, top + 14 + (1 - up) * P * .35, W, W * 2 / 3, t); g.globalAlpha = 1; }
       }
     });
+    if (redraw && cv.dataset.flag && window.BWFlag) BWFlag.ready(redraw);
   }
   // Hourglass: sand runs out, then it turns over.
   function glass(cv){

@@ -1,0 +1,10 @@
+/* Page not found (404.html). The flag itself is js/flag.js. */
+.nf{background:#0c3a47;color:#fff;border:0;padding:0}
+.nf .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:center;min-height:min(640px,calc(100vh - 118px));padding-block:48px}
+.nf canvas{display:block;width:100%;aspect-ratio:10/8}
+.nf h1{font-size:clamp(38px,5.2vw,68px);letter-spacing:-.02em;text-wrap:balance}
+.nf p{color:#d3e6ea;font-size:18px;max-width:44ch;margin:14px 0 0}
+.nf .nf-b{display:flex;flex-wrap:wrap;gap:10px;max-width:none;margin-top:26px}
+.nf-b a,.nf-b button{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;border:1px solid #6fa3b0;background:none;color:#fff;font:600 16px Inter,sans-serif;text-decoration:none}
+.nf-b .nf-1{background:var(--or);border-color:var(--or);color:#141416}
+@media(max-width:760px){.nf .wrap{grid-template-columns:minmax(0,1fr)}}

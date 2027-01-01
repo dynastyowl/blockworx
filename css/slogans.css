@@ -49,19 +49,19 @@
 @media(max-width:760px){.sl-time .wrap{grid-template-columns:minmax(0,1fr) 104px;gap:12px;min-height:240px}.sl-time .sl-t{font-size:35px}.sl-time canvas{width:104px;height:180px}}
 
 /* self-custody: the key turns and the panel lights up */
-.sl-keys{background:#0e0e10;color:#fff;border-radius:18px;margin:44px 0;padding:44px 40px 200px}
+.sl-keys{background:#0e0e10;color:#fff;border-radius:18px;margin:44px 0;padding:44px 40px 250px}
 .sl-keys::before{content:"";position:absolute;z-index:-1;right:90px;bottom:90px;width:20px;height:20px;border-radius:50%;background:#f7931a;transform:scale(110)}
 .sl-keys{color:#141416}
 .sl-keys .sl-t{font-size:clamp(38px,6vw,66px)}
-.sl-keys svg{position:absolute;right:-26px;bottom:26px;width:min(470px,92%);color:#141416}
+.sl-keys svg{position:absolute;right:36px;bottom:30px;width:min(290px,72%);color:#141416}
 .sl-js .sl-keys{color:#fff}.sl-js .sl-keys svg{color:#f7931a;transform:translateX(75%)}
 .sl-js .sl-keys::before{transform:scale(0)}
 .sl-js .sl-keys.sl-in{color:#141416;transition:color .3s 1.45s}
 .sl-js .sl-keys.sl-in::before{transform:scale(110);transition:transform .9s 1.35s cubic-bezier(.5,0,.2,1)}
 .sl-js .sl-keys.sl-in svg{transform:none;color:#141416;transition:transform .8s cubic-bezier(.2,.8,.2,1),color .3s 1.45s}
-.sl-js .sl-keys.sl-in svg g{animation:sl-turn .5s .85s ease-in-out both;transform-origin:50% 50%}
+.sl-js .sl-keys.sl-in svg>g{animation:sl-turn .5s .85s ease-in-out both;transform-origin:50% 50%}
 @keyframes sl-turn{0%{transform:scaleY(1)}50%{transform:scaleY(.12)}100%{transform:scaleY(1)}}
-@media(max-width:760px){.sl-keys{padding:32px 22px 150px}}
+@media(max-width:760px){.sl-keys{padding:32px 22px 210px}.sl-keys svg{right:22px;bottom:24px;width:min(240px,80%)}}
 
 /* money page: the printer and the block */
 .sl-print{display:grid;grid-template-columns:1fr 1fr}
