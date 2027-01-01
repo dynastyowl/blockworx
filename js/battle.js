@@ -146,6 +146,7 @@ function judge() {
 function end(w, share) {
   const kind = w.side > 0 ? 'sell' : 'buy', name = `${btcT(w.peak)} BTC ${kind} wall`, i = Math.max(0, Math.min(N - 1, w.b - center + HALF)), pct = Math.round(share * 100); if (jetsOn) J.wallEnd(w, share >= .5);
   if (share >= .5) { fates.smashed++; round.smashed++; feed('Wall smashed', `${name}, ${pct}% traded`, '#ffb347'); verdict(w, 'Smashed', '#ffb347'); shake = still ? 0 : 1.1; thump(.9);
+    if (L && !flat2 && !jetsOn) L.burst(i - HALF + .5, w.side);
     if (!still && !flat2) for (let k = 0; k < 150; k++) debris(i - HALF + rnd(-.5, 1.5), rnd(.5, 11), rnd(-4, 4), w.side > 0 ? cR : cG, 1.3); }
   else { fates.pulled++; round.pulled++; feed('Wall pulled', pct < 3 ? `${name}, never touched` : `${name}, only ${pct}% traded`, '#b9c4ff'); verdict(w, 'Pulled', '#b9c4ff'); whoosh();
     if (!still) { const n = Math.min(CAP, w.peak / UNIT | 0); for (let k = 0; k < n; k++) ghosts.push({x: i - HALF + .5, y: Math.floor(k / ROW) * .94 + .46, z: (k % ROW - 3.5) * 1.02, l: 1.9 + rnd(0, .5), v: rnd(1.2, 3), w: rnd(-.5, .5)}); } }
@@ -258,7 +259,8 @@ if (ren) { ren.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2));
 stage.prepend(view);
 const scene = new T.Scene(); scene.background = new T.Color('#0b0b0d'); scene.fog = new T.Fog('#0b0b0d', 55, 125);
 const cam = new T.PerspectiveCamera(38, 1, .1, 300);
-scene.add(new T.HemisphereLight('#dfe4ff', '#2a1a08', 1.5));
+const hemi = new T.HemisphereLight('#dfe4ff', '#2a1a08', 1.5); scene.add(hemi);
+let L = null;                          // the cinematic look (js/battle-look.js), once it has loaded
 const sun = new T.DirectionalLight('#fff1dd', 2.6); sun.position.set(-14, 34, 22); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, {left: -36, right: 36, top: 26, bottom: -26, near: 1, far: 90}); sun.shadow.bias = -.0006; scene.add(sun);
 const glow = new T.PointLight('#f7931a', 160, 26, 1.8); scene.add(glow);
@@ -331,12 +333,12 @@ function drawShots(dt) {
       shots.splice(i, 1); if (over) continue; if (p.done) p.done();
       if (flat2) { hot[col] = 1; continue; }
       const k = Math.min(110, 5 + p.btc * 6 | 0); for (let m = 0; m < k; m++) debris(x1, y1 * Math.random() + .4, p.z1 + rnd(-1, 1) * p.size, p.liq && m % 3 === 0 ? cO : side > 0 ? cR : cG, .6 + p.size * .22);
-      hot[col] = 1; if (p.size > 1.4) for (const d of [-1, 1]) if (hot[col + d] !== undefined) hot[col + d] = .6;
+      if (L && !jetsOn) L.hit(x1, y1, p.z1, p.btc, side, p.liq); hot[col] = 1; if (p.size > 1.4) for (const d of [-1, 1]) if (hot[col + d] !== undefined) hot[col + d] = .6;
       if (p.btc > 2) { shake = Math.min(1.3, shake + p.btc * .035); thump(Math.min(1, p.btc / 14)); }
       continue;
     }
     const t = p.liq ? p.t * p.t : p.t;
-    V.set(p.x0 + (x1 - p.x0) * t, p.y0 + (y1 - p.y0) * t + Math.sin(Math.PI * p.t) * p.arc, p.z0 + (p.z1 - p.z0) * t); E.set(p.r * p.t, p.r * p.t * .7, 0); QQ.setFromEuler(E); S.setScalar(p.size); M.compose(V, QQ, S);
+    V.set(p.x0 + (x1 - p.x0) * t, p.y0 + (y1 - p.y0) * t + Math.sin(Math.PI * p.t) * p.arc, p.z0 + (p.z1 - p.z0) * t); (p.at = p.at || new T.Vector3()).copy(V); E.set(p.r * p.t, p.r * p.t * .7, 0); QQ.setFromEuler(E); S.setScalar(p.size); M.compose(V, QQ, S);
     shotM.setMatrixAt(n, M); shotM.setColorAt(n++, p.liq ? C.set('#ffd9a0') : side > 0 ? C.set('#6bf5a6') : C.set('#ff7d7d'));
     if (p.liq && Math.random() < dt * 60) bits.push({x: V.x, y: V.y, z: V.z, vx: rnd(-1, 1), vy: rnd(2, 5), vz: rnd(-1, 1), s: rnd(.15, .5), l: .6, r: 4, c: cO, k: 1.2});
   }
@@ -363,7 +365,7 @@ function onBlock(b) {
   const pool = b.extras && b.extras.pool && b.extras.pool.name; feed('Block ' + h.toLocaleString('en-US'), pool ? 'mined by ' + pool : 'added to the chain', '#f7931a');
   lastSay = [wall(), `Block ${h.toLocaleString('en-US')} just landed on the chain.`];
 }
-function drawChain(dt) { links.forEach((g, i) => { const x = 24 - (links.length - 1 - i) * 6.4; g.position.x += (x - g.position.x) * Math.min(1, dt * 4); if (g.position.y > 0) { g.userData.vy += 55 * dt; g.position.y = Math.max(0, g.position.y - g.userData.vy * dt); if (!g.position.y) { shake = Math.max(shake, still ? 0 : .8); thump(1); for (let k = 0; k < 50; k++) debris(g.position.x + rnd(-2, 2), .5, -14 + rnd(-2, 3), cO, 1); } } }); }
+function drawChain(dt) { links.forEach((g, i) => { const x = 24 - (links.length - 1 - i) * 6.4; g.position.x += (x - g.position.x) * Math.min(1, dt * 4); if (g.position.y > 0) { g.userData.vy += 55 * dt; g.position.y = Math.max(0, g.position.y - g.userData.vy * dt); if (!g.position.y) { shake = Math.max(shake, still ? 0 : .8); thump(1); if (L) L.land(g.position.x); for (let k = 0; k < 50; k++) debris(g.position.x + rnd(-2, 2), .5, -14 + rnd(-2, 3), cO, 1); } } }); }
 
 /* camera */
 const CAMS = {wide: [-.16, 1.13, 1, .35], front: [-.62, 1.2, .55, 1], top: [0, .35, 1.02, .3]};
@@ -515,7 +517,7 @@ function frame(t) {
     const px = pos(), gw = Math.max(.01, px + HALF), rw = Math.max(.01, HALF - px);
     pane.position.set(px, 4.5, 0); line.position.set(px, .07, 0); edge.position.set(px, 9, 0); glow.position.set(px, 3, 5);
     landG.scale.x = gw; landG.position.x = -HALF + gw / 2; landR.scale.x = rw; landR.position.x = HALF - rw / 2;
-    moveCam(real, now); ren.render(scene, cam);
+    moveCam(real, now); if (L) L.draw(ren, dt, real); else ren.render(scene, cam);
   }
   drawTags();
   if (t - rT > 220) { rT = t; readouts(); }
@@ -531,6 +533,11 @@ document.addEventListener('visibilitychange', () => {
 new ResizeObserver(size).observe(view);
 if (document.fonts) document.fonts.load('800 64px Archivo').then(() => { labels(); links.forEach((g, i) => topH && tag(g, topH - (links.length - 1 - i))); }).catch(() => {});
 window.addEventListener('bw:block', e => onBlock(e.detail)); if (window.BWLive && BWLive.block) onBlock(BWLive.block);
+function dimmer() {                   // "Lights down" on the battle page; the choice is saved in the browser
+  const KEY = 'bw-battle-dim', b = $('btDim'), put = v => { L.set('night', v); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); }; let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  put(on); b.hidden = false; b.onclick = () => { put(on = !on); try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} };
+}
+if (ren && ownSrc) { const e = document.createElement('script'); e.src = ownSrc.replace('battle.js', 'battle-look.js'); e.onload = () => { try { L = window.BWLook({T, scene, cam, HALF, coarse, still, mini, walls, shotM, bitM, floor, sun, hemi, glow, pane, goals, links, shots, cG, cR}); if (!mini) dimmer(); } catch (x) { L = null; } }; document.head.append(e); }
 size(); wake(); loadDay(); socks.forEach(o => o.open());
 if (!mini) { let v = location.hash === '#jets'; try { v = v || localStorage.getItem(SEEN) === 'jets'; } catch (e) {} if (v) setJets(true, true); }
 }

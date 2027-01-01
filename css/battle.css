@@ -110,3 +110,4 @@ html:not([data-jets]) .v-j,html[data-jets] .v-b{display:none!important}
 @media(max-width:1100px){.bj-key ul{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.bj-key ul{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px}}
 @media(max-width:600px){.bj-wall b{font-size:13px}.bj-wall{padding:3px 7px 4px}}
 @media(min-width:1101px) and (max-width:1360px){[data-jets] .bt-push{width:min(36%,300px)}}@media(min-width:1101px) and (max-width:1270px){[data-jets] .bt-depth{display:none}}
+#btDim[hidden],[data-jets] #btDim,#bt2d.on~#btDim{display:none}
