@@ -120,3 +120,7 @@ html:not([data-jets=air]) .bt-tags>.bj-tag{display:none}.bf-tags{position:absolu
 @media(min-width:901px){.bt-stage{height:clamp(560px,calc(100vh - 384px),860px)}}
 @media(max-width:900px){.bt-mode svg{display:none}.bt-call-bar .bt-mode{grid-template-columns:repeat(4,minmax(0,1fr))}.bt-mode button{font-size:14px}}
 @media(max-width:430px){.bt-mode button{font-size:13px;padding:0 2px}}
+/* the market's weather, under the price */
+.bt-price .bt-wx{display:block;color:#fff;font-weight:600}.bt-price .bt-wx:empty{display:none}[data-jets=space] #btNite{display:none}
+[data-jets] .bt-hud{text-shadow:0 0 3px #000c,0 1px 10px #000c}
+@media(max-width:900px){[data-jets] .bt-push{margin-top:22px}}

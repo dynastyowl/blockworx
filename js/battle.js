@@ -485,7 +485,22 @@ const SEEN = 'bw-battle-view', FIELDS = ['army', 'navy', 'marines', 'air', 'spac
 const fetchJs = n => new Promise((ok, no) => { const e = document.createElement('script'); e.src = ownSrc.replace('battle.js', n); e.onload = ok; e.onerror = no; document.head.append(e); });
 const feedOf = () => ({HALF, still, usd, btcT, pos, Q, median, front: () => front, center: () => center, mid: () => mid, step: () => STEP, over: () => !!over, walls: () => over ? [] : [...walled.values()], wins: () => wins, day: () => !!days, log,
   share: () => { let b = 0, a = 0; for (const x of tape) { a += x[2]; if (x[1] > 0) b += x[2]; } return a ? b / a : .5; }, view: () => ({W, H, az: aim[0] + .16, pitch: Math.max(.15, Math.min(1.35, 1.63 - aim[1]))})});
+/* time of day follows the visitor's clock unless they pick one; the weather follows the market (BWSky.read in js/battle-sky.js) */
+const TIMES = {auto: 'Time: my clock', day: 'Time: day', dusk: 'Time: sunset', night: 'Time: night'}, TKEY = 'bw-battle-time', clockPick = () => { try { const v = localStorage.getItem(TKEY); return TIMES[v] ? v : 'auto'; } catch (e) { return 'auto'; } };
+const showTime = () => { const b = $('btNite'), v = window.BWSky ? BWSky.time : clockPick(); b.textContent = TIMES[v]; b.classList.toggle('on', v !== 'auto'); };
+if (!mini) { showTime(); $('btNite').onclick = () => { if (!window.BWSky) return; const k = Object.keys(TIMES), v = BWSky.time = k[(k.indexOf(BWSky.time) + 1) % k.length]; try { localStorage.setItem(TKEY, v); } catch (e) {} showTime(); }; }
+let fresh = [], sky = null, castAt = 0;
+async function forecast() {                  // once a minute while a battlefield is on screen: the newest candles, added to the day already loaded
+  castAt = wall(); if (!days) return; const old = days[days.length - 1][0], end = Math.floor(Date.now() / 6e4) * 60, from = Math.max(old, end - 290 * 60) - 120;
+  try { const r = await fetch(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60&start=${new Date(from * 1e3).toISOString()}&end=${new Date(end * 1e3).toISOString()}`); if (!r.ok) throw r.status; const c = (await r.json()).filter(x => x.length > 5 && x[1] > 0); if (c.length) { const m = new Map(fresh.concat(c).map(x => [x[0], x])); fresh = [...m.values()]; } } catch (e) {}
+  const m = new Map(days.concat(fresh).map(x => [x[0], x])), now60 = Date.now() / 1e3, c = [...m.values()].filter(x => x[0] > now60 - 86400 && x[0] <= now60 - 60).sort((a, b) => a[0] - b[0]); fresh = fresh.filter(x => x[0] > now60 - 86400); if (!c.length || c[c.length - 1][0] < now60 - 600) { sky = null; BWSky.weather = 'clear'; showSky(); return; }      // too old to call it weather
+  const was = sky, w = BWSky.read(c); if (!w) return; const LV = {fog: 0, clear: 0, rain: 1, storm: 2}; if (was && was.kind !== w.kind && LV[w.kind] <= LV[was.kind] && (was.hold = (was.hold || 0) + 1) < 3) { was.swing = w.swing; was.volume = w.volume; showSky(); return; }      // eases off only after three calmer readings in a row
+  sky = w; BWSky.weather = w.kind; showSky(); if (was && was.kind !== w.kind && jetsOn) log(field === 'space' ? w.kind === 'storm' ? 'Auroras light up' : 'Space weather settles' : {storm: 'A storm rolls in', rain: 'Rain moves in', fog: 'Fog settles in', clear: 'The sky clears'}[w.kind], why(w), '#c3c9ea');
+}
+const times = x => x >= 9.95 ? 'about ' + Math.round(x) + ' times' : x.toFixed(1) + ' times', why = w => w.kind === 'fog' ? `Trading is at ${Math.round(w.volume * 100)}% of its usual pace` : w.kind === 'clear' ? 'Price swings are about normal' : `Price swings are ${times(w.swing)} the usual`;
+function showSky() { const e = $('btWx'); if (!e) return; const t = sky && jetsOn ? field === 'space' ? sky.kind === 'storm' ? `Auroras. ${why(sky)}` : '' : `${{storm: 'Storm', rain: 'Rain', fog: 'Fog', clear: 'Clear'}[sky.kind]}. ${why(sky)}` : ''; if (e.textContent !== t) e.textContent = t; }
 async function openField(v) {
+  if (!window.BWSky) await fetchJs('battle-sky.js'); if (!window.BWExtras) await fetchJs('battle-extras.js'); if (!fields.size) { BWSky.time = clockPick(); forecast(); }
   if (v === 'air') { if (!window.BWJets) await fetchJs('battle-jets.js'); const g = window.BWJets(feedOf()); return {g, sym: $('btSym').onclick, on: true}; }
   if (!window.BWForces || !window.BWBranches) { await Promise.all(['battle-models.js', 'battle-cine.js', 'battle-branches.js'].map(fetchJs)); await fetchJs('battle-forces.js'); }
   const tags = document.createElement('div'); tags.className = 'bf-tags'; $('btTags').append(tags);
@@ -504,7 +519,7 @@ async function setField(v, quiet) {          // v: '' for the plain blocks, or o
   for (const b of $('btMode').querySelectorAll('button')) { const on = b.dataset.field === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   $('btPickB').textContent = v ? 'Blue (buyers)' : 'Buyers'; $('btPickS').textContent = v ? 'Red (sellers)' : 'Sellers'; const c = stage.querySelector('[data-cam=front]'); if (c) c.textContent = v ? v === 'air' ? 'Follow a jet' : BWBranches.all[v].follow : 'Front line';
   if (v) { $('btSym').onclick = o.sym; $('btSym').classList.toggle('on', o.on); $('btSym').setAttribute('aria-pressed', o.on); if (v !== 'air') BWBranches.write(v); J.open(); $('btFly').textContent = J.pause(still) ? 'Play' : 'Pause'; } if (ren) stage.querySelector('[data-cam=wide]').click(); size(); tally(); drawPick(); if (center) readouts();
-  if (!quiet) { try { localStorage.setItem(SEEN, v || 'blocks'); } catch (e) {} history.replaceState(null, '', v ? '#' + v : location.pathname + location.search); }
+  showSky(); if (!quiet) { try { localStorage.setItem(SEEN, v || 'blocks'); } catch (e) {} history.replaceState(null, '', v ? '#' + v : location.pathname + location.search); }
 }
 const fromHash = () => { const h = location.hash.slice(1); return h === 'jets' ? 'air' : FIELDS.includes(h) ? h : ''; };      // #jets is the old link to the air battle
 if (!mini) {
@@ -518,6 +533,7 @@ function frame(t) {
   raf = 0; const real = Math.min(.05, Math.max(0, t - last) / 1000); last = t; slowT = Math.max(0, slowT - real); slow += ((slowT && !still ? .38 : 1) - slow) * Math.min(1, real * 9); const dt = real * slow; now += dt;
   if (over && now > over && ready) nextRound();
   if (t - jT > 120) { jT = t; judge(); } finalPush(dt); drawShots(dt);
+  if (jetsOn && days && wall() - castAt > (sky ? 60 : 8)) forecast();
   if (jetsOn) { J.frame(dt, real); shake = 0; J.render(ren); }
   else if (flat2) { for (let i = ghosts.length - 1; i >= 0; i--) { const g = ghosts[i]; g.l -= dt; g.y += g.v * dt; if (g.l <= 0) ghosts.splice(i, 1); } draw2d(dt); }
   else {
