@@ -1,6 +1,6 @@
 {
  "checked": "2027-01-02",
- "checked_at": "2027-01-02T00:45:27Z",
+ "checked_at": "2027-01-02T00:48:47Z",
  "ok": false,
  "stale": [
   "Liquidity: UK_M4: newest data 2026-10-01 (93 days old, allowed 92)"
@@ -707,8 +707,8 @@
   },
   {
    "feed": "Whale watch week",
-   "newest": "2027-01-01",
-   "age_days": 1,
+   "newest": "2027-01-02",
+   "age_days": 0,
    "allowed_days": 3,
    "ok": true,
    "minor": true
