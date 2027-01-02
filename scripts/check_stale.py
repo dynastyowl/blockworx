@@ -1,6 +1,6 @@
 """Data freshness check. Looks at the newest data point in every feed (not just the file's timestamp),
 writes data/health.json, and exits 1 if anything has stopped updating so the workflow fails and GitHub emails the owner."""
-import json, os, sys, datetime as dt
+import json, os, re, sys, datetime as dt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 today = dt.datetime.now(dt.timezone.utc).date()
 D = lambda s: dt.date.fromisoformat(s[:10]) if len(s) >= 10 else dt.date.fromisoformat(s + '-01')
@@ -46,6 +46,14 @@ for n, days in (('Bitcoin Magazine', 10), ('Cointelegraph', 10), ('The Block', 1
     ds = [x['d'] for x in nw if n in [o[0] for o in x['o']]]
     checks.append((f'Headlines: {n}', D(max(ds)) if ds else None, days))
 checks.append(('Exchange fees (checked by hand)', D((load('exchanges.json') or {'checked': '2000-01-01'})['checked']), 45))
+# This week in bitcoin: the issue the homepage button opens, if its page exists. Issues end on Sundays and the next one
+# is written just after Sunday's close, so on Monday (UTC) last week's issue is 8 days old and this fails.
+def weekly_issue():
+    try:
+        w = re.search(r'id="wkLink" href="/weekly/(\d{4}-\d{2}-\d{2})/"', open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()).group(1)
+        return D(w) if os.path.isfile(os.path.join(ROOT, 'weekly', w, 'index.html')) else None
+    except Exception: return None
+checks.append(('Weekly issue (This week in bitcoin)', weekly_issue(), 7))
 wh = load('whales.json')
 if wh: checks.append(('Whale watch week', dt.datetime.fromtimestamp(wh['updated'], dt.timezone.utc).date(), 3))
 for n in ('macro.json', 'prices.json', 'everyday.json', 'tsp.json', 'btc-daily.json'):
