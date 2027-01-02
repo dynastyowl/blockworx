@@ -1,7 +1,23 @@
 {
-"updated": "2027-01-01T17:35Z",
+"updated": "2027-01-02T02:08Z",
 "note": "Headlines belong to the outlets named in \"o\". p = bitcoin price in dollars when the story came out (Coinbase).",
 "stories": [
+{
+"h": "Bitcoin Price Falls to $47,000 After U.S. and Israel Strike Iran",
+"k": "markets",
+"d": "2027-01-02T01:56Z",
+"o": [
+[
+"Bitcoin Magazine",
+"https://bitcoinmagazine.com/markets/bitcoin-price-falls-below-47000-iran"
+]
+],
+"l": [
+"market.html",
+"See the live market"
+],
+"p": 47126
+},
 {
 "h": "Bitcoin mining difficulty posts first annual decline as AI reshapes the industry",
 "k": "mining",
@@ -12,11 +28,11 @@
 "https://cointelegraph.com/magazine/bitcoin-mining-difficulty-posts-first-annual-decline-ai-reshapes-industry"
 ]
 ],
+"p": 49102,
 "l": [
 "energy.html",
 "See what it costs to mine"
-],
-"p": 49102
+]
 },
 {
 "h": "US Bitcoin ETFs post first annual net outflows as investors pull $7.3B",
@@ -28,11 +44,11 @@
 "https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales"
 ]
 ],
+"p": 49489,
 "l": [
 "etfs.html",
 "See ETF holdings and flows"
-],
-"p": 49489
+]
 },
 {
 "h": "Bitcoin starts 2027 below $50K as economist warns of familiar risks",
@@ -44,11 +60,11 @@
 "https://cointelegraph.com/markets/bitcoin-starts-2027-50k-analyst-warns-old-macro-risks"
 ]
 ],
+"p": 49362,
 "l": [
 "market.html",
 "See the live market"
-],
-"p": 49362
+]
 },
 {
 "h": "Bitcoin Optech Newsletter #437",
