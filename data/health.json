@@ -1,6 +1,6 @@
 {
  "checked": "2027-01-02",
- "checked_at": "2027-01-02T00:48:47Z",
+ "checked_at": "2027-01-02T05:57:46Z",
  "ok": false,
  "stale": [
   "Liquidity: UK_M4: newest data 2026-10-01 (93 days old, allowed 92)"
@@ -27,112 +27,112 @@
   },
   {
    "feed": "On-chain: CapMrktCurUSD",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: CapMVRVCur",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: SplyCur",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: HashRate",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: BlkCnt",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: TxCnt",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: AdrActCnt",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: FeeTotNtv",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: IssTotNtv",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: IssTotUSD",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: SplyExNtv",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: FlowInExNtv",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: FlowOutExNtv",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: AdrBalCnt",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -147,16 +147,16 @@
   },
   {
    "feed": "On-chain: bc_minerrev",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
   },
   {
    "feed": "On-chain: bc_txvolusd",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 7,
    "ok": true,
    "minor": false
@@ -531,8 +531,8 @@
   },
   {
    "feed": "Funding rates",
-   "newest": "2026-12-31",
-   "age_days": 2,
+   "newest": "2027-01-01",
+   "age_days": 1,
    "allowed_days": 4,
    "ok": true,
    "minor": false
@@ -619,8 +619,8 @@
   },
   {
    "feed": "Liquidity: STABLES",
-   "newest": "2027-01-01",
-   "age_days": 1,
+   "newest": "2027-01-02",
+   "age_days": 0,
    "allowed_days": 44,
    "ok": true,
    "minor": false
@@ -659,16 +659,16 @@
   },
   {
    "feed": "Bitcoin headlines",
-   "newest": "2027-01-01",
-   "age_days": 1,
+   "newest": "2027-01-02",
+   "age_days": 0,
    "allowed_days": 3,
    "ok": true,
    "minor": false
   },
   {
    "feed": "Headlines: Bitcoin Magazine",
-   "newest": "2026-12-30",
-   "age_days": 3,
+   "newest": "2027-01-02",
+   "age_days": 0,
    "allowed_days": 10,
    "ok": true,
    "minor": true
