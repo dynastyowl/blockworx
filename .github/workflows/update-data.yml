@@ -49,32 +49,37 @@ jobs:
         run: pip install --quiet pillow && python scripts/make_snapshot.py
         continue-on-error: true
       - name: Rebuild pages, chart pages, preview images and search
+        id: build
         run: |
+          # One broken script must not stop the rest. Each failure is listed, and the run ends red so GitHub emails the owner.
+          FAILED=''
+          step() { "$@" || { echo "::error::$* failed"; FAILED="$FAILED [$*]"; }; }
           pip install --quiet pillow
-          node scripts/grade_calls.js
-          node scripts/originals.js
-          node scripts/regime.js
-          node scripts/money.js
-          node scripts/energy.js
-          node scripts/valuation.js
-          node scripts/risk.js
+          step node scripts/grade_calls.js
+          step node scripts/originals.js
+          step node scripts/regime.js
+          step node scripts/money.js
+          step node scripts/energy.js
+          step node scripts/valuation.js
+          step node scripts/risk.js
           node scripts/market_live.js || true
           python scripts/update_froth.py || echo 'froth update failed'
-          node scripts/grade_indicators.js
-          node scripts/weekly_facts.js
-          python scripts/build_weekly.py
-          python scripts/build_pundits.py
-          python scripts/seasonality.py
-          python scripts/build_today.py
-          python scripts/build_pages.py
-          node scripts/build_chart_pages.js
-          python scripts/make_chart_og.py
-          node scripts/build_chart_pages.js
-          node scripts/build_pine.js
-          python scripts/build_data_docs.py
-          python scripts/build_search.py
-          python scripts/mobile_layer.py
-          python scripts/build_sitemap.py
+          step node scripts/grade_indicators.js
+          step node scripts/weekly_facts.js
+          step python scripts/build_weekly.py
+          step python scripts/build_pundits.py
+          step python scripts/seasonality.py
+          step python scripts/build_today.py
+          step python scripts/build_pages.py
+          step node scripts/build_chart_pages.js
+          step python scripts/make_chart_og.py
+          step node scripts/build_chart_pages.js
+          step node scripts/build_pine.js
+          step python scripts/build_data_docs.py
+          step python scripts/build_search.py
+          step python scripts/mobile_layer.py
+          step python scripts/build_sitemap.py
+          if [ -n "$FAILED" ]; then echo "Failed:$FAILED"; exit 1; fi
         continue-on-error: true
       - name: Post new signal alerts to Telegram (does nothing until the secrets are set)
         if: github.ref == 'refs/heads/main'
@@ -108,6 +113,6 @@ jobs:
           elif [ -n "$N" ]; then
             gh issue close "$N" --comment "All feeds are current again as of $(date -u +%F)."
           fi
-      - name: Fail the run if data is stale (GitHub emails the owner)
-        if: steps.fresh.outcome == 'failure'
+      - name: Fail the run if data is stale or a page script broke (GitHub emails the owner)
+        if: steps.fresh.outcome == 'failure' || steps.build.outcome == 'failure'
         run: exit 1

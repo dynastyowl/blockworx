@@ -75,7 +75,8 @@ def main():
 
     out = {'asof': last_day.isoformat(), 'months': MON, 'phases': [{'key': k, 'name': n, 'desc': s} for k, n, s in PHASES],
            'years': {str(y): {'phase': phase_of(y), 'm': monthly.get(y, [None] * 12), 'q': quarterly.get(y, [None] * 4)}
-                     for y in sorted(set(monthly) | set(quarterly)) if y >= 2011},
+                     # the current year is always listed: every January it has no finished month yet
+                     for y in sorted(set(monthly) | set(quarterly) | {last_day.year}) if y >= 2011},
            'stats': {}}
     for base, y0 in FIRST.items():
         groups = {'all': None}

@@ -19,7 +19,7 @@ def series(label, s):
     ds = [D(x) for x in s['d'][-7:]]
     gaps = sorted((ds[i + 1] - ds[i]).days for i in range(len(ds) - 1)) or [30]
     gap = gaps[len(gaps) // 2]  # typical spacing: daily 1, weekly 7, monthly ~30, quarterly ~91, annual 365
-    checks.append((label, ds[-1], 2 * gap + 30))  # allows normal publishing lag plus one missed release
+    checks.append((label, ds[-1], 2 * gap + 35))  # allows normal publishing lag plus one missed release (and holiday weeks)
 m = load('macro.json')
 for k, s in (m or {}).get('s', {}).items(): series(f'FRED: {k}', s)
 p = load('prices.json')
@@ -54,6 +54,13 @@ def weekly_issue():
         return D(w) if os.path.isfile(os.path.join(ROOT, 'weekly', w, 'index.html')) else None
     except Exception: return None
 checks.append(('Weekly issue (This week in bitcoin)', weekly_issue(), 7))
+# The homepage has to show the newest close we hold. If a page script breaks, the data moves on and the page doesn't.
+def homepage():
+    try:
+        m = re.search(r'([A-Z][a-z]{2} \d{1,2}, 20\d\d) &middot;', open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read())
+        return dt.datetime.strptime(m.group(1), '%b %d, %Y').date()
+    except Exception: return None
+checks.append(('Homepage price date', homepage(), (today - D(b['end'])).days if b else 1))
 wh = load('whales.json')
 if wh: checks.append(('Whale watch week', dt.datetime.fromtimestamp(wh['updated'], dt.timezone.utc).date(), 3))
 for n in ('macro.json', 'prices.json', 'everyday.json', 'tsp.json', 'btc-daily.json'):
