@@ -120,6 +120,9 @@ ${(X1.related || []).filter(byId).length ? `<h3>Related charts</h3><p class="cex
   let desc = c.desc.replace(/\.?$/, '.') + (lat ? ` Latest: ${lat[0].name} ${lat[0].text}${(c.needs || []).includes('macro') ? '' : ` (${day(lat[0].date)})`}.` : '') + (lat && !(c.needs || []).includes('macro') && Date.now() - lat[0].date > 7 * 864e5 ? ' Free.' : ' Free, updated daily.');
   if (desc.length < 90) desc = desc.replace(/ Free, updated daily\.$| Free\.$/, ' An interactive bitcoin chart with a data table and CSV download. Free, updated daily.');
   if (desc.length > 165) desc = desc.replace(/ Free, updated daily\.$| Free\.$/, '');
+  // the Follow on X block: same button as the footer (X_BTN in build_pages.py), kept last on the page by charts-page.js
+  const xBtn = (tpl.match(/<a class="x-btn"[\s\S]*?<\/a>/) || [''])[0];
+  const xBlock = xBtn ? `<p class="x-line ckeep"><span>More bitcoin charts and data.</span>${xBtn}</p>` : '';
   const k = O.indexOf(c), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length];
   const main = `<div class="chead"><div><p class="crumb"><a href="/research.html">Research</a> / <a href="/charts.html">Chart library</a> / <a href="/charts.html#${slug(c.section)}">${esc(c.section)}</a></p><h1>${esc(c.title)}</h1><p class="lede">${esc(c.desc)}</p></div></div>
 ${rd ? window.BWRead.html(rd) : ''}
@@ -131,7 +134,8 @@ ${expBlock}
 ${SEASON[c.id] || ''}
 ${rcBlock}
 ${sum && sum.rows.length ? `<details class="stable"><summary>Year-end values</summary><div class="tscroll"><table><thead><tr><th>Year</th>${sum.cols.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${sum.rows.map(([y, v]) => `<tr><td>${y}</td>${v.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Last daily value of each year. The current year shows the latest value.</p></details>` : ''}
-<nav class="cnext" aria-label="Previous and next chart"><a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a></nav>`;
+<nav class="cnext" aria-label="Previous and next chart"><a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a></nav>
+${xBlock}`;
   const title = `${c.title} Chart | Keys and Bones`;
   const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: `https://keysandbones.com/charts/${c.id}/`, isPartOf: {'@type': 'WebSite', name: 'Keys and Bones', url: 'https://keysandbones.com/'}, breadcrumb: {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'Research', item: 'https://keysandbones.com/research.html'}, {'@type': 'ListItem', position: 2, name: 'Chart library', item: 'https://keysandbones.com/charts.html'}, {'@type': 'ListItem', position: 3, name: c.section, item: `https://keysandbones.com/charts.html#${slug(c.section)}`}, {'@type': 'ListItem', position: 4, name: c.title}]}};
   const html = tpl.split('__TITLE__').join(esc(title)).split('__DESC__').join(esc(desc)).split('__CANON__').join(`https://keysandbones.com/charts/${c.id}/`).split('__OG__').join(og).split('__ID__').join(c.id).replace('__MAIN__', main)

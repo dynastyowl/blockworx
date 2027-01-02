@@ -103,7 +103,9 @@ if (!cur){
     <div class="cabout"><h2>How to read it</h2><p>${esc(cur.about)}</p><p class="note" id="src"></p></div>
     <div class="cmore" style="--c:${meta(cur.section)[0]}"><h2>${icon(cur.section)}More in ${esc(cur.section)}</h2><div class="cards">${inSec(cur.section).filter(c => c.id !== cur.id).map(c => card(c)).join('')}</div></div>
     <nav class="cnext" aria-label="Previous and next chart">${(() => { const O = SECS.flatMap(inSec), k = O.indexOf(cur), p = O[(k - 1 + O.length) % O.length], n = O[(k + 1) % O.length]; return `<a href="/charts/${p.id}/"><small>← Previous</small><b>${esc(p.title)}</b></a><a class="nx" href="/charts/${n.id}/"><small>Next →</small><b>${esc(n.title)}</b></a>`; })()}</nav>`;
-  if (keep.length) $('main').querySelector('.cabout').after(...keep);
+  const xl = keep.filter(e => e.classList.contains('x-line')), mid = keep.filter(e => !xl.includes(e));
+  if (mid.length) $('main').querySelector('.cabout').after(...mid);
+  $('main').append(...xl);   // Follow on X stays last
   { const tr = $('main').querySelector('.ctr'); if (tr && window.IntersectionObserver && !matchMedia('(prefers-reduced-motion: reduce)').matches){ tr.classList.add('ctr-js'); const io = new IntersectionObserver(e => { if (e[0].isIntersecting){ tr.classList.add('ctr-in'); io.disconnect(); } }, {threshold: .25}); io.observe(tr); } }
   // favorites feed the slideshow (slideshow.html); kept in this browser
   { const fb = $('favBtn'), get = () => { try { return JSON.parse(localStorage.getItem('bw-fav-charts')) || []; } catch(e){ return []; } }, set = on => { fb.setAttribute('aria-pressed', on); fb.title = on ? 'In your slideshow. Tap to remove.' : 'Add to your slideshow'; };
