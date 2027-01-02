@@ -53,9 +53,9 @@
       '<div class="bs-box"><i class="bs-tp"></i><i class="bs-sd"></i>' +
       '<div class="bs-fr" style="background:' + front(o.lo, o.med, o.hi) + '">' +
       '<span class="bs-med">~' + txt(o.med) + ' sat/vB</span>' +
-      '<span class="bs-rng">' + txt(o.lo) + ' – ' + txt(o.hi) + ' sat/vB</span>' +
+      '<span class="bs-rng" title="Lowest to highest fee rate, in sat/vB">' + txt(o.lo) + ' – ' + txt(o.hi) + '</span>' +
       '<b class="bs-btc">' + (o.fees / 1e8).toFixed(3) + ' BTC</b>' +
-      '<span class="bs-tx">' + fmt(o.tx) + ' transactions</span>' +
+      '<span class="bs-tx" title="' + fmt(o.tx) + ' transactions">' + fmt(o.tx) + ' txs</span>' +
       '<span class="bs-when">' + esc(o.when) + '</span></div></div>' +
       (o.pool ? '<span class="bs-pool">' + esc(o.pool) + '</span>' : '<span class="bs-pool">&nbsp;</span>') +
       '</div>';
