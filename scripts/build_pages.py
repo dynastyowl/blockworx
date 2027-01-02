@@ -5,7 +5,7 @@ then a line with `---`, then the page body HTML. Run: python scripts/build_pages
 """
 import glob, os, re, html, json
 
-V = 'p114'  # cache-busting version for shared assets on built pages
+V = 'p115'  # cache-busting version for shared assets on built pages
 
 # Six sections. Each dropdown lists (group, [(href, title, blurb, live-number key)]).
 MENU = {
@@ -218,9 +218,12 @@ def _ft_col(key):
     return f'<div><h2 class="ft-h">{title}</h2>{links}<a class="ft-all" href="{hub}">{hub_lbl} &rarr;</a></div>'
 
 
+X_URL = 'https://x.com/timothyjdavis'  # the owner's X account: footer, About, homepage, News and the weekly issue
+X_BTN = f'<a class="x-btn" href="{X_URL}" target="_blank" rel="me noopener">Follow @timothyjdavis on X</a>'
+def x_line(text): return f'<p class="x-line"><span>{text}</span>{X_BTN}</p>'
 FLAG_MARK = ''  # the logo carries the skull, so the footer has no separate emblem
 FOOTER = '''<footer><div class="wrap">
-<div class="ft-top"><a href="/" aria-label="Keys and Bones home"><img src="/assets/wordmark.webp" alt="Keys and Bones" width="168" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p><a class="ft-ch ft-chm" href="/charts.html">''' + CH_ICON + '''All charts</a>''' + FLAG_MARK + '''</div>
+<div class="ft-top"><a href="/" aria-label="Keys and Bones home"><img src="/assets/wordmark.webp" alt="Keys and Bones" width="168" height="30"></a><p>Bitcoin only. Free, independent and ad-free.</p><a class="ft-ch ft-chm" href="/charts.html">''' + CH_ICON + '''All charts</a>''' + X_BTN + FLAG_MARK + '''</div>
 <div class="ft-cols ft-cols5">''' + _ft_col('research') + _ft_col('tools') + _ft_col('learn') + _ft_col('military') + '''
 <div><h2 class="ft-h">About</h2><a href="/about.html">About Keys and Bones</a><a href="/why-bitcoin-only.html">Why Bitcoin only</a><a href="/sources.html">Data sources</a><a href="/legal.html">Disclaimer and privacy</a><a href="/status.html">Data status</a><a href="https://github.com/dynastyowl/blockworx/issues/new" rel="noopener">Report a problem</a></div>
 </div>
@@ -498,6 +501,8 @@ def page(meta, body, slug):
 <meta property="og:image" content="https://keysandbones.com/assets/{og}">
 <meta property="og:url" content="https://keysandbones.com/{slug}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@timothyjdavis">
+<meta name="twitter:creator" content="@timothyjdavis">
 <meta name="theme-color" content="#0e0e10">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">

@@ -6,7 +6,7 @@ import html, json, os, re, shutil, sys, datetime as dt
 from email.utils import format_datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT); sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-from build_pages import page
+from build_pages import page, x_line
 e = html.escape
 absl = lambda s: re.sub(r'(href|src)="(?!https?:|/|#|mailto:)([^"]+)"', r'\1="/\2"', s)
 MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -47,6 +47,7 @@ def body_of(j, k):
 {block('Coming due', j['openSoon'])}
 <div class="wk-sec"><h2>Readings</h2><table class="tbl"><thead><tr><th>Indicator</th><th>This week</th><th>Last week</th></tr></thead><tbody>{rd}</tbody></table></div>
 <nav class="wk-nav">{f'<a href="/weekly/{prev["week"]}/"><small>← Previous week</small><b>{e(prev["title"])}</b></a>' if prev else '<span></span>'}{f'<a class="nx" href="/weekly/{nxt["week"]}/"><small>Next week →</small><b>{e(nxt["title"])}</b></a>' if nxt else ''}</nav>
+{x_line("More bitcoin between issues.")}
 <p class="src">Written automatically from the data every Monday. Prices are daily closes (UTC) from Bitstamp; indicators match the charts. Educational only, not financial advice. {RSS_LINK}</p>'''
 for k, j in enumerate(issues):
     meta = {'title': (j['title'] if len(j['title']) <= 65 else j['title'].split(', ')[0]) + (f" | {span(j['start'], j['week'])}" if len(j['title']) <= 42 else ''), 'description': short_desc(' '.join(f['t'] for f in j['facts'][:2])),
