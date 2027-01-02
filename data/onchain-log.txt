@@ -1,4 +1,4 @@
-2027-01-01T19:42:25.843336+00:00
+2027-01-02T00:44:19.987748+00:00
 coinmetrics CapMrktCurUSD 6011
 coinmetrics CapMVRVCur 6011
 coinmetrics SplyCur 6572
@@ -23,16 +23,16 @@ blockchain.com miners-revenue 6535 newest 2026-12-08
 blockchain.com n-transactions 6532 newest 2026-12-08
 blockchain.com estimated-transaction-volume-usd 5925 newest 2026-12-08
 using blockchain.com for DiffMean
-mempool.space difficulty newest retarget 2026-12-27
+mempool.space difficulty FAILED https://mempool.space/api/v1/mining/difficulty-adjustments: URLError(OSError(101, 'Network is unreachable'))
 miner revenue: filled 23 recent days from Coin Metrics
 tx volume: estimated 23 recent days from transaction count, 0.326 BTC per transaction
 newest UTXOCnt 2026-12-09
 newest bc_minerrev 2026-12-31
 newest bc_txvolusd 2026-12-31
-newest DiffMean 2026-12-31
+newest DiffMean 2027-01-01
 newest SplyExNtv 2026-12-31
 newest FlowInExNtv 2026-12-31
 newest FlowOutExNtv 2026-12-31
 newest AdrBalCnt 2026-12-31
 wrote onchain.json with 18 metrics
-wrote fng.json 3257 days
+wrote fng.json 3258 days
